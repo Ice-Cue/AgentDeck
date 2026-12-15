@@ -8,6 +8,7 @@ import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
 import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast } from "../state/store.ts";
 import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
+import { settingsWindow } from "../panels/settings/settings-window.ts";
 
 let dock: DockviewApi | null = null;
 let restoring = false;
@@ -86,6 +87,9 @@ function retitleDefaults(): void {
 // ein Panel, das es nur einmal gibt, wird dorthin verschoben.
 export function openPanel(type: string, params?: Record<string, unknown>, opts: { newInstance?: boolean; groupId?: string } = {}): void {
   if (!dock) return;
+  // Einstellungen öffnen als Fenster über der Arbeitsfläche (volle Höhe); nur ausdrücklich in einen Bereich
+  // gelegt (Menü „Panel öffnen“ eines Bereichs) bleiben sie ein Tab
+  if (type === "settings" && !opts.groupId) return settingsWindow.open();
   const meta = PANELS_BY_ID.get(type);
   if (!meta) return toast(t("Unbekannter Panel-Typ {typ}", { typ: type }), "error");
   const target = opts.groupId ? dock.groups.find((g) => g.id === opts.groupId) : undefined;

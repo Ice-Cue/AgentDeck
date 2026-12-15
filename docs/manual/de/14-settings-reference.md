@@ -6,7 +6,7 @@ Hier findest du jede Einstellung von AgentDeck: wie die Einstellungsseite aufgeb
 
 ## Einstellungen öffnen
 
-1. Klicke in der Bereichsleiste auf **Einstellungen** – oder öffne die Befehlspalette (Strg+Umschalt+P oder F1) und wähle das Panel **Einstellungen**.
+1. Klicke in der Bereichsleiste auf **Einstellungen** – oder öffne die Befehlspalette (Strg+Umschalt+P oder F1) und wähle das Panel **Einstellungen**. Die Einstellungen öffnen sich als Fenster über der Arbeitsfläche in voller Höhe; schließen mit X oder Esc. Als Tab in einen Bereich legst du sie über das Plus des Bereichs (**In diesem Bereich öffnen**).
 2. Links stehen die Gruppen (z. B. **Darstellung**, **KI-Sitzungen**, **System & Updates**). Ein Klick zeigt die Einstellungen der Gruppe, geordnet nach Zwischenüberschriften, und darunter die eingebetteten Ansichten der Gruppe (z. B. Themes oder Geräte).
 3. Jede Zeile zeigt Name, Beschreibung, den Schlüssel (z. B. `ui.language`) und, auf welchen Ebenen sie gilt: „gilt für alle Geräte“, „gilt global oder je Gerät“ oder „gilt global, je Gerät oder je Projekt“.
 

@@ -6,7 +6,7 @@ This chapter lists every AgentDeck setting: how the settings page is organized, 
 
 ## Opening the settings
 
-1. Click **Settings** in the activity bar – or open the command palette (Ctrl+Shift+P or F1) and choose the **Settings** panel.
+1. Click **Settings** in the activity bar – or open the command palette (Ctrl+Shift+P or F1) and choose the **Settings** panel. Settings open as a window over the workspace at full height; close it with X or Esc. To put them into an area as a tab, use the area's plus button (**Open in this area**).
 2. The groups are listed on the left (e.g. **Appearance**, **AI sessions**, **System & updates**). A click shows the group's settings, ordered by subheadings, followed by the group's embedded views (e.g. themes or devices).
 3. Each row shows name, description, the key (e.g. `ui.language`) and which levels it applies to: “applies to all devices”, “global or per device” or “global, per device or per project”.
 

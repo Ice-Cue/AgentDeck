@@ -235,7 +235,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Du stellst sie unter **Einstel
 
 ## Einstellungen im Überblick
 
-Das Panel **Einstellungen** (Zahnrad, Strg+,) ist in Reiter gegliedert: Darstellung, Layout, Terminal, KI-Sitzungen, Dateien & Explorer, Editor & Vorschau, Projekte, Wiki, GPU-Aufträge, Benachrichtigungen, Firewall, System & Updates, Tastenkürzel, Konto & Geräte und Sichern & JSON.
+Das Panel **Einstellungen** (Zahnrad, Strg+,) öffnet sich als Fenster über der Arbeitsfläche in voller Höhe (schließen mit X oder Esc) und ist in Reiter gegliedert: Darstellung, Layout, Terminal, KI-Sitzungen, Dateien & Explorer, Editor & Vorschau, Projekte, Wiki, GPU-Aufträge, Benachrichtigungen, Firewall, System & Updates, Tastenkürzel, Konto & Geräte und Sichern & JSON.
 
 - **Einstellungen suchen …** findet eine Einstellung über ihren Namen.
 - **Änderungen gelten für** legt fest, ob du den Wert für **Dieses Gerät** oder **Alle Geräte** änderst.

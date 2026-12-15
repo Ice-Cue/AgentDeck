@@ -235,7 +235,7 @@ The interface is available in English and German. Change it under **Settings →
 
 ## Settings at a glance
 
-The **Settings** panel (gear icon, Ctrl+,) is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
+The **Settings** panel (gear icon, Ctrl+,) opens as a window over the workspace at full height (close it with X or Esc) and is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
 
 - **Search settings …** finds a setting by name.
 - **Changes apply to** chooses whether you change the value for **This device** or **All devices**.

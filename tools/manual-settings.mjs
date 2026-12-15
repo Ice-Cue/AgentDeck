@@ -124,7 +124,7 @@ const T = {
 
 ## Einstellungen öffnen
 
-1. Klicke in der Bereichsleiste auf **Einstellungen** – oder öffne die Befehlspalette (Strg+Umschalt+P oder F1) und wähle das Panel **Einstellungen**.
+1. Klicke in der Bereichsleiste auf **Einstellungen** – oder öffne die Befehlspalette (Strg+Umschalt+P oder F1) und wähle das Panel **Einstellungen**. Die Einstellungen öffnen sich als Fenster über der Arbeitsfläche in voller Höhe; schließen mit X oder Esc. Als Tab in einen Bereich legst du sie über das Plus des Bereichs (**In diesem Bereich öffnen**).
 2. Links stehen die Gruppen (z. B. **Darstellung**, **KI-Sitzungen**, **System & Updates**). Ein Klick zeigt die Einstellungen der Gruppe, geordnet nach Zwischenüberschriften, und darunter die eingebetteten Ansichten der Gruppe (z. B. Themes oder Geräte).
 3. Jede Zeile zeigt Name, Beschreibung, den Schlüssel (z. B. \`ui.language\`) und, auf welchen Ebenen sie gilt: „gilt für alle Geräte“, „gilt global oder je Gerät“ oder „gilt global, je Gerät oder je Projekt“.
 
@@ -202,7 +202,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 
 ## Opening the settings
 
-1. Click **Settings** in the activity bar – or open the command palette (Ctrl+Shift+P or F1) and choose the **Settings** panel.
+1. Click **Settings** in the activity bar – or open the command palette (Ctrl+Shift+P or F1) and choose the **Settings** panel. Settings open as a window over the workspace at full height; close it with X or Esc. To put them into an area as a tab, use the area's plus button (**Open in this area**).
 2. The groups are listed on the left (e.g. **Appearance**, **AI sessions**, **System & updates**). A click shows the group's settings, ordered by subheadings, followed by the group's embedded views (e.g. themes or devices).
 3. Each row shows name, description, the key (e.g. \`ui.language\`) and which levels it applies to: “applies to all devices”, “global or per device” or “global, per device or per project”.
 

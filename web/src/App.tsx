@@ -14,6 +14,7 @@ import { BottomNav } from "./layout/BottomNav.tsx";
 import { LiveConnection } from "./live.ts";
 import { CommandPalette } from "./palette/CommandPalette.tsx";
 import { FilePopupHost } from "./files/FilePopup.tsx";
+import { SettingsWindow } from "./panels/settings/SettingsWindow.tsx";
 import { TerminalTextHost } from "./terminal/TextSheet.tsx";
 import { ApprovalPopupHost } from "./gpu/ApprovalPopup.tsx";
 import { DevServerPopupHost } from "./firewall/DevServerPopup.tsx";
@@ -254,6 +255,7 @@ function Shell({ onLoggedOut }: { onLoggedOut: () => Promise<void> }) {
       )}
       <CommandPalette />
       <FilePopupHost />
+      <SettingsWindow />
       <TerminalTextHost />
       <div className="popup-stack">
         <AttentionPopupHost />
