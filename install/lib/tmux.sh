@@ -24,6 +24,18 @@ setup_tmux() {
     info "$(L "[dry-run] würde $TMUX_UNIT für $APP_USER aktivieren und starten (falls nicht aktiv)" "[dry-run] would enable and start $TMUX_UNIT for $APP_USER (if not active)")"
     return 0
   fi
+  # systemctl --user -M braucht den D-Bus des Benutzers (dbus-user-session; fehlt z. B. in der Debian-Vorlage
+  # für Proxmox-CTs). Lief der Benutzer-Manager schon vor dem Paket, hat er noch keinen Bus: einmal neu starten,
+  # aber nur, wenn noch kein tmux-Server von AgentDeck läuft (sonst endeten alle Sitzungen).
+  local uid
+  uid=$(id -u "$APP_USER")
+  if [[ ! -S /run/user/$uid/bus ]] && systemctl is-active --quiet "user@$uid.service"; then
+    if pgrep -u "$APP_USER" -f "tmux -D -S $TMUX_SOCKET" >/dev/null 2>&1; then
+      warn "$(L "Dem Benutzer-Manager von $APP_USER fehlt der D-Bus; tmux läuft schon, deshalb kein Neustart. Nach dem nächsten Neustart der VM erneut install.sh ausführen." "The user manager of $APP_USER has no D-Bus; tmux is already running, so no restart. Run install.sh again after the next reboot.")"
+    else
+      run systemctl restart "user@$uid.service"
+    fi
+  fi
   # Der Benutzer-Manager von deck läuft dank Lingering; kurz warten, falls gerade erst eingeschaltet
   local i
   for ((i = 0; i < 20; i++)); do

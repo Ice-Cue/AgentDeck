@@ -6,7 +6,7 @@ os_packages() {
   printf '%s\n' \
     git tmux ripgrep openssh-client build-essential python3 \
     curl ca-certificates gnupg gpgv xz-utils \
-    qemu-guest-agent unattended-upgrades e2fsprogs util-linux \
+    qemu-guest-agent unattended-upgrades e2fsprogs util-linux dbus-user-session \
     bubblewrap
 }
 
