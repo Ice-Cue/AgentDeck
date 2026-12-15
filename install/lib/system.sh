@@ -11,6 +11,19 @@ check_system() {
   ((free_mb >= 3000)) || die "$(L "Zu wenig freier Speicher auf / (${free_mb} MB, mindestens 3000 MB nötig)." "Not enough free space on / (${free_mb} MB, at least 3000 MB needed).")"
   ok "$(L "Freier Speicher auf /: ${free_mb} MB" "Free space on /: ${free_mb} MB")"
 
+  # curl braucht schon die Prüfung (frische Minimal-Systeme und Proxmox-CT-Vorlagen haben es oft nicht)
+  if ! command -v curl >/dev/null 2>&1; then
+    info "$(L "curl fehlt, wird aus den Paketquellen installiert …" "curl is missing, installing it from the package sources …")"
+    if ((DRY_RUN)); then
+      run apt-get install -y curl ca-certificates
+    else
+      DEBIAN_FRONTEND=noninteractive apt-get update -qq >>"$LOG_FILE" 2>&1 &&
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates >>"$LOG_FILE" 2>&1 ||
+        die "$(L "curl ließ sich nicht installieren. Paketquellen und Internetzugang prüfen." "Could not install curl. Check the package sources and internet access.")"
+      ok "$(L "curl installiert" "curl installed")"
+    fi
+  fi
+
   local url
   for url in https://nodejs.org/dist/index.json https://registry.npmjs.org/ https://github.com/; do
     curl -fsS -o /dev/null --max-time 15 "$url" || die "$(L "Keine Verbindung zu $url. Internetzugang und DNS prüfen." "No connection to $url. Check internet access and DNS.")"

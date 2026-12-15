@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.3.1",
+    "date": "2026-12-15",
+    "items": [
+      "Installation: install.sh installiert curl selbst, wenn es fehlt (frische Minimal-Systeme und Proxmox-Container-Vorlagen). Vorher brach die Installation mit der irreführenden Meldung „Keine Verbindung zu nodejs.org“ ab."
+    ],
+    "items_en": [
+      "Installation: install.sh installs curl itself if it is missing (fresh minimal systems and Proxmox container templates). Before, the installation stopped with the misleading message “No connection to nodejs.org”."
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-15",
     "items": [
