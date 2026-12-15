@@ -189,7 +189,11 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
         </button>
       )}
       {!isMobileMode() && (
-        <button className="icon-btn" title={api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")} onClick={() => void closeArea(group)}>
+        <button
+          className="icon-btn"
+          title={floating ? t("Fenster schließen (Tabs zurück ins Layout)") : api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")}
+          onClick={() => (floating ? dockFloating(group) : void closeArea(group))}
+        >
           <X size={15} />
         </button>
       )}

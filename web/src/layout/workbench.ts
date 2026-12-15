@@ -467,11 +467,9 @@ const floatedFrom = new Map<string, string>(); // Panel-ID → Bereich im Layout
 
 export function toggleWindowMode(panel?: IDockviewPanel): void {
   if (!dock) return;
-  const overlay = panelWindow.current();
-  if (overlay && !panel) {
-    panelWindow.close();
-    const g = gridGroup();
-    openPanel(overlay, undefined, g ? { groupId: g.id } : {});
+  if (panelWindow.current() && !panel) {
+    const closed = panelWindow.close({ keepClosed: true })!;
+    returnToTab(closed.type, closed.returnGroup);
     return;
   }
   const p = panel ?? dock.activePanel;
@@ -479,8 +477,9 @@ export function toggleWindowMode(panel?: IDockviewPanel): void {
   const type = p.api.component;
   if (p.group.api.location.type === "floating") return dockFloating(p.group);
   if (WINDOW_PANELS.has(type)) {
+    const from = p.group.id;
     p.api.close();
-    panelWindow.open(type);
+    panelWindow.open(type, from);
     return;
   }
   if (mobile) return toast(t("Am Handy gibt es keine schwebenden Fenster."), "warn");
@@ -507,6 +506,15 @@ export function dockFloating(group: DockviewGroupPanel): void {
   }
   active?.api.setActive();
 }
+
+// Fenster (z. B. Profile) als Tab zurück in den Bereich, aus dem es kam, sonst in den aktiven
+function returnToTab(type: string, groupId: string | null): void {
+  if (!dock) return;
+  const from = groupId ? dock.groups.find((g) => g.id === groupId && g.api.location.type === "grid") : undefined;
+  const g = from ?? gridGroup();
+  openPanel(type, undefined, g ? { groupId: g.id } : {});
+}
+panelWindow.onReturn = returnToTab;
 
 // ein Bereich im Layout (nicht schwebend, nicht ausgelöst): bevorzugt der aktive
 function gridGroup(): DockviewGroupPanel | undefined {
