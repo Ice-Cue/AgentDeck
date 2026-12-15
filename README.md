@@ -1,4 +1,14 @@
-# AgentDeck
+<p align="center">
+  <img src="web/public/icon.svg" width="96" alt="AgentDeck logo">
+</p>
+
+<h1 align="center">AgentDeck</h1>
+
+<p align="center">Self-hosted web interface for Claude Code, Codex, pi and other AI coding CLIs.<br>Terminals keep running when you switch devices or lose the connection.</p>
+
+<p align="center">
+  <img src="docs/images/screenshot.png" alt="AgentDeck in the browser: explorer, editor and terminal" width="900">
+</p>
 
 **🇬🇧 English** | [🇩🇪 Deutsch](README.de.md)
 
