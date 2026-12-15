@@ -40,16 +40,20 @@ export function PanelWindow() {
   const meta = PANELS_BY_ID.get(type);
   const Component = PANEL_COMPONENTS[type];
   if (!meta || !Component) return null;
+  const fromTab = panelWindow.fromTab();
   const tabTitle = t("Als Tab ins Layout") + (shortcut ? ` (${formatShortcut(shortcut)})` : "");
   return (
     <div className="overlay panel-window-overlay" onMouseDown={() => panelWindow.close()}>
       <div ref={box} tabIndex={-1} role="dialog" aria-label={t(meta.title)} className="card panel-window" onMouseDown={(e) => e.stopPropagation()}>
         <div className="row panel-window-bar">
           <strong className="grow">{t(meta.title)}</strong>
-          <button className="icon-btn" title={tabTitle} onClick={() => toggleWindowMode()}>
-            <PanelTop size={16} />
-          </button>
-          <button className="icon-btn" title={t("Schließen (Esc)")} onClick={() => panelWindow.close()}>
+          {/* aus einem Tab geholt: das X legt es zurück, darum dann kein eigener Knopf */}
+          {!fromTab && (
+            <button className="icon-btn" title={tabTitle} onClick={() => toggleWindowMode()}>
+              <PanelTop size={16} />
+            </button>
+          )}
+          <button className="icon-btn" title={fromTab ? t("Schließen (zurück in den Tab, Esc)") : t("Schließen (Esc)")} onClick={() => panelWindow.close()}>
             <X size={16} />
           </button>
         </div>

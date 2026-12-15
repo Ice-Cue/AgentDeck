@@ -154,7 +154,7 @@ export const webUi: Record<string, string> = {
   "Maximieren": "Maximize",
   "In eigenes Fenster lösen": "Detach into its own window",
   "Am Handy gibt es keine schwebenden Fenster.": "There are no floating windows on the phone.",
-  "Zurück ins Layout": "Back into the layout",
+  "Schließen (zurück in den Tab, Esc)": "Close (back into the tab, Esc)",
   "Fenster schließen (Tabs zurück ins Layout)": "Close window (tabs back into the layout)",
   "Als Fenster in voller Höhe": "As a full-height window",
   "Als Tab ins Layout": "As a tab in the layout",

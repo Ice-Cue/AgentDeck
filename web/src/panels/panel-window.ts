@@ -16,6 +16,8 @@ const emit = () => {
 
 export const panelWindow = {
   current: () => current,
+  // aus einem Tab geholt: X/Esc legt es dorthin zurück
+  fromTab: () => returnGroup !== null,
   subscribe(l: Listener) {
     listeners.add(l);
     return () => listeners.delete(l);

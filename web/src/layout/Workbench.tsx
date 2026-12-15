@@ -9,7 +9,7 @@ import {
   type IWatermarkPanelProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Maximize2, Minimize2, PanelTop, Plus, SquareTerminal, X } from "lucide-react";
+import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Maximize2, Minimize2, Plus, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
@@ -174,13 +174,14 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
           {maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
       )}
-      {(inGrid || floating) && !isMobileMode() && (
+      {/* im schwebenden Fenster legt das X die Tabs zurück ins Layout, darum dort kein eigener Knopf */}
+      {inGrid && (
         <button
           className="icon-btn"
-          title={(floating ? t("Zurück ins Layout") : t("Als Fenster in voller Höhe")) + (windowKey ? ` (${formatShortcut(windowKey)})` : "")}
-          onClick={() => (floating ? dockFloating(group) : group.activePanel && toggleWindowMode(group.activePanel))}
+          title={t("Als Fenster in voller Höhe") + (windowKey ? ` (${formatShortcut(windowKey)})` : "")}
+          onClick={() => group.activePanel && toggleWindowMode(group.activePanel)}
         >
-          {floating ? <PanelTop size={15} /> : <AppWindow size={15} />}
+          <AppWindow size={15} />
         </button>
       )}
       {inGrid && (
@@ -191,7 +192,7 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
       {!isMobileMode() && (
         <button
           className="icon-btn"
-          title={floating ? t("Fenster schließen (Tabs zurück ins Layout)") : api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")}
+          title={floating ? t("Fenster schließen (Tabs zurück ins Layout)") + (windowKey ? ` (${formatShortcut(windowKey)})` : "") : api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")}
           onClick={() => (floating ? dockFloating(group) : void closeArea(group))}
         >
           <X size={15} />
