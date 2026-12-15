@@ -480,7 +480,7 @@ The worker only starts `blender.exe` and the ComfyUI server of the Comfy Desktop
 
 ## Desktop app for Windows
 
-`desktop/` contains **AgentDeck Desktop**, a small Windows app (Tauri 2, WebView2) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`); build and details: [desktop/README.md](desktop/README.md).
+`desktop/` contains **AgentDeck Desktop**, a small Windows app (Tauri 2, WebView2) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`) and directly in AgentDeck under **Settings → Account & devices → Desktop app (Windows)**; there the app also shows its version and AgentDeck points out a newer one (from app 0.2.2). Build and details: [desktop/README.md](desktop/README.md).
 
 ## Network drives on Windows (Samba)
 

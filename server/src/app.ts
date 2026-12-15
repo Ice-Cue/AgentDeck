@@ -32,6 +32,7 @@ import { UpdateChecker } from "./update.ts";
 import { registerFileRoutes } from "./routes-files.ts";
 import { registerSambaRoutes } from "./routes-samba.ts";
 import { registerSystemRoutes } from "./routes-system.ts";
+import { registerDesktopRoutes } from "./desktop.ts";
 import { registerFirewallRoutes } from "./routes-firewall.ts";
 import { FirewallPorts } from "./firewall/ports.ts";
 import { registerProjectRoutes } from "./routes-projects.ts";
@@ -646,6 +647,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   dropViews = registerFileRoutes(app, { roots: fileRoots, store: configStore, onSaved: (abs) => activity.markPath(abs) }).dropViews;
   registerSambaRoutes(app, { dataDir: config.paths.data });
   registerSystemRoutes(app, { dataDir: config.paths.data });
+  registerDesktopRoutes(app);
   // Firewall: Ports von Test-Servern automatisch öffnen (Root-Helfer agentdeck-firewall-ports)
   const firewall = new FirewallPorts({
     dataDir: config.paths.data,

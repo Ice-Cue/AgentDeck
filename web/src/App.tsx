@@ -29,6 +29,7 @@ import { PublishHost } from "./projects/Publish.tsx";
 import { UpdateNotice } from "./ui/UpdateNotice.tsx";
 import { ChangelogHost } from "./ui/Changelog.tsx";
 import { UpdateBanner, UpdatesHost } from "./ui/Updates.tsx";
+import { DesktopUpdateNotice } from "./ui/Desktop.tsx";
 import { ContextMenuHost } from "./files/ContextMenu.tsx";
 import { NewAiSessionHost } from "./ai/NewAiSession.tsx";
 import { NewGpuJobHost } from "./gpu/NewGpuJob.tsx";
@@ -62,6 +63,7 @@ export function App() {
         <>
           <Shell onLoggedOut={refresh} />
           <UpdateBanner />
+          <DesktopUpdateNotice />
         </>
       )}
       <NewAiSessionHost />

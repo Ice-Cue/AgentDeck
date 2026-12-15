@@ -84,6 +84,20 @@ export interface SystemPackagesStatus {
   logAt: number | null;
 }
 
+// AgentDeck Desktop: neuestes Release desktop-v<version> (server/src/desktop.ts)
+export interface DesktopRelease {
+  version: string;
+  setupUrl: string; // Installer (NSIS)
+  portableUrl: string | null; // ohne Installation
+  releaseUrl: string | null; // Release-Seite auf GitHub
+  publishedAt: number | null;
+}
+export interface DesktopReleaseInfo {
+  release: DesktopRelease | null; // null = noch keins veröffentlicht (oder nicht abrufbar)
+  checkedAt: number;
+  error: string | null;
+}
+
 export interface ApiError {
   error: string;
   retryAfter?: number;

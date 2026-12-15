@@ -1,5 +1,5 @@
 // Kleine Hilfen für die HTTP-API. Cookies schickt der Browser selbst mit.
-import type { ApiError, AttachmentUploadResponse, NewAiSessionResponse, SessionInfo, SystemInfo, SystemPackagesStatus, TerminalInfo, UpdateStatus } from "../../shared/src/api.ts";
+import type { ApiError, AttachmentUploadResponse, NewAiSessionResponse, DesktopReleaseInfo, SessionInfo, SystemInfo, SystemPackagesStatus, TerminalInfo, UpdateStatus } from "../../shared/src/api.ts";
 import type { ActivityBar, Device, DockLayout, HeaderBar, Keymap, LayoutTemplate, Profile, Provider, Theme } from "../../shared/src/docs.ts";
 import type { SettingValues } from "../../shared/src/settings.ts";
 import type { AllProjectsStats, NewProjectResponse, ProjectDetails, ProjectGitStatus, PublishResult, ProjectListResponse, ProjectSettingsResponse, ProjectStats } from "../../shared/src/projects.ts";
@@ -169,6 +169,7 @@ export const api = {
 
   // Systempakete (apt) und Neustart der VM
   systemPackages: () => request<SystemPackagesStatus>("GET", "/api/system/packages"),
+  desktopLatest: (refresh = false) => request<DesktopReleaseInfo>("GET", `/api/desktop/latest${refresh ? "?refresh=1" : ""}`),
   systemPackagesRun: (action: "update" | "upgrade") => request<{ ok: true }>("POST", `/api/system/packages/${action}`, {}),
   systemReboot: () => request<{ ok: true }>("POST", "/api/system/reboot", {}),
 

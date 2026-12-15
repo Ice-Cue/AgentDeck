@@ -118,6 +118,12 @@ fn main() {
                 },
                 _ => WebviewUrl::App("index.html".into()),
             };
+            // AgentDeck erkennt die App und ihre Version (Einstellungen → Konto & Geräte, Update-Hinweis).
+            // Nur eine Angabe für die Seite, kein Zugriff auf Tauri-Befehle.
+            let version_script = format!(
+                "window.agentdeckDesktop = Object.freeze({{ version: {:?} }});",
+                app.package_info().version.to_string()
+            );
             let nav_app = app.handle().clone();
             let win_app = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", target)
@@ -127,6 +133,7 @@ fn main() {
                 .theme(Some(tauri::Theme::Dark))
                 // Sonst fängt Tauri Datei-Drops ab und die Seite bekommt kein drop-Ereignis
                 // (Dateien ins Terminal oder in den Explorer ziehen)
+                .initialization_script(&version_script)
                 .disable_drag_drop_handler()
                 // Externe Links im Standardbrowser statt in der App (Link im selben Fenster …)
                 .on_navigation(move |url| {

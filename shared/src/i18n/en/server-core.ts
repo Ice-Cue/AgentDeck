@@ -142,4 +142,5 @@ export const serverCore: Record<string, string> = {
   "Ordner für .blend-Dateien, Skripte und Renderings; Renderings und Sicherungsdateien werden ignoriert.": "Folders for .blend files, scripts and renders; renders and backup files are ignored.",
   "ComfyUI-Projekt": "ComfyUI project",
   "Ordner für Workflows (JSON), Eingabebilder und Ergebnisse; Ergebnisse werden ignoriert.": "Folders for workflows (JSON), input images and results; results are ignored.",
+  "GitHub nicht erreichbar: {fehler}": "GitHub not reachable: {fehler}",
 };

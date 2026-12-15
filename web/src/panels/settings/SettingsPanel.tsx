@@ -9,6 +9,7 @@ import { AccountView } from "./AccountView.tsx";
 import { AutoModeView } from "./AutoModeView.tsx";
 import { BarsEditor } from "./BarsEditor.tsx";
 import { DevicesView } from "./DevicesView.tsx";
+import { DesktopAppView } from "../../ui/Desktop.tsx";
 import { FirewallView } from "./FirewallView.tsx";
 import { NotificationsView } from "./NotificationsView.tsx";
 import { ImportExport } from "./ImportExport.tsx";
@@ -51,6 +52,7 @@ const GROUP_VIEWS: Record<string, GroupView[]> = {
   konto: [
     { title: null, at: "start", view: AccountView },
     { title: t("Geräte"), at: "end", view: DevicesView },
+    { title: t("Desktop-App (Windows)"), at: "end", view: DesktopAppView },
   ],
   daten: [
     { title: t("Export / Import"), at: "end", view: ImportExport },

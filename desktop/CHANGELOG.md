@@ -3,6 +3,14 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.2.2
+
+- Die App meldet AgentDeck ihre Version. Unter Einstellungen → Konto & Geräte → Desktop-App (Windows) steht dann, welche Version du nutzt, und AgentDeck weist auf eine neuere hin (mit Download des Installers).
+
+### English
+
+- The app tells AgentDeck its version. Settings → Account & devices → Desktop app (Windows) then shows which version you use, and AgentDeck points out a newer one (with a download of the installer).
+
 ## 0.2.1
 
 - Externe Links öffnen jetzt im Standardbrowser von Windows statt in einem Fenster der App, z. B. Links aus dem Terminal, „Über AgentDeck“, GitHub und Test-Server aus dem Popup „Server läuft“. Seiten der eigenen AgentDeck-Adresse, auch Popout-Fenster, bleiben in der App.
