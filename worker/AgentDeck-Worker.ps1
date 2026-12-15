@@ -93,7 +93,7 @@ param(
     [switch]$NoClaim,
     [switch]$Minimized,
     [switch]$Console,
-    [ValidateSet('de', 'en')][string]$Lang,   # Sprache der Meldungen (sonst config.json "lang", sonst Windows-Sprache)
+    [string]$Lang,   # Sprache der Meldungen: de oder en (anderes → Englisch; sonst config.json "lang", sonst Windows-Sprache)
     [switch]$LoadOnly   # intern: nur Funktionen laden (Worker im Hintergrund des Fensters)
 )
 
@@ -103,7 +103,10 @@ $TaskName = 'AgentDeck-Worker'
 # ---------- Sprache (Deutsch/Englisch) ----------
 # Reihenfolge: -Lang > "lang" in config.json > Windows-Anzeigesprache (de → Deutsch, sonst Englisch).
 # Muss feststehen, bevor die erste Meldung erscheint; config.json wird dafür still gelesen.
+# Den Worker gibt es nur auf Deutsch und Englisch: Jede andere Angabe (z. B. -Lang fr, falls AgentDeck später
+# weitere Sprachen bekommt) ergibt Englisch statt eines Abbruchs.
 $script:LangFromParam = $PSBoundParameters.ContainsKey('Lang') -and $Lang
+if ($script:LangFromParam) { $Lang = if ($Lang.Trim().ToLowerInvariant().StartsWith('de')) { 'de' } else { 'en' } }
 if (-not $script:LangFromParam) {
     $fromConfig = $null
     try {
@@ -135,7 +138,7 @@ function Get-InstanceKey([string]$Dir) {
 $InstanceKey = Get-InstanceKey $ConfigDir
 $script:Elevated = Test-Elevated
 
-$WorkerVersion = '0.14.1'
+$WorkerVersion = '0.14.2'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }

@@ -123,7 +123,9 @@ export function GpuPanel() {
   const activeTokens = data.tokens.filter((tok) => tok.revokedAt === null);
   // Einzeiler für PowerShell (5.1 und 7) mit der Adresse, unter der AgentDeck gerade geöffnet ist
   const origin = window.location.origin;
-  const installCmd = `[Net.ServicePointManager]::SecurityProtocol='Tls12'; $f="$env:TEMP\\AgentDeck-Worker.ps1"; Invoke-WebRequest -UseBasicParsing -Uri '${origin}/api/worker/script' -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f -Install -Url '${origin}' -Lang ${lang()}`;
+  // Den Worker gibt es nur auf Deutsch und Englisch: jede andere Sprache von AgentDeck → Englisch
+  const workerLang = lang() === "de" ? "de" : "en";
+  const installCmd = `[Net.ServicePointManager]::SecurityProtocol='Tls12'; $f="$env:TEMP\\AgentDeck-Worker.ps1"; Invoke-WebRequest -UseBasicParsing -Uri '${origin}/api/worker/script' -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f -Install -Url '${origin}' -Lang ${workerLang}`;
   const uninstallCmd = `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\AgentDeck-Worker\\AgentDeck-Worker.ps1" -Uninstall`;
   const finished = data.jobs.filter((j) => !["wartet-auf-freigabe", "freigegeben", "laeuft"].includes(j.status));
   const approved = data.jobs.filter((j) => j.status === "freigegeben");
