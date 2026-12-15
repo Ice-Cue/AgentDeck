@@ -8,3 +8,6 @@ docker/.env
 docker/.env.*
 !docker/.env.example
 docker/passwort.txt
+# Windows-App (wird auf GitHub Actions gebaut, gehört nicht in den Container)
+desktop
+.github
