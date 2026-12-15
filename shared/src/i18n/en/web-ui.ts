@@ -153,6 +153,7 @@ export const webUi: Record<string, string> = {
   "Wiederherstellen": "Restore",
   "Maximieren": "Maximize",
   "In eigenes Fenster lösen": "Detach into its own window",
+  "In der Desktop-App gibt es keine eigenen Browserfenster. Stattdessen: Als Fenster in voller Höhe (Strg+Alt+F).": "The desktop app has no separate browser windows. Instead: As a full-height window (Ctrl+Alt+F).",
   "Am Handy gibt es keine schwebenden Fenster.": "There are no floating windows on the phone.",
   "Schließen (zurück in den Tab, Esc)": "Close (back into the tab, Esc)",
   "Fenster schließen (Tabs zurück ins Layout)": "Close window (tabs back into the layout)",

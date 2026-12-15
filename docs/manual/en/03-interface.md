@@ -53,7 +53,7 @@ Panels sit as **tabs** in **areas**. Each area has buttons on the right of its t
 | **Maximize** / **Restore** | Enlarges the area to the full workspace. |
 | **Keyboard shortcuts** (keyboard, AI sessions only) | Shows the main keyboard shortcuts of the AI tool in the active tab (Claude Code, Codex, pi, Antigravity) and how the tool itself shows the full list. Shortcuts the browser usually keeps for itself are marked. The lists are stored with the provider in `providers.json` (`shortcuts`). |
 | **As a full-height window** (Ctrl+Alt+F) | Brings the active panel over the workspace as a floating full-height window; content and state are kept (e.g. a running terminal). The window's X (or Ctrl+Alt+F) puts it back into the area it came from; a tab's X closes the tab. Settings, profiles, SSH keys, SSH hosts, quotas and GPU jobs open as a window anyway; there **As a tab in the layout** puts them into the active area as a tab (the button only appears if the window did not come from a tab). If such a window was taken out of a tab, closing it (X, Esc) puts it back there as a tab. Not on the phone. |
-| **Detach into its own window** | Moves the area into a separate browser window (pop-out). If nothing happens, allow pop-ups for the site. |
+| **Detach into its own window** | Moves the area into a separate browser window (pop-out). If nothing happens, allow pop-ups for the site. Not in the desktop app: windows are isolated from each other there, use **As a full-height window** instead. |
 | **Close area with all tabs** | Closes the area. If a panel has unsaved changes, AgentDeck asks first. |
 
 More controls:

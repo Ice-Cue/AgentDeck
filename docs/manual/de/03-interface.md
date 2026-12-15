@@ -53,7 +53,7 @@ Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben sein
 | **Maximieren** / **Wiederherstellen** | Vergrößert den Bereich auf den ganzen Arbeitsbereich. |
 | **Tastenkürzel** (Tastatur, nur bei KI-Sitzungen) | Zeigt die wichtigsten Tastenkürzel des KI-Werkzeugs im aktiven Tab (Claude Code, Codex, pi, Antigravity) und wie das Werkzeug selbst die vollständige Liste zeigt. Vom Browser meist zurückgehaltene Kürzel sind markiert. Die Listen stehen beim Anbieter in `providers.json` (`shortcuts`). |
 | **Als Fenster in voller Höhe** (Strg+Alt+F) | Holt das aktive Panel als schwebendes Fenster in voller Höhe über die Arbeitsfläche; Inhalt und Zustand bleiben erhalten (z. B. ein laufendes Terminal). Das X des Fensters (oder Strg+Alt+F) bringt es zurück in den Bereich, aus dem es kam; das X eines Tabs schließt den Tab. Einstellungen, Profile, SSH-Schlüssel, SSH-Hosts, Kontingente und GPU-Aufträge öffnen ohnehin als Fenster; dort legt **Als Tab ins Layout** sie als Tab in den aktiven Bereich (den Knopf gibt es nur, wenn das Fenster nicht schon aus einem Tab kam). Wurde so ein Fenster aus einem Tab geholt, kehrt es beim Schließen (X, Esc) als Tab dorthin zurück. Nicht am Handy. |
-| **In eigenes Fenster lösen** | Verschiebt den Bereich in ein eigenes Browserfenster (Pop-out). Passiert nichts, erlaube Popups für die Seite. |
+| **In eigenes Fenster lösen** | Verschiebt den Bereich in ein eigenes Browserfenster (Pop-out). Passiert nichts, erlaube Popups für die Seite. Nicht in der Desktop-App: Dort sind Fenster voneinander abgeschottet, nimm stattdessen **Als Fenster in voller Höhe**. |
 | **Bereich samt Tabs schließen** | Schließt den Bereich. Hat ein Panel ungesicherte Änderungen, fragt AgentDeck vorher nach. |
 
 Weitere Bedienung:

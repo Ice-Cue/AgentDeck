@@ -15,6 +15,7 @@ import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
 import { keymapOverrides, toast, useAppState } from "../state/store.ts";
 import { effectiveKeymap, formatShortcut } from "../keymap/keys.ts";
+import { inDesktopApp } from "../ui/desktop-env.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
 import { cspNonce } from "../ui/csp.ts";
 import {
@@ -184,7 +185,9 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
           <AppWindow size={15} />
         </button>
       )}
-      {inGrid && (
+      {/* Pop-out braucht Zugriff auf die Seite des neuen Fensters; in der Desktop-App ist jedes Fenster
+          abgeschottet, dort gibt es stattdessen den Fenstermodus */}
+      {inGrid && !inDesktopApp() && (
         <button className="icon-btn" title={t("In eigenes Fenster lösen")} onClick={() => void popout(group)}>
           <ExternalLink size={15} />
         </button>

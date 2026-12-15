@@ -9,6 +9,7 @@ import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, to
 import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { panelWindow, WINDOW_PANELS } from "../panels/panel-window.ts";
+import { inDesktopApp } from "../ui/desktop-env.ts";
 
 let dock: DockviewApi | null = null;
 let restoring = false;
@@ -478,6 +479,10 @@ function watchPopoutTheme(win: Window): void {
 export async function popout(group?: DockviewGroupPanel): Promise<void> {
   const g = group ?? activeGroup();
   if (!g || !dock) return;
+  if (inDesktopApp()) {
+    toast(t("In der Desktop-App gibt es keine eigenen Browserfenster. Stattdessen: Als Fenster in voller Höhe (Strg+Alt+F)."), "info");
+    return;
+  }
   const ok = await dock.addPopoutGroup(g, {
     popoutUrl: "/popout.html",
     onDidOpen: (e) => watchPopoutTheme(e.window),
