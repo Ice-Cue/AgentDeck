@@ -13,6 +13,8 @@ Group=deck
 WorkingDirectory=/opt/agentdeck/app
 Environment=AGENTDECK_CONFIG=/etc/agentdeck/config.json
 Environment=NODE_ENV=production
+# UTF-8 unabhängig von der Locale des Systems (Debian-Vorlagen für Proxmox-CTs haben LANG=C, Issue #2)
+Environment=LANG=C.UTF-8
 ExecStart=/opt/agentdeck/node/bin/node /opt/agentdeck/app/server/src/index.ts
 Restart=on-failure
 RestartSec=3

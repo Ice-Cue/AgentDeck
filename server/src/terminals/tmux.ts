@@ -24,7 +24,9 @@ export class Tmux {
 
   run(args: string[]): Promise<string> {
     return new Promise((resolve, reject) => {
-      execFile("tmux", ["-N", "-S", this.socket, ...args], { timeout: 10_000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      // -u: Client immer als UTF-8. Unter einer Nicht-UTF-8-Locale (z. B. LANG=C der Debian-Vorlage für Proxmox-CTs)
+      // gibt tmux Steuerzeichen in -F-Formaten als „_“ aus, der Tab als Trenner ginge verloren (Issue #2)
+      execFile("tmux", ["-u", "-N", "-S", this.socket, ...args], { timeout: 10_000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
         if (err) reject(new TmuxError((stderr || err.message).trim()));
         else resolve(stdout);
       });
@@ -85,8 +87,19 @@ export class Tmux {
   async newSession(opts: { name: string; cwd: string; env: Record<string, string>; command: string[]; cols: number; rows: number }): Promise<void> {
     const args = ["new-session", "-d", "-s", opts.name, "-c", opts.cwd, "-x", String(opts.cols), "-y", String(opts.rows)];
     for (const [k, v] of Object.entries(opts.env)) args.push("-e", `${k}=${v}`);
+    // Läuft der tmux-Server ohne UTF-8-Locale (LANG=C), bekommen die Programme in der Sitzung C.UTF-8,
+    // sonst zeigen KI-CLIs Umlaute und Rahmen falsch an. Eine eingestellte UTF-8-Locale bleibt unangetastet.
+    if (!("LANG" in opts.env) && !("LC_ALL" in opts.env) && !(await this.globalUtf8())) args.push("-e", "LANG=C.UTF-8");
     args.push("--", ...opts.command);
     await this.run(args);
+  }
+
+  // Hat die globale Umgebung des tmux-Servers eine UTF-8-Locale? (LC_ALL vor LC_CTYPE vor LANG, wie in libc)
+  private async globalUtf8(): Promise<boolean> {
+    const out = await this.run(["show-environment", "-g"]).catch(() => "");
+    const env = new Map(out.split("\n").filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+    const loc = env.get("LC_ALL") || env.get("LC_CTYPE") || env.get("LANG") || "";
+    return /utf-?8/i.test(loc);
   }
 
   // Bildschirm samt Verlauf als reiner Text (-J: umbrochene Zeilen zusammenfügen)

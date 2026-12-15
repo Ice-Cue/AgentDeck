@@ -388,7 +388,7 @@ export class TerminalManager {
   attach(id: string, cols: number, rows: number, device: string): { proc: pty.IPty; detach: () => void } {
     const r = this.row(id);
     if (!r || r.ended_at !== null) throw new TerminalError(t("Sitzung läuft nicht."));
-    const proc = pty.spawn("tmux", ["-N", "-S", this.tmux.socket, "attach-session", "-f", "ignore-size", "-t", `=${r.tmux_name}`], {
+    const proc = pty.spawn("tmux", ["-u", "-N", "-S", this.tmux.socket, "attach-session", "-f", "ignore-size", "-t", `=${r.tmux_name}`], {
       name: "xterm-256color",
       cols,
       rows,
@@ -396,7 +396,8 @@ export class TerminalManager {
       env: {
         HOME: this.home,
         PATH: process.env.PATH ?? "/usr/bin:/bin",
-        LANG: process.env.LANG ?? "C.UTF-8",
+        // das Terminal im Browser ist UTF-8; LANG=C des Systems (z. B. Debian-CT) gilt hier nicht
+        LANG: /utf-?8/i.test(process.env.LANG ?? "") ? process.env.LANG! : "C.UTF-8",
         TERM: "xterm-256color",
         COLORTERM: "truecolor",
       },
