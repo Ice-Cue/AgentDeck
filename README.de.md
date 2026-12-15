@@ -54,6 +54,7 @@ AgentDeck ist eine schlanke, selbst gehostete Weboberfläche für KI-Coding-CLIs
 - [Erweitern: neue Einstellung, neues Panel](#erweitern-neue-einstellung-neues-panel)
 - [Firewall in der VM](#firewall-in-der-vm)
 - [Verwaltung auf dem Server](#verwaltung-auf-dem-server)
+- [Nutzungsbedingungen der KI-Anbieter](#nutzungsbedingungen-der-ki-anbieter)
 - [Sicherheit](#sicherheit)
 - [Aufbau](#aufbau)
 - [Mitmachen und Sicherheitslücken melden](#mitmachen-und-sicherheitslücken-melden)
@@ -269,7 +270,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
   - Vorhandene Verläufe werden in den gemeinsamen Ordner kopiert. Bei Doppelten gewinnt die neuere Datei, gelöscht wird nichts. Der alte Ordner bleibt als `projects.vor-teilung-<Datum>` bzw. `sessions.vor-teilung-<Datum>` liegen und kann später gelöscht werden.
   - Codex mit geteiltem Verlauf: Das Kontingent je Profil merkt AgentDeck nach jeder Runde in `<Profil>/agentdeck-usage.json` (die Rollout-Dateien gehören dann zu verschiedenen Konten).
 - **Antigravity: eigenes Google-Konto je Profil** (Anbieterfeld `profileHome`): agy kennt keine Config-Variable und legt alles in `~/.gemini` ab. Jede Sitzung (und „Anmelden“, „Kontingente“) läuft darum mit `HOME=<Profil>/home`. Dort liegt ein eigener `.gemini`-Ordner, alles andere aus dem echten Home ist verknüpft (bei jedem Start aufgefrischt), damit SSH, git und Programme wie gewohnt funktionieren. Das erste Profil übernimmt das bisherige `~/.gemini` per Verknüpfung (Merkdatei `<Profil-Stammordner>/antigravity-standardkonto`), weitere melden sich selbst an. Code: `server/src/ai/profile-home.ts`.
-- **Profilwechsel bei knappem Kontingent** (`ai.autoSwitch`: aus / nachfragen / automatisch, Standard aus; Schwellen `ai.autoSwitchThreshold` für 5 Stunden/Tag und `ai.autoSwitchThresholdLong` für Woche/Monat, je 90 %):
+- **Profilwechsel bei knappem Kontingent** (vorher [Nutzungsbedingungen der KI-Anbieter](#nutzungsbedingungen-der-ki-anbieter) beachten; `ai.autoSwitch`: aus / nachfragen / automatisch, Standard aus; Schwellen `ai.autoSwitchThreshold` für 5 Stunden/Tag und `ai.autoSwitchThresholdLong` für Woche/Monat, je 90 %):
   - Erreicht ein Kontingentfenster des Kontos einer laufenden Sitzung die Schwelle, setzt AgentDeck das Gespräch mit einem anderen Profil desselben Anbieters fort (Anbieterfeld `resumeArgs`, z. B. `--resume {id}` bzw. `resume {id}`). Ziel ist das Profil ohne knappes Fenster mit dem niedrigsten Verbrauch; noch nie benutzte zuletzt. Ein Fenster, dessen Zurücksetzen vorbei ist, zählt als frei.
   - Automatisch nur, wenn die KI fertig ist (Hook „fertig“ mit Sitzungs-ID, `cli/notify.ts`) und seitdem nichts eingegeben wurde. Erst wird die alte Sitzung beendet, dann die neue gestartet; endet die neue innerhalb von 15 s, nimmt AgentDeck das Gespräch mit dem alten Profil wieder auf. Je Sitzung höchstens ein Wechsel in 10 Minuten.
   - „Nachfragen“ zeigt in der Sitzung eine Leiste mit Knopf. Von Hand geht es jederzeit über das Wechsel-Symbol in der Terminal-Leiste (`POST /api/ai/sessions/:id/switch`).
@@ -601,6 +602,14 @@ agentdeck-admin status
 systemctl status agentdeck
 journalctl -u agentdeck -f
 ```
+
+## Nutzungsbedingungen der KI-Anbieter
+
+AgentDeck startet nur die offiziellen, unveränderten Kommandozeilen-Werkzeuge (Claude Code, Codex, Antigravity, pi). Die Anmeldung läuft im Werkzeug selbst; AgentDeck liest, speichert und überträgt die Anmelde-Tokens nicht. Es gelten weiter die Bedingungen des jeweiligen Anbieters, für Claude die [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) und [Claude Code: Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance):
+
+- Jede Person meldet sich mit **ihrem eigenen** Konto an. Ein Konto oder eine AgentDeck-Instanz mit angemeldeten Konten nicht mit anderen teilen.
+- Abos (z. B. Claude Pro/Max) sind für die übliche Nutzung durch eine Person gedacht. Mehrere Konten zu nutzen, um Kontingentgrenzen zu umgehen, kann gegen die Bedingungen verstoßen und zur Sperre der Konten führen. Der Profilwechsel (`ai.autoSwitch`) ist standardmäßig aus; nur mit eigenen Konten und auf eigene Verantwortung nutzen.
+- Für automatisierten oder unbeaufsichtigten Betrieb erwarten die Anbieter einen API-Schlüssel statt eines Abos.
 
 ## Sicherheit
 

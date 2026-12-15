@@ -50,6 +50,9 @@ Welche Fenster erscheinen, bestimmt der Anbieter bzw. dein Tarif. Fenster bis zu
 
 ## Profilwechsel einschalten
 
+> [!WARNING]
+> Die Anbieter erlauben je Abo nur die übliche Nutzung durch eine Person. Weitere Konten zu nutzen, um Kontingentgrenzen zu umgehen, kann gegen ihre Nutzungsbedingungen verstoßen und zur Sperre der Konten führen. Den Profilwechsel nur mit eigenen Konten und auf eigene Verantwortung nutzen; siehe [Nutzungsbedingungen der KI-Anbieter](../../../README.de.md#nutzungsbedingungen-der-ki-anbieter).
+
 Unter **Einstellungen → KI-Sitzungen → Kontingente**:
 
 | Einstellung | Schlüssel | Standard | Wirkung |

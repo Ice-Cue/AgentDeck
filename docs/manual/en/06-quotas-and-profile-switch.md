@@ -50,6 +50,9 @@ Which windows appear depends on the provider and your plan. Windows of up to one
 
 ## Turn on profile switching
 
+> [!WARNING]
+> The providers only allow ordinary use by one person per subscription. Using further accounts to get around quota limits may violate their terms of use and can get the accounts suspended. Only use the profile switch with your own accounts and at your own risk; see [Terms of use of the AI providers](../../../README.md#terms-of-use-of-the-ai-providers).
+
 Under **Settings → AI sessions → Quotas**:
 
 | Setting | Key | Default | Effect |

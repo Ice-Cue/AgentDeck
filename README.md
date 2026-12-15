@@ -54,6 +54,7 @@ AgentDeck is a lean, self-hosted web interface for AI coding CLIs such as Claude
 - [Extending: new setting, new panel](#extending-new-setting-new-panel)
 - [Firewall in the VM](#firewall-in-the-vm)
 - [Administration on the server](#administration-on-the-server)
+- [Terms of use of the AI providers](#terms-of-use-of-the-ai-providers)
 - [Security](#security)
 - [Structure](#structure)
 - [Contributing and security reports](#contributing-and-security-reports)
@@ -269,7 +270,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
   - Existing histories are copied into the shared folder. For duplicates the newer file wins; nothing is deleted. The old folder stays as `projects.vor-teilung-<date>` or `sessions.vor-teilung-<date>` and can be deleted later.
   - Codex with shared history: AgentDeck records the quota per profile after every turn in `<profile>/agentdeck-usage.json` (the rollout files then belong to different accounts).
 - **Antigravity: separate Google account per profile** (provider field `profileHome`): agy has no config variable and puts everything into `~/.gemini`. Every session (and "Sign in", "Quotas") therefore runs with `HOME=<profile>/home`. That folder contains its own `.gemini` folder; everything else from the real home is linked (refreshed at every start), so SSH, git and programs work as usual. The first profile takes over the existing `~/.gemini` via a link (marker file `<profile root folder>/antigravity-standardkonto`); further profiles sign in themselves. Code: `server/src/ai/profile-home.ts`.
-- **Switching profile when a quota runs low** (`ai.autoSwitch`: off / ask / automatic, default off; thresholds `ai.autoSwitchThreshold` for 5 hours/day and `ai.autoSwitchThresholdLong` for week/month, 90 % each):
+- **Switching profile when a quota runs low** (see [Terms of use of the AI providers](#terms-of-use-of-the-ai-providers) first; `ai.autoSwitch`: off / ask / automatic, default off; thresholds `ai.autoSwitchThreshold` for 5 hours/day and `ai.autoSwitchThresholdLong` for week/month, 90 % each):
   - If a quota window of the account of a running session reaches the threshold, AgentDeck continues the conversation with another profile of the same provider (provider field `resumeArgs`, e.g. `--resume {id}` or `resume {id}`). The target is the profile without a low window with the lowest usage; never-used profiles come last. A window whose reset time has passed counts as free.
   - Automatic only when the AI is done (hook "done" with session ID, `cli/notify.ts`) and nothing has been typed since. First the old session is ended, then the new one started; if the new one ends within 15 s, AgentDeck resumes the conversation with the old profile. At most one switch per session in 10 minutes.
   - "Ask" shows a bar with a button in the session. Manually it works at any time via the switch icon in the terminal bar (`POST /api/ai/sessions/:id/switch`).
@@ -603,6 +604,14 @@ agentdeck-admin status
 systemctl status agentdeck
 journalctl -u agentdeck -f
 ```
+
+## Terms of use of the AI providers
+
+AgentDeck only starts the official, unmodified command line tools (Claude Code, Codex, Antigravity, pi). Signing in happens in the tool itself; AgentDeck does not read, store or pass on the sign-in tokens. The terms of the respective provider still apply, for Claude the [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) and [Claude Code: Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance):
+
+- Every person signs in with **their own** account. Do not share an account or an AgentDeck instance with signed-in accounts with other people.
+- Subscriptions (e.g. Claude Pro/Max) are meant for ordinary use by one person. Using several accounts to get around quota limits may violate the terms and can get the accounts suspended. The profile switch (`ai.autoSwitch`) is off by default; use it only with your own accounts and at your own risk.
+- For automated or unattended use, the providers expect an API key instead of a subscription.
 
 ## Security
 
