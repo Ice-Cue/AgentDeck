@@ -30,7 +30,7 @@ You set the name of the wiki during installation (see [Installation](02-installa
 
 ```
 <Wiki>/
-├── CLAUDE.md              schema: all the rules by which the AI maintains the wiki; AGENTS.md is a link to it
+├── CLAUDE.md              schema: all the rules by which the AI maintains the wiki
 ├── index.md               catalog of all wiki pages, one short sentence per page
 ├── log.md                 log of the current month (append only)
 ├── log/                   monthly archives of the log
@@ -66,7 +66,7 @@ The template includes hooks for Claude Code in `.claude/settings.json`. They run
 
 There is no such hook for Codex; new Codex sessions appear in `sessions.md` at the next Claude session start.
 
-> **Tip:** Have you been using AgentDeck for a while and want the template afterwards? Copy the content of `shared/defaults/wiki-vorlage-en/` (on the VM under `/opt/agentdeck/app/shared/defaults/`) into the empty vault yourself, replace `{{name}}` and `{{date}}` and create the link with `ln -s CLAUDE.md AGENTS.md`.
+> **Tip:** Have you been using AgentDeck for a while and want the template afterwards? Copy the content of `shared/defaults/wiki-vorlage-en/` (on the VM under `/opt/agentdeck/app/shared/defaults/`) into the empty vault yourself and replace `{{name}}` and `{{date}}`.
 
 ## Using the wiki for the first time
 

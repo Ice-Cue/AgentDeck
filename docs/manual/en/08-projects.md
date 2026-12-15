@@ -43,7 +43,7 @@ The panel re-reads branch, changes and last modification regularly while it is v
 3. Optional: a **Description (optional)**. It goes into the README and the project list.
 4. Choose a **Template** (see the table below). The field below it describes what the template contains.
 5. Optional: turn on **Blender project** and/or **ComfyUI project**. Both can be combined with any template.
-6. **Create rules file …**: creates a rules file for the AI (default: `CLAUDE.md`). The same rules are also available under the other tool's name (`AGENTS.md` as a link to `CLAUDE.md`, or the other way round).
+6. **Create rules file …**: creates a rules file for the AI (default: `CLAUDE.md`). The other tools find these rules as well when a session starts (see *Project rules for all tools* in [AI sessions](04-ai-sessions.md)).
 7. **Create git repo (branch main, first commit)**: sets up git and makes the first commit right away.
 8. Click **Create**. A message confirms **Project “…” created.**
 

@@ -3,9 +3,11 @@
     "version": "0.3.3",
     "date": "2026-12-15",
     "items": [
+      "Neue Projekte und Wikis bekommen kein AGENTS.md mehr als Verknüpfung auf CLAUDE.md. Über die Samba-Freigabe sah Windows diese Verknüpfung als Analysepunkt: Öffnen ging, Kopieren, Abgleich und Sicherung brachen ab. Codex liest CLAUDE.md jetzt über einen Eintrag in seiner config.toml, pi liest CLAUDE.md von sich aus, Antigravity bekommt beim Start eine kleine echte Datei mit einem Verweis. Vorhandene Verknüpfungen in älteren Projekten bleiben, bis du sie entfernst (git rm AGENTS.md); wie das geht, steht im Handbuch unter Fehlerbehebung (gemeldet in Issue #3, danke!).",
       "Neu: pi fragt jetzt vor Befehlen und Dateiänderungen nach, wie Claude Code. Lesen und reine Lesebefehle (ls, cat, git status …) bleiben frei, für alles andere wählst du „Ja“, „Ja, für diese Sitzung“, „Nein“ oder „Nein, mit Hinweis an die KI“. Bisher führte pi alles ohne Rückfrage aus, auch ssh zu anderen Servern. Die Erweiterung kommt beim nächsten Start einer pi-Sitzung automatisch in jedes Profil; der Modus lässt sich unter Einstellungen → KI-Sitzungen → Sitzungen und in der Sitzung mit /freigabe umstellen."
     ],
     "items_en": [
+      "New projects and wikis no longer get AGENTS.md as a symlink to CLAUDE.md. Over the Samba share Windows saw this symlink as a reparse point: opening worked, but copying, syncing and backups failed. Codex now reads CLAUDE.md through an entry in its config.toml, pi reads CLAUDE.md on its own, and Antigravity gets a small real file pointing to it when it starts. Existing symlinks in older projects stay until you remove them (git rm AGENTS.md); the manual explains how under Troubleshooting (reported in issue #3, thanks!).",
       "New: pi now asks before commands and file changes, like Claude Code. Reading and pure read commands (ls, cat, git status …) stay free; for everything else you choose “Yes”, “Yes, for this session”, “No” or “No, and tell the AI what to do instead”. Until now pi ran everything without asking, including ssh to other servers. The extension is added to every profile automatically at the next start of a pi session; change the mode under Settings → AI sessions → Sessions or inside the session with /freigabe."
     ]
   },

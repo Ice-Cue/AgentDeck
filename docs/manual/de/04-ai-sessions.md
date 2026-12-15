@@ -161,7 +161,7 @@ AgentDeck sorgt dafür, dass alle Werkzeuge und Profile dieselben Regeln und das
 **Projektregeln (je Ordner):**
 
 - Die Regeln eines Projekts oder des Wikis stehen in dessen `CLAUDE.md` (bzw. der Anweisungsdatei des Werkzeugs).
-- **CLAUDE.md / AGENTS.md / GEMINI.md verknüpfen** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung im Wiki oder in einem Projekt und fehlt die Anweisungsdatei des Werkzeugs, legt AgentDeck sie als Verknüpfung auf die vorhandene an (z. B. `AGENTS.md → CLAUDE.md` für Codex). So lesen alle Werkzeuge dieselben Projektregeln. Diese Verknüpfungen landen in git-Projekten nicht in Commits.
+- **Projektregeln für alle Werkzeuge** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung im Wiki oder in einem Projekt und fehlt die Anweisungsdatei des Werkzeugs, findet es trotzdem die vorhandene. Codex liest `CLAUDE.md` über einen Eintrag in seiner `config.toml`, pi liest `CLAUDE.md` von sich aus. Für die übrigen (z. B. Antigravity) legt AgentDeck eine kleine Datei mit einem Verweis an, bei Claude Code als Import `@AGENTS.md`. So lesen alle Werkzeuge dieselben Projektregeln. Diese Dateien landen in git-Projekten nicht in Commits. Verknüpfungen legt AgentDeck seit 0.3.3 nicht mehr an, weil Windows sie über die Samba-Freigabe nicht kopieren kann.
 
 **Gemeinsames Gedächtnis:**
 
@@ -205,7 +205,7 @@ Alle unter **Einstellungen → KI-Sitzungen**, sofern nicht anders genannt.
 | Gemeinsames Gedächtnis aller KI-Werkzeuge | `ai.sharedMemory` | an | ein Gedächtnis für alle Profile und Werkzeuge |
 | Ordner des gemeinsamen Gedächtnisses | `ai.claudeMemoryDir` | leer = `<Vault>/.claude-gedaechtnis` | Ort des Gedächtnisses |
 | Gemeinsamer Sitzungsverlauf … | `ai.sharedSessions` | an | Gespräche aller Profile eines Anbieters in einem Ordner |
-| CLAUDE.md / AGENTS.md / GEMINI.md verknüpfen | `ai.linkInstructionFiles` | an | fehlende Anweisungsdatei als Verknüpfung anlegen |
+| Projektregeln für alle Werkzeuge | `ai.linkInstructionFiles` | an | Werkzeug findet die vorhandene Regeldatei (sonst Verweisdatei) |
 | Wiki-Erinnerung nach Commits (Claude Code) | `ai.wikiReminder` | an | Erinnerung, die Wiki-Seite des Projekts nachzuziehen |
 | Name des Anhang-Ordners | `attachments.folderName` | `.deck-anhaenge` | versteckter Ordner für Anhänge |
 | Größtes Bild | `attachments.maxMB` | 20 MB | größere Bilder werden abgelehnt |

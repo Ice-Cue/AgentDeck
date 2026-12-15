@@ -262,7 +262,7 @@ Bei einer Neuinstallation legt AgentDeck beim ersten Start im leeren Vault-Ordne
 - Updates legen im Wiki **nie** etwas an und ändern dort nichts – auch nicht in einem leeren Vault-Ordner.
 - Liegt im Vault-Ordner schon etwas, wird nichts angelegt.
 - Abschalten kannst du die Vorlage unter **Einstellungen → Wiki → Leeres Wiki aus der Vorlage anlegen** (`wiki.createTemplate`, Standard an).
-- **Vorlage nachträglich:** Inhalt von `/opt/agentdeck/app/shared/defaults/wiki-vorlage/` (englisch: `wiki-vorlage-en/`) in den leeren Vault kopieren, `{{name}}` und `{{date}}` ersetzen und den Link `ln -s CLAUDE.md AGENTS.md` anlegen.
+- **Vorlage nachträglich:** Inhalt von `/opt/agentdeck/app/shared/defaults/wiki-vorlage/` (englisch: `wiki-vorlage-en/`) in den leeren Vault kopieren und `{{name}}` und `{{date}}` ersetzen.
 
 Mehr zum Wiki: [Wiki und Gedächtnis](10-wiki-and-memory.md).
 

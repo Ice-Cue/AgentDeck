@@ -21,7 +21,7 @@ Sobald die erste Seite existiert, entfällt dieser Abschnitt im Ablauf; es gilt 
 
 ```
 {{name}}/
-├── CLAUDE.md          ← diese Datei (Schema, wird von dir gepflegt/erweitert); AGENTS.md ist eine Verknüpfung darauf
+├── CLAUDE.md          ← diese Datei (Schema, wird von dir gepflegt/erweitert)
 ├── index.md           ← Katalog aller Wiki-Seiten (inhaltsorientiert)
 ├── log.md             ← Ereignisprotokoll des AKTUELLEN Monats (append-only); ältere Monate in log/<YYYY-MM>.md
 ├── log/               ← Monatsarchive des Protokolls (unverändert, nur lesen)

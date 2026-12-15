@@ -3,7 +3,7 @@
 // Grundsätze: nie etwas überschreiben, nichts löschen, nur direkte Unterordner des Projektordners.
 import { randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
-import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import builtinTemplates from "../../../shared/defaults/project-templates.json" with { type: "json" };
 import {
@@ -270,9 +270,8 @@ export class ProjectStore {
       // Optionen wie Blender/ComfyUI ergänzen eigene Abschnitte (z. B. wie deck-blender funktioniert)
       const extra = parts.flatMap((p) => (p.rules?.length ? ["", ...p.rules] : []));
       await writeNew(rulesFile, (fill(RULES_TEMPLATE[lang()]).trimEnd() + "\n" + extra.join("\n") + "\n").replace(/\n{3,}/g, "\n\n"));
-      // dieselben Regeln für das jeweils andere Werkzeug (Claude liest CLAUDE.md, Codex AGENTS.md)
-      const other = rulesFile === "CLAUDE.md" ? "AGENTS.md" : rulesFile === "AGENTS.md" ? "CLAUDE.md" : null;
-      if (other) await symlink(rulesFile, join(dir, other)).catch(() => undefined);
+      // Keine Verknüpfung AGENTS.md → CLAUDE.md mehr (Windows kann sie über Samba nicht kopieren, Issue #3):
+      // Die anderen Werkzeuge finden die Regeln beim Sitzungsstart (ai.linkInstructionFiles).
     }
 
     const doc: ProjectDoc = { version: 1, description: req.description, template: template.id, created: new Date().toISOString(), settings: {}, formerPaths: [] };

@@ -30,7 +30,7 @@ Den Namen des Wikis legst du bei der Installation fest (siehe [Installation](02-
 
 ```
 <Wiki>/
-├── CLAUDE.md              Schema: alle Regeln, nach denen die KI das Wiki pflegt; AGENTS.md ist eine Verknüpfung darauf
+├── CLAUDE.md              Schema: alle Regeln, nach denen die KI das Wiki pflegt
 ├── index.md               Katalog aller Wiki-Seiten, je Seite ein kurzer Satz
 ├── log.md                 Protokoll des aktuellen Monats (nur anhängen)
 ├── log/                   Monatsarchive des Protokolls
@@ -66,7 +66,7 @@ Die Vorlage bringt in `.claude/settings.json` Hooks für Claude Code mit. Sie la
 
 Für Codex gibt es keinen solchen Hook; neue Codex-Sitzungen erscheinen beim nächsten Claude-Sitzungsstart in `sessions.md`.
 
-> **Tipp:** Du hast AgentDeck schon länger und willst die Vorlage nachträglich? Kopiere den Inhalt von `shared/defaults/wiki-vorlage/` (auf der VM unter `/opt/agentdeck/app/shared/defaults/`) selbst in den leeren Vault, ersetze `{{name}}` und `{{date}}` und lege mit `ln -s CLAUDE.md AGENTS.md` die Verknüpfung an.
+> **Tipp:** Du hast AgentDeck schon länger und willst die Vorlage nachträglich? Kopiere den Inhalt von `shared/defaults/wiki-vorlage/` (auf der VM unter `/opt/agentdeck/app/shared/defaults/`) selbst in den leeren Vault und ersetze `{{name}}` und `{{date}}`.
 
 ## Das Wiki zum ersten Mal benutzen
 

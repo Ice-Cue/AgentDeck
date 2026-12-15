@@ -7,7 +7,7 @@
 // - Sprache: Zeile 2 der Merkdatei wiki-vorlage.neu ist der Sprachcode (de/en, fehlt = de). Bei "en" kommen
 //   shared/defaults/wiki-vorlage-en und memory-index.en.md zum Einsatz.
 import { execFile } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -121,8 +121,8 @@ export async function ensureWikiScaffold(o: ScaffoldOptions): Promise<ScaffoldRe
 
   // Name des Wikis für die Hook-Skripte; gehört ab jetzt dem Nutzer
   writeFileSync(join(o.vault, ".claude", "wiki.json"), JSON.stringify({ name }, null, 2) + "\n", { mode: 0o644 });
-  // Codex u. a. lesen AGENTS.md
-  symlinkSync("CLAUDE.md", join(o.vault, "AGENTS.md"));
+  // Kein AGENTS.md als Verknüpfung (Windows kann sie über Samba nicht kopieren, Issue #3): Codex, pi und
+  // Antigravity finden CLAUDE.md beim Sitzungsstart (ai.linkInstructionFiles).
   // Gemeinsames Gedächtnis, wenn es im Vault liegt (sonst legt es der Sitzungsstart an)
   if (o.memoryDir && !relative(o.vault, o.memoryDir).startsWith("..")) {
     mkdirSync(o.memoryDir, { recursive: true, mode: 0o755 });

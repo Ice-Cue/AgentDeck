@@ -74,6 +74,13 @@ Windows wartet nicht auf das Netzwerk. Abhilfe ist die Gruppenrichtlinie „Beim
 **„Auf dem Server sind keine Freigaben eingerichtet.“**
 Samba wurde bei der Installation nicht eingerichtet (`install.sh --with-samba`). Siehe [Netzlaufwerke und SSH](09-network-drives-and-ssh.md).
 
+## Netzlaufwerk: Datei lässt sich öffnen, aber nicht kopieren
+
+Meist ist es eine **Verknüpfung (Symlink)**, oft `AGENTS.md` in Projekten aus der Zeit vor 0.3.3. Windows sieht sie über die Samba-Freigabe als Analysepunkt: Öffnen geht, Kopieren, Abgleich und Sicherung brechen mit „Das System kann die angegebene Datei nicht finden“ (WinError 2) ab.
+
+- Auf der VM finden: `find /home/deck/projekte /home/deck/vault -maxdepth 2 -name AGENTS.md -type l`
+- Entfernen: im Projektordner `git rm AGENTS.md` und committen (ohne git: `rm AGENTS.md`). Codex und pi finden `CLAUDE.md` auch ohne diese Datei, Antigravity bekommt beim nächsten Start eine kleine echte Datei mit einem Verweis.
+
 ## Update hängt oder schlägt fehl
 
 **Das Update-Fenster scheint stehen zu bleiben.**

@@ -263,7 +263,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
   - Automatisch nur, wenn die KI fertig ist (Hook „fertig“ mit Sitzungs-ID, `cli/notify.ts`) und seitdem nichts eingegeben wurde. Erst wird die alte Sitzung beendet, dann die neue gestartet; endet die neue innerhalb von 15 s, nimmt AgentDeck das Gespräch mit dem alten Profil wieder auf. Je Sitzung höchstens ein Wechsel in 10 Minuten.
   - „Nachfragen“ zeigt in der Sitzung eine Leiste mit Knopf. Von Hand geht es jederzeit über das Wechsel-Symbol in der Terminal-Leiste (`POST /api/ai/sessions/:id/switch`).
   - Claude, Codex und Antigravity; pi (kein Abo-Kontingent) bleibt außen vor. Antigravity hat keine Hooks: „fertig“ kommt aus der Stille-Erkennung, die Gesprächs-ID aus `history.jsonl` im Home des Profils; zeigt das Terminal eine offene Rückfrage, wird nicht gewechselt. Code: `server/src/ai/auto-switch.ts`, Test: `node --test tools/autoswitch-test.ts`.
-- **Projektregeln für alle Werkzeuge** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung in Wiki oder Projekt und fehlt die Anweisungsdatei des Werkzeugs, legt AgentDeck sie als Verknüpfung auf die vorhandene an (z. B. `AGENTS.md → CLAUDE.md` für Codex). Neue Projekte mit Regeldatei bekommen die Verknüpfung gleich beim Anlegen.
+- **Projektregeln für alle Werkzeuge** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung in Wiki oder Projekt und fehlt die Anweisungsdatei des Werkzeugs, findet das Werkzeug trotzdem die vorhandene: Codex liest `CLAUDE.md` über `project_doc_fallback_filenames` in seiner `config.toml`, pi liest `CLAUDE.md` von sich aus. Für die übrigen (z. B. Antigravity) legt AgentDeck eine kleine echte Datei mit einem Verweis an (bei Claude Code als Import `@AGENTS.md`), die nicht in git-Commits landet. Seit 0.3.3 ohne Verknüpfungen: Windows kann sie über die Samba-Freigabe nicht kopieren (Issue #3).
 - **Tab und Kopfzeile:** Der Tab übernimmt den Fenstertitel des Programms (bei Claude der Name der Sitzung) und zeigt die Profilfarbe; darunter stehen Anbieter, Profil und Wiki-Symbol. In der Kopfzeile steht „KI aktiv: n“.
 
 ## Bilder und Screenshots ins Terminal
@@ -356,7 +356,7 @@ Bei einer **Neuinstallation** legt AgentDeck beim ersten Start einmalig das komp
 > - Danach wird nie wieder geprüft, auch nicht, wenn der Ordner später leer erscheint (z. B. Daten-Disk nicht eingehängt).
 > - Ausschalten lässt sich die Vorlage unter *Einstellungen → Wiki* („Leeres Wiki aus der Vorlage anlegen“).
 >
-> Wer AgentDeck schon nutzt und die Vorlage nachträglich will: den Inhalt von `shared/defaults/wiki-vorlage/` (auf der VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage/`) selbst in den leeren Vault kopieren, `{{name}}`/`{{date}}` ersetzen und `ln -s CLAUDE.md AGENTS.md` anlegen.
+> Wer AgentDeck schon nutzt und die Vorlage nachträglich will: den Inhalt von `shared/defaults/wiki-vorlage/` (auf der VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage/`) selbst in den leeren Vault kopieren und `{{name}}`/`{{date}}` ersetzen.
 
 Den **Namen des Wikis** legst du bei der Installation fest: `install.sh` fragt bei einer Neuinstallation danach (Antwortdatei: `WIKI_NAME=…`), in der Docker-Variante steht er als `WIKI_NAME` in der `.env` (Standard „Wiki“). Er erscheint als Überschrift der `CLAUDE.md`, in `.claude/wiki.json` und in den Meldungen der Hooks (z. B. „Todo.md (Mein Wiki): 2 offene Fragen …“). **Später umbenennen** geht nur von Hand, AgentDeck ändert das Wiki nie: in `.claude/wiki.json` den Wert `name` und die erste Zeile der `CLAUDE.md` („# <Name> — Schema“) anpassen.
 
@@ -365,7 +365,6 @@ Den **Namen des Wikis** legst du bei der Installation fest: `install.sh` fragt b
 ```
 vault/
 ├── CLAUDE.md              Schema: alle Regeln, nach denen die KI das Wiki pflegt (von dir und der KI erweiterbar)
-├── AGENTS.md              Verknüpfung auf CLAUDE.md (Codex u. a. lesen diesen Namen)
 ├── index.md               Katalog aller Wiki-Seiten, nach Kategorie und Thema, je Seite ein kurzer Satz
 ├── log.md                 Protokoll des aktuellen Monats (nur anhängen), Einträge "## [Datum] ingest|query|lint | Titel"
 ├── log/                   Monatsarchive des Protokolls (log/2026-11.md …)
@@ -488,6 +487,7 @@ Mit `install.sh --with-samba` (oder `WITH_SAMBA=yes` in der Antwortdatei) gibt d
   - Ändern: `smbpasswd deck-smb`
 - **Sicherheit:** nur SMB3, kein NetBIOS, keine Gäste, Zugriff nur aus den LAN- und WireGuard-Netzen der Konfiguration. Die Firewall (Proxmox oder `--with-firewall`) muss TCP 445 aus diesen Netzen erlauben.
 - **Ausführungsrechte (getestet 2026-11-21):** Bearbeiten an Ort und Stelle (die meisten Editoren, Obsidian) und Anhängen behalten `+x`. Verloren geht es bei Programmen, die eine neue Datei schreiben und über die alte umbenennen (z. B. „Safe Write“ von JetBrains), und bei neu unter Windows angelegten Dateien (dort gilt `create mask = 0664`). Dann auf der VM `chmod +x <datei>`; in git-Projekten zeigt `git status` die Änderung des Modus an. Zum *Starten* von Windows aus (z. B. eine auf der VM gebaute `.exe`) braucht es `+x` nicht: Die Freigaben setzen `acl allow execute always = yes`.
+- **Verknüpfungen (Symlinks):** Windows sieht sie über die Freigabe als Analysepunkt (Reparse-Punkt). Öffnen geht, Kopieren, Abgleich und Sicherung scheitern daran (WinError 2). AgentDeck legt in Wiki und Projekten deshalb seit 0.3.3 keine an. Ältere Projekte haben noch `AGENTS.md → CLAUDE.md`: auf der VM mit `git rm AGENTS.md` (bzw. `rm AGENTS.md` ohne git) entfernen, Codex und pi finden `CLAUDE.md` auch so.
 - **Sichtbarkeit:** `.obsidian` und `.git` bleiben sichtbar (Obsidian braucht sie). `.deck-anhaenge` und `.deck-papierkorb` sind als versteckt markiert. `.ssh` und `.ai-profiles` sind gesperrt.
 - **Melde-Dienst `agentdeck-smbnotify`:** Samba meldet Änderungen, die direkt auf dem Server passieren (KI-Sitzungen, AgentDeck), nur für den obersten Ordner einer Freigabe. Obsidian und der Windows-Explorer würden Änderungen in Unterordnern deshalb nicht sehen. Der Dienst beobachtet den Vault (W:) und den Projektordner (P:) und schaltet bei jeder Änderung über SMB kurz das Archiv-Attribut um (`smbclient`, eigenes Konto `deck-notify`, Zugang in `/etc/agentdeck/smbnotify.cred`). Samba meldet die Änderung dann an Obsidian, meist nach ein bis zwei Sekunden. Aus `.git` nur Objekte, Refs, HEAD und Index; `.obsidian`, `node_modules`, `.venv`/`venv`, `__pycache__`, Papierkorb und Anhänge werden nicht gemeldet.
 - **Konfiguration:** `/etc/samba/agentdeck-global.conf` und `/etc/samba/agentdeck-shares.conf`. `smb.conf` enthält nur zwei markierte Include-Zeilen und wird vorher nach `/var/backups/agentdeck/` gesichert. `uninstall.sh` entfernt die Freigaben wieder, Samba selbst bleibt.

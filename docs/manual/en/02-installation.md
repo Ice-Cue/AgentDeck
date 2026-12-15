@@ -262,7 +262,7 @@ On a new installation, AgentDeck creates a ready-made wiki in the empty vault fo
 - Updates **never** create or change anything in the wiki – not even in an empty vault folder.
 - If the vault folder already contains anything, nothing is created.
 - You can turn the template off under **Settings → Wiki → Create empty wiki from template** (`wiki.createTemplate`, default on).
-- **Adding the template later:** copy the content of `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/` (German: `wiki-vorlage/`) into the empty vault, replace `{{name}}` and `{{date}}`, and create the link `ln -s CLAUDE.md AGENTS.md`.
+- **Adding the template later:** copy the content of `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/` (German: `wiki-vorlage/`) into the empty vault and replace `{{name}}` and `{{date}}`.
 
 More about the wiki: [Wiki and memory](10-wiki-and-memory.md).
 

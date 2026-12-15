@@ -25,6 +25,7 @@ import {
 } from "./ai/attachments.ts";
 import { stripImageMetadata } from "./ai/image-meta.ts";
 import { sharedMemoryPath } from "./ai/memory.ts";
+import { CODEX_READS_ALSO, ensureInstructionFile } from "./ai/instruction-files.ts";
 import { codexInUse, commandInUse, shareSessions } from "./ai/shared-sessions.ts";
 import { ensureProfileHome } from "./ai/profile-home.ts";
 import { applyAgySettings } from "./ai/agy.ts";
@@ -50,8 +51,6 @@ const MEMORY_INDEX = {
   de: readFileSync(new URL("../../shared/defaults/memory-index.md", import.meta.url), "utf8"),
   en: readFileSync(new URL("../../shared/defaults/memory-index.en.md", import.meta.url), "utf8"),
 };
-// Namen der Anweisungsdateien, die in einem Ordner dieselbe Datei meinen (CLAUDE.md ist das Original)
-const INSTRUCTION_FILES = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"];
 
 // Anmeldung: Befehl ausführen, Ergebnis anzeigen und auf Enter warten (Argumente bleiben getrennt)
 // (Funktion, weil die Texte in der Sprache der Anfrage erscheinen; Übersetzungen enthalten kein " $ `)
@@ -175,34 +174,24 @@ export function registerAiRoutes(
       if (cur.split("\n").some((l) => l.trim() === rel)) return;
       mkdirSync(dirname(file), { recursive: true });
       const lead = cur && !cur.endsWith("\n") ? "\n" : "";
-      appendFileSync(file, `${lead}# von AgentDeck angelegte Verknüpfung (nur lokal)\n${rel}\n`);
+      appendFileSync(file, `${lead}# von AgentDeck angelegte Regeldatei (nur lokal)\n${rel}\n`);
     } catch {
       // kein git-Repo oder git fehlt: nichts zu tun
     }
   };
 
-  // Anweisungsdatei des Anbieters im Startordner: Liegt dort nur eine der anderen (z. B. CLAUDE.md, aber
-  // kein AGENTS.md für Codex), als relative Verknüpfung darauf anlegen. Nur in Wiki und Projekten,
-  // nie über eine vorhandene Datei hinweg.
-  const linkInstructionFile = (cwd: string, wanted: string | undefined): string | null => {
-    if (!wanted || !INSTRUCTION_FILES.includes(wanted) || !setting<boolean>("ai.linkInstructionFiles")) return null;
+  // Projektregeln im Startordner (nur Wiki und Projekte): Fehlt die Anweisungsdatei des Werkzeugs, aber eine
+  // der anderen ist da, liest das Werkzeug sie selbst (pi, Codex per config.toml, Antigravity GEMINI.md) oder
+  // bekommt eine kleine Verweisdatei. Keine Verknüpfung: Windows kann sie über Samba nicht kopieren (Issue #3).
+  const linkInstructionFile = (cwd: string, wanted: string | undefined, providerId: string): string | null => {
+    if (!wanted || !setting<boolean>("ai.linkInstructionFiles")) return null;
     const under = (dir: string) => cwd === resolve(dir) || cwd.startsWith(resolve(dir) + "/");
     if (!under(config.paths.vault) && !under(config.paths.projects)) return null;
-    const present = (name: string) => {
-      try {
-        lstatSync(join(cwd, name));
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    if (present(wanted)) return null;
-    const source = INSTRUCTION_FILES.find((n) => n !== wanted && existsSync(join(cwd, n)));
-    if (!source) return null;
     try {
-      symlinkSync(source, join(cwd, wanted));
+      const r = ensureInstructionFile(cwd, wanted, providerId, lang());
+      if (r.action !== "pointer") return null;
       excludeFromGit(cwd, wanted);
-      return t("{datei} als Verknüpfung auf {quelle} angelegt.", { datei: wanted, quelle: source });
+      return t("{datei} mit Verweis auf {quelle} angelegt.", { datei: wanted, quelle: r.source });
     } catch (err) {
       return t("{datei} konnte nicht angelegt werden: {fehler}", { datei: wanted, fehler: (err as Error).message });
     }
@@ -269,6 +258,34 @@ export function registerAiRoutes(
     if (want && idx < 0) next = [`# Von AgentDeck: Benachrichtigung, wenn Codex fertig ist`, line, ...lines];
     else if (want && ours && lines[idx] !== line) next = lines.map((l, i) => (i === idx ? line : l));
     else if (!want && ours) next = lines.filter((_, i) => i !== idx && !(i === idx - 1 && lines[i]!.startsWith("# Von AgentDeck")));
+    else return;
+    const tmp = `${file}.${process.pid}.tmp`;
+    writeFileSync(tmp, next.join("\n"), { mode: 0o600 });
+    renameSync(tmp, file);
+  };
+
+  // Codex: Projektregeln auch aus CLAUDE.md/GEMINI.md lesen, wenn ein Ordner kein AGENTS.md hat
+  // (project_doc_fallback_filenames, oberste Ebene der config.toml; ein eigener Eintrag bleibt unberührt).
+  // Ersetzt die frühere Verknüpfung AGENTS.md → CLAUDE.md im Projekt (Issue #3).
+  const CODEX_FALLBACK_LINE = `project_doc_fallback_filenames = ${JSON.stringify(CODEX_READS_ALSO)}`;
+  const CODEX_FALLBACK_NOTE = "# Von AgentDeck: Projektregeln aus CLAUDE.md, wenn kein AGENTS.md da ist";
+  const applyCodexRulesFallback = (configDir: string) => {
+    const file = join(configDir, "config.toml");
+    let text = "";
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      text = "";
+    }
+    const lines = text.split("\n");
+    const firstTable = lines.findIndex((l) => /^\s*\[/.test(l));
+    const top = firstTable < 0 ? lines.length : firstTable;
+    const idx = lines.slice(0, top).findIndex((l) => /^\s*project_doc_fallback_filenames\s*=/.test(l));
+    const ours = idx >= 0 && lines[idx]!.trim() === CODEX_FALLBACK_LINE;
+    const want = setting<boolean>("ai.linkInstructionFiles");
+    let next: string[];
+    if (want && idx < 0) next = [CODEX_FALLBACK_NOTE, CODEX_FALLBACK_LINE, ...lines];
+    else if (!want && ours) next = lines.filter((_, i) => i !== idx && !(i === idx - 1 && lines[i] === CODEX_FALLBACK_NOTE));
     else return;
     const tmp = `${file}.${process.pid}.tmp`;
     writeFileSync(tmp, next.join("\n"), { mode: 0o600 });
@@ -621,7 +638,7 @@ export function registerAiRoutes(
       const covered = [cwd, ...(includeWiki ? [vault] : [])].some((d) => memoryDir === resolve(d) || memoryDir.startsWith(resolve(d) + "/"));
       if (provider.id !== "claude" && provider.addDirArg && !covered) args.push(provider.addDirArg, memoryDir);
     }
-    const linkNote = linkInstructionFile(resolve(cwd), provider.instructionsFile);
+    const linkNote = linkInstructionFile(resolve(cwd), provider.instructionsFile, provider.id);
     if (linkNote) warnings.push(linkNote);
 
     const env: Record<string, string> = {};
@@ -675,6 +692,11 @@ export function registerAiRoutes(
         applyCodexNotify(configDir);
       } catch (err) {
         warnings.push(t("Codex: Benachrichtigung nicht eingerichtet ({fehler}).", { fehler: (err as Error).message }));
+      }
+      try {
+        applyCodexRulesFallback(configDir);
+      } catch (err) {
+        warnings.push(t("Codex: Projektregeln aus CLAUDE.md nicht eingerichtet ({fehler}).", { fehler: (err as Error).message }));
       }
     }
     if (provider.id === "pi") {

@@ -50,7 +50,7 @@ test("leerer Vault: Vorlage wird vollständig angelegt", async () => {
     assert.ok(existsSync(join(vault, f)), `${f} fehlt`);
   }
   for (const d of ["raw/assets", "wiki/sources", "wiki/entities", "wiki/concepts", "log"]) assert.ok(statSync(join(vault, d)).isDirectory(), `${d} fehlt`);
-  assert.equal(readlinkSync(join(vault, "AGENTS.md")), "CLAUDE.md");
+  assert.ok(!existsSync(join(vault, "AGENTS.md")), "AGENTS.md darf nicht angelegt werden (Issue #3)");
   const claude = readFileSync(join(vault, "CLAUDE.md"), "utf8");
   assert.match(claude, /^# Testwiki — Schema/);
   for (const f of ["CLAUDE.md", "log.md", "Todo.md", "sessions.md"]) assert.ok(!readFileSync(join(vault, f), "utf8").includes("{{"), `Platzhalter in ${f}`);

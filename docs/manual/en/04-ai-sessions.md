@@ -161,7 +161,7 @@ AgentDeck makes sure all tools and profiles see the same rules and the same memo
 **Project rules (per folder):**
 
 - The rules of a project or of the wiki are in its `CLAUDE.md` (or the tool's instructions file).
-- **Link CLAUDE.md / AGENTS.md / GEMINI.md** (`ai.linkInstructionFiles`, default on): if a session starts in the wiki or a project and the tool's instructions file is missing, AgentDeck creates it as a link to the existing one (e.g. `AGENTS.md → CLAUDE.md` for Codex). That way all tools read the same project rules. In git projects these links do not end up in commits.
+- **Project rules for all tools** (`ai.linkInstructionFiles`, default on): if a session starts in the wiki or a project and the tool's instructions file is missing, the tool still finds the existing one. Codex reads `CLAUDE.md` through an entry in its `config.toml`, pi reads `CLAUDE.md` on its own. For the others (e.g. Antigravity) AgentDeck creates a small file pointing to it, for Claude Code as the import `@AGENTS.md`. That way all tools read the same project rules. In git projects these files do not end up in commits. Since 0.3.3 AgentDeck no longer creates symlinks, because Windows cannot copy them over the Samba share.
 
 **Shared memory:**
 
@@ -205,7 +205,7 @@ All under **Settings → AI sessions** unless stated otherwise.
 | Shared memory for all AI tools | `ai.sharedMemory` | on | one memory for all profiles and tools |
 | Shared memory folder | `ai.claudeMemoryDir` | empty = `<Vault>/.claude-gedaechtnis` | location of the memory |
 | Shared session history … | `ai.sharedSessions` | on | conversations of all profiles of a provider in one folder |
-| Link CLAUDE.md / AGENTS.md / GEMINI.md | `ai.linkInstructionFiles` | on | create a missing instructions file as a link |
+| Project rules for all tools | `ai.linkInstructionFiles` | on | the tool finds the existing rules file (otherwise a pointer file) |
 | Wiki reminder after commits (Claude Code) | `ai.wikiReminder` | on | reminder to update the project's wiki page |
 | Attachment folder name | `attachments.folderName` | `.deck-anhaenge` | hidden folder for attachments |
 | Largest image | `attachments.maxMB` | 20 MB | larger images are rejected |

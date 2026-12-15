@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -153,11 +153,12 @@ test("Gemeinsame Regeln: Pfade eingesetzt, Abschnitt Gedächtnis vorhanden", asy
   assert.ok(!content.includes("gedaechtnis:anfang"), "Markierung übrig");
 });
 
-test("Neues Projekt mit Regeldatei bekommt AGENTS.md als Verknüpfung", async () => {
+test("Neues Projekt mit Regeldatei: keine Verknüpfung AGENTS.md (Issue #3)", async () => {
   const r = await app.inject({ method: "POST", url: "/api/projects", headers: ui, payload: { name: "regeltest", template: "leer", rules: true, git: false } });
   assert.equal(r.statusCode, 200, r.body);
   const dir = join(config.paths.projects, "regeltest");
-  assert.equal(readlinkSync(join(dir, "AGENTS.md")), "CLAUDE.md");
+  assert.ok(existsSync(join(dir, "CLAUDE.md")), "CLAUDE.md fehlt");
+  assert.ok(!existsSync(join(dir, "AGENTS.md")), "AGENTS.md darf nicht angelegt werden");
 });
 
 test("Anhang-Route nimmt nach Anmeldung weiter große Uploads an (keine 413 bei 2 MB)", async () => {

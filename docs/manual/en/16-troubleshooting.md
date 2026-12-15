@@ -74,6 +74,13 @@ Windows is not waiting for the network. The fix is the group policy “Always wa
 **“No shares are set up on the server.”**
 Samba was not set up during installation (`install.sh --with-samba`). See [Network drives and SSH](09-network-drives-and-ssh.md).
 
+## Network drive: a file opens but cannot be copied
+
+Usually it is a **symlink**, often `AGENTS.md` in projects from before 0.3.3. Over the Samba share Windows sees it as a reparse point: opening works, but copying, syncing and backups fail with "The system cannot find the file specified" (WinError 2).
+
+- Find them on the VM: `find /home/deck/projekte /home/deck/vault -maxdepth 2 -name AGENTS.md -type l`
+- Remove: in the project folder run `git rm AGENTS.md` and commit (without git: `rm AGENTS.md`). Codex and pi find `CLAUDE.md` without this file, Antigravity gets a small real file pointing to it at its next start.
+
 ## Update hangs or fails
 
 **The update window seems to be stuck.**

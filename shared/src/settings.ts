@@ -601,9 +601,9 @@ export const SETTINGS: SettingDef[] = [
     default: true,
     group: "ki",
     section: "Gedächtnis und Regeln",
-    label: "CLAUDE.md / AGENTS.md / GEMINI.md verknüpfen",
+    label: "Projektregeln für alle Werkzeuge (CLAUDE.md / AGENTS.md / GEMINI.md)",
     description:
-      "Startet eine KI-Sitzung in Wiki oder Projekt und fehlt dort die Anweisungsdatei des Werkzeugs (z. B. AGENTS.md für Codex), legt AgentDeck sie als Verknüpfung auf die vorhandene (z. B. CLAUDE.md) an. So lesen alle Werkzeuge dieselben Projektregeln.",
+      "Startet eine KI-Sitzung in Wiki oder Projekt und fehlt dort die Anweisungsdatei des Werkzeugs, findet es trotzdem die vorhandene: Codex liest CLAUDE.md über einen Eintrag in seiner config.toml, pi liest CLAUDE.md von sich aus. Für die übrigen (z. B. Antigravity) legt AgentDeck eine kleine Datei mit einem Verweis an (bei Claude Code als Import @AGENTS.md); sie landet in git-Projekten nicht in Commits. Keine Verknüpfungen, damit Windows die Dateien über die Samba-Freigabe normal kopieren kann.",
     scope: "global",
   },
   {

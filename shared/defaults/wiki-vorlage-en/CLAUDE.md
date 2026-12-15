@@ -21,7 +21,7 @@ As soon as the first page exists, this section no longer applies; only the schem
 
 ```
 {{name}}/
-├── CLAUDE.md          ← this file (schema, maintained/extended by you); AGENTS.md is a link to it
+├── CLAUDE.md          ← this file (schema, maintained/extended by you)
 ├── index.md           ← catalog of all wiki pages (content-oriented)
 ├── log.md             ← event log of the CURRENT month (append-only); older months in log/<YYYY-MM>.md
 ├── log/               ← monthly archives of the log (unchanged, read only)

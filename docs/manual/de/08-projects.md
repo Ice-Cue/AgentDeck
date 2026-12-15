@@ -43,7 +43,7 @@ Branch, Änderungen und letzte Änderung liest das Panel regelmäßig neu, solan
 3. Optional: eine **Beschreibung (optional)**. Sie landet in der README und in der Projektliste.
 4. Wähle eine **Vorlage** (siehe Tabelle unten). Unter dem Feld steht, was die Vorlage enthält.
 5. Optional: Schalte **Blender-Projekt** und/oder **ComfyUI-Projekt** zu. Beide lassen sich mit jeder Vorlage kombinieren.
-6. **Regeldatei … anlegen**: legt eine Regeldatei für die KI an (Standard: `CLAUDE.md`). Die gleichen Regeln stehen dann auch unter dem Namen des anderen Werkzeugs bereit (`AGENTS.md` als Verweis auf `CLAUDE.md` bzw. umgekehrt).
+6. **Regeldatei … anlegen**: legt eine Regeldatei für die KI an (Standard: `CLAUDE.md`). Die anderen Werkzeuge finden diese Regeln beim Start einer Sitzung ebenfalls (siehe *Projektregeln für alle Werkzeuge* in [KI-Sitzungen](04-ai-sessions.md)).
 7. **git-Repo anlegen (Branch main, erster Commit)**: richtet git ein und macht gleich den ersten Commit.
 8. Klicke auf **Anlegen**. Eine Meldung bestätigt **Projekt „…“ angelegt.**
 

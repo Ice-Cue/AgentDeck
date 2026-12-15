@@ -263,7 +263,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
   - Automatic only when the AI is done (hook "done" with session ID, `cli/notify.ts`) and nothing has been typed since. First the old session is ended, then the new one started; if the new one ends within 15 s, AgentDeck resumes the conversation with the old profile. At most one switch per session in 10 minutes.
   - "Ask" shows a bar with a button in the session. Manually it works at any time via the switch icon in the terminal bar (`POST /api/ai/sessions/:id/switch`).
   - Claude, Codex and Antigravity; pi (no subscription quota) is left out. Antigravity has no hooks: "done" comes from silence detection, the conversation ID from `history.jsonl` in the profile's home; if the terminal shows a pending question, no switch happens. Code: `server/src/ai/auto-switch.ts`, test: `node --test tools/autoswitch-test.ts`.
-- **Project rules for all tools** (`ai.linkInstructionFiles`, on by default): If a session starts in the wiki or a project and the tool's instruction file is missing, AgentDeck creates it as a link to the existing one (e.g. `AGENTS.md → CLAUDE.md` for Codex). New projects with a rules file get the link right when they are created.
+- **Project rules for all tools** (`ai.linkInstructionFiles`, on by default): If a session starts in the wiki or a project and the tool's instruction file is missing, the tool still finds the existing one: Codex reads `CLAUDE.md` via `project_doc_fallback_filenames` in its `config.toml`, pi reads `CLAUDE.md` on its own. For the others (e.g. Antigravity) AgentDeck creates a small real file pointing to it (for Claude Code as the import `@AGENTS.md`) that does not end up in git commits. Since 0.3.3 without symlinks: Windows cannot copy them over the Samba share (issue #3).
 - **Tab and header:** The tab takes over the program's window title (for Claude the session name) and shows the profile color; below it are provider, profile and wiki icon. The header shows "AI active: n".
 
 ## Images and screenshots into the terminal
@@ -356,7 +356,7 @@ On a **new installation**, AgentDeck creates the complete skeleton once at the f
 > - Afterwards it is never checked again, even if the folder appears empty later (e.g. data disk not mounted).
 > - The template can be turned off under *Settings → Wiki* ("Create empty wiki from template").
 >
-> If you already use AgentDeck and want the template afterwards: copy the content of `shared/defaults/wiki-vorlage-en/` (on the VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/`; German: `wiki-vorlage/`) into the empty vault yourself, replace `{{name}}`/`{{date}}` and create `ln -s CLAUDE.md AGENTS.md`.
+> If you already use AgentDeck and want the template afterwards: copy the content of `shared/defaults/wiki-vorlage-en/` (on the VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/`; German: `wiki-vorlage/`) into the empty vault yourself and replace `{{name}}`/`{{date}}`.
 
 You set the **name of the wiki** during installation: `install.sh` asks for it on a new installation (answer file: `WIKI_NAME=…`); in the Docker variant it is `WIKI_NAME` in the `.env` (default "Wiki"). It appears as the heading of `CLAUDE.md`, in `.claude/wiki.json` and in the hook messages (e.g. "Todo.md (My Wiki): 2 open questions …"). **Renaming later** is only possible by hand; AgentDeck never changes the wiki: adjust the value `name` in `.claude/wiki.json` and the first line of `CLAUDE.md` ("# <Name> — Schema").
 
@@ -367,7 +367,6 @@ The English template; in the German one the overview is called `Wiki-Übersicht.
 ```
 vault/
 ├── CLAUDE.md              schema: all the rules by which the AI maintains the wiki (extendable by you and the AI)
-├── AGENTS.md              link to CLAUDE.md (Codex and others read this name)
 ├── index.md               catalog of all wiki pages, by category and topic, one short sentence per page
 ├── log.md                 log of the current month (append only), entries "## [date] ingest|query|lint | title"
 ├── log/                   monthly archives of the log (log/2026-11.md …)
@@ -490,6 +489,7 @@ With `install.sh --with-samba` (or `WITH_SAMBA=yes` in the answer file) the VM s
   - Change: `smbpasswd deck-smb`
 - **Security:** SMB3 only, no NetBIOS, no guests, access only from the LAN and WireGuard networks of the configuration. The firewall (Proxmox or `--with-firewall`) must allow TCP 445 from these networks.
 - **Execute permissions (tested 2026-11-21):** Editing in place (most editors, Obsidian) and appending keep `+x`. It is lost with programs that write a new file and rename it over the old one (e.g. JetBrains "safe write"), and with files newly created on Windows (`create mask = 0664` applies there). Then run `chmod +x <file>` on the VM; in git projects `git status` shows the mode change. To *start* something from Windows (e.g. an `.exe` built on the VM), `+x` is not needed: the shares set `acl allow execute always = yes`.
+- **Symlinks:** Windows sees them over the share as reparse points. Opening works, but copying, syncing and backups fail on them (WinError 2). That is why AgentDeck no longer creates any in the wiki and projects since 0.3.3. Older projects still have `AGENTS.md → CLAUDE.md`: remove it on the VM with `git rm AGENTS.md` (or `rm AGENTS.md` without git); Codex and pi find `CLAUDE.md` anyway.
 - **Visibility:** `.obsidian` and `.git` stay visible (Obsidian needs them). `.deck-anhaenge` and `.deck-papierkorb` are marked as hidden. `.ssh` and `.ai-profiles` are blocked.
 - **Notification service `agentdeck-smbnotify`:** Samba only reports changes that happen directly on the server (AI sessions, AgentDeck) for the top folder of a share. Obsidian and Windows Explorer would therefore not see changes in subfolders. The service watches the vault (W:) and the projects folder (P:) and briefly toggles the archive attribute via SMB on every change (`smbclient`, separate account `deck-notify`, credentials in `/etc/agentdeck/smbnotify.cred`). Samba then reports the change to Obsidian, usually after one or two seconds. From `.git` only objects, refs, HEAD and index; `.obsidian`, `node_modules`, `.venv`/`venv`, `__pycache__`, trash and attachments are not reported.
 - **Configuration:** `/etc/samba/agentdeck-global.conf` and `/etc/samba/agentdeck-shares.conf`. `smb.conf` only contains two marked include lines and is backed up to `/var/backups/agentdeck/` beforehand. `uninstall.sh` removes the shares again; Samba itself stays.
