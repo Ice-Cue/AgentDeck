@@ -161,7 +161,7 @@ AgentDeck makes sure all tools and profiles see the same rules and the same memo
 **Project rules (per folder):**
 
 - The rules of a project or of the wiki are in its `CLAUDE.md` (or the tool's instructions file).
-- **Project rules for all tools** (`ai.linkInstructionFiles`, default on): if a session starts in the wiki or a project and the tool's instructions file is missing, the tool still finds the existing one. Codex reads `CLAUDE.md` through an entry in its `config.toml`, pi reads `CLAUDE.md` on its own. For the others (e.g. Antigravity) AgentDeck creates a small file pointing to it, for Claude Code as the import `@AGENTS.md`. That way all tools read the same project rules. In git projects these files do not end up in commits. Since 0.3.3 AgentDeck no longer creates symlinks, because Windows cannot copy them over the Samba share.
+- **Project rules for all tools** (`ai.linkInstructionFiles`, default on): if a session starts in the wiki or a project and the tool's instructions file is missing, the tool still finds the existing one. Codex reads `CLAUDE.md` through an entry in its `config.toml`, pi reads `CLAUDE.md` on its own. For the others (e.g. Antigravity) AgentDeck creates a small file pointing to it, for Claude Code as the import `@AGENTS.md`. That way all tools read the same project rules. In git projects these files do not end up in commits. Since 0.3.4 AgentDeck no longer creates symlinks, because Windows cannot copy them over the Samba share.
 
 **Shared memory:**
 

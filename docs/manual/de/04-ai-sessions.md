@@ -161,7 +161,7 @@ AgentDeck sorgt dafür, dass alle Werkzeuge und Profile dieselben Regeln und das
 **Projektregeln (je Ordner):**
 
 - Die Regeln eines Projekts oder des Wikis stehen in dessen `CLAUDE.md` (bzw. der Anweisungsdatei des Werkzeugs).
-- **Projektregeln für alle Werkzeuge** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung im Wiki oder in einem Projekt und fehlt die Anweisungsdatei des Werkzeugs, findet es trotzdem die vorhandene. Codex liest `CLAUDE.md` über einen Eintrag in seiner `config.toml`, pi liest `CLAUDE.md` von sich aus. Für die übrigen (z. B. Antigravity) legt AgentDeck eine kleine Datei mit einem Verweis an, bei Claude Code als Import `@AGENTS.md`. So lesen alle Werkzeuge dieselben Projektregeln. Diese Dateien landen in git-Projekten nicht in Commits. Verknüpfungen legt AgentDeck seit 0.3.3 nicht mehr an, weil Windows sie über die Samba-Freigabe nicht kopieren kann.
+- **Projektregeln für alle Werkzeuge** (`ai.linkInstructionFiles`, Standard an): Startet eine Sitzung im Wiki oder in einem Projekt und fehlt die Anweisungsdatei des Werkzeugs, findet es trotzdem die vorhandene. Codex liest `CLAUDE.md` über einen Eintrag in seiner `config.toml`, pi liest `CLAUDE.md` von sich aus. Für die übrigen (z. B. Antigravity) legt AgentDeck eine kleine Datei mit einem Verweis an, bei Claude Code als Import `@AGENTS.md`. So lesen alle Werkzeuge dieselben Projektregeln. Diese Dateien landen in git-Projekten nicht in Commits. Verknüpfungen legt AgentDeck seit 0.3.4 nicht mehr an, weil Windows sie über die Samba-Freigabe nicht kopieren kann.
 
 **Gemeinsames Gedächtnis:**
 

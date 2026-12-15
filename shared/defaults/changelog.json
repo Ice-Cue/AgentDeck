@@ -1,6 +1,6 @@
 [
   {
-    "version": "0.3.3",
+    "version": "0.3.4",
     "date": "2026-12-15",
     "items": [
       "In der Desktop-App ist der Knopf „In eigenes Fenster lösen“ ausgeblendet: Dort funktionieren eigene Browserfenster nicht, weil die Fenster der App voneinander abgeschottet sind. Stattdessen gibt es „Als Fenster in voller Höhe“ (Strg+Alt+F).",
