@@ -21,7 +21,7 @@ As long as none is set, the sign-in page shows exactly this command.
 1. Open AgentDeck's address (over HTTPS, see below).
 2. Enter the **Password** and click **Sign in**.
 
-A sign-in is valid for **12 hours**; after that you sign in again. You set the duration under **Settings → Account & devices → Sign-in → Sign-in validity** (`auth.sessionHours`, 0.25–720 h; applies to new sign-ins).
+A sign-in is valid for **12 hours**; after that you sign in again. You set the duration under **Settings → Account & devices → Sign-in → Sign-in validity** (`auth.sessionHours`, 0.25–720 h; applies to new sign-ins). With **Unlimited sign-in** (`auth.sessionUnlimited`) devices stay signed in until you sign them out: since browsers keep a sign-in for at most 400 days, AgentDeck extends it whenever the device is used (at most once a day). Only a device that has not been used for over a year has to sign in again. Anyone who gets hold of an unlocked device then has lasting access; sign out single devices under **Devices**.
 
 **Signing out:** via the **Sign out** button in the header or the command palette. Signing out also disconnects open terminal connections; the sessions themselves keep running on the server.
 

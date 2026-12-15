@@ -386,8 +386,11 @@ export const settings: Record<string, string> = {
 
   // ── Konto & Geräte ──
   "Gültigkeit einer Anmeldung": "Sign-in validity",
-  "Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen.":
-    "After this time you have to sign in again. Applies to new sign-ins.",
+  "Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Ohne Wirkung, wenn „Anmeldung unbegrenzt“ eingeschaltet ist.":
+    "After this time you have to sign in again. Applies to new sign-ins. Has no effect while “Unlimited sign-in” is on.",
+  "Anmeldung unbegrenzt (bis zur Abmeldung)": "Unlimited sign-in (until you sign out)",
+  "Angemeldete Geräte bleiben angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet. Browser lassen eine Anmeldung höchstens 400 Tage gelten; AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Gilt für neue Anmeldungen. Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dauerhaft Zugriff auf Terminals und Dateien.":
+    "Signed-in devices stay signed in until you sign out or sign them out under “Devices”. Browsers keep a sign-in for at most 400 days, so AgentDeck extends it whenever the device is used (at most once a day). Only a device that has not been used for over a year has to sign in again. Applies to new sign-ins. Caution: anyone who gets hold of an unlocked device has lasting access to terminals and files.",
 
   // ── Firewall ──
   "Ports von Test-Servern automatisch öffnen": "Open ports of test servers automatically",

@@ -212,6 +212,14 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   };
   // Das Präfix __Host- erzwingt im Browser Secure, Pfad / und keine Domain.
   const cookieName = config.auth.cookieSecure ? "__Host-agentdeck" : "agentdeck";
+  const setSessionCookie = (reply: FastifyReply, token: string, expiresAt: number) =>
+    reply.setCookie(cookieName, token, {
+      path: "/",
+      httpOnly: true,
+      secure: config.auth.cookieSecure,
+      sameSite: "strict",
+      expires: new Date(expiresAt),
+    });
 
   const allowedOrigins = new Set(config.server.publicOrigins.map((o) => new URL(o).origin));
   if (isLoopback(config.server.bind)) {
@@ -276,6 +284,8 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
     const token = req.cookies[cookieName];
     req.sessionToken = token;
     req.session = sessions.validate(token);
+    // Anmeldung „unbegrenzt“ wurde gerade verlängert: Cookie mit dem neuen Ablauf nachziehen
+    if (req.session?.renewed && token) setSessionCookie(reply, token, req.session.expiresAt);
   });
 
   // Zustandsändernde API-Anfragen nur vom eigenen Ursprung (zusätzlich zu SameSite=Strict),
@@ -374,15 +384,11 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
       }
 
       attempt.finish(true);
-      const hours = resolveSetting("auth.sessionHours", { global: configStore.getGlobalSettings() }).value as number;
-      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours);
-      reply.setCookie(cookieName, token, {
-        path: "/",
-        httpOnly: true,
-        secure: config.auth.cookieSecure,
-        sameSite: "strict",
-        expires: new Date(expiresAt),
-      });
+      const global = configStore.getGlobalSettings();
+      const hours = resolveSetting("auth.sessionHours", { global }).value as number;
+      const unlimited = resolveSetting("auth.sessionUnlimited", { global }).value === true;
+      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours, unlimited);
+      setSessionCookie(reply, token, expiresAt);
       req.log.info({ ip }, "Login erfolgreich");
       return { ok: true, expiresAt };
     } finally {

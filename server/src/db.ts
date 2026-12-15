@@ -75,6 +75,8 @@ const MIGRATIONS: string[] = [
      minute   INTEGER NOT NULL,   -- Unix-Zeit in Minuten
      PRIMARY KEY (project, minute)
    ) WITHOUT ROWID;`,
+  // Anmeldung „unbegrenzt“: Ablauf verschiebt sich bei Nutzung (Einstellung auth.sessionUnlimited)
+  `ALTER TABLE sessions ADD COLUMN sliding INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 export function openDatabase(dataDir: string): DatabaseSync {
