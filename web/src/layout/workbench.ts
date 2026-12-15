@@ -450,10 +450,39 @@ export function isCollapsed(groupId: string): boolean {
   return collapsedSizes.has(groupId);
 }
 
+// Pop-out-Fenster sind eigene Seiten: Die Farben des Themes (CSS-Variablen und data-theme am <html> des
+// Hauptfensters, gesetzt von applyTheme) gelten dort nicht, ohne Abgleich fällt es auf die dunklen Standardfarben
+// zurück. Darum beim Öffnen übernehmen und bei jeder Änderung (Hell/Dunkel, Theme) nachziehen.
+const popoutWindows = new Set<Window>();
+let themeObserver: MutationObserver | null = null;
+function copyTheme(win: Window): void {
+  const from = document.documentElement;
+  const to = win.document?.documentElement;
+  if (!to) return;
+  to.style.cssText = from.style.cssText;
+  if (from.dataset.theme) to.dataset.theme = from.dataset.theme;
+  else delete to.dataset.theme;
+}
+function watchPopoutTheme(win: Window): void {
+  popoutWindows.add(win);
+  copyTheme(win);
+  themeObserver ??= new MutationObserver(() => {
+    for (const w of popoutWindows) {
+      if (w.closed) popoutWindows.delete(w);
+      else copyTheme(w);
+    }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-theme"] });
+}
+
 export async function popout(group?: DockviewGroupPanel): Promise<void> {
   const g = group ?? activeGroup();
   if (!g || !dock) return;
-  const ok = await dock.addPopoutGroup(g, { popoutUrl: "/popout.html" });
+  const ok = await dock.addPopoutGroup(g, {
+    popoutUrl: "/popout.html",
+    onDidOpen: (e) => watchPopoutTheme(e.window),
+    onWillClose: (e) => popoutWindows.delete(e.window),
+  });
   if (!ok) toast(t("Pop-out-Fenster wurde blockiert. Popups für diese Seite erlauben."), "warn");
 }
 
