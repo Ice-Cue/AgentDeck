@@ -25,7 +25,7 @@ import {
 } from "./ai/attachments.ts";
 import { stripImageMetadata } from "./ai/image-meta.ts";
 import { sharedMemoryPath } from "./ai/memory.ts";
-import { CODEX_READS_ALSO, ensureInstructionFile } from "./ai/instruction-files.ts";
+import { CODEX_READS_ALSO, ensureInstructionFile, migrateSharedRules } from "./ai/instruction-files.ts";
 import { codexInUse, commandInUse, shareSessions } from "./ai/shared-sessions.ts";
 import { ensureProfileHome } from "./ai/profile-home.ts";
 import { applyAgySettings } from "./ai/agy.ts";
@@ -158,6 +158,19 @@ export function registerAiRoutes(
         .replaceAll("{{projects}}", config.paths.projects)
         .replaceAll("{{memory}}", memory ?? "");
       writeFileSync(file, text, { mode: 0o600 });
+    } else {
+      // veraltete Anweisung „ln -s CLAUDE.md AGENTS.md“ aus älteren Fassungen ersetzen (nur genau diese Zeilen)
+      try {
+        const cur = readFileSync(file, "utf8");
+        const next = migrateSharedRules(cur);
+        if (next !== cur) {
+          const tmp = `${file}.${process.pid}.tmp`;
+          writeFileSync(tmp, next, { mode: 0o600 });
+          renameSync(tmp, file);
+        }
+      } catch {
+        // nicht lesbar: unverändert lassen
+      }
     }
     return file;
   };

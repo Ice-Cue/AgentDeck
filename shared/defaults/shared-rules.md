@@ -5,9 +5,9 @@ Diese Datei gilt für alle Profile in AgentDeck. Sie wird in jedem Profil als An
 ## Umgebung
 
 - Du läufst auf dem AgentDeck-Rechner (VM, Container oder Server) als Benutzer `deck`, ohne sudo und ohne Root-Rechte.
-- Das Wiki (Obsidian-Vault) liegt unter `{{vault}}`. Seine Regeln stehen in `{{vault}}/CLAUDE.md` (für andere KI-Werkzeuge verknüpft als `AGENTS.md` bzw. `GEMINI.md`).
+- Das Wiki (Obsidian-Vault) liegt unter `{{vault}}`. Seine Regeln stehen in `{{vault}}/CLAUDE.md`.
 - Projekte liegen unter `{{projects}}`.
-- Projektregeln stehen in der `CLAUDE.md` bzw. `AGENTS.md` des Projektordners. Beide zeigen auf dieselbe Datei: Legst du in einem Projekt eine davon an, die andere als Verknüpfung darauf anlegen (`ln -s CLAUDE.md AGENTS.md`). AgentDeck legt fehlende Verknüpfungen beim Start einer Sitzung selbst an.
+- Projektregeln stehen in der `CLAUDE.md` des Projektordners. Lege **keine** Verknüpfungen (Symlinks) an, auch nicht `AGENTS.md → CLAUDE.md`: Windows kann sie über die Netzlaufwerke nicht kopieren oder sichern. Andere KI-Werkzeuge finden die Regeln trotzdem (sie lesen `CLAUDE.md` mit, sonst legt AgentDeck beim Start einer Sitzung eine kleine Verweisdatei an).
 
 <!-- gedaechtnis:anfang -->
 ## Gemeinsames Gedächtnis

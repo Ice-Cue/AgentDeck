@@ -59,3 +59,39 @@ export const ensureInstructionFile = (cwd: string, wanted: string, providerId: s
   writeFileSync(join(cwd, wanted), pointerText(wanted, source, language), { mode: 0o644, flag: "wx" });
   return { action: "pointer", source };
 };
+
+// ---------- Gemeinsame Regeln aller Profile (gemeinsame-regeln.md) nachziehen ----------
+// Ältere Fassungen der Regeldatei wiesen die KI an, in Projekten `ln -s CLAUDE.md AGENTS.md` anzulegen, und
+// nannten das Wiki „verknüpft als AGENTS.md“. Beim Sitzungsstart werden genau diese Zeilen (vollständig, in
+// den bekannten Fassungen) durch die neue Fassung ersetzt. Alles andere in der Datei, auch eigene
+// Änderungen des Nutzers, bleibt unverändert; eine umformulierte Zeile wird nicht angefasst.
+const RULES_PROJECT_LINE = {
+  de: "- Projektregeln stehen in der `CLAUDE.md` des Projektordners. Lege **keine** Verknüpfungen (Symlinks) an, auch nicht `AGENTS.md → CLAUDE.md`: Windows kann sie über die Netzlaufwerke nicht kopieren oder sichern. Andere KI-Werkzeuge finden die Regeln trotzdem (sie lesen `CLAUDE.md` mit, sonst legt AgentDeck beim Start einer Sitzung eine kleine Verweisdatei an).",
+  en: "- Project rules are in the `CLAUDE.md` of the project folder. Do **not** create links (symlinks), not even `AGENTS.md → CLAUDE.md`: Windows cannot copy or back them up over the network drives. Other AI tools still find the rules (they also read `CLAUDE.md`, otherwise AgentDeck creates a small pointer file when a session starts).",
+};
+const OLD_PROJECT_LINES: { de: boolean; line: string }[] = [
+  { de: true, line: "- Projektregeln stehen in der `CLAUDE.md` bzw. `AGENTS.md` des Projektordners. Beide zeigen auf dieselbe Datei: Legst du in einem Projekt eine davon an, die andere als Verknüpfung darauf anlegen (`ln -s CLAUDE.md AGENTS.md`). AgentDeck legt fehlende Verknüpfungen beim Start einer Sitzung selbst an." },
+  { de: true, line: "- Projektregeln stehen in der `CLAUDE.md` bzw. `AGENTS.md` des Projektordners (beide zeigen auf dieselbe Datei). Legst du in einem Projekt eine dieser Dateien an, die jeweils andere als Verknüpfung darauf anlegen (`ln -s CLAUDE.md AGENTS.md`)." },
+  { de: false, line: "- Project rules are in the `CLAUDE.md` or `AGENTS.md` of the project folder. Both point to the same file: if you create one of them in a project, create the other as a link to it (`ln -s CLAUDE.md AGENTS.md`). AgentDeck creates missing links itself when a session starts." },
+];
+// Wiki-Zeile: Pfad bleibt, nur der Zusatz über die Verknüpfung entfällt
+const OLD_WIKI_LINE = [
+  /^(- Das Wiki \(Obsidian-Vault\) liegt unter `[^`]+`\. Seine Regeln stehen in `[^`]+\/CLAUDE\.md`) \((?:für Codex verknüpft als `AGENTS\.md`|für andere KI-Werkzeuge verknüpft als `AGENTS\.md` bzw\. `GEMINI\.md`)\)\.$/,
+  /^(- The wiki \(Obsidian vault\) is at `[^`]+`\. Its rules are in `[^`]+\/CLAUDE\.md`) \(linked as `AGENTS\.md` or `GEMINI\.md` for other AI tools\)\.$/,
+];
+
+export function migrateSharedRules(text: string): string {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  return text
+    .split(eol)
+    .map((line) => {
+      const old = OLD_PROJECT_LINES.find((o) => o.line === line);
+      if (old) return RULES_PROJECT_LINE[old.de ? "de" : "en"];
+      for (const re of OLD_WIKI_LINE) {
+        const m = re.exec(line);
+        if (m) return `${m[1]}.`;
+      }
+      return line;
+    })
+    .join(eol);
+}
