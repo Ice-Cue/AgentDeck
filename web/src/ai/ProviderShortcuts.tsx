@@ -120,41 +120,42 @@ export function ProviderShortcutsHost() {
       ) : list.length === 0 ? (
         <p className="muted small shortcuts-empty">{t("Für diesen Anbieter sind keine Tastenkürzel hinterlegt.")}</p>
       ) : (
-        groups.map((g) => (
-          <section key={g} className="shortcuts-group">
-            <h4>{g}</h4>
-            <table>
-              <tbody>
-                {list
-                  .filter((s) => s.group === g)
-                  .map((s, i) => {
-                    const warn = s.keys
-                      .flatMap((k) => k.split(" "))
-                      .map((c) => (BROWSER_RESERVED.has(c) ? shortcutWarning(c) : null))
-                      .find(Boolean);
-                    return (
-                      <tr key={i}>
-                        <td className="shortcuts-keys">
-                          {s.keys.map((k, j) => (
-                            <span key={j}>
-                              {j > 0 && <span className="muted"> / </span>}
-                              <Keys seq={k} />
-                            </span>
-                          ))}
-                          {warn && (
-                            <span className="shortcuts-warn" title={warn}>
-                              <TriangleAlert size={12} />
-                            </span>
-                          )}
-                        </td>
-                        <td>{s.label}</td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </section>
-        ))
+        // eine Tabelle für alle Gruppen, damit die Spalten über die Gruppen hinweg bündig stehen
+        <table className="shortcuts-table">
+          {groups.map((g) => (
+            <tbody key={g}>
+              <tr>
+                <th colSpan={2}>{g}</th>
+              </tr>
+              {list
+                .filter((s) => s.group === g)
+                .map((s, i) => {
+                  const warn = s.keys
+                    .flatMap((k) => k.split(" "))
+                    .map((c) => (BROWSER_RESERVED.has(c) ? shortcutWarning(c) : null))
+                    .find(Boolean);
+                  return (
+                    <tr key={i}>
+                      <td className="shortcuts-keys">
+                        {s.keys.map((k, j) => (
+                          <span key={j}>
+                            {j > 0 && <span className="muted"> / </span>}
+                            <Keys seq={k} />
+                          </span>
+                        ))}
+                        {warn && (
+                          <span className="shortcuts-warn" title={warn}>
+                            <TriangleAlert size={12} />
+                          </span>
+                        )}
+                      </td>
+                      <td>{s.label}</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          ))}
+        </table>
       )}
       {provider?.shortcutsHelp && <p className="muted tiny shortcuts-help">{provider.shortcutsHelp}</p>}
       {reserved && (

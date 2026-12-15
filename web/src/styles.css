@@ -3088,23 +3088,25 @@ button.ghost.danger:hover:not(:disabled) {
 
 /* Tastenkürzel des KI-Werkzeugs (Knopf in der Bereichskopfzeile) */
 .shortcuts-popup {
-  width: min(460px, calc(100vw - 8px));
+  width: min(480px, calc(100vw - 8px));
+  max-height: min(80vh, calc(100vh - 8px));
   padding: 4px 4px 8px;
 }
-.shortcuts-group h4 {
-  margin: 8px 8px 2px;
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.shortcuts-table th {
+  text-align: left;
+  padding: 10px 8px 2px;
   font-size: 0.8em;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--c-muted);
 }
-.shortcuts-group table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9em;
-}
-.shortcuts-group td {
+.shortcuts-table td {
   padding: 3px 8px;
   vertical-align: top;
 }
