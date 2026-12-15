@@ -399,4 +399,7 @@ export const webAiTerminal: Record<string, string> = {
   "{n} Anhänge löschen?": "Delete {n} attachments?",
   "1 Anhang markiert": "1 attachment selected",
   "{n} Anhänge markiert": "{n} attachments selected",
+  "Tastenkürzel von {anbieter}": "Keyboard shortcuts of {anbieter}",
+  "Für diesen Anbieter sind keine Tastenkürzel hinterlegt.": "No keyboard shortcuts are stored for this provider.",
+  "Markierte Kürzel hält der Browser meist zurück; sie kommen dann nicht im Terminal an.": "The browser usually keeps marked shortcuts for itself; they then do not reach the terminal.",
 };

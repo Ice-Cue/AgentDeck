@@ -9,7 +9,7 @@ import {
   type IWatermarkPanelProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Maximize2, Minimize2, PanelTop, Plus, SquareTerminal, X } from "lucide-react";
+import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Maximize2, Minimize2, PanelTop, Plus, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
@@ -43,6 +43,7 @@ import { showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
 import { newAiSession } from "../ai/NewAiSession.tsx";
 import { iconFor } from "../ui/icons.ts";
 import { renameSession } from "../terminal/renameSession.ts";
+import { showProviderShortcuts } from "../ai/ProviderShortcuts.tsx";
 
 const THEME: DockviewTheme = { name: "agentdeck", className: "dockview-theme-agentdeck" };
 
@@ -129,7 +130,7 @@ function GroupAdd({ group }: IDockviewHeaderActionsProps) {
   );
 }
 
-function GroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps) {
+function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeaderActionsProps) {
   const [maximized, setMaximized] = useState(() => containerApi.hasMaximizedGroup());
   const [collapsed, setCollapsed] = useState(() => isCollapsed(group.id));
   useEffect(() => {
@@ -140,8 +141,22 @@ function GroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps)
   const inGrid = api.location.type === "grid" && !isMobileMode();
   const floating = api.location.type === "floating";
   const windowKey = useAppState((s) => effectiveKeymap(keymapOverrides(s.bundle))["layout.toggleWindow"]?.[0]);
+  // aktiver Tab ist eine KI-Sitzung: Tastenkürzel ihres Werkzeugs (nicht in gelösten Fenstern, die Liste
+  // erscheint im Hauptfenster)
+  const { terminals } = useTerminals();
+  const sessionId = activePanel?.api.component === "terminal" ? (activePanel.params as { sessionId?: string } | undefined)?.sessionId : undefined;
+  const aiSession = sessionId ? terminals.find((x) => x.id === sessionId && x.kind === "ai" && x.providerId) : undefined;
   return (
     <div className="ad-group-actions">
+      {aiSession && api.location.type !== "popout" && (
+        <button
+          className="icon-btn ad-shortcuts-btn"
+          title={t("Tastenkürzel von {anbieter}", { anbieter: aiSession.providerName ?? aiSession.providerId ?? "" })}
+          onClick={(e) => showProviderShortcuts(e.currentTarget, aiSession.providerId!, aiSession.providerName ?? aiSession.providerId!)}
+        >
+          <Keyboard size={15} />
+        </button>
+      )}
       {inGrid && !maximized && (
         <button
           className="icon-btn"

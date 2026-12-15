@@ -15,6 +15,226 @@
     "sessionsDir": "projects",
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (offizieller Download, Signatur geprüft).",
     "loginHint": "Im Terminal /login eingeben und dem Link folgen; den Code danach ins Terminal einfügen.",
+    "shortcuts": [
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Escape"
+        ],
+        "label": "Claude unterbrechen oder Dialog schließen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Escape Escape"
+        ],
+        "label": "Eingabe leeren; bei leerer Eingabe zurückspulen (Rewind)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+C"
+        ],
+        "label": "Abbrechen bzw. Eingabe leeren; zweimal: beenden"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+D"
+        ],
+        "label": "Sitzung beenden (zweimal drücken)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Shift+Tab"
+        ],
+        "label": "Modus wechseln (Standard, Änderungen annehmen, Plan …)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+P"
+        ],
+        "label": "Modell wechseln"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+T"
+        ],
+        "label": "Erweitertes Denken an/aus"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+O"
+        ],
+        "label": "Schnellmodus an/aus"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+O"
+        ],
+        "label": "Verlauf mit allen Details (Transcript)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+T"
+        ],
+        "label": "Aufgabenliste ein-/ausblenden"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+B"
+        ],
+        "label": "Laufende Befehle und Agenten in den Hintergrund"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+R"
+        ],
+        "label": "Frühere Eingaben durchsuchen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+L"
+        ],
+        "label": "Bildschirm neu zeichnen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+S"
+        ],
+        "label": "Entwurf beiseitelegen bzw. zurückholen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+G",
+          "Ctrl+X Ctrl+E"
+        ],
+        "label": "Eingabe im externen Editor bearbeiten"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+Enter",
+          "Ctrl+X Ctrl+S"
+        ],
+        "label": "Eingereihte Nachrichten sofort senden"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+X Ctrl+K"
+        ],
+        "label": "Alle Hintergrund-Agenten stoppen (zweimal)"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+J",
+          "Shift+Enter",
+          "\\ Enter"
+        ],
+        "label": "Neue Zeile"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "/"
+        ],
+        "label": "Befehle und Skills"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "!"
+        ],
+        "label": "Shell-Befehl ausführen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "@"
+        ],
+        "label": "Datei erwähnen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Tab"
+        ],
+        "label": "Vorschlag übernehmen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "ArrowUp",
+          "ArrowDown"
+        ],
+        "label": "Frühere Eingaben"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+A",
+          "Ctrl+E"
+        ],
+        "label": "Zeilenanfang / Zeilenende"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Alt+B",
+          "Alt+F"
+        ],
+        "label": "Wort zurück / vor"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+K"
+        ],
+        "label": "Bis Zeilenende löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+U"
+        ],
+        "label": "Bis Zeilenanfang löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+W"
+        ],
+        "label": "Bis zum vorigen Leerzeichen löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+Y"
+        ],
+        "label": "Zuletzt Gelöschtes einfügen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+_"
+        ],
+        "label": "Rückgängig"
+      }
+    ],
+    "shortcutsHelp": "? im leeren Eingabefeld zeigt alle Kürzel; eigene Belegung in keybindings.json im Profilordner",
     "color": "#d97757",
     "enabled": true,
     "verified": true,
@@ -50,6 +270,159 @@
     "sessionsDir": "sessions",
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (GitHub-Release von OpenAI, SHA-256 geprüft).",
     "loginHint": "Beim Profil auf „Anmelden“ klicken: Das Terminal zeigt einen Link und einen Code. Link öffnen, mit dem ChatGPT-Konto anmelden, Code eingeben. Falls ChatGPT das ablehnt: in den ChatGPT-Einstellungen unter Sicherheit die Gerätecode-Anmeldung für Codex erlauben.",
+    "shortcuts": [
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "/"
+        ],
+        "label": "Befehle"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "@"
+        ],
+        "label": "Dateien erwähnen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "!"
+        ],
+        "label": "Shell-Befehl"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+J"
+        ],
+        "label": "Neue Zeile"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+G"
+        ],
+        "label": "Externer Editor"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+R"
+        ],
+        "label": "Frühere Eingaben durchsuchen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Escape Escape"
+        ],
+        "label": "Letzte Nachricht bearbeiten"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Tab"
+        ],
+        "label": "Nachricht senden"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Shift+Tab"
+        ],
+        "label": "Modus wechseln"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Alt+Comma"
+        ],
+        "label": "Weniger Denkaufwand"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Alt+Period"
+        ],
+        "label": "Mehr Denkaufwand"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "F8"
+        ],
+        "label": "Sprachsteuerung"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "ArrowLeft"
+        ],
+        "label": "Agenten (bei leerer Eingabe)"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Alt+ArrowLeft",
+          "Alt+ArrowRight"
+        ],
+        "label": "Subagenten (bei leerer Eingabe)"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "F4"
+        ],
+        "label": "Aktivität ansehen"
+      },
+      {
+        "group": "Sitzung",
+        "keys": [
+          "Ctrl+C"
+        ],
+        "label": "Programm beenden"
+      },
+      {
+        "group": "Verlauf (Transcript)",
+        "keys": [
+          "Ctrl+T"
+        ],
+        "label": "Verlauf öffnen"
+      },
+      {
+        "group": "Verlauf (Transcript)",
+        "keys": [
+          "F3"
+        ],
+        "label": "Text suchen"
+      },
+      {
+        "group": "Verlauf (Transcript)",
+        "keys": [
+          "PageUp",
+          "PageDown"
+        ],
+        "label": "Blättern"
+      },
+      {
+        "group": "Verlauf (Transcript)",
+        "keys": [
+          "Ctrl+Space"
+        ],
+        "label": "Auswahl beginnen"
+      },
+      {
+        "group": "Verlauf (Transcript)",
+        "keys": [
+          "Ctrl+Home",
+          "Ctrl+End"
+        ],
+        "label": "Anfang / neueste Ausgabe"
+      }
+    ],
+    "shortcutsHelp": "? im leeren Eingabefeld zeigt alle Kürzel; eigene Belegung mit /keymap",
     "color": "#10a37f",
     "enabled": true,
     "verified": true,
@@ -67,6 +440,189 @@
     "modelsFile": "models.json",
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (npm-Paket @earendil-works/pi-coding-agent, Prüfsummen und Registry-Signaturen geprüft).",
     "loginHint": "Eigene Server (OpenAI-kompatibel, z. B. llama.cpp, Ollama, vLLM, OpenRouter) beim Profil unter „Modelle“ eintragen; in pi mit /model wählen. Abos (z. B. Claude, ChatGPT) mit /login in der Sitzung. Achtung: pi fragt vor Befehlen nicht nach.",
+    "shortcuts": [
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Escape"
+        ],
+        "label": "Abbrechen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+C"
+        ],
+        "label": "Eingabe leeren; zweimal: beenden"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+D"
+        ],
+        "label": "Beenden (bei leerer Eingabe)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+L"
+        ],
+        "label": "Modell auswählen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+P",
+          "Ctrl+Shift+P"
+        ],
+        "label": "Nächstes / voriges Modell"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+T"
+        ],
+        "label": "Denkstufe wechseln (in AgentDeck statt Umschalt+Tab)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Shift+Tab"
+        ],
+        "label": "Plan-Modus (AgentDeck-Erweiterung)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+T"
+        ],
+        "label": "Denkblöcke ein-/ausklappen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+O"
+        ],
+        "label": "Werkzeugausgaben ein-/ausklappen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+G"
+        ],
+        "label": "Eingabe im externen Editor bearbeiten"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+Enter"
+        ],
+        "label": "Folgenachricht einreihen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+ArrowUp"
+        ],
+        "label": "Eingereihte Nachrichten zurückholen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+X"
+        ],
+        "label": "Letzte Antwort kopieren"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Shift+Enter",
+          "Ctrl+J"
+        ],
+        "label": "Neue Zeile"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "/"
+        ],
+        "label": "Befehle"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "@"
+        ],
+        "label": "Datei einbinden"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "!"
+        ],
+        "label": "Shell-Befehl, Ausgabe geht an das Modell (!! ohne)"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Tab"
+        ],
+        "label": "Vervollständigen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+A",
+          "Ctrl+E"
+        ],
+        "label": "Zeilenanfang / Zeilenende"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Alt+ArrowLeft",
+          "Alt+ArrowRight"
+        ],
+        "label": "Wort zurück / vor"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+W",
+          "Alt+Backspace"
+        ],
+        "label": "Wort löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+U"
+        ],
+        "label": "Bis Zeilenanfang löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+K"
+        ],
+        "label": "Bis Zeilenende löschen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+Y"
+        ],
+        "label": "Zuletzt Gelöschtes einfügen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+Minus"
+        ],
+        "label": "Rückgängig"
+      }
+    ],
+    "shortcutsHelp": "/hotkeys zeigt alle Kürzel; eigene Belegung in keybindings.json im Profilordner, danach /reload",
     "color": "#8b5cf6",
     "enabled": true,
     "verified": true,
@@ -95,6 +651,158 @@
     "profileHome": true,
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (offizielles Paket von Google, SHA-512 geprüft).",
     "loginHint": "Beim Profil auf „Anmelden“ klicken: Das Terminal zeigt einen Google-Link. Link öffnen, mit dem Google-Konto anmelden, den angezeigten Code ins Terminal einfügen. Jedes Antigravity-Profil hat sein eigenes Google-Konto (das erste übernimmt die bisherige Anmeldung). Kostenlos mit Wochen-Kontingent.",
+    "shortcuts": [
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Escape"
+        ],
+        "label": "Panel schließen, Ausgabe stoppen oder leere Eingabe verwerfen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Escape Escape"
+        ],
+        "label": "Verlauf (bei leerer Eingabe)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+C"
+        ],
+        "label": "Unterbrechen; im Leerlauf zweimal: beenden"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+D"
+        ],
+        "label": "Beenden (bei leerer Eingabe)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+L"
+        ],
+        "label": "Bildschirm leeren"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Shift+Tab"
+        ],
+        "label": "Modus wechseln (Standard, Änderungen annehmen, Auto, Plan)"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+O"
+        ],
+        "label": "Werkzeugausgaben ein-/ausklappen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+R"
+        ],
+        "label": "Artefakte prüfen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+G"
+        ],
+        "label": "Eingabe im externen Editor bearbeiten"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+J"
+        ],
+        "label": "Zum nächsten wartenden Subagenten"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Ctrl+K"
+        ],
+        "label": "Aktion des Subagenten genehmigen"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "Alt+S"
+        ],
+        "label": "Swarm-Übersicht"
+      },
+      {
+        "group": "Steuerung",
+        "keys": [
+          "F5"
+        ],
+        "label": "Diktat starten/stoppen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Shift+Enter",
+          "Ctrl+J"
+        ],
+        "label": "Neue Zeile"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Tab"
+        ],
+        "label": "Befehl vervollständigen"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+A",
+          "Ctrl+E"
+        ],
+        "label": "Zeilenanfang / Zeilenende"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+_"
+        ],
+        "label": "Rückgängig"
+      },
+      {
+        "group": "Eingabefeld",
+        "keys": [
+          "Ctrl+Shift+Z"
+        ],
+        "label": "Wiederholen (Redo)"
+      },
+      {
+        "group": "Bestätigen",
+        "keys": [
+          "y"
+        ],
+        "label": "Genehmigen"
+      },
+      {
+        "group": "Bestätigen",
+        "keys": [
+          "n"
+        ],
+        "label": "Ablehnen"
+      },
+      {
+        "group": "Bestätigen",
+        "keys": [
+          "Shift+A"
+        ],
+        "label": "Alle Artefakte genehmigen (in der Prüfung)"
+      }
+    ],
+    "shortcutsHelp": "/help zeigt Befehle und Kürzel; eigene Belegung mit /keybindings",
     "color": "#4285f4",
     "enabled": true,
     "verified": true,

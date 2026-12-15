@@ -3085,3 +3085,43 @@ button.ghost.danger:hover:not(:disabled) {
 .dv-split-view-container .dv-sash-container > .dv-sash:not(.dv-disabled):active::after {
   background: var(--c-accent);
 }
+
+/* Tastenkürzel des KI-Werkzeugs (Knopf in der Bereichskopfzeile) */
+.shortcuts-popup {
+  width: min(460px, calc(100vw - 8px));
+  padding: 4px 4px 8px;
+}
+.shortcuts-group h4 {
+  margin: 8px 8px 2px;
+  font-size: 0.8em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--c-muted);
+}
+.shortcuts-group table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.shortcuts-group td {
+  padding: 3px 8px;
+  vertical-align: top;
+}
+.shortcuts-keys {
+  white-space: nowrap;
+  width: 1%;
+}
+.kb-seq {
+  display: inline-flex;
+  gap: 3px;
+}
+.shortcuts-warn {
+  margin-left: 4px;
+  color: var(--c-warn, #d9a400);
+  vertical-align: middle;
+}
+.shortcuts-help,
+.shortcuts-empty {
+  margin: 8px 8px 0;
+}

@@ -32,6 +32,7 @@ import { ChangelogHost } from "./ui/Changelog.tsx";
 import { UpdateBanner, UpdatesHost } from "./ui/Updates.tsx";
 import { DesktopUpdateNotice } from "./ui/Desktop.tsx";
 import { ContextMenuHost } from "./files/ContextMenu.tsx";
+import { ProviderShortcutsHost } from "./ai/ProviderShortcuts.tsx";
 import { NewAiSessionHost } from "./ai/NewAiSession.tsx";
 import { NewGpuJobHost } from "./gpu/NewGpuJob.tsx";
 
@@ -80,6 +81,7 @@ export function App() {
       <DialogHost />
       <TrashHost />
       <ContextMenuHost />
+      <ProviderShortcutsHost />
       <Toasts />
     </>
   );

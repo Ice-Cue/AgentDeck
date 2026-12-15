@@ -215,6 +215,20 @@ export const Provider = z.strictObject({
   profileHome: z.boolean().optional(),
   installHint: z.string().max(500).optional(),
   loginHint: z.string().max(400).optional(),
+  // Tastenkürzel des Werkzeugs, angezeigt in der Kopfzeile seiner Sitzungen. keys: Alternativen, je eine
+  // Folge aus Tastenkombinationen mit Leerzeichen getrennt, Tasten wie im Keymap ("Ctrl+X Ctrl+K", "Escape Escape")
+  shortcuts: z
+    .array(
+      z.strictObject({
+        group: z.string().min(1).max(60),
+        keys: z.array(z.string().min(1).max(60)).min(1).max(4),
+        label: z.string().min(1).max(160),
+      }),
+    )
+    .max(120)
+    .optional(),
+  // Wo das Werkzeug selbst seine Kürzel zeigt, z. B. "? im leeren Eingabefeld"
+  shortcutsHelp: z.string().max(200).optional(),
   color: color,
   enabled: z.boolean(),
   // Nur mit Warnhinweis: HOME pro Profil umbiegen, wenn das Tool keine Config-Variable kennt

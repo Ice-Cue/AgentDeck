@@ -13,6 +13,15 @@ import { LANGS, t } from "../../../shared/src/i18n.ts";
 
 const BUILTIN = ProviderList.parse(builtinProviders);
 
+type Shortcuts = NonNullable<Provider["shortcuts"]>;
+// Gruppe und Beschreibung übersetzen, Tasten bleiben (die Oberfläche beschriftet sie selbst)
+function localizeShortcuts(list: Shortcuts, lang?: (typeof LANGS)[number]): Shortcuts {
+  return list.map((s) => ({ ...s, group: t(s.group, undefined, lang), label: t(s.label, undefined, lang) }));
+}
+function sameShortcuts(a: Provider["shortcuts"], b: Provider["shortcuts"]): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+}
+
 export class AiStoreError extends Error {}
 
 export interface ProfileView extends Profile {
@@ -61,8 +70,19 @@ export class AiStore {
     const byId = new Map(list.map((p) => [p.id, p]));
     const builtins = BUILTIN.map((b) => {
       const o = byId.get(b.id);
-      // Fortsetzen-Angaben der Vorlage gelten auch für angepasste Einträge, solange sie keine eigenen haben
-      return o ? { resumeArgs: b.resumeArgs, sessionsDir: b.sessionsDir, profileHome: b.profileHome, ...o, builtin: true, modified: true } : b;
+      // Fortsetzen-Angaben und Tastenkürzel der Vorlage gelten auch für angepasste Einträge, solange sie keine eigenen haben
+      return o
+        ? {
+            resumeArgs: b.resumeArgs,
+            sessionsDir: b.sessionsDir,
+            profileHome: b.profileHome,
+            shortcuts: b.shortcuts,
+            shortcutsHelp: b.shortcutsHelp,
+            ...o,
+            builtin: true,
+            modified: true,
+          }
+        : b;
     });
     const own = list.filter((p) => !BUILTIN.some((b) => b.id === p.id)).map((p) => ({ ...p, builtin: false, modified: false }));
     return [...builtins, ...own];
@@ -74,9 +94,16 @@ export class AiStore {
 
   // Mitgelieferte, unveränderte Anbieter: Name und Hinweise in der Sprache der Anfrage (gespeichert bleibt Deutsch)
   localizeProvider(p: Provider): Provider {
-    if (!p.builtin || p.modified) return p;
+    if (!p.builtin) return p;
+    // Tastenkürzel der Vorlage auch bei angepassten Anbietern übersetzen (stammen dann aus der Vorlage)
+    const orig = BUILTIN.find((b) => b.id === p.id);
+    const kb: Partial<Provider> = {};
+    if (orig?.shortcuts && sameShortcuts(p.shortcuts, orig.shortcuts)) kb.shortcuts = localizeShortcuts(orig.shortcuts);
+    if (orig?.shortcutsHelp && p.shortcutsHelp === orig.shortcutsHelp) kb.shortcutsHelp = t(orig.shortcutsHelp);
+    if (p.modified) return { ...p, ...kb };
     return {
       ...p,
+      ...kb,
       name: t(p.name),
       ...(p.installHint ? { installHint: t(p.installHint) } : {}),
       ...(p.loginHint ? { loginHint: t(p.loginHint) } : {}),
@@ -93,7 +120,21 @@ export class AiStore {
       if (!orig) return p;
       const back = <K extends "name" | "installHint" | "loginHint">(k: K) =>
         orig[k] && LANGS.some((l) => p[k] === t(orig[k]!, undefined, l)) ? { [k]: orig[k] } : {};
-      return { ...p, ...back("name"), ...back("installHint"), ...back("loginHint") };
+      const kb: Partial<Provider> = {};
+      if (orig.shortcuts && LANGS.some((l) => sameShortcuts(p.shortcuts, localizeShortcuts(orig.shortcuts!, l)))) kb.shortcuts = orig.shortcuts;
+      if (orig.shortcutsHelp && LANGS.some((l) => p.shortcutsHelp === t(orig.shortcutsHelp!, undefined, l))) kb.shortcutsHelp = orig.shortcutsHelp;
+      return { ...p, ...back("name"), ...back("installHint"), ...back("loginHint"), ...kb };
+    };
+    // Unveränderte Kürzel der Vorlage nicht mitspeichern: so kommen neue Kürzel mit Updates auch bei angepassten Anbietern an
+    const dropTemplateShortcuts = (p: Provider): Provider => {
+      const orig = BUILTIN.find((b) => b.id === p.id);
+      if (!orig) return p;
+      const { shortcuts, shortcutsHelp, ...rest } = p;
+      return {
+        ...rest,
+        ...(shortcuts && !sameShortcuts(shortcuts, orig.shortcuts) ? { shortcuts } : {}),
+        ...(shortcutsHelp && shortcutsHelp !== orig.shortcutsHelp ? { shortcutsHelp } : {}),
+      };
     };
     const toStore = parsed.data
       .map(unlocalize)
@@ -101,7 +142,8 @@ export class AiStore {
         const orig = BUILTIN.find((b) => b.id === p.id);
         return !orig || JSON.stringify(strip(p)) !== JSON.stringify(strip(orig));
       })
-      .map(strip);
+      .map(strip)
+      .map(dropTemplateShortcuts);
     this.write("providers.json", toStore);
   }
 
