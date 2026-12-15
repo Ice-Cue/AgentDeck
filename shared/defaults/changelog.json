@@ -4,11 +4,13 @@
     "date": "2026-12-15",
     "items": [
       "pi ließ sich über Profile → Anbieter nicht installieren: Die Signaturprüfung („npm audit signatures“) scheiterte, weil /tmp im gehärteten Dienst schreibgeschützt war. Der Dienst bekommt jetzt ein eigenes /tmp, der Installer nutzt zusätzlich einen eigenen Temp-Ordner, und bei einem Fehler zeigt die Oberfläche die echte Meldung von npm (gemeldet in Issue #1, danke!).",
-      "Auf Systemen mit LANG=C (z. B. Debian-Vorlage für Proxmox-Container) galten neue Sitzungen sofort als „beendet“, obwohl sie weiterliefen: tmux gab den Trenner der Sitzungsliste als „_“ aus. AgentDeck spricht tmux jetzt immer als UTF-8 an, der Dienst läuft mit LANG=C.UTF-8, und Programme in neuen Sitzungen bekommen eine UTF-8-Locale, wenn das System keine hat (gemeldet in Issue #2, danke!). Fälschlich beendete Sitzungen laufen in tmux weiter und lassen sich dort beenden."
+      "Auf Systemen mit LANG=C (z. B. Debian-Vorlage für Proxmox-Container) galten neue Sitzungen sofort als „beendet“, obwohl sie weiterliefen: tmux gab den Trenner der Sitzungsliste als „_“ aus. AgentDeck spricht tmux jetzt immer als UTF-8 an, der Dienst läuft mit LANG=C.UTF-8, und Programme in neuen Sitzungen bekommen eine UTF-8-Locale, wenn das System keine hat (gemeldet in Issue #2, danke!). Fälschlich beendete Sitzungen laufen in tmux weiter und lassen sich dort beenden.",
+      "Die Vorlagen install.conf.example und docker/.env.example sind jetzt zweisprachig kommentiert (Deutsch und Englisch)."
     ],
     "items_en": [
       "pi could not be installed via Profiles → Providers: the signature check (“npm audit signatures”) failed because /tmp was read-only in the hardened service. The service now gets its own /tmp, the installer also uses its own temp folder, and on an error the interface shows npm's real message (reported in issue #1, thanks!).",
-      "On systems with LANG=C (e.g. the Debian template for Proxmox containers), new sessions were shown as “ended” right away although they kept running: tmux printed the separator of the session list as “_”. AgentDeck now always talks to tmux as UTF-8, the service runs with LANG=C.UTF-8, and programs in new sessions get a UTF-8 locale if the system has none (reported in issue #2, thanks!). Sessions wrongly marked as ended keep running in tmux and can be ended there."
+      "On systems with LANG=C (e.g. the Debian template for Proxmox containers), new sessions were shown as “ended” right away although they kept running: tmux printed the separator of the session list as “_”. AgentDeck now always talks to tmux as UTF-8, the service runs with LANG=C.UTF-8, and programs in new sessions get a UTF-8 locale if the system has none (reported in issue #2, thanks!). Sessions wrongly marked as ended keep running in tmux and can be ended there.",
+      "The templates install.conf.example and docker/.env.example now have comments in German and English."
     ]
   },
   {

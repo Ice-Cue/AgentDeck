@@ -1,62 +1,86 @@
 # Antwortdatei für install.sh --config install.conf
+# EN: Answer file for install.sh --config install.conf
 # Format: SCHLÜSSEL=wert (keine Shell-Befehle, die Datei wird nur gelesen).
+# EN: Format KEY=value (no shell commands, the file is only read).
 # Nicht gesetzte Werte werden interaktiv abgefragt bzw. mit dem Vorschlag belegt.
-# Keine Passwörter hier eintragen!
+# EN: Values left empty are asked interactively or get the suggested default.
+# Keine Passwörter hier eintragen! / EN: Never put passwords in here!
 
-# Sprache der Installation / language: de oder en. Bei einer Neuinstallation auch Sprache der Wiki-Vorlage und
+# Sprache der Installation: de oder en. Bei einer Neuinstallation auch Sprache der Wiki-Vorlage und
 # Startsprache der Oberfläche. Leer = fragen (Vorschlag nach LANG des Systems); bei Updates gilt sonst die
 # Spracheinstellung der Oberfläche.
+# EN: Language of the installation: de or en. On a new installation also the language of the wiki template and
+# EN: the initial language of the interface. Empty = ask (suggestion from the system's LANG); on updates the
+# EN: language setting of the interface applies.
 LANG=
 
 # HTTPS-Variante: npm = Nginx Proxy Manager davor (derzeit die einzige Variante)
+# EN: HTTPS mode: npm = Nginx Proxy Manager (or similar) in front (currently the only mode)
 HTTPS_MODE=npm
-# Adresse, unter der AgentDeck im Browser aufgerufen wird
+# Adresse, unter der AgentDeck im Browser aufgerufen wird / EN: address of AgentDeck in the browser
 PUBLIC_URL=https://agentdeck.example.com
-# IP des Reverse-Proxys (nur er darf direkt auf den Port)
+# IP des Reverse-Proxys (nur er darf direkt auf den Port) / EN: IP of the reverse proxy (only it may access the port)
 TRUST_PROXY=192.168.1.10
 # 0.0.0.0 = alle Schnittstellen (Firewall beschränkt auf den Proxy), 127.0.0.1 = nur lokal
+# EN: 0.0.0.0 = all interfaces (the firewall restricts it to the proxy), 127.0.0.1 = local only
 BIND=0.0.0.0
 PORT=8420
 
-# Netze, aus denen Zugriff erlaubt ist (Firewall, Samba)
+# Netze, aus denen Zugriff erlaubt ist (Firewall, Samba) / EN: networks allowed to connect (firewall, Samba)
 LAN_SUBNETS=192.168.1.0/24
 VPN_SUBNETS=10.8.0.0/24
 
 VAULT_PATH=/home/deck/vault
 # Name des Wikis (nur bei Neuinstallation: AgentDeck legt im leeren Vault ein fertiges Wiki an)
+# EN: Name of the wiki (only on a new installation: AgentDeck creates a ready-made wiki in the empty vault)
 WIKI_NAME=Wiki
 PROJECTS_PATH=/home/deck/projekte
 
-# Daten-Disk: leer = automatisch eine leere Disk suchen, none = keine, oder z. B. /dev/sdb
+# Daten-Disk: leer = automatisch eine leere Disk suchen, none = keine, oder z. B. /dev/sdb.
+# Im Proxmox-CT stattdessen einen Mount-Point für /home/deck anlegen; dann wird nichts formatiert.
+# EN: Data disk: empty = look for an empty disk, none = no data disk, or e.g. /dev/sdb.
+# EN: In a Proxmox CT, add a mount point for /home/deck instead; then nothing is formatted.
 DATA_DISK=
 # yes = ohne Rückfrage formatieren (nur wenn die Disk wirklich leer ist)
+# EN: yes = format without asking (only if the disk is really empty)
 FORMAT_DATA_DISK=no
 
-# Zeitzone der VM (leer = vorhandene behalten bzw. bei UTC nachfragen)
+# Zeitzone (leer = vorhandene behalten bzw. bei UTC nachfragen)
+# EN: Time zone (empty = keep the current one, or ask if it is UTC)
 TIMEZONE=Europe/Berlin
 
-# Automatische Sicherheitsupdates: yes / no / ask
+# Automatische Sicherheitsupdates: yes / no / ask / EN: automatic security updates: yes / no / ask
 ENABLE_UNATTENDED=ask
 
 # KI-CLIs: claude, codex, pi, antigravity (mehrere mit Komma); "keine"; leer = bei Erstinstallation fragen
+# EN: AI CLIs: claude, codex, pi, antigravity (several separated by commas); "keine" = none; empty = ask on first install
 WITH_CLI=claude
 
 # Datei mit dem Erstpasswort (eine Zeile, Rechte 600, danach löschen); leer = interaktiv
+# EN: File with the initial password (one line, permissions 600, delete it afterwards); empty = interactive
 PASSWORD_FILE=
 
 # Netzlaufwerke (Samba): yes = Freigaben "wiki" und "projekte" einrichten (wie --with-samba)
+# EN: Network drives (Samba): yes = set up the shares "wiki" and "projekte" (like --with-samba)
 WITH_SAMBA=no
 # Samba-Benutzer (Systemkonto ohne Login; Dateien gehören trotzdem deck)
+# EN: Samba user (system account without login; files still belong to deck)
 SAMBA_USER=deck-smb
 # Datei mit dem Samba-Passwort (mind. 12 Zeichen); leer = abfragen bzw. zufällig erzeugen
+# EN: File with the Samba password (at least 12 characters); empty = ask or generate a random one
 SAMBA_PASSWORD_FILE=
 
 # Werkzeuge für die Projekte (node, gh, rsync, php, jq, zip) und SSH-Schlüssel für deck (wie --with-dev-tools)
+# EN: Tools for the projects (node, gh, rsync, php, jq, zip) and an SSH key for deck (like --with-dev-tools)
 WITH_DEV_TOOLS=no
 
-# Firewall in der VM (wie --with-firewall): nftables-Tabelle inet agentdeck. SSH und SMB nur aus
+# Firewall (wie --with-firewall): nftables-Tabelle inet agentdeck. SSH und SMB nur aus
 # LAN_SUBNETS/VPN_SUBNETS, die Oberfläche nur von TRUST_PROXY. Neue Regeln laufen 3 Minuten im
 # Testmodus und werden erst mit "agentdeck-firewall confirm" dauerhaft.
+# EN: Firewall (like --with-firewall): nftables table inet agentdeck. SSH and SMB only from LAN_SUBNETS/VPN_SUBNETS,
+# EN: the interface only from TRUST_PROXY. New rules run in test mode for 3 minutes and only become permanent
+# EN: with "agentdeck-firewall confirm".
 WITH_FIREWALL=no
-# Zusätzliche TCP-Ports aus LAN und WireGuard, z. B. für Entwicklungs-Server (8000,5173); leer = keine
+# Zusätzliche TCP-Ports aus LAN und VPN, z. B. für Entwicklungs-Server (8000,5173); leer = keine
+# EN: Additional TCP ports from LAN and VPN, e.g. for development servers (8000,5173); empty = none
 FIREWALL_EXTRA_PORTS=

@@ -333,7 +333,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
 
 ## Projects
 
-The **Projects** panel lists all folders in the projects folder (`/home/deck/projekte`, on Windows `P:`).
+The **Projects** panel lists all folders in the projects folder (`/home/deck/projekte`; on Windows e.g. `P:` if connected via Samba).
 
 - **Per project:** branch, number of uncommitted changes, unpushed (↑) and newer remote commits (↓), last change, running sessions (a click opens them). Buttons: show in explorer, shell, AI session, project settings, archive.
 - **New project:** name only from letters, digits, `-` and `_`. Templates are in `shared/defaults/project-templates.json` (empty, static website, Node.js, Python, WordPress plugin), plus the options Blender and ComfyUI project. Always included: README, `.gitignore` (incl. `.deck-anhaenge/`, `.deck-papierkorb/`), `.gitattributes` with LF, `.agentdeck.json`; optionally the rules file (template `shared/defaults/project-rules.md`, name via setting) and `git init` with a first commit. Nothing is ever overwritten, not even with the same name in different upper/lower case.
@@ -405,7 +405,7 @@ The AI only creates further folders under `wiki/` (e.g. `wiki/synthesis/` for ov
 
 ### The three ways of working
 
-1. **Ingest – read in a source.** Put a file into `raw/` (explorer, `W:\raw` or Obsidian Web Clipper) and tell the AI: "Ingest `raw/…`." It reads the source, briefly discusses the key points with you, creates `wiki/sources/<Title>.md`, updates or creates the affected pages in `entities/` and `concepts/` (often 10–15 pages), enters everything in `index.md` and writes an entry in `log.md`. A completed work session (e.g. on a project) is recorded the same way, then without a raw document.
+1. **Ingest – read in a source.** Put a file into `raw/` (explorer, the Samba drive, e.g. `W:\raw`, or Obsidian Web Clipper) and tell the AI: "Ingest `raw/…`." It reads the source, briefly discusses the key points with you, creates `wiki/sources/<Title>.md`, updates or creates the affected pages in `entities/` and `concepts/` (often 10–15 pages), enters everything in `index.md` and writes an entry in `log.md`. A completed work session (e.g. on a project) is recorded the same way, then without a raw document.
 2. **Query – ask a question.** The AI reads the index, then the matching pages, and answers with references. If the answer has value of its own (a comparison, an analysis), it suggests filing it as a new page – good answers should not disappear in the chat history.
 3. **Lint – health check.** "Lint the wiki": the AI looks for contradictions, outdated statements, pages without incoming links, frequently mentioned terms without their own page and missing cross-references, and suggests new questions and sources.
 
@@ -413,15 +413,15 @@ The AI only creates further folders under `wiki/` (e.g. `wiki/synthesis/` for ov
 
 1. Start an AI session in the wiki (robot icon, folder "Wiki"). As long as `wiki/` is empty, the AI briefly explains the principle according to the schema, asks what the wiki should be about and guides you step by step through the first ingest.
 2. Put the first source into `raw/` and have it ingested. `Todo.md` already contains the first item for this.
-3. In Obsidian, open the folder `W:\` as a vault and watch the pages being created (graph view).
+3. In Obsidian, open the vault folder (e.g. the Samba drive `W:\`) as a vault and watch the pages being created (graph view).
 
 **Tips:** The Obsidian Web Clipper saves web articles as Markdown directly into `raw/`; "Download attachments for current file" fetches images into `raw/assets/`. The plugins *Dataview* and *Bases* evaluate the frontmatter, *Marp* turns wiki content into slides. The wiki is a git repository – every change stays traceable and can be undone (see next section).
 
 ## Wiki: backup, session changes, search
 
-The vault (`/home/deck/vault`, on Windows `W:`) is a git repository. AgentDeck uses this so that every change made by an AI can be traced and undone individually.
+The vault (`/home/deck/vault`; on Windows e.g. `W:` via Samba) is a git repository. AgentDeck uses this so that every change made by an AI can be traced and undone individually.
 
-- **Pre-session backup:** Before every AI session in the wiki or with "Include wiki", AgentDeck shows unsaved changes in the vault (e.g. from Obsidian) and backs them up as the commit "Manuelle Änderung – <date>". "Cancel" starts nothing. Setting "Pre-session backup before sessions with wiki access" (on by default).
+- **Pre-session backup:** Before every AI session in the wiki or with "Include wiki", AgentDeck shows unsaved changes in the vault (e.g. from Obsidian) and backs them up as a commit "Manuelle Änderung – <date>" (German: "manual change"). "Cancel" starts nothing. Setting "Pre-session backup before sessions with wiki access" (on by default).
 - **Session changes** (**Wiki** panel → "Session changes" tab): AgentDeck records the start state (commit) per session in `/var/lib/agentdeck/wiki-sessions.json` and shows all files that have changed since – committed or not, new, changed or deleted. A click shows the diff. **Apply** commits pending changes and hides the file; **Reset** restores the state from the session start and records that as a commit; both individually or for everything. Changes you make yourself during the session appear here too.
 - **History:** the latest commits of the vault with files and diff per file.
 - **Overview:** quick access (setting `wiki.quickLinks`), due items and open questions from `Todo.md` (a click jumps to the line), recently changed notes, latest entries from `log.md`.

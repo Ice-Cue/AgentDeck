@@ -333,7 +333,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
 
 ## Projekte
 
-Das Panel **Projekte** listet alle Ordner im Projektordner (`/home/deck/projekte`, unter Windows `P:`).
+Das Panel **Projekte** listet alle Ordner im Projektordner (`/home/deck/projekte`; unter Windows z. B. `P:`, wenn per Samba verbunden).
 
 - **Je Projekt:** Branch, Zahl der nicht eingecheckten Änderungen, ungepushte (↑) und neuere entfernte Commits (↓), letzte Änderung, laufende Sitzungen (Klick öffnet sie). Knöpfe: im Explorer zeigen, Shell, KI-Sitzung, Projekt-Einstellungen, Archivieren.
 - **Neues Projekt:** Name nur aus Buchstaben, Ziffern, `-` und `_`. Vorlagen stehen in `shared/defaults/project-templates.json` (leer, statische Webseite, Node.js, Python, WordPress-Plugin), dazu die Optionen Blender- und ComfyUI-Projekt. Immer dabei: README, `.gitignore` (inkl. `.deck-anhaenge/`, `.deck-papierkorb/`), `.gitattributes` mit LF, `.agentdeck.json`; optional die Regeldatei (Vorlage `shared/defaults/project-rules.md`, Name per Einstellung) und `git init` mit erstem Commit. Es wird nie etwas überschrieben, auch nicht bei gleichem Namen in anderer Groß-/Kleinschreibung.
@@ -403,7 +403,7 @@ Weitere Ordner unter `wiki/` (z. B. `wiki/synthesis/` für übergreifende Auswer
 
 ### Die drei Arbeitsweisen
 
-1. **Ingest – eine Quelle einlesen.** Datei nach `raw/` legen (Explorer, `W:\raw` oder Obsidian Web Clipper) und der KI sagen: „Lies `raw/…` ein.“ Sie liest die Quelle, bespricht kurz die Kernaussagen mit dir, legt `wiki/sources/<Titel>.md` an, aktualisiert oder erstellt die betroffenen Seiten in `entities/` und `concepts/` (oft 10–15 Seiten), trägt alles in `index.md` ein und schreibt einen Eintrag in `log.md`. Auch eine abgeschlossene Arbeitssitzung (z. B. an einem Projekt) wird so festgehalten, dann ohne Rohdokument.
+1. **Ingest – eine Quelle einlesen.** Datei nach `raw/` legen (Explorer, das Samba-Laufwerk, z. B. `W:\raw`, oder Obsidian Web Clipper) und der KI sagen: „Lies `raw/…` ein.“ Sie liest die Quelle, bespricht kurz die Kernaussagen mit dir, legt `wiki/sources/<Titel>.md` an, aktualisiert oder erstellt die betroffenen Seiten in `entities/` und `concepts/` (oft 10–15 Seiten), trägt alles in `index.md` ein und schreibt einen Eintrag in `log.md`. Auch eine abgeschlossene Arbeitssitzung (z. B. an einem Projekt) wird so festgehalten, dann ohne Rohdokument.
 2. **Query – eine Frage stellen.** Die KI liest den Index, dann die passenden Seiten, und antwortet mit Verweisen. Hat die Antwort eigenen Wert (ein Vergleich, eine Analyse), schlägt sie vor, sie als neue Seite abzulegen – gute Antworten sollen nicht im Chatverlauf verschwinden.
 3. **Lint – Gesundheitscheck.** „Lint das Wiki“: Die KI sucht Widersprüche, veraltete Aussagen, Seiten ohne eingehende Links, häufig erwähnte Begriffe ohne eigene Seite und fehlende Querverweise und schlägt neue Fragen und Quellen vor.
 
@@ -411,13 +411,13 @@ Weitere Ordner unter `wiki/` (z. B. `wiki/synthesis/` für übergreifende Auswer
 
 1. KI-Sitzung im Wiki starten (Roboter-Symbol, Ordner „Wiki“). Solange `wiki/` leer ist, erklärt die KI laut Schema kurz das Prinzip, fragt, worum es im Wiki gehen soll, und führt dich Schritt für Schritt durch das erste Einlesen.
 2. Erste Quelle nach `raw/` legen und einlesen lassen. In `Todo.md` steht dafür schon der erste Punkt.
-3. In Obsidian den Ordner `W:\` als Vault öffnen und zusehen, wie die Seiten entstehen (Graph-Ansicht).
+3. In Obsidian den Vault-Ordner (z. B. das Samba-Laufwerk `W:\`) als Vault öffnen und zusehen, wie die Seiten entstehen (Graph-Ansicht).
 
 **Tipps:** Obsidian Web Clipper speichert Webartikel als Markdown direkt nach `raw/`; „Anhänge für aktuelle Datei herunterladen“ holt Bilder nach `raw/assets/`. Die Plugins *Dataview* und *Bases* werten das Frontmatter aus, *Marp* macht aus Wiki-Inhalten Folien. Das Wiki ist ein git-Repository – jede Änderung bleibt nachvollziehbar und lässt sich zurücknehmen (siehe nächster Abschnitt).
 
 ## Wiki: Sicherung, Sitzungsänderungen, Suche
 
-Der Vault (`/home/deck/vault`, unter Windows `W:`) ist ein git-Repository. AgentDeck nutzt das, damit sich jede Änderung einer KI nachvollziehen und einzeln zurücknehmen lässt.
+Der Vault (`/home/deck/vault`; unter Windows z. B. `W:` per Samba) ist ein git-Repository. AgentDeck nutzt das, damit sich jede Änderung einer KI nachvollziehen und einzeln zurücknehmen lässt.
 
 - **Vorab-Sicherung:** Vor jeder KI-Sitzung im Wiki oder mit „Wiki einbinden“ zeigt AgentDeck ungesicherte Änderungen im Vault (z. B. aus Obsidian) und sichert sie als Commit „Manuelle Änderung – <Datum>“. „Abbrechen“ startet nichts. Einstellung „Vorab-Sicherung vor Sitzungen mit Wiki-Zugriff“ (Standard an).
 - **Sitzungsänderungen** (Panel **Wiki** → Reiter „Sitzungsänderungen“): AgentDeck merkt sich je Sitzung den Startzustand (Commit) in `/var/lib/agentdeck/wiki-sessions.json` und zeigt alle Dateien, die sich seitdem geändert haben – committet oder nicht, neu, geändert oder gelöscht. Klick zeigt den Diff. **Übernehmen** committet noch offene Änderungen und blendet die Datei aus; **Zurücksetzen** stellt den Stand vom Sitzungsstart wieder her und hält das als Commit fest; beides einzeln oder für alles. Änderungen, die du während der Sitzung selbst machst, erscheinen hier ebenfalls.
