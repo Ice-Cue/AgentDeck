@@ -120,6 +120,12 @@ $script:Lang = $Lang
 # Text in der gewählten Sprache; Platzhalter über -f, z. B. (L 'Auftrag {0}' 'Job {0}') -f $id
 function L([string]$De, [string]$En) { if ($script:Lang -eq 'en') { return $En } return $De }
 
+# Läuft dieser Prozess mit Administratorrechten (erhöht)? Windows trennt Netzlaufwerke zwischen normalem
+# und erhöhtem Modus: Ein erhöhter Worker sieht P: nicht, obwohl es im Explorer verbunden ist.
+function Test-Elevated {
+    try { return ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) } catch { return $false }
+}
+
 # Ein Worker je Konfigurationsordner (Sperre und „Fenster nach vorn“ hängen daran)
 function Get-InstanceKey([string]$Dir) {
     $full = [IO.Path]::GetFullPath($Dir).TrimEnd([char]92).ToLowerInvariant()
@@ -127,8 +133,9 @@ function Get-InstanceKey([string]$Dir) {
     return (-join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($full))[0..5] | ForEach-Object { $_.ToString('x2') }))
 }
 $InstanceKey = Get-InstanceKey $ConfigDir
+$script:Elevated = Test-Elevated
 
-$WorkerVersion = '0.14.0'
+$WorkerVersion = '0.14.1'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }
@@ -542,6 +549,9 @@ function Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundC
 
 function Install-Worker {
     Write-Host (L 'AgentDeck GPU-Worker einrichten' 'Set up AgentDeck GPU worker') -ForegroundColor Cyan
+    if (Test-Elevated) {
+        Write-Host (L 'Hinweis: Diese PowerShell läuft als Administrator. Das ist nicht nötig. Der Worker wird am Ende trotzdem ohne Adminrechte gestartet (über die geplante Aufgabe), weil ein erhöhter Prozess verbundene Netzlaufwerke wie P: nicht sieht.' 'Note: this PowerShell runs as administrator. That is not needed. The worker is still started without admin rights at the end (via the scheduled task), because an elevated process does not see mapped network drives such as P:.') -ForegroundColor Yellow
+    }
     if ($script:Lang -eq 'en') {
         Write-Host @"
 What happens:
@@ -754,8 +764,15 @@ Blender und ComfyUI werden nicht verändert.
     Write-Host ((L 'Startmenü-Verknüpfung angelegt: {0}' 'Start menu shortcut created: {0}') -f $lnk)
 
     if (Confirm-Step (L 'Worker jetzt starten?' 'Start the worker now?')) {
-        Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$workerDst`"")
-        Write-Host (L 'Gestartet: Das Fenster erscheint gleich; Schließen blendet es aus, das Symbol bleibt unten rechts.' 'Started: the window appears shortly; closing it only hides it, the icon stays in the bottom right.')
+        if (Test-Elevated) {
+            # Aus einer Admin-PowerShell gestartet liefe der Worker erhöht und sähe P: nicht. Die geplante Aufgabe
+            # startet ihn ohne Adminrechte in der Sitzung des Benutzers (nur mit Symbol im Infobereich).
+            Start-ScheduledTask -TaskName $TaskName
+            Write-Host (L 'Gestartet über die geplante Aufgabe (ohne Adminrechte): Das Symbol erscheint gleich unten rechts, Doppelklick öffnet das Fenster.' 'Started via the scheduled task (without admin rights): the icon appears in the bottom right shortly, double-click opens the window.')
+        } else {
+            Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$workerDst`"")
+            Write-Host (L 'Gestartet: Das Fenster erscheint gleich; Schließen blendet es aus, das Symbol bleibt unten rechts.' 'Started: the window appears shortly; closing it only hides it, the icon stays in the bottom right.')
+        }
     }
     Write-Host ''
     Write-Host ((L 'Fertig. Entfernen: {0}' 'Done. To remove: {0}') -f "powershell -ExecutionPolicy Bypass -File `"$workerDst`" -Uninstall") -ForegroundColor Green
@@ -1173,6 +1190,9 @@ function Invoke-WorkerLoop($Sync) {
     $script:Poll = $poll
     if ($Sync) { $Sync.url = [string]$script:Config.url; $Sync.drive = [string]$script:Config.projectsDrive }
     Write-WorkerLog ((L 'AgentDeck-Worker {0} startet ({1}, Laufwerk {2})' 'AgentDeck worker {0} starting ({1}, drive {2})') -f $WorkerVersion, $script:Config.url, $script:Config.projectsDrive)
+    if ($script:Elevated -and -not (Test-Path -LiteralPath ($script:Config.projectsDrive + '\'))) {
+        Write-WorkerLog ((L 'Achtung: Der Worker läuft als Administrator und sieht das Netzlaufwerk {0} deshalb nicht. Worker beenden und ohne Adminrechte starten (Startmenü „AgentDeck-Worker“ oder neu anmelden).' 'Warning: the worker runs as administrator and therefore cannot see the network drive {0}. Exit the worker and start it without admin rights (Start menu “AgentDeck-Worker” or sign in again).') -f $script:Config.projectsDrive)
+    }
     Restore-OwnComfy
     while ($true) {
         if ($Sync -and $Sync.stop) { break }
@@ -1442,7 +1462,7 @@ function Start-WorkerGui([switch]$Minimized) {
         $rows['Letzter Kontakt'].Text = & $fmtTime $sync.lastContact
         $rows['Blender'].Text = if ($sync.blender) { $sync.blender } else { (L 'nicht gefunden / nicht eingerichtet' 'not found / not set up') }
         $rows['ComfyUI'].Text = if ($sync.comfyReachable -eq $true) { (L 'erreichbar · {0}' 'reachable · {0}') -f $sync.comfyInfo } elseif ($sync.comfyReachable -eq $false -and $sync.comfyAuto) { (L 'aus · startet bei Bedarf' 'off · starts on demand') } elseif ($sync.comfyReachable -eq $false) { (L 'nicht erreichbar (ComfyUI gestartet?)' 'not reachable (is ComfyUI running?)') } else { [string]$sync.comfyInfo }
-        $rows['Projektlaufwerk'].Text = if (-not $sync.drive) { '–' } elseif ($sync.driveOk) { (L '{0} verbunden' '{0} connected') -f $sync.drive } else { (L '{0} NICHT verbunden' '{0} NOT connected') -f $sync.drive }
+        $rows['Projektlaufwerk'].Text = if (-not $sync.drive) { '–' } elseif ($sync.driveOk) { (L '{0} verbunden' '{0} connected') -f $sync.drive } elseif ($script:Elevated) { (L '{0} nicht sichtbar: Worker läuft als Administrator (ohne Adminrechte starten)' '{0} not visible: worker runs as administrator (start it without admin rights)') -f $sync.drive } else { (L '{0} NICHT verbunden' '{0} NOT connected') -f $sync.drive }
         $rows['Auftrag'].Text = if ($sync.job) { $sync.job } else { (L 'keiner' 'none') }
         $rows['Erledigt'].Text = (L '{0} Auftrag/Aufträge seit dem Start' '{0} job(s) since start') -f $sync.jobsDone
         $rows['Letzter Fehler'].Text = if ($sync.lastError) { $sync.lastError } else { '–' }
