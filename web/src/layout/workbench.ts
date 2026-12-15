@@ -466,7 +466,10 @@ function copyTheme(win: Window): void {
 }
 function watchPopoutTheme(win: Window): void {
   popoutWindows.add(win);
+  // dockview meldet das Fenster vor dem Laden von popout.html; die Seite ersetzt dann das leere Dokument.
+  // Darum sofort (falls schon geladen) und noch einmal beim Laden übernehmen, sonst erst bei der nächsten Änderung.
   copyTheme(win);
+  win.addEventListener("load", () => copyTheme(win));
   themeObserver ??= new MutationObserver(() => {
     for (const w of popoutWindows) {
       if (w.closed) popoutWindows.delete(w);
