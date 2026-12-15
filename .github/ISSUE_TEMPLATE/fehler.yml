@@ -1,0 +1,31 @@
+name: Fehler / Bug
+description: Etwas funktioniert nicht wie erwartet. – Something does not work as expected.
+labels: ["bug", "von-agentdeck"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte keine Passwörter, Schlüssel oder privaten Adressen eintragen – Meldungen sind öffentlich.
+        Thanks for reporting! Please do not include passwords, keys or private addresses – reports are public.
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Beschreibung / Description
+      description: Was hast du gemacht, was ist passiert, was hättest du erwartet? Bilder oder Videos einfach hineinziehen. – What did you do, what happened, what did you expect? Drag in images or videos.
+    validations:
+      required: true
+  - type: dropdown
+    id: variante
+    attributes:
+      label: Installation / Installation type
+      options:
+        - VM (install.sh)
+        - Proxmox-CT (install.sh)
+        - Docker
+        - Weiß nicht / Don't know
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Angaben / Technical details
+      description: Von AgentDeck vorausgefüllt (Version, Browser, letzte Fehler). – Pre-filled by AgentDeck (version, browser, recent errors).
+      render: text

@@ -1,0 +1,78 @@
+#!/bin/bash
+# agentdeck-apt – Systempakete auf Wunsch aus der Oberfläche aktualisieren (von install.sh verwaltet).
+# Läuft als root über agentdeck-apt.path, sobald AgentDeck (Benutzer deck) einen Auftrag ablegt:
+#   requests/apt-update.req   → apt-get update (Paketlisten holen)
+#   requests/apt-upgrade.req  → apt-get update, dann apt-get upgrade --with-new-pkgs (entfernt nichts)
+# Der Inhalt der Aufträge wird nicht gelesen, die Namen nur gelöscht (rm folgt keinem Symlink).
+# Dienste werden nach dem Upgrade nicht automatisch neu gestartet (needrestart nur auflisten),
+# damit Terminal-Sitzungen weiterlaufen. Verlangt ein Paket einen Neustart, zeigt die Oberfläche
+# „Neustart ausstehend“ (/run/reboot-required).
+# Protokoll für die Oberfläche (live): /var/lib/agentdeck-helper/apt.log
+set -uo pipefail
+umask 022
+
+# Sprache der Meldungen für die Oberfläche (de|en): globale Einstellung ui.language, sonst Deutsch.
+# Die Einstellungsdatei gehört deck: nur als reguläre Datei (kein Symlink), höchstens 1 MB und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=de
+if [[ -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  case $({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([A-Za-z-]*\)".*/\1/p' | head -n1 || true) in
+    [Ee][Nn]*) AD_LANG=en ;;
+  esac
+fi
+# L "deutscher Text" "English text"
+L() { if [[ $AD_LANG == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+# Zeitstempel fürs Protokoll (Englisch: britisches Datumsformat)
+ts() { date "+$(L '%d.%m.%Y %H:%M:%S' '%d/%m/%Y %H:%M:%S')"; }
+
+main() {
+  local DIR=/var/lib/agentdeck/requests
+  local OUT=/var/lib/agentdeck-helper
+  local mode=update log rc=0
+  [[ -e $DIR/apt-upgrade.req || -L $DIR/apt-upgrade.req ]] && mode=upgrade
+  # auch Ordner oder Symlinks entfernen, sonst startet die path-Unit den Helfer immer wieder
+  rm -rf -- "$DIR/apt-update.req" "$DIR/apt-upgrade.req"
+  [[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == root ]] || return 1
+
+  log=$(mktemp "$OUT/.tmp.XXXXXX")
+  chgrp deck "$log"
+  chmod 640 "$log"
+  mv -f "$log" "$OUT/apt.log"
+  log=$OUT/apt.log
+
+  export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l NEEDRESTART_SUSPEND=1 LC_ALL=C.UTF-8
+  local -a opts=(-o DPkg::Lock::Timeout=600 -o Dpkg::Use-Pty=0)
+  {
+    if [[ $mode == upgrade ]]; then
+      echo "$(L "Auftrag: Pakete aktualisieren" "Task: upgrade packages")"
+    else
+      echo "$(L "Auftrag: Paketlisten holen" "Task: fetch package lists")"
+    fi
+    echo "Start: $(ts)"
+    echo
+    echo "==> apt-get update"
+  } >>"$log"
+  apt-get "${opts[@]}" update >>"$log" 2>&1 || rc=$?
+  if ((rc == 0)) && [[ $mode == upgrade ]]; then
+    echo -e "\n==> apt-get upgrade" >>"$log"
+    apt-get "${opts[@]}" -y --with-new-pkgs \
+      -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade >>"$log" 2>&1 || rc=$?
+    if ((rc == 0)); then
+      echo -e "\n==> apt-get autoclean" >>"$log"
+      apt-get "${opts[@]}" -y autoclean >>"$log" 2>&1 || true
+    fi
+  fi
+  echo >>"$log"
+  [[ -e /run/reboot-required ]] && echo "$(L "Hinweis: Ein Neustart der VM ist nötig, damit alle Aktualisierungen wirken." "Note: The VM needs a restart for all updates to take effect.")" >>"$log"
+  # Abschlusszeile: „Fertig“/„FEHLGESCHLAGEN“ bzw. „Done“/„FAILED“ am Zeilenanfang – Server und Oberfläche erkennen
+  # daran das Ende (server/src/update.ts, routes-system.ts, web/src/ui/Updates.tsx), Wortlaut nicht ändern
+  if ((rc == 0)); then
+    echo "$(L Fertig Done): $(ts)" >>"$log"
+    logger -t agentdeck "Systempakete aus der Oberfläche: $mode erfolgreich" 2>/dev/null || true
+  else
+    echo "$(L "FEHLGESCHLAGEN (Code $rc)" "FAILED (code $rc)"): $(ts)" >>"$log"
+    logger -t agentdeck "Systempakete aus der Oberfläche: $mode fehlgeschlagen (Code $rc)" 2>/dev/null || true
+  fi
+}
+
+main "$@"
+exit $?

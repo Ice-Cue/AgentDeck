@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# AgentDeck – Firewall steuern (von install.sh verwaltet). Als root:
+#   agentdeck-firewall status            Zustand und aktuelle Regeln
+#   agentdeck-firewall confirm           Regeln aus dem Testmodus dauerhaft übernehmen
+#   agentdeck-firewall rollback          Testmodus sofort abbrechen
+#   agentdeck-firewall off               Firewall bis zum nächsten Laden ausschalten
+#   agentdeck-firewall test [sekunden]   neue Regeln testen (ruft install.sh auf)
+#   agentdeck-firewall apply             bestätigte Regeln laden (vom Dienst benutzt)
+set -euo pipefail
+
+RULES=/etc/agentdeck/firewall.nft
+PENDING=/etc/agentdeck/firewall.nft.neu
+ROLLBACK=agentdeck-firewall-rollback
+
+# Sprache der Meldungen (de|en): AGENTDECK_LANG, sonst Spracheinstellung der Oberfläche (vorhandene Installation
+# ohne Eintrag: Deutsch), sonst LANG/LC_ALL („de…“ → Deutsch, sonst Englisch). Die Einstellungsdatei gehört deck:
+# nur als reguläre Datei (kein Symlink) und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=${AGENTDECK_LANG:-}
+if [[ -z $AD_LANG && -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  AD_LANG=$({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' | head -n1 || true)
+fi
+[[ -z $AD_LANG && -e /var/lib/agentdeck/agentdeck.db ]] && AD_LANG=de
+[[ $AD_LANG == de* || $AD_LANG == en* ]] || AD_LANG=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+L() { if [[ $AD_LANG == de* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+if [[ $EUID -ne 0 ]]; then
+  echo "$(L "Bitte als root ausführen." "Please run as root.")" >&2
+  exit 1
+fi
+
+# Nach jedem Laden ist das Set „devports“ leer: Ports der Test-Server wieder eintragen
+ports_sync() {
+  if [[ -x /usr/local/sbin/agentdeck-firewall-ports ]]; then /usr/local/sbin/agentdeck-firewall-ports || true; fi
+}
+table_off() {
+  nft delete table inet agentdeck 2>/dev/null || true
+  ports_sync
+}
+stop_rollback() {
+  systemctl stop "$ROLLBACK.timer" "$ROLLBACK.service" 2>/dev/null || true
+  systemctl reset-failed "$ROLLBACK.timer" "$ROLLBACK.service" 2>/dev/null || true
+}
+
+case ${1:-status} in
+  apply)
+    if [[ ! -f $RULES ]]; then
+      echo "$(L "Keine bestätigten Regeln ($RULES)." "No confirmed rules ($RULES).")" >&2
+      exit 1
+    fi
+    nft -f "$RULES"
+    ports_sync
+    ;;
+  off)
+    table_off
+    echo "$(L "Firewall aus. Dauerhaft abschalten: systemctl disable agentdeck-firewall" "Firewall off. To turn it off permanently: systemctl disable agentdeck-firewall")"
+    ;;
+  test)
+    secs=${2:-180}
+    if [[ ! $secs =~ ^[0-9]+$ ]]; then
+      echo "$(L "Sekunden als Zahl angeben." "Give the seconds as a number.")" >&2
+      exit 1
+    fi
+    if [[ ! -f $PENDING ]]; then
+      echo "$(L "Keine neuen Regeln ($PENDING)." "No new rules ($PENDING).")" >&2
+      exit 1
+    fi
+    stop_rollback
+    systemd-run --quiet --unit="$ROLLBACK" --on-active="${secs}s" --timer-property=AccuracySec=1s "$0" rollback
+    nft -f "$PENDING"
+    ports_sync
+    echo "$(L "Neue Regeln aktiv. Ohne 'agentdeck-firewall confirm' werden sie in $secs Sekunden zurückgenommen." "New rules active. Without 'agentdeck-firewall confirm' they will be reverted in $secs seconds.")"
+    ;;
+  confirm)
+    if [[ ! -f $PENDING ]]; then
+      echo "$(L "Nichts zu bestätigen." "Nothing to confirm.")"
+      exit 0
+    fi
+    stop_rollback
+    mv -f "$PENDING" "$RULES"
+    chmod 600 "$RULES"
+    systemctl enable --quiet agentdeck-firewall
+    nft -f "$RULES"
+    ports_sync
+    systemctl start agentdeck-firewall
+    echo "$(L "Firewall bestätigt und dauerhaft aktiv (Dienst agentdeck-firewall)." "Firewall confirmed and permanently active (service agentdeck-firewall).")"
+    ;;
+  rollback)
+    rm -f "$PENDING"
+    if [[ -f $RULES ]] && systemctl is-enabled --quiet agentdeck-firewall 2>/dev/null; then
+      nft -f "$RULES"
+      ports_sync
+      msg=$(L "Testmodus beendet: vorige bestätigte Regeln wieder aktiv." "Test mode ended: previous confirmed rules active again.")
+    else
+      table_off
+      msg=$(L "Testmodus beendet: Firewall wieder aus." "Test mode ended: firewall off again.")
+    fi
+    echo "$msg"
+    logger -t agentdeck-firewall "$msg"
+    ;;
+  status)
+    printf "$(L 'Dienst:     %s / %s' 'Service:    %s / %s')\n" "$(systemctl is-enabled agentdeck-firewall 2>/dev/null || true)" "$(systemctl is-active agentdeck-firewall 2>/dev/null || true)"
+    if systemctl is-active --quiet "$ROLLBACK.timer" 2>/dev/null; then
+      echo "$(L "Testmodus:  läuft (Rücknahme geplant, bestätigen mit: agentdeck-firewall confirm)" "Test mode:  running (revert scheduled, confirm with: agentdeck-firewall confirm)")"
+    else
+      echo "$(L "Testmodus:  nein" "Test mode:  no")"
+    fi
+    if nft list table inet agentdeck >/dev/null 2>&1; then
+      echo "$(L "Tabelle inet agentdeck: geladen" "Table inet agentdeck: loaded")"
+      nft list table inet agentdeck
+    else
+      echo "$(L "Tabelle inet agentdeck: nicht geladen" "Table inet agentdeck: not loaded")"
+    fi
+    ;;
+  *)
+    if [[ $AD_LANG == de* ]]; then
+      sed -n '2,8p' "$0" >&2
+    else
+      cat >&2 <<'EOF'
+# AgentDeck – control the firewall (managed by install.sh). As root:
+#   agentdeck-firewall status            state and current rules
+#   agentdeck-firewall confirm           make the rules from test mode permanent
+#   agentdeck-firewall rollback          cancel test mode immediately
+#   agentdeck-firewall off               turn the firewall off until the next load
+#   agentdeck-firewall test [seconds]    test new rules (called by install.sh)
+#   agentdeck-firewall apply             load the confirmed rules (used by the service)
+EOF
+    fi
+    exit 1
+    ;;
+esac

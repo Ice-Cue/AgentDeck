@@ -1,0 +1,11 @@
+node_modules/
+web/dist/
+dev/
+*.log
+.deck-anhaenge/
+.deck-papierkorb/
+# Docker-Variante (docker/): Einstellungen und Daten der Installation
+docker/.env
+docker/.env.vorher-*
+docker/daten/
+docker/passwort.txt

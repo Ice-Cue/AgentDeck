@@ -1,0 +1,36 @@
+#!/bin/bash
+# AgentDeck im Container: Aufträge der Oberfläche an die Root-Helfer weitergeben.
+# Ersetzt agentdeck-firewall-ports.path und agentdeck-samba-passwd.path der VM-Installation.
+# AgentDeck (Benutzer deck) legt die Aufträge per Umbenennen in /var/lib/agentdeck/requests ab.
+set -uo pipefail
+
+readonly DIR=/var/lib/agentdeck/requests
+
+# Sprache der Meldungen (de|en): AGENTDECK_LANG, sonst Spracheinstellung der Oberfläche (vorhandene Installation
+# ohne Eintrag: Deutsch), sonst LANG/LC_ALL („de…“ → Deutsch, sonst Englisch). Die Einstellungsdatei gehört deck:
+# nur als reguläre Datei (kein Symlink) und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=${AGENTDECK_LANG:-}
+if [[ -z $AD_LANG && -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  AD_LANG=$({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' | head -n1 || true)
+fi
+[[ -z $AD_LANG && -e /var/lib/agentdeck/agentdeck.db ]] && AD_LANG=de
+[[ $AD_LANG == de* || $AD_LANG == en* ]] || AD_LANG=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+L() { if [[ $AD_LANG == de* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+firewall() { /usr/local/sbin/agentdeck-firewall-ports || { local rc=$?; echo "agentdeck-firewall-ports: $(L Fehler error) $rc"; }; }
+samba() { /usr/local/sbin/agentdeck-samba-passwd || { local rc=$?; echo "agentdeck-samba-passwd: $(L Fehler error) $rc"; }; }
+
+# Erst die Überwachung starten, dann den Bestand abarbeiten: Ein Auftrag, der zwischen beidem ankommt, ginge
+# sonst verloren (die Oberfläche wartete vergeblich). Doppelt bearbeitet zu werden schadet nicht.
+exec 3< <(inotifywait -m -q -e close_write,moved_to --format '%f' "$DIR")
+sleep 0.5 # Zeit zum Einrichten der Überwachung
+# Beim Start einmal abarbeiten (Ports nach dem Laden der Regeln wieder eintragen, liegengebliebene Aufträge)
+firewall
+[[ -f $DIR/samba-password.req ]] && samba
+
+while IFS= read -r name <&3; do
+  case $name in
+    firewall-ports.req) firewall ;;
+    samba-password.req) samba ;;
+  esac
+done

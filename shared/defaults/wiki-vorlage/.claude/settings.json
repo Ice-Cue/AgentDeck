@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "N=$(command -v node || echo /opt/agentdeck/node/bin/node); [ -x \"$N\" ] || exit 0; \"$N\" \"${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/update-sessions.mjs\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "N=$(command -v node || echo /opt/agentdeck/node/bin/node); [ -x \"$N\" ] || exit 0; \"$N\" \"${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/todo-reminder.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "N=$(command -v node || echo /opt/agentdeck/node/bin/node); [ -x \"$N\" ] || exit 0; \"$N\" \"${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/update-sessions.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

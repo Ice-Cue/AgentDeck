@@ -1,0 +1,8 @@
+# Themengruppen für sessions.md: "Name | Regex" je Zeile, erster Treffer gewinnt.
+# Trenner ist " | " mit Leerzeichen; im Suchmuster stehen Alternativen ohne Leerzeichen ("Docker|Backup").
+# Gross-/Kleinschreibung ist egal; mit "Name | Regex | cs" wird sie beachtet. Eine Gruppe darf mehrere Zeilen haben.
+# Nicht zugeordnete Sitzungen landen unter "Sonstiges".
+# Ohne Einträge gibt es eine einzige Tabelle. Beispiele:
+# Server | Server|Docker|Backup|DNS|Traefik
+# Smart Home | Home ?Assistant|ESPHome|Zigbee
+# Wiki | Wiki|Obsidian|Ingest

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "dark",
+    "name": "Dunkel",
+    "base": "dark",
+    "builtin": true,
+    "tokens": {
+      "colors": {
+        "bg": "#14171c",
+        "surface": "#1b1f26",
+        "surface2": "#232833",
+        "border": "#2e3440",
+        "text": "#e6e9ee",
+        "muted": "#9aa3af",
+        "accent": "#5aa9ff",
+        "accentText": "#0b1220",
+        "ok": "#4cc38a",
+        "warn": "#e5b454",
+        "error": "#f06a6a",
+        "selection": "#264f78"
+      },
+      "fonts": {
+        "ui": "system-ui, \"Segoe UI\", Roboto, sans-serif",
+        "editor": "\"Cascadia Code\", \"JetBrains Mono\", Consolas, monospace",
+        "terminal": "\"Cascadia Mono\", \"JetBrains Mono\", Consolas, monospace"
+      },
+      "sizes": { "ui": 14, "editor": 14, "terminal": 14 },
+      "lineHeight": { "ui": 1.45, "editor": 1.5, "terminal": 1.2 },
+      "density": "normal",
+      "radius": 6
+    }
+  },
+  {
+    "id": "light",
+    "name": "Hell",
+    "base": "light",
+    "builtin": true,
+    "tokens": {
+      "colors": {
+        "bg": "#f4f5f7",
+        "surface": "#ffffff",
+        "surface2": "#eceef2",
+        "border": "#d4d8df",
+        "text": "#1d2129",
+        "muted": "#5f6773",
+        "accent": "#1f6fd6",
+        "accentText": "#ffffff",
+        "ok": "#1e8a57",
+        "warn": "#a86b00",
+        "error": "#c93636",
+        "selection": "#b9d4f7"
+      },
+      "fonts": {
+        "ui": "system-ui, \"Segoe UI\", Roboto, sans-serif",
+        "editor": "\"Cascadia Code\", \"JetBrains Mono\", Consolas, monospace",
+        "terminal": "\"Cascadia Mono\", \"JetBrains Mono\", Consolas, monospace"
+      },
+      "sizes": { "ui": 14, "editor": 14, "terminal": 14 },
+      "lineHeight": { "ui": 1.45, "editor": 1.5, "terminal": 1.2 },
+      "density": "normal",
+      "radius": 6
+    }
+  }
+]

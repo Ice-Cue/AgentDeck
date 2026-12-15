@@ -1,0 +1,77 @@
+[
+  {
+    "id": "nur-ki",
+    "name": "Nur KI",
+    "validity": "desktop",
+    "builtin": true,
+    "layout": {
+      "recipe": [{ "id": "terminal-1", "component": "terminal" }],
+      "maximize": "terminal-1"
+    }
+  },
+  {
+    "id": "ki-editor",
+    "name": "KI + Editor",
+    "validity": "desktop",
+    "builtin": true,
+    "layout": {
+      "recipe": [
+        { "id": "terminal-1", "component": "terminal" },
+        { "id": "editor-1", "component": "editor", "ref": "terminal-1", "direction": "right" }
+      ]
+    }
+  },
+  {
+    "id": "arbeitsbereich",
+    "name": "Arbeitsbereich",
+    "validity": "desktop",
+    "builtin": true,
+    "layout": {
+      "recipe": [
+        { "id": "editor-1", "component": "editor" },
+        { "id": "preview-1", "component": "preview", "ref": "editor-1", "direction": "within" },
+        { "id": "explorer-1", "component": "explorer", "ref": "editor-1", "direction": "left", "width": 260 },
+        { "id": "terminal-1", "component": "terminal", "ref": "editor-1", "direction": "below", "height": 280 }
+      ]
+    }
+  },
+  {
+    "id": "review",
+    "name": "Review",
+    "validity": "desktop",
+    "builtin": true,
+    "layout": {
+      "recipe": [
+        { "id": "diff-1", "component": "diff" },
+        { "id": "preview-1", "component": "preview", "ref": "diff-1", "direction": "right" },
+        { "id": "terminal-1", "component": "terminal", "ref": "diff-1", "direction": "below", "height": 260 }
+      ]
+    }
+  },
+  {
+    "id": "gpu",
+    "name": "GPU",
+    "validity": "desktop",
+    "builtin": true,
+    "layout": {
+      "recipe": [
+        { "id": "gpu-1", "component": "gpu" },
+        { "id": "gallery-1", "component": "gallery", "ref": "gpu-1", "direction": "right" },
+        { "id": "terminal-1", "component": "terminal", "ref": "gpu-1", "direction": "below", "height": 260 }
+      ]
+    }
+  },
+  {
+    "id": "handy",
+    "name": "Handy",
+    "validity": "mobile",
+    "builtin": true,
+    "layout": {
+      "recipe": [
+        { "id": "terminal-1", "component": "terminal" },
+        { "id": "preview-1", "component": "preview", "ref": "terminal-1", "direction": "within" },
+        { "id": "explorer-1", "component": "explorer", "ref": "terminal-1", "direction": "within" }
+      ]
+    }
+  }
+]

@@ -1,0 +1,10 @@
+# AgentDeck – Auftrag „Samba-Passwort ändern“ erkennen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Auftrag zum Ändern des Samba-Passworts
+
+[Path]
+PathExists=/var/lib/agentdeck/requests/samba-password.req
+Unit=agentdeck-samba-passwd.service
+
+[Install]
+WantedBy=multi-user.target

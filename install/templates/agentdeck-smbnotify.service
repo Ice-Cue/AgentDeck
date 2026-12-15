@@ -1,0 +1,28 @@
+# AgentDeck – Änderungen in Wiki und Projekten an Samba-Clients (Explorer, Obsidian) melden (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Änderungen in Wiki und Projekten an Windows melden (Samba)
+After=network.target smbd.service
+Wants=smbd.service
+RequiresMountsFor=/home/deck
+
+[Service]
+Type=simple
+User=deck
+Group=deck
+Environment=AGENTDECK_CONFIG=/etc/agentdeck/config.json
+ExecStart=/opt/agentdeck/node/bin/node /opt/agentdeck/app/server/src/cli/smbnotify.ts
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadOnlyPaths=/home/deck
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

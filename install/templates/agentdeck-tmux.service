@@ -1,0 +1,15 @@
+# AgentDeck – tmux-Server als systemd-Benutzerdienst des Benutzers deck
+# (von install.sh verwaltet). Läuft unabhängig vom Dienst "agentdeck":
+# ein Neustart oder Update von AgentDeck beendet keine Terminal-Sitzungen.
+# ACHTUNG: Stoppen oder Neustarten dieses Dienstes beendet ALLE Sitzungen.
+[Unit]
+Description=AgentDeck tmux-Server (Terminal-Sitzungen)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/tmux -D -S /var/lib/agentdeck/tmux/tmux.sock -f /etc/agentdeck/tmux.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

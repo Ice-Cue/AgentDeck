@@ -1,0 +1,10 @@
+# AgentDeck – Auftrag „Update einspielen“ erkennen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Auftrag zum Einspielen eines Updates
+
+[Path]
+PathExists=/var/lib/agentdeck/requests/update-install.req
+Unit=agentdeck-update-install.service
+
+[Install]
+WantedBy=multi-user.target

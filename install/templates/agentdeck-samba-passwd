@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# AgentDeck – Samba-Passwort aus einem Auftrag der Oberfläche setzen (von install.sh verwaltet).
+# Läuft als root über agentdeck-samba-passwd.path, sobald AgentDeck (Benutzer deck)
+# einen Auftrag ablegt. Kann ausschließlich das Passwort des Samba-Kontos ändern,
+# das in /etc/samba/agentdeck-shares.conf als "valid users" steht.
+#
+# Sicherheit: requests/ gehört deck. Der Auftrag wird nur über einen geprüften Deskriptor gelesen
+# und überschrieben (kein Symlink, reguläre Datei von deck), der Name danach nur gelöscht (rm folgt
+# keinem Symlink). Die Rückmeldung landet in /var/lib/agentdeck-helper (root:deck 0750).
+set -euo pipefail
+
+DIR=/var/lib/agentdeck/requests
+REQ=$DIR/samba-password.req
+OUT=/var/lib/agentdeck-helper
+RES=samba-password.result
+SHARES=/etc/samba/agentdeck-shares.conf
+
+# Sprache der Meldungen für die Oberfläche (de|en): globale Einstellung ui.language, sonst Deutsch.
+# Die Einstellungsdatei gehört deck: nur als reguläre Datei (kein Symlink), höchstens 1 MB und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=de
+if [[ -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  case $({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([A-Za-z-]*\)".*/\1/p' | head -n1 || true) in
+    [Ee][Nn]*) AD_LANG=en ;;
+  esac
+fi
+# L "deutscher Text" "English text"
+L() { if [[ $AD_LANG == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+
+# Rückmeldung: nur in den Ordner von root schreiben, neue Datei per mktemp, dann umbenennen
+result() {
+  [[ -d $OUT ]] || install -d -m 750 -o root -g deck "$OUT" 2>/dev/null || return 0
+  [[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == root ]] || return 0
+  local tmp
+  tmp=$(mktemp "$OUT/.tmp.XXXXXX")
+  printf '{"ok":%s,"message":"%s","time":%s}\n' "$1" "$2" "$(date +%s%3N)" >"$tmp"
+  chgrp deck "$tmp"
+  chmod 640 "$tmp"
+  mv -f "$tmp" "$OUT/$RES"
+}
+
+[[ -e $REQ || -L $REQ ]] || exit 0
+valid=0
+pw=
+if [[ -f $REQ && ! -L $REQ ]] && exec 3<"$REQ"; then
+  if [[ $(readlink /proc/self/fd/3) == "$REQ" && -f /proc/self/fd/3 && $(stat -L -c %U /proc/self/fd/3) == deck ]]; then
+    valid=1
+    pw=$(head -c 300 <&3 | head -n 1)
+    # Inhalt überschreiben, bevor der Name gelöscht wird (über den geprüften Deskriptor, nicht über den Namen)
+    shred /proc/self/fd/3 2>/dev/null || true
+  fi
+  exec 3<&-
+fi
+# Name entfernen; auch einen Ordner oder Symlink, sonst startet die path-Unit den Helfer immer wieder
+rm -rf -- "$REQ"
+
+((valid)) || { result false "$(L "Auftrag ungültig." "Invalid request.")"; exit 0; }
+user=$(awk -F= '/^[[:space:]]*valid users[[:space:]]*=/ { split($2, a, " "); print a[1]; exit }' "$SHARES" 2>/dev/null || true)
+[[ $user =~ ^[a-z][a-z0-9-]{1,30}$ ]] || { result false "$(L "Samba-Benutzer nicht gefunden." "Samba user not found.")"; exit 0; }
+if ((${#pw} < 12 || ${#pw} > 128)); then
+  result false "$(L "Das Passwort braucht 12 bis 128 Zeichen." "The password needs 12 to 128 characters.")"
+  exit 0
+fi
+if printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s "$user" >/dev/null 2>&1; then
+  logger -t agentdeck "Samba-Passwort für $user über die Oberfläche geändert" 2>/dev/null || true
+  result true "$(L "Passwort für $user geändert." "Password for $user changed.")"
+else
+  result false "$(L "smbpasswd ist fehlgeschlagen." "smbpasswd failed.")"
+fi

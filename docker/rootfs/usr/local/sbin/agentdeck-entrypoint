@@ -1,0 +1,175 @@
+#!/bin/bash
+# AgentDeck im Container: Einrichtung bei jedem Start (aus Umgebungsvariablen), dann supervisord.
+# Nutzt dieselben Funktionen wie install.sh (install/lib/*.sh) – nur ohne systemd.
+set -euo pipefail
+
+readonly SRC_DIR=/opt/agentdeck/app
+export LOG_FILE=/var/log/agentdeck-start.log ASSUME_YES=1
+# shellcheck source=/dev/null
+for f in common config firewall samba; do source "$SRC_DIR/install/lib/$f.sh"; done
+
+# Firewall-Tabelle von AgentDeck auf dem Host entfernen (beim Stoppen und wenn WITH_FIREWALL=no)
+firewall_off() { nft delete table inet agentdeck 2>/dev/null || true; }
+
+yes_no() { [[ ${1,,} == yes || ${1,,} == ja || ${1,,} == true || $1 == 1 ]]; }
+
+# ---------- Einstellungen aus der Umgebung ----------
+CFG_BIND=${BIND:-0.0.0.0}
+CFG_PORT=${PORT:-8420}
+CFG_PUBLIC_URL=${PUBLIC_URL:-}
+CFG_TRUST_PROXY=${TRUST_PROXY:-}
+CFG_LAN_SUBNETS=${LAN_SUBNETS:-}
+CFG_VPN_SUBNETS=${VPN_SUBNETS:-}
+CFG_VAULT_PATH=${VAULT_PATH:-$APP_HOME/vault}
+# Name des Wikis, nur beim allerersten Start (dann legt AgentDeck im leeren Vault die Wiki-Vorlage an)
+CFG_WIKI_NAME=${WIKI_NAME:-Wiki}
+# Sprache (de|en): AGENTDECK_LANG aus .env, sonst Spracheinstellung der Oberfläche, sonst LANG – bestimmt
+# common.sh schon beim Einbinden (AD_LANG); gilt für die Ausgaben und beim allerersten Start für Zeile 2
+# der Merkdatei wiki-vorlage.neu
+CFG_PROJECTS_PATH=${PROJECTS_PATH:-$APP_HOME/projekte}
+CFG_WITH_SAMBA=no
+CFG_WITH_FIREWALL=no
+yes_no "${WITH_SAMBA:-no}" && CFG_WITH_SAMBA=yes
+yes_no "${WITH_FIREWALL:-no}" && CFG_WITH_FIREWALL=yes
+CFG_SAMBA_USER=${SAMBA_USER:-deck-smb}
+CFG_SAMBA_PASSWORD_FILE=${SAMBA_PASSWORD_FILE:-}
+CFG_FIREWALL_EXTRA_PORTS=${FIREWALL_EXTRA_PORTS:-}
+# SSH-Port des Hosts für die Firewall (im Container gibt es kein sshd, das ihn verraten könnte)
+CFG_SSH_PORT=${SSH_PORT:-22}
+DECK_UID=${DECK_UID:-1000}
+DECK_GID=${DECK_GID:-$DECK_UID}
+
+step "$(L "AgentDeck im Container – Einrichtung" "AgentDeck in the container – setup")"
+[[ $CFG_PUBLIC_URL =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "$(L "PUBLIC_URL muss wie https://agentdeck.example.de aussehen (ohne Pfad)." "PUBLIC_URL must look like https://agentdeck.example.com (without a path).")"
+valid_ipv4 "$CFG_BIND" || die "$(L "BIND muss eine IPv4-Adresse sein." "BIND must be an IPv4 address.")"
+if ! [[ $CFG_PORT =~ ^[0-9]+$ ]] || ((CFG_PORT < 1024 || CFG_PORT > 65535)); then die "$(L "PORT muss zwischen 1024 und 65535 liegen." "PORT must be between 1024 and 65535.")"; fi
+[[ -z $CFG_TRUST_PROXY ]] || valid_ip_list "$CFG_TRUST_PROXY" || die "$(L "TRUST_PROXY: IPv4-Adresse(n) des Reverse-Proxys, mehrere mit Komma." "TRUST_PROXY: IPv4 address(es) of the reverse proxy, several separated by commas.")"
+valid_cidr_list "$CFG_LAN_SUBNETS" || die "$(L "LAN_SUBNETS: Netze wie 192.168.1.0/24, mehrere mit Komma." "LAN_SUBNETS: networks like 192.168.1.0/24, several separated by commas.")"
+valid_cidr_list "$CFG_VPN_SUBNETS" || die "$(L "VPN_SUBNETS: Netze wie 10.8.0.0/24, mehrere mit Komma." "VPN_SUBNETS: networks like 10.8.0.0/24, several separated by commas.")"
+valid_abs_path "$CFG_VAULT_PATH" && [[ $CFG_VAULT_PATH == "$APP_HOME"/* ]] || die "$(L "VAULT_PATH muss unter $APP_HOME liegen." "VAULT_PATH must be under $APP_HOME.")"
+valid_abs_path "$CFG_PROJECTS_PATH" && [[ $CFG_PROJECTS_PATH == "$APP_HOME"/* ]] || die "$(L "PROJECTS_PATH muss unter $APP_HOME liegen." "PROJECTS_PATH must be under $APP_HOME.")"
+[[ $DECK_UID =~ ^[0-9]+$ && $DECK_GID =~ ^[0-9]+$ ]] || die "$(L "DECK_UID/DECK_GID müssen Zahlen sein." "DECK_UID/DECK_GID must be numbers.")"
+# 0 hieße: alle Sitzungen liefen als root
+((DECK_UID > 0 && DECK_GID > 0)) || die "$(L "DECK_UID/DECK_GID dürfen nicht 0 (root) sein." "DECK_UID/DECK_GID must not be 0 (root).")"
+if [[ $CFG_BIND == 0.0.0.0 && ${WITH_FIREWALL:-no} != yes ]]; then
+  warn "$(L "BIND=0.0.0.0 ohne Firewall: Port $CFG_PORT ist aus dem ganzen Netz direkt erreichbar, am Proxy vorbei. Läuft der Proxy auf diesem Gerät, BIND=127.0.0.1 setzen, sonst WITH_FIREWALL=yes." "BIND=0.0.0.0 without firewall: port $CFG_PORT is reachable directly from the whole network, bypassing the proxy. If the proxy runs on this device set BIND=127.0.0.1, otherwise WITH_FIREWALL=yes.")"
+fi
+
+# ---------- Benutzer deck und Ordner ----------
+if [[ $(id -g deck) != "$DECK_GID" ]]; then groupmod -o -g "$DECK_GID" deck; fi
+if [[ $(id -u deck) != "$DECK_UID" ]]; then usermod -o -u "$DECK_UID" deck; fi
+# Nach UID-Wechsel oder bei frischen Volumes: Besitz richtigstellen
+if [[ $(stat -c %u "$APP_HOME") != "$DECK_UID" || $(stat -c %u "$DATA_DIR") != "$DECK_UID" ||
+  $(stat -c %g "$APP_HOME") != "$DECK_GID" || $(stat -c %g "$DATA_DIR") != "$DECK_GID" ]]; then
+  info "$(L "Besitz von $APP_HOME und $DATA_DIR → deck ($DECK_UID:$DECK_GID)" "Ownership of $APP_HOME and $DATA_DIR → deck ($DECK_UID:$DECK_GID)")"
+  # update-helper ist vom Host nur lesend eingebunden (compose.yml) – auslassen, sonst bricht chown ab
+  find "$APP_HOME" "$DATA_DIR" -path "$DATA_DIR/update-helper" -prune -o -exec chown -h deck:deck {} +
+fi
+[[ -f $APP_HOME/.bashrc ]] || runuser -u deck -- cp -n /etc/skel/.bashrc /etc/skel/.profile "$APP_HOME/" 2>/dev/null || true
+install -d -m 750 -o root -g deck "$ETC_DIR"
+install -d -m 700 -o deck -g deck "$DATA_DIR"
+# Erster Start mit frischem Datenordner = Neuinstallation: AgentDeck darf dann im leeren Vault die Wiki-Vorlage anlegen
+mark_fresh_install
+# Ordner in Bereichen von deck als deck anlegen (user_dir aus common.sh): root würde einem
+# Symlink folgen, den deck dort anlegt, und Besitz und Rechte auf das Ziel setzen.
+user_dir 700 "$DATA_DIR/tmux"
+user_dir 700 "$DATA_DIR/requests"
+user_dir 755 "$CFG_VAULT_PATH"
+user_dir 750 "$CFG_PROJECTS_PATH"
+# Rückmeldungen der Root-Helfer: Ordner von root, für deck nur lesbar
+install -d -m 750 -o root -g deck "$HELPER_DIR"
+install -d -m 700 "$BACKUP_DIR"
+export XDG_RUNTIME_DIR=/run/user/$DECK_UID
+install -d -m 700 -o deck -g deck "$XDG_RUNTIME_DIR"
+# Reste vom letzten Lauf: tmux und ssh-agent sind mit dem Container beendet
+rm -f "$DATA_DIR/tmux/tmux.sock" "$XDG_RUNTIME_DIR/openssh_agent"
+
+# ---------- Konfiguration ----------
+write_config
+write_file "$ETC_DIR/tmux.conf" 640 "root:deck" <"$SRC_DIR/install/templates/tmux.conf"
+# Server erkennt daran den Root-Helfer für Firewall-Ports (statt der systemd-path-Unit)
+printf 'Firewall- und Samba-Aufträge überwacht agentdeck-watch-requests (Container)\n' | write_file "$ETC_DIR/helpers.container" 644 root:root
+
+# ---------- Firewall ----------
+if [[ $CFG_WITH_FIREWALL == yes ]]; then
+  step "$(L "Firewall (Tabelle inet agentdeck)" "Firewall (table inet agentdeck)")"
+  [[ -n $CFG_LAN_SUBNETS ]] || die "$(L "Für die Firewall wird LAN_SUBNETS gebraucht." "The firewall needs LAN_SUBNETS.")"
+  [[ -n $CFG_TRUST_PROXY ]] || die "$(L "Für die Firewall wird TRUST_PROXY gebraucht (nur der Proxy darf auf Port $CFG_PORT)." "The firewall needs TRUST_PROXY (only the proxy may access port $CFG_PORT).")"
+  if ! [[ $CFG_SSH_PORT =~ ^[0-9]{1,5}$ ]] || ((CFG_SSH_PORT < 1 || CFG_SSH_PORT > 65535)); then
+    die "$(L "SSH_PORT muss eine Portnummer sein (Standard 22)." "SSH_PORT must be a port number (default 22).")"
+  fi
+  export CFG_SSH_PORT
+  [[ -z $CFG_FIREWALL_EXTRA_PORTS ]] || valid_port_list "$CFG_FIREWALL_EXTRA_PORTS" || die "$(L "FIREWALL_EXTRA_PORTS: TCP-Ports mit Komma, z. B. 8000,5173." "FIREWALL_EXTRA_PORTS: TCP ports separated by commas, e.g. 8000,5173.")"
+  fw_rules | write_file "$FW_RULES" 640 root:root
+  rm -f "$FW_PENDING"
+  nft -c -f "$FW_RULES" || die "$(L "nft lehnt die Regeln ab ($FW_RULES)." "nft rejects the rules ($FW_RULES).")"
+  nft -f "$FW_RULES" || die "$(L "Firewall-Regeln konnten nicht geladen werden (Container braucht cap_add: NET_ADMIN und network_mode: host)." "Could not load the firewall rules (the container needs cap_add: NET_ADMIN and network_mode: host).")"
+  ok "$(L "Firewall aktiv: SSH $(fw_ssh_port), Port $CFG_PORT nur von $CFG_TRUST_PROXY${CFG_FIREWALL_EXTRA_PORTS:+, frei: $CFG_FIREWALL_EXTRA_PORTS}" "Firewall active: SSH $(fw_ssh_port), port $CFG_PORT only from $CFG_TRUST_PROXY${CFG_FIREWALL_EXTRA_PORTS:+, open: $CFG_FIREWALL_EXTRA_PORTS}")"
+else
+  rm -f "$FW_RULES" "$FW_PENDING"
+  firewall_off
+fi
+
+# ---------- Samba ----------
+SUPERVISOR_SAMBA=false
+if [[ $CFG_WITH_SAMBA == yes ]]; then
+  step "$(L "Netzlaufwerke (Samba)" "Network drives (Samba)")"
+  [[ $CFG_SAMBA_USER =~ ^[a-z][a-z0-9-]{1,30}$ ]] || die "$(L "SAMBA_USER: nur Kleinbuchstaben, Ziffern und -." "SAMBA_USER: only lowercase letters, digits and -.")"
+  [[ -n $CFG_LAN_SUBNETS ]] || die "$(L "Für Samba wird LAN_SUBNETS gebraucht." "Samba needs LAN_SUBNETS.")"
+  # private enthält passdb/secrets.tdb: nur root
+  install -d -m 700 /var/lib/samba/private
+  install -d -m 755 /run/samba
+  samba_user
+  # Zufälliges Passwort: Notiz liegt sonst in /root (nicht dauerhaft) → in den Konfigurations-Ordner
+  if [[ -f $SMB_PASSWORD_NOTE ]]; then
+    install -m 600 -o root -g root "$SMB_PASSWORD_NOTE" "$ETC_DIR/samba-passwort.txt"
+    rm -f "$SMB_PASSWORD_NOTE"
+    warn "$(L "Samba-Passwort steht in $ETC_DIR/samba-passwort.txt (docker compose exec agentdeck cat $ETC_DIR/samba-passwort.txt), danach löschen." "The Samba password is in $ETC_DIR/samba-passwort.txt (docker compose exec agentdeck cat $ETC_DIR/samba-passwort.txt), delete it afterwards.")"
+  fi
+  samba_write_files
+  samba_patch_conf
+  testparm -s "$SMB_CONF" >/dev/null 2>>"$LOG_FILE" || die "$(L "testparm meldet Fehler in der Samba-Konfiguration ($LOG_FILE)." "testparm reports errors in the Samba configuration ($LOG_FILE).")"
+  # Melde-Dienst-Konto (wie samba_notify_service, ohne systemd)
+  id "$SMB_NOTIFY_USER" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid deck "$SMB_NOTIFY_USER"
+  if [[ ! -s $SMB_NOTIFY_CRED ]] || ! pdbedit -L -u "$SMB_NOTIFY_USER" >/dev/null 2>&1; then
+    pw=$(head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 28)
+    printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s -a "$SMB_NOTIFY_USER" >>"$LOG_FILE" 2>&1 || die "$(L "smbpasswd für $SMB_NOTIFY_USER fehlgeschlagen." "smbpasswd for $SMB_NOTIFY_USER failed.")"
+    printf 'username = %s\npassword = %s\n' "$SMB_NOTIFY_USER" "$pw" | write_file "$SMB_NOTIFY_CRED" 640 "root:deck"
+    unset pw
+  fi
+  ok "$(L "Freigaben \\\\<Pi-IP>\\wiki → $CFG_VAULT_PATH, \\\\<Pi-IP>\\projekte → $CFG_PROJECTS_PATH (nur aus $(samba_hosts_allow))" "Shares \\\\<Pi-IP>\\wiki → $CFG_VAULT_PATH, \\\\<Pi-IP>\\projekte → $CFG_PROJECTS_PATH (only from $(samba_hosts_allow))")"
+  SUPERVISOR_SAMBA=true
+else
+  rm -f "$SMB_SHARES"
+fi
+
+# ---------- Anmeldung und Claude Code (nur beim ersten Start) ----------
+if [[ ! -f $DATA_DIR/auth.json ]]; then
+  if [[ -n ${PASSWORD_FILE:-} && -r ${PASSWORD_FILE:-} ]]; then
+    agentdeck-admin set-password --stdin <"$PASSWORD_FILE" && ok "$(L "Passwort aus $PASSWORD_FILE gesetzt" "Password set from $PASSWORD_FILE")"
+  else
+    warn "$(L "Noch kein Passwort. Setzen mit: docker compose exec agentdeck agentdeck-admin set-password" "No password yet. Set it with: docker compose exec agentdeck agentdeck-admin set-password")"
+  fi
+fi
+if yes_no "${WITH_CLI:-yes}" && [[ ! -x $APP_HOME/.local/bin/claude ]]; then
+  step "$(L "Claude Code installieren (einmalig, landet im Volume $APP_HOME)" "Installing Claude Code (once, stored in the volume $APP_HOME)")"
+  agentdeck-admin install-cli claude || warn "$(L "Claude Code konnte nicht installiert werden; später in der Oberfläche unter Profile → Anbieter." "Could not install Claude Code; later in the web interface under Profiles → Provider.")"
+fi
+
+# ---------- Start ----------
+export DECK_UID SUPERVISOR_SAMBA
+export AGENTDECK_BOOT_TIME
+AGENTDECK_BOOT_TIME=$(date +%s%3N)
+step "$(L "Starte Dienste (supervisord)" "Starting services (supervisord)")"
+/usr/bin/supervisord -c /etc/supervisor/agentdeck.conf &
+sup=$!
+stop() {
+  kill -TERM "$sup" 2>/dev/null || true
+  wait "$sup" || true
+  # Firewall gehört zum Container: beim Stoppen entfernen, damit der Host nicht abgeschottet bleibt
+  firewall_off
+  exit 0
+}
+trap stop TERM INT
+wait "$sup" || true
+firewall_off

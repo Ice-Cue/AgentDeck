@@ -1,0 +1,17 @@
+name: Idee / Wunsch
+description: Vorschlag für eine neue Funktion oder Verbesserung. – Suggestion for a new feature or improvement.
+labels: ["idee", "von-agentdeck"]
+body:
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Beschreibung / Description
+      description: Was wünschst du dir und wofür? – What would you like and what for?
+    validations:
+      required: true
+  - type: textarea
+    id: technik
+    attributes:
+      label: Technische Angaben / Technical details
+      description: Von AgentDeck vorausgefüllt. – Pre-filled by AgentDeck.
+      render: text

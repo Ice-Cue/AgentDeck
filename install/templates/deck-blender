@@ -1,0 +1,20 @@
+#!/bin/bash
+# deck-blender – GPU-Aufträge (blender) für den Worker auf dem Windows-PC (von install.sh verwaltet).
+# Läuft als Benutzer deck (z. B. in KI-Sitzungen von AgentDeck). Hilfe: deck-blender --help
+set -euo pipefail
+# Sprache der Meldungen (de|en): AGENTDECK_LANG, sonst Spracheinstellung der Oberfläche (vorhandene Installation
+# ohne Eintrag: Deutsch), sonst LANG/LC_ALL („de…“ → Deutsch, sonst Englisch). Die Einstellungsdatei gehört deck:
+# nur als reguläre Datei (kein Symlink) und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=${AGENTDECK_LANG:-}
+if [[ -z $AD_LANG && -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  AD_LANG=$({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' | head -n1 || true)
+fi
+[[ -z $AD_LANG && -e /var/lib/agentdeck/agentdeck.db ]] && AD_LANG=de
+[[ $AD_LANG == de* || $AD_LANG == en* ]] || AD_LANG=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+L() { if [[ $AD_LANG == de* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+if [[ $(id -un) != deck ]]; then
+  echo "$(L "deck-blender bitte als Benutzer deck aufrufen (z. B. in einer Sitzung von AgentDeck)." "Please run deck-blender as the user deck (e.g. in an AgentDeck session).")" >&2
+  exit 2
+fi
+export AGENTDECK_CONFIG=${AGENTDECK_CONFIG:-/etc/agentdeck/config.json}
+exec /opt/agentdeck/node/bin/node /opt/agentdeck/app/server/src/cli/deck.ts blender "$@"

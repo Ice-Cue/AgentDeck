@@ -1,0 +1,10 @@
+# Docker-Build (docker/compose.yml baut vom Hauptordner aus): nur der Programmstand, keine Daten
+.git
+**/node_modules
+web/dist
+dev
+docker/daten
+docker/.env
+docker/.env.*
+!docker/.env.example
+docker/passwort.txt

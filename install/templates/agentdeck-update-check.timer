@@ -1,0 +1,12 @@
+# AgentDeck – regelmäßig nach neuer Version sehen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: alle 6 Stunden nach neuer Version sehen
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

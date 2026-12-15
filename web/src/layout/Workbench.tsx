@@ -1,0 +1,255 @@
+// Arbeitsfläche mit andockbaren Panels (Dockview).
+import {
+  DockviewDefaultTab,
+  type DockviewReadyEvent,
+  DockviewReact,
+  type DockviewTheme,
+  type IDockviewHeaderActionsProps,
+  type IDockviewPanelHeaderProps,
+  type IWatermarkPanelProps,
+} from "dockview-react";
+import "dockview-react/dist/styles/dockview.css";
+import { Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Maximize2, Minimize2, Plus, SquareTerminal, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { api as http } from "../api.ts";
+import { PANEL_COMPONENTS } from "../registry/panels.tsx";
+import { toast } from "../state/store.ts";
+import { useTerminals } from "../terminal/useTerminals.ts";
+import { cspNonce } from "../ui/csp.ts";
+import {
+  closeArea,
+  closePanelKeepArea,
+  flattenGroups,
+  flushSave,
+  isCollapsed,
+  isMobileMode,
+  openPanel,
+  openTerminalSession,
+  popout,
+  removeArea,
+  restoreLayout,
+  scheduleSave,
+  setDockApi,
+  setMobileMode,
+  toggleCollapse,
+  toggleMaximize,
+} from "./workbench.ts";
+import { t } from "../../../shared/src/i18n.ts";
+import { PANELS } from "../../../shared/src/panels.ts";
+import { showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
+import { newAiSession } from "../ai/NewAiSession.tsx";
+import { iconFor } from "../ui/icons.ts";
+import { renameSession } from "../terminal/renameSession.ts";
+
+const THEME: DockviewTheme = { name: "agentdeck", className: "dockview-theme-agentdeck" };
+
+function Tab(props: IDockviewPanelHeaderProps) {
+  const { terminals } = useTerminals();
+  const sessionId = (props.params as { sessionId?: string } | undefined)?.sessionId;
+  const info = props.api.component === "terminal" ? terminals.find((term) => term.id === sessionId) : undefined;
+  // Terminal-Sitzungen direkt im Reiter umbenennen (Rechtsklick); leer = wieder automatischer Name
+  const [editing, setEditing] = useState(false);
+  const editingRef = useRef(false);
+  const [draft, setDraft] = useState("");
+  const canRename = !!info && info.endedAt === null;
+  const finish = async (save: boolean) => {
+    // nur einmal abschließen (Esc entfernt das Feld, danach kann noch ein blur kommen)
+    if (!editingRef.current) return;
+    editingRef.current = false;
+    setEditing(false);
+    if (!save || !info) return;
+    const name = draft.trim() || info.liveTitle || info.title;
+    if (name === props.api.title) return;
+    try {
+      await renameSession(info.id, name);
+    } catch (err) {
+      toast((err as Error).message, "error");
+    }
+  };
+  return (
+    <div
+      className={`ad-tab ${info?.color ? "colored" : ""}`}
+      ref={(el) => el?.style.setProperty("--profile-color", info?.color ?? "transparent")}
+      onDoubleClick={() => !editing && toggleMaximize(props.containerApi.getPanel(props.api.id))}
+      onContextMenu={(e) => {
+        if (!canRename) return;
+        e.preventDefault();
+        setDraft(props.api.title ?? "");
+        editingRef.current = true;
+        setEditing(true);
+      }}
+      onAuxClick={(e) => {
+        // Mittelklick schließt den Tab; der Bereich bleibt stehen
+        if (e.button === 1) closePanelKeepArea(props.containerApi.getPanel(props.api.id));
+      }}
+      title={canRename ? t("Doppelklick: maximieren / zurück · Rechtsklick: umbenennen") : t("Doppelklick: maximieren / zurück")}
+    >
+      {editing ? (
+        <input
+          className="ad-tab-rename"
+          value={draft}
+          maxLength={120}
+          autoFocus
+          draggable={false}
+          aria-label={t("Name der Sitzung")}
+          placeholder={info?.liveTitle || info?.title}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => void finish(true)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === "Enter") e.currentTarget.blur();
+            else if (e.key === "Escape") void finish(false);
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onDragStart={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        />
+      ) : (
+        <DockviewDefaultTab {...props} closeActionOverride={() => closePanelKeepArea(props.containerApi.getPanel(props.api.id))} />
+      )}
+    </div>
+  );
+}
+
+// „+“ links in der Tab-Leiste, direkt hinter dem letzten Tab (wie „Neuer Tab“ im Browser)
+function GroupAdd({ group }: IDockviewHeaderActionsProps) {
+  return (
+    <div className="ad-group-add">
+      <button className="icon-btn" title={t("In diesem Bereich öffnen …")} onClick={(e) => openAreaMenu(e.currentTarget, group.id)}>
+        <Plus size={16} />
+      </button>
+    </div>
+  );
+}
+
+function GroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps) {
+  const [maximized, setMaximized] = useState(() => containerApi.hasMaximizedGroup());
+  const [collapsed, setCollapsed] = useState(() => isCollapsed(group.id));
+  useEffect(() => {
+    const d = containerApi.onDidMaximizedGroupChange(() => setMaximized(containerApi.hasMaximizedGroup()));
+    return () => d.dispose();
+  }, [containerApi]);
+  // am Handy kein Teilen, Maximieren oder Auslösen (nur eine Gruppe)
+  const inGrid = api.location.type === "grid" && !isMobileMode();
+  return (
+    <div className="ad-group-actions">
+      {inGrid && !maximized && (
+        <button
+          className="icon-btn"
+          title={collapsed ? t("Ausklappen") : t("Einklappen")}
+          onClick={() => {
+            toggleCollapse(group);
+            setCollapsed(isCollapsed(group.id));
+          }}
+        >
+          {collapsed ? <ChevronsUpDown size={15} /> : <ChevronsDownUp size={15} />}
+        </button>
+      )}
+      {inGrid && (
+        <button className="icon-btn" title={maximized ? t("Wiederherstellen") : t("Maximieren")} onClick={() => toggleMaximize(group.activePanel)}>
+          {maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </button>
+      )}
+      {inGrid && (
+        <button className="icon-btn" title={t("In eigenes Fenster lösen")} onClick={() => void popout(group)}>
+          <ExternalLink size={15} />
+        </button>
+      )}
+      {!isMobileMode() && (
+        <button className="icon-btn" title={api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")} onClick={() => void closeArea(group)}>
+          <X size={15} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Panels, die man in einem leeren Bereich ohne weitere Angaben öffnen kann
+const OPENABLE = PANELS.filter((p) => !["terminal", "diff", "attachments", "gallery"].includes(p.id));
+
+// Menü „In diesem Bereich öffnen“: für „+“ oben in jedem Bereich und „+ Öffnen …“ im leeren Bereich
+function openAreaMenu(el: HTMLElement, groupId: string | undefined): void {
+  const r = el.getBoundingClientRect();
+  const items: MenuEntry[] = [
+    {
+      id: "shell",
+      label: t("Neues Terminal"),
+      icon: SquareTerminal,
+      run: () =>
+        void http.newShell().then(
+          (s) => openTerminalSession(s.id, undefined, groupId),
+          (err: Error) => toast(err.message, "error"),
+        ),
+    },
+    { id: "ai", label: t("Neue KI-Sitzung …"), icon: Bot, run: () => void newAiSession(groupId ? { groupId } : {}) },
+    "-",
+    ...OPENABLE.map((p) => ({ id: p.id, label: t(p.title), icon: iconFor(p.icon), run: () => openPanel(p.id, undefined, { newInstance: p.multiple, ...(groupId ? { groupId } : {}) }) })),
+  ];
+  showContextMenu({ x: r.left, y: r.bottom + 4, title: t("In diesem Bereich öffnen"), items });
+}
+
+// Leerer Bereich (letzter Tab geschlossen) bzw. leere Arbeitsfläche: „+ Öffnen“ mit Auswahl
+function Watermark({ group }: IWatermarkPanelProps) {
+  const groupId = group?.id;
+  const openMenu = (el: HTMLElement) => openAreaMenu(el, groupId);
+  return (
+    <div className="placeholder empty-area">
+      <button className="empty-area-add" onClick={(e) => openMenu(e.currentTarget)} title={t("Auswählen, was hier geöffnet wird")}>
+        <Plus size={22} /> {t("Öffnen …")}
+      </button>
+      {groupId && !isMobileMode() ? (
+        <button className="ghost small" onClick={() => removeArea(groupId)} title={t("Diesen leeren Bereich entfernen")}>
+          <X size={13} /> {t("Bereich schließen")}
+        </button>
+      ) : (
+        <p className="muted small">{t("Oder über die Bereichsleiste bzw. die Befehlspalette (Strg+Umschalt+P / F1).")}</p>
+      )}
+    </div>
+  );
+}
+
+export function Workbench({ mobile = false }: { mobile?: boolean }) {
+  const onReady = (e: DockviewReadyEvent) => {
+    setDockApi(e.api);
+    restoreLayout();
+    setMobileMode(mobile);
+    e.api.onDidLayoutChange(() => {
+      // am Handy entstehen durch Vorlagen u. Ä. evtl. weitere Gruppen: zusammenlegen
+      if (mobile && e.api.groups.length > 1) queueMicrotask(flattenGroups);
+      scheduleSave();
+    });
+  };
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushSave();
+    };
+    window.addEventListener("pagehide", flushSave);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      flushSave();
+      window.removeEventListener("pagehide", flushSave);
+      document.removeEventListener("visibilitychange", onHide);
+      setDockApi(null);
+    };
+  }, []);
+
+  return (
+    <DockviewReact
+      theme={THEME}
+      components={PANEL_COMPONENTS}
+      defaultTabComponent={Tab}
+      leftHeaderActionsComponent={GroupAdd}
+      rightHeaderActionsComponent={GroupActions}
+      watermarkComponent={Watermark}
+      popoutUrl="/popout.html"
+      nonce={(doc: Document) => cspNonce(doc)}
+      onReady={onReady}
+      disableDnd={mobile}
+      className={mobile ? "workbench mobile" : "workbench"}
+    />
+  );
+}

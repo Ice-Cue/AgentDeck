@@ -1,0 +1,8 @@
+# Topic groups for sessions.md: "Name | Regex" per line, first match wins.
+# The separator is " | " with spaces; within the pattern, alternatives have no spaces ("Docker|Backup").
+# Case does not matter; with "Name | Regex | cs" it does. A group may span several lines.
+# Sessions that match no group end up under "Other".
+# Without entries there is a single table. Examples:
+# Servers | Server|Docker|Backup|DNS|Traefik
+# Smart home | Home ?Assistant|ESPHome|Zigbee
+# Wiki | Wiki|Obsidian|Ingest

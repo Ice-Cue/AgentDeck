@@ -1,0 +1,91 @@
+#!/bin/bash
+# agentdeck-deploy – Update nur mit signiertem Stand (von install.sh verwaltet).
+# Holt den neuen Stand nach /usr/local/src/AgentDeck, prüft die Signatur des Ziel-Commits gegen
+# /etc/agentdeck/allowed_signers und startet erst dann install.sh als root.
+#
+# Warum: deck (und damit jede KI-Sitzung) hat einen GitHub-Schlüssel und könnte nach
+# Ice-Cue/AgentDeck pushen. Ohne diese Prüfung liefe ein solcher Stand beim nächsten Deploy als root.
+# Die Prüfung läuft VOR jedem Code aus dem Repo; install.sh kann sie also nicht abschalten.
+#
+# Aufruf (als root):  agentdeck-deploy [--branch main] [--tag v0.2.51]
+#   --tag: genau diese Version (Git-Tag) statt des neuesten Stands des Zweigs; --branch nennt dann den Zweig,
+#          zu dem sie gehört (für die Update-Prüfung). Auch hier gilt: nur signierte Commits.
+set -euo pipefail
+umask 022
+
+SRC=/usr/local/src/AgentDeck
+SIGNERS=/etc/agentdeck/allowed_signers
+CONF=/root/agentdeck.conf
+BRANCH=main
+TAG=""
+# Sprache der Meldungen (de|en): AGENTDECK_LANG, sonst Spracheinstellung der Oberfläche (vorhandene Installation
+# ohne Eintrag: Deutsch), sonst LANG/LC_ALL („de…“ → Deutsch, sonst Englisch). Die Einstellungsdatei gehört deck:
+# nur als reguläre Datei (kein Symlink) und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=${AGENTDECK_LANG:-}
+if [[ -z $AD_LANG && -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  AD_LANG=$({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' | head -n1 || true)
+fi
+[[ -z $AD_LANG && -e /var/lib/agentdeck/agentdeck.db ]] && AD_LANG=de
+[[ $AD_LANG == de* || $AD_LANG == en* ]] || AD_LANG=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+L() { if [[ $AD_LANG == de* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+while (($#)); do
+  case $1 in
+    --branch) BRANCH=${2:?}; shift 2 ;;
+    --tag) TAG=${2:?}; shift 2 ;;
+    *) echo "$(L "Unbekannte Option: $1" "Unknown option: $1")" >&2; exit 2 ;;
+  esac
+done
+[[ $BRANCH =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "$(L "Ungültiger Zweig." "Invalid branch.")" >&2; exit 2; }
+[[ -z $TAG || $TAG =~ ^v[0-9]+(\.[0-9]+){1,3}(-[a-z]+\.[0-9]+)?$ ]] || { echo "$(L "Ungültige Version (Tag)." "Invalid version (tag).")" >&2; exit 2; }
+
+[[ $(id -u) -eq 0 ]] || { echo "$(L "agentdeck-deploy bitte als root aufrufen." "Please run agentdeck-deploy as root.")" >&2; exit 1; }
+[[ -f $SIGNERS && ! -L $SIGNERS && $(stat -c %U "$SIGNERS") == root ]] || {
+  echo "$(L "Fehlt: $SIGNERS (root, Format: <e-mail> namespaces=\"git\" ssh-ed25519 …). Ohne sie wird nichts eingespielt." "Missing: $SIGNERS (root, format: <e-mail> namespaces=\"git\" ssh-ed25519 …). Without it nothing is deployed.")" >&2
+  exit 1
+}
+[[ $(stat -c %U "$SRC") == root && $(stat -c %U "$SRC/.git") == root ]] || { echo "$(L "$SRC muss root gehören." "$SRC must be owned by root.")" >&2; exit 1; }
+
+# Nur SSH-Signaturen aus allowed_signers zählen: gpg.program/x509 auf /bin/false, sonst gälte auch ein
+# GPG-Commit mit irgendeinem Schlüssel aus dem Schlüsselbund von root als „signiert“
+git_() { git -C "$SRC" -c gpg.ssh.allowedSignersFile="$SIGNERS" -c gpg.program=/bin/false -c gpg.x509.program=/bin/false -c core.hooksPath=/dev/null "$@"; }
+
+# Nur ein Einspielen bzw. eine Prüfung gleichzeitig (agentdeck-update-check nutzt dieselbe Sperre). Die Sperre
+# bleibt über exec bis zum Ende von install.sh bestehen (Deskriptor 9 wird vererbt).
+exec 9>/run/agentdeck-update.lock
+flock -w 600 9 || { echo "$(L "Ein anderes Update läuft noch." "Another update is still running.")" >&2; exit 1; }
+
+# in eine eigene Referenz holen statt FETCH_HEAD (das teilen sich alle git-Läufe im Repo)
+if [[ -n $TAG ]]; then
+  git_ fetch -q --no-tags origin "+refs/tags/$TAG:refs/agentdeck/deploy"
+  echo "Version: $TAG"
+else
+  git_ fetch -q origin "+refs/heads/$BRANCH:refs/agentdeck/deploy"
+fi
+target=$(git_ rev-parse --verify "refs/agentdeck/deploy^{commit}")
+if ! out=$(git_ verify-commit "$target" 2>&1); then
+  echo "$(L "ABGELEHNT: Commit $target ist nicht mit einem erlaubten Schlüssel signiert." "REJECTED: commit $target is not signed with an allowed key.")" >&2
+  echo "$out" >&2
+  logger -t agentdeck "Deploy abgelehnt: $target nicht signiert" 2>/dev/null || true
+  exit 1
+fi
+echo "$(L "Signatur geprüft: $target" "Signature verified: $target")"
+echo "$out" | grep -m1 'Good' || true
+
+# Arbeitskopie genau auf den geprüften Stand bringen (keine lokalen Änderungen, keine fremden Dateien).
+# -f verwirft lokale Änderungen, -B setzt den Zweig auch ohne gemeinsame Geschichte (z. B. neu aufgesetztes Repo).
+git_ checkout -q -f -B "$BRANCH" "$target"
+git_ reset -q --hard "$target"
+git_ clean -q -fdx -e /install/install.conf
+[[ $(git_ rev-parse HEAD) == "$target" ]] || { echo "$(L "Arbeitskopie nicht auf $target." "Working copy is not at $target.")" >&2; exit 1; }
+
+# Diesen Zweig auch für die Update-Prüfung merken (wie eine Wahl in der Oberfläche)
+OUT=/var/lib/agentdeck-helper
+if [[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == root ]]; then
+  tmp=$(mktemp "$OUT/.tmp.XXXXXX") && printf '%s\n' "$BRANCH" >"$tmp" && chgrp deck "$tmp" && chmod 640 "$tmp" && mv -f "$tmp" "$OUT/update-branch" || true
+fi
+
+# install.sh abbruchsicher als eigene Unit (eine abreißende SSH-Verbindung lässt nichts halb fertig)
+args=(--config "$CONF")
+[[ -f $CONF ]] || args=()
+cd "$SRC"
+exec systemd-run --unit=agentdeck-deploy --wait --collect --quiet ./install/install.sh "${args[@]}" </dev/null

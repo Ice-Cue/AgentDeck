@@ -1,0 +1,62 @@
+# Antwortdatei für install.sh --config install.conf
+# Format: SCHLÜSSEL=wert (keine Shell-Befehle, die Datei wird nur gelesen).
+# Nicht gesetzte Werte werden interaktiv abgefragt bzw. mit dem Vorschlag belegt.
+# Keine Passwörter hier eintragen!
+
+# Sprache der Installation / language: de oder en. Bei einer Neuinstallation auch Sprache der Wiki-Vorlage und
+# Startsprache der Oberfläche. Leer = fragen (Vorschlag nach LANG des Systems); bei Updates gilt sonst die
+# Spracheinstellung der Oberfläche.
+LANG=
+
+# HTTPS-Variante: npm = Nginx Proxy Manager davor (derzeit die einzige Variante)
+HTTPS_MODE=npm
+# Adresse, unter der AgentDeck im Browser aufgerufen wird
+PUBLIC_URL=https://agentdeck.example.com
+# IP des Reverse-Proxys (nur er darf direkt auf den Port)
+TRUST_PROXY=192.168.1.10
+# 0.0.0.0 = alle Schnittstellen (Firewall beschränkt auf den Proxy), 127.0.0.1 = nur lokal
+BIND=0.0.0.0
+PORT=8420
+
+# Netze, aus denen Zugriff erlaubt ist (Firewall, Samba)
+LAN_SUBNETS=192.168.1.0/24
+VPN_SUBNETS=10.8.0.0/24
+
+VAULT_PATH=/home/deck/vault
+# Name des Wikis (nur bei Neuinstallation: AgentDeck legt im leeren Vault ein fertiges Wiki an)
+WIKI_NAME=Wiki
+PROJECTS_PATH=/home/deck/projekte
+
+# Daten-Disk: leer = automatisch eine leere Disk suchen, none = keine, oder z. B. /dev/sdb
+DATA_DISK=
+# yes = ohne Rückfrage formatieren (nur wenn die Disk wirklich leer ist)
+FORMAT_DATA_DISK=no
+
+# Zeitzone der VM (leer = vorhandene behalten bzw. bei UTC nachfragen)
+TIMEZONE=Europe/Berlin
+
+# Automatische Sicherheitsupdates: yes / no / ask
+ENABLE_UNATTENDED=ask
+
+# KI-CLIs: claude, codex, pi, antigravity (mehrere mit Komma); "keine"; leer = bei Erstinstallation fragen
+WITH_CLI=claude
+
+# Datei mit dem Erstpasswort (eine Zeile, Rechte 600, danach löschen); leer = interaktiv
+PASSWORD_FILE=
+
+# Netzlaufwerke (Samba): yes = Freigaben "wiki" und "projekte" einrichten (wie --with-samba)
+WITH_SAMBA=no
+# Samba-Benutzer (Systemkonto ohne Login; Dateien gehören trotzdem deck)
+SAMBA_USER=deck-smb
+# Datei mit dem Samba-Passwort (mind. 12 Zeichen); leer = abfragen bzw. zufällig erzeugen
+SAMBA_PASSWORD_FILE=
+
+# Werkzeuge für die Projekte (node, gh, rsync, php, jq, zip) und SSH-Schlüssel für deck (wie --with-dev-tools)
+WITH_DEV_TOOLS=no
+
+# Firewall in der VM (wie --with-firewall): nftables-Tabelle inet agentdeck. SSH und SMB nur aus
+# LAN_SUBNETS/VPN_SUBNETS, die Oberfläche nur von TRUST_PROXY. Neue Regeln laufen 3 Minuten im
+# Testmodus und werden erst mit "agentdeck-firewall confirm" dauerhaft.
+WITH_FIREWALL=no
+# Zusätzliche TCP-Ports aus LAN und WireGuard, z. B. für Entwicklungs-Server (8000,5173); leer = keine
+FIREWALL_EXTRA_PORTS=

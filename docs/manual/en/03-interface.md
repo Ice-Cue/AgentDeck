@@ -1,0 +1,244 @@
+[English](../en/03-interface.md) | [Deutsch](../de/03-interface.md)
+
+[← Manual overview](README.md)
+
+# The interface
+
+This chapter explains how the AgentDeck window is organized and how you adapt it to the way you work – on the PC and on the phone.
+
+The window consists of:
+
+- the **header** at the top (status indicators and quick buttons),
+- the **activity bar** (by default on the left) with panels, actions and layouts,
+- the **workspace** with the panels, arranged in areas.
+
+Layout, activity bar, keyboard shortcuts and device settings are saved **per device** on the server (see [Getting started](01-getting-started.md#set-up-the-device)).
+
+## Activity bar
+
+The activity bar gives you one-click access to panels, actions and layout templates. By default it contains, among others:
+
+- **New AI session …** (robot icon),
+- the panels Terminal, Explorer, Editor, Preview, Wiki, Projects, Sessions, Search, GPU jobs, Profiles and Quotas,
+- **Edit shared rules**,
+- the layouts "AI only", "AI + editor" and "Workspace",
+- the **command palette** and **Settings**,
+- **About AgentDeck** (with a dot when an update is available).
+
+Clicking a panel entry opens the panel or brings it to the front.
+
+### Adjusting the activity bar
+
+1. Open **Settings → Appearance**.
+2. Under **Activity bar**, choose:
+   - **Activity bar position** (`ui.activityBar.position`): **Left** (default), **Right**, **Top** or **Bottom**.
+   - **Activity bar labels** (`ui.activityBar.labels`): **Icons only** (default) or **Icon and text**.
+3. To change order, visibility and submenus, scroll down to **Edit bars (activity bar, extra keys, header)**:
+   - Drag rows to sort them: onto an entry = place before it, onto a submenu = move into it.
+   - Tick or untick entries to show or hide them.
+   - **Add submenu** groups several entries under one icon.
+
+The order is deliberately not changed in the bar itself, so nothing slips out of place by accident. Ctrl+Alt+B shows or hides the activity bar.
+
+## Panels and areas
+
+Every tool in AgentDeck is a **panel**: Terminal, Editor, Preview, Explorer, Wiki, Projects, Sessions, GPU jobs, Gallery, Changes, Attachments, Profiles, Quotas, SSH keys, SSH hosts, Settings and Search. Some panels (e.g. Terminal, Editor, Preview, Explorer) can be opened several times.
+
+Panels sit as **tabs** in **areas**. Each area has buttons on the right of its tab row:
+
+| Button | Function |
+|---|---|
+| **Open in this area …** | Opens a menu: new terminal, new AI session or another panel in this area. |
+| **Collapse** / **Expand** | Collapses the area to its tab row. |
+| **Maximize** / **Restore** | Enlarges the area to the full workspace. |
+| **Detach into its own window** | Moves the area into a separate browser window (pop-out). If nothing happens, allow pop-ups for the site. |
+| **Close area with all tabs** | Closes the area. If a panel has unsaved changes, AgentDeck asks first. |
+
+More controls:
+
+- **Double-click a tab** to maximize it; double-click again to restore it (also Ctrl+Shift+Enter).
+- **Right-click a terminal tab** to rename the session.
+- An **empty area** shows **Open …** to choose what to open there, and **Close area** to remove it.
+
+### Splitting and moving areas
+
+1. Drag a panel by its **tab**.
+2. While dragging, AgentDeck shows where it will land:
+   - drop it on the **left, right, top or bottom edge** of an area to split that area,
+   - drop it in the **middle** or on the tab row to add it as another tab.
+3. Release the mouse. You can resize areas by dragging the borders between them.
+
+The current state is saved automatically and restored the next time you open AgentDeck on this device (**Settings → Layout → Restore last layout**, `layout.restoreLast`, default on).
+
+> **Tip:** **Preview follows editor** (`ui.coupling.previewFollowsEditor`) and **Explorer follows active file** (`ui.coupling.explorerFollowsFile`) under **Settings → Layout** couple these panels. Both are on by default.
+
+## Layout templates
+
+A layout template stores a complete arrangement of panels. Built-in templates:
+
+| Template | Content | Shortcut |
+|---|---|---|
+| **AI only** | Terminal | Ctrl+Shift+1 |
+| **AI + editor** | Terminal and editor | Ctrl+Shift+2 |
+| **Workspace** | Explorer, editor, preview and terminal (default for desktop devices) | Ctrl+Shift+3 |
+| **Review** | Changes, preview and terminal | Ctrl+Shift+4 |
+| **GPU** | GPU jobs, gallery and terminal | Ctrl+Shift+5 |
+| **Phone** | Terminal, preview and explorer (default for phones) | – |
+
+### Switching templates
+
+- Click the **Layout templates** icon in the header and choose a template, or
+- click a layout entry in the activity bar, or
+- use the keyboard shortcuts above or the command palette.
+
+### Saving and managing your own templates
+
+1. Arrange the panels the way you want.
+2. Click the **Layout templates** icon in the header and choose **Save current layout …**.
+3. Enter a **Template name** and save.
+
+Under **Settings → Layout → Layout templates** you can:
+
+- **Apply** a template,
+- **Set as default** (star) – the default template is loaded on the first start and on **Reset layout**; there is one default for desktop devices and one for phones,
+- **Rename**, **Overwrite with the current layout**, **Export** and **Delete** templates,
+- restore a modified built-in template with **Original**,
+- **Import …** a template from a file.
+
+**Reset layout** (header menu or command palette) loads the default template of this device.
+
+## Command palette
+
+The command palette gives you access to all actions, panels and layout templates.
+
+1. Press **Ctrl+Shift+P** or **F1** (or click the command palette icon in the header).
+2. Type part of the name, e.g. `quota`, `shell` or `workspace`.
+3. Choose the entry with the arrow keys and Enter.
+
+> **Note:** In Firefox, Ctrl+Shift+P opens a private window. Use F1 there.
+
+## Keyboard shortcuts
+
+Default shortcuts:
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+Shift+P, F1 | Open command palette |
+| Ctrl+Alt+A | New AI session … |
+| Ctrl+Alt+N | New shell |
+| Ctrl+, | Open settings |
+| Ctrl+Shift+Enter | Maximize / restore panel |
+| Ctrl+Alt+W | Close active panel |
+| Ctrl+Alt+→ / Ctrl+Alt+← | Next / previous panel |
+| Ctrl+Shift+1 … 5 | Switch to a built-in layout template |
+| Ctrl+Alt+T | Toggle light/dark |
+| Ctrl+Alt+B | Show/hide activity bar |
+| Ctrl+Alt+↑ / Ctrl+Alt+↓ | Larger / smaller terminal font |
+
+**While a terminal has the focus**, Ctrl+letter, Alt+key, Tab and Esc go to the shell. Only shortcuts with Ctrl+Shift, Ctrl+Alt or a function key work there. Ctrl+Shift+C and Ctrl+Shift+V stay copy and paste in the terminal.
+
+### Changing shortcuts
+
+1. Open **Settings → Keyboard shortcuts**.
+2. Search for the action, click **+ Shortcut** and press the keys (Esc cancels).
+3. Remove a shortcut with **Remove shortcut**; **Reset to default** or **Reset all to default** restores the defaults.
+
+Conflicts and shortcuts that the browser reserves or that do not work while a terminal has the focus are marked. Shortcuts apply to this device.
+
+> **Tip:** On German keyboards, Ctrl+Alt combinations that produce a character with AltGr (e.g. @, €, µ) are not assigned by default.
+
+## Header
+
+The header shows the device name and status indicators:
+
+| Indicator | Meaning |
+|---|---|
+| **Connection** | Connected, connecting or disconnected (live channel to the server). |
+| **AI active: n** | Number of running AI sessions. **AI in wiki** appears when an AI session is working in the wiki – a click shows its changes. |
+| **GPU worker** | GPU online, working or offline. |
+| **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
+| **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System & updates**). |
+
+On the right are buttons for **Search** (in wiki, projects and files), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
+
+You can sort or hide the status indicators under **Settings → Appearance → Edit bars (activity bar, extra keys, header)** in the **Header** section.
+
+## Phone and PWA
+
+### Phone view
+
+On devices of type **Phone**, AgentDeck switches to the phone view: one panel fills the screen, with a navigation bar at the bottom. It shows the **first 5 entries of the activity bar** and **More**, which lists all other entries and **About AgentDeck**.
+
+Settings under **Settings → Appearance → Phone**:
+
+| Setting | Key | Default | Effect |
+|---|---|---|---|
+| **Phone view** | `ui.mobileLayout` | **Automatic (device type)** | **Always** or **Never** force or prevent the phone view. |
+| **Extra keys** | `terminal.extraKeys` | **Automatic** | Shows the extra keys on phones and touch devices; **Always** or **Never**. |
+| **Extra keys layout** | `terminal.extraKeysOrder` | empty = default | Order and visibility of the extra keys. |
+| **Extra top spacing (iPhone)** | `ui.topInsetExtra` | 0 px | Space between the status bar and the header, if iOS overlays the header. |
+
+In the phone view, an empty terminal panel automatically attaches to the session last used on this device (**Settings → Terminal → Empty terminal connects by itself**, `terminal.autoAttach`, default **In phone view**).
+
+### Extra keys
+
+Below the terminal, a row of keys that an on-screen keyboard lacks:
+
+- **Esc**, **Tab**, **⇧Tab** (e.g. to switch the mode in Claude), **^C** (cancel),
+- the **arrow keys** and **⏎** (Enter),
+- the **paperclip** to attach an image, PDF or archive (gallery, camera or files),
+- **Text** to show the terminal content as text, so you can select and copy it.
+
+To sort or hide keys: **Settings → Appearance → Edit bars (activity bar, extra keys, header)**, section **Extra keys (terminal)** – drag to sort, tick to show or hide.
+
+### Installing as an app (PWA)
+
+AgentDeck can be installed as an app on the phone or PC. It then opens without the browser bar.
+
+1. Open AgentDeck in the browser and sign in.
+2. Use the browser's install function, e.g. **Share → Add to Home Screen** on the iPhone or **Install app** / **Add to home screen** in Chrome or Edge.
+
+This requires a certificate the device trusts (see [Installation](02-installation.md#reverse-proxy-and-https)). On the iPhone and iPad, push notifications only work in the app from the home screen (iOS 16.4 or later); see [Notifications](12-notifications.md).
+
+## Light, dark and themes
+
+### Switching between light and dark
+
+- Click the sun/moon icon in the header. It cycles through **Dark**, **Light** and **Same as system**.
+- Or use Ctrl+Alt+T (toggle light/dark) or the command palette entry **Light/dark same as system**.
+
+The setting is **Light or dark mode** (`ui.colorMode`, default **Dark**) under **Settings → Appearance → Colors and theme**. **System** follows the operating system and switches automatically.
+
+### Dividers between areas
+
+The bars between the areas (drag them to resize) are subtle gray by default and turn into the accent color while you hover or drag. Under **Settings → Appearance → Dividers** you choose the color (**Subtle gray**, **Theme accent color** or **Custom color**, `ui.sash.color` / `ui.sash.customColor`) and the thickness (`ui.sash.width`, 1–8 px, default 2 px). The area you grab stays the same size.
+
+### Choosing and editing themes
+
+Under **Settings → Appearance → Colors and theme**, choose which theme applies in each mode: **Theme in dark mode** (`ui.theme.dark`) and **Theme in light mode** (`ui.theme.light`). Built-in themes are **Dark** and **Light**.
+
+To create your own theme:
+
+1. Open **Settings → Appearance** and scroll to **Edit themes**.
+2. Click **Duplicate** next to a built-in theme.
+3. Click **Edit** and adjust:
+   - **Colors** (background, surface, border, text, accent, warning, error, selection …),
+   - **Fonts** and **Size (px)** separately for interface, editor and terminal, plus **Line height**,
+   - **Spacing**: **Density** (**Compact**, **Normal**, **Airy**) and **Corner radius (px)**.
+4. Save. With **Use** you activate the theme.
+
+Themes can be exported and imported (**Export**, **Import …**).
+
+## Language
+
+The interface is available in English and German. Change it under **Settings → Appearance → Language** (`ui.language`) for **This device** or **All devices**; the page then reloads. Details: [Getting started](01-getting-started.md#change-the-language).
+
+## Settings at a glance
+
+The **Settings** panel (gear icon, Ctrl+,) is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
+
+- **Search settings …** finds a setting by name.
+- **Changes apply to** chooses whether you change the value for **This device** or **All devices**.
+- **Reset group** resets the values of the current tab.
+
+All settings are described in the [Settings reference](14-settings-reference.md).

@@ -1,0 +1,10 @@
+# AgentDeck – Auftrag „Jetzt nach Updates sehen“ erkennen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Auftrag zum Prüfen auf Updates
+
+[Path]
+PathExists=/var/lib/agentdeck/requests/update-check.req
+Unit=agentdeck-update-check.service
+
+[Install]
+WantedBy=multi-user.target

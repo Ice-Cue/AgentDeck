@@ -1,0 +1,19 @@
+#!/bin/bash
+# agentdeck-reboot – startet die VM auf Wunsch aus der Oberfläche neu (von install.sh verwaltet).
+# Läuft als root über agentdeck-reboot.path, sobald AgentDeck (Benutzer deck) requests/reboot.req ablegt.
+# Startet nur neu, wenn ein Systemupdate es verlangt (/run/reboot-required); sonst passiert nichts.
+# Der Inhalt des Auftrags wird nicht gelesen, der Name nur gelöscht (rm folgt keinem Symlink).
+set -uo pipefail
+
+REQ=/var/lib/agentdeck/requests/reboot.req
+# auch einen Ordner oder Symlink entfernen, sonst startet die path-Unit den Helfer immer wieder
+rm -rf -- "$REQ"
+
+if [[ ! -e /run/reboot-required ]]; then
+  logger -t agentdeck "Neustart aus der Oberfläche abgelehnt: kein Neustart ausstehend" 2>/dev/null || true
+  exit 0
+fi
+logger -t agentdeck "Neustart der VM aus der Oberfläche angefordert" 2>/dev/null || true
+# kurz warten, damit die Oberfläche ihre Antwort noch bekommt
+sleep 3
+systemctl reboot

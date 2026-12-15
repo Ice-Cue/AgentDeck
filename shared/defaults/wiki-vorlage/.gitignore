@@ -1,0 +1,13 @@
+# Obsidian: Fensterzustand und Zwischenspeicher
+.obsidian/workspace*.json
+.obsidian/cache
+# Obsidian-Papierkorb
+.trash/
+# AgentDeck: Bild-Anhänge und Papierkorb
+.deck-anhaenge/
+.deck-papierkorb/
+# Sicherungskopien und Zwischendateien
+*.bak
+*.tmp
+# Persönliche Claude-Einstellungen (Freigaben je Rechner)
+.claude/settings.local.json

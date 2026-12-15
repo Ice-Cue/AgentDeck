@@ -1,0 +1,21 @@
+# AgentDeck – nach neuer Version sehen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: nach neuer Version sehen
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-update-check
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+# git fetch in den Quellordner, Rückmeldung in den Ordner von root, Auftrag in requests/ löschen
+ReadWritePaths=/usr/local/src/AgentDeck -/var/lib/agentdeck-helper -/var/lib/agentdeck/requests
+TimeoutStartSec=120
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

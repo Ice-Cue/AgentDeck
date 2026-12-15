@@ -1,0 +1,11 @@
+# AgentDeck – Aufträge „Systempakete aktualisieren“ erkennen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Auftrag zum Aktualisieren der Systempakete
+
+[Path]
+PathExists=/var/lib/agentdeck/requests/apt-update.req
+PathExists=/var/lib/agentdeck/requests/apt-upgrade.req
+Unit=agentdeck-apt.service
+
+[Install]
+WantedBy=multi-user.target

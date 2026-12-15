@@ -1,0 +1,11 @@
+# AgentDeck – Systempakete aus der Oberfläche aktualisieren (von install.sh verwaltet)
+# Ohne Sandbox: apt richtet Pakete im ganzen System ein. Startet keine Dienste neu (NEEDRESTART_MODE=l).
+[Unit]
+Description=AgentDeck: Systempakete aktualisieren (apt)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-apt
+TimeoutStartSec=60min

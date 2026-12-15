@@ -1,0 +1,4 @@
+# Frühere Pfade dieses Wikis (eine Zeile je Pfad, z. B. nach einem Umzug auf einen anderen Rechner).
+# Sitzungen, die dort gestartet wurden, erscheinen weiter in sessions.md. Beispiele:
+# /home/deck/vault
+# E:\Obsidian\Mein-Wiki

@@ -1,0 +1,4 @@
+# Former paths of this wiki (one line per path, e.g. after moving to another machine).
+# Sessions started there keep appearing in sessions.md. Examples:
+# /home/deck/vault
+# E:\Obsidian\My-Wiki

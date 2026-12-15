@@ -1,0 +1,130 @@
+{
+  "baseGitignore": [
+    "# Betriebssystem und Editoren",
+    ".DS_Store",
+    "Thumbs.db",
+    "desktop.ini",
+    "*.swp",
+    "# Abhängigkeiten und Build",
+    "node_modules/",
+    ".venv/",
+    "__pycache__/",
+    "dist/",
+    "# Geheimnisse",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    "# Claude Code (lokale Einstellungen)",
+    ".claude/settings.local.json",
+    "# AgentDeck: Bild-Anhänge und Papierkorb",
+    ".deck-anhaenge/",
+    ".deck-papierkorb/"
+  ],
+  "gitattributes": [
+    "# Zeilenenden im Repo immer LF (auch wenn unter Windows über P: bearbeitet wird)",
+    "* text=auto eol=lf",
+    "*.ps1 text eol=crlf",
+    "*.bat text eol=crlf",
+    "*.cmd text eol=crlf",
+    "# Binärdateien",
+    "*.png binary",
+    "*.jpg binary",
+    "*.jpeg binary",
+    "*.gif binary",
+    "*.webp binary",
+    "*.ico binary",
+    "*.pdf binary",
+    "*.zip binary",
+    "*.blend binary",
+    "*.woff binary",
+    "*.woff2 binary"
+  ],
+  "templates": [
+    {
+      "id": "leer",
+      "name": "Leer",
+      "description": "Nur README, .gitignore und .gitattributes.",
+      "files": {
+        "README.md": "# {{name}}\n\n{{description}}\n"
+      }
+    },
+    {
+      "id": "webseite",
+      "name": "Statische Webseite",
+      "description": "public/ mit index.html, style.css und main.js, ohne Build-Schritt.",
+      "dirs": ["public"],
+      "files": {
+        "README.md": "# {{name}}\n\n{{description}}\n\nDie Seite liegt in `public/` und braucht keinen Build-Schritt.\n",
+        "public/index.html": "<!doctype html>\n<html lang=\"de\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>{{name}}</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>{{name}}</h1>\n  <script type=\"module\" src=\"main.js\"></script>\n</body>\n</html>\n",
+        "public/style.css": "body {\n  font-family: system-ui, sans-serif;\n  margin: 2rem;\n}\n",
+        "public/main.js": "// Einstieg der Seite\n"
+      }
+    },
+    {
+      "id": "node",
+      "name": "Node.js",
+      "description": "package.json (ESM) mit src/index.js und einem Test über node --test.",
+      "dirs": ["src", "test"],
+      "files": {
+        "README.md": "# {{name}}\n\n{{description}}\n\n```sh\nnpm test\n```\n",
+        "package.json": "{\n  \"name\": \"{{slug}}\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"author\": \"{{author}}\",\n  \"scripts\": {\n    \"start\": \"node src/index.js\",\n    \"test\": \"node --test\"\n  }\n}\n",
+        "src/index.js": "// Einstieg\nexport function hallo(name) {\n  return `Hallo ${name}`;\n}\n",
+        "test/index.test.js": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { hallo } from \"../src/index.js\";\n\ntest(\"hallo\", () => {\n  assert.equal(hallo(\"Welt\"), \"Hallo Welt\");\n});\n"
+      }
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "description": "Paket-Ordner, Test mit unittest, .venv wird ignoriert.",
+      "dirs": ["src", "tests"],
+      "files": {
+        "README.md": "# {{name}}\n\n{{description}}\n\n```sh\npython3 -m venv .venv && . .venv/bin/activate\npython3 -m unittest\n```\n",
+        "src/main.py": "\"\"\"Einstieg.\"\"\"\n\n\ndef hallo(name: str) -> str:\n    return f\"Hallo {name}\"\n\n\nif __name__ == \"__main__\":\n    print(hallo(\"Welt\"))\n",
+        "tests/test_main.py": "import sys\nimport unittest\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).resolve().parent.parent / \"src\"))\nfrom main import hallo  # noqa: E402\n\n\nclass TestHallo(unittest.TestCase):\n    def test_hallo(self):\n        self.assertEqual(hallo(\"Welt\"), \"Hallo Welt\")\n"
+      }
+    },
+    {
+      "id": "wordpress-plugin",
+      "name": "WordPress-Plugin",
+      "description": "Plugin-Ordner mit Hauptdatei und readme.txt (Autor aus der git-Einstellung).",
+      "dirs": ["{{slug}}/includes"],
+      "files": {
+        "README.md": "# {{name}}\n\n{{description}}\n\nDer Plugin-Ordner ist `{{slug}}/`. Für die ZIP-Datei nur diesen Ordner packen (Pfade mit `/`).\n",
+        "{{slug}}/{{slug}}.php": "<?php\n/**\n * Plugin Name: {{name}}\n * Description: {{description}}\n * Version: 0.1.0\n * Author: {{author}}\n * Text Domain: {{slug}}\n * Requires PHP: 8.1\n */\n\nif ( ! defined( 'ABSPATH' ) ) {\n\texit;\n}\n",
+        "{{slug}}/readme.txt": "=== {{name}} ===\nContributors: {{authorSlug}}\nStable tag: 0.1.0\nRequires PHP: 8.1\n\n{{description}}\n"
+      }
+    }
+  ],
+  "options": {
+    "blender": {
+      "id": "blender",
+      "name": "Blender-Projekt",
+      "description": "Ordner für .blend-Dateien, Skripte und Renderings; Renderings und Sicherungsdateien werden ignoriert.",
+      "dirs": ["blender", "skripte", "renders"],
+      "gitignore": ["# Blender", "*.blend1", "*.blend2", "renders/"],
+      "rules": [
+        "## Blender (GPU-Worker)",
+        "",
+        "- Gerendert wird auf dem Windows-PC mit der Grafikkarte, nicht hier: `deck-blender render <datei.blend> --frame 1` bzw. `--anim` oder `--start A --end B` (Hilfe: `deck-blender --help`).",
+        "- Jeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel von AgentDeck; mit `--wait` warten, mit `deck-blender status <id>` nachsehen. Selbst freigeben geht nicht.",
+        "- Ergebnisse landen standardmäßig in `renders/<auftrags-id>/` (der Ordner steht in .gitignore).",
+        "- Python-Skripte für Blender (`--script`) nur innerhalb des Projekts lesen und schreiben; Skripte in der .blend-Datei werden nicht ausgeführt."
+      ]
+    },
+    "comfyui": {
+      "id": "comfyui",
+      "name": "ComfyUI-Projekt",
+      "description": "Ordner für Workflows (JSON), Eingabebilder und Ergebnisse; Ergebnisse werden ignoriert.",
+      "dirs": ["workflows", "eingabe", "ausgabe"],
+      "gitignore": ["# ComfyUI", "ausgabe/"],
+      "rules": [
+        "## ComfyUI (GPU-Worker)",
+        "",
+        "- Bilder erzeugt ComfyUI auf dem Windows-PC: zuerst `deck-comfy models` (vorhandene Modelle, Sampler, Knoten), dann `deck-comfy run workflows/<datei>.json [--set Knoten.Eingang=Wert] [--image eingabe/bild.png]` (Hilfe: `deck-comfy --help`).",
+        "- Workflows müssen im API-Format vorliegen (in ComfyUI: Workflow → Export (API)). Nur Modelle aus der Liste verwenden.",
+        "- Jeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel; mit `--wait` warten, mit `deck-comfy status <id>` nachsehen. Selbst freigeben geht nicht.",
+        "- Ergebnisse landen in `ausgabe/<auftrags-id>/` samt `workflow.json` und `ueberschreibungen.json`; nur innerhalb des Projekts lesen und schreiben."
+      ]
+    }
+  }
+}

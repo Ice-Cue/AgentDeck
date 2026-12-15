@@ -1,0 +1,14 @@
+# AgentDeck – alte Bild-Anhänge und Papierkorb-Einträge löschen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: alte Bild-Anhänge und Papierkorb aufräumen
+RequiresMountsFor=/home/deck /var/lib/agentdeck
+
+[Service]
+Type=oneshot
+User=deck
+Group=deck
+Environment=AGENTDECK_CONFIG=/etc/agentdeck/config.json
+ExecStart=/opt/agentdeck/node/bin/node /opt/agentdeck/app/server/src/cli/admin.ts cleanup
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agentdeck /home/deck

@@ -1,0 +1,19 @@
+# AgentDeck – VM aus der Oberfläche neu starten (von install.sh verwaltet)
+# Startet nur neu, wenn /run/reboot-required existiert (ein Systemupdate verlangt den Neustart).
+[Unit]
+Description=AgentDeck: VM neu starten (nur bei ausstehendem Neustart)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-reboot
+TimeoutStartSec=60
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agentdeck/requests
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

@@ -1,0 +1,273 @@
+{
+  "layoutDefaults": {
+    "desktop": "arbeitsbereich",
+    "mobile": "handy"
+  },
+  "activityBar": {
+    "items": [
+      {
+        "kind": "action",
+        "ref": "ai.newSession",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "terminal",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "explorer",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "editor",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "preview",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "wiki",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "projects",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "sessions",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "search",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "gpu",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "gallery",
+        "visible": false
+      },
+      {
+        "kind": "panel",
+        "ref": "diff",
+        "visible": false
+      },
+      {
+        "kind": "panel",
+        "ref": "attachments",
+        "visible": false
+      },
+      {
+        "kind": "panel",
+        "ref": "profiles",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "usage",
+        "visible": true
+      },
+      {
+        "kind": "action",
+        "ref": "ai.sharedRules",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "ssh-keys",
+        "visible": false
+      },
+      {
+        "kind": "panel",
+        "ref": "hosts",
+        "visible": false
+      },
+      {
+        "kind": "layout",
+        "ref": "nur-ki",
+        "visible": true
+      },
+      {
+        "kind": "layout",
+        "ref": "ki-editor",
+        "visible": true
+      },
+      {
+        "kind": "layout",
+        "ref": "arbeitsbereich",
+        "visible": true
+      },
+      {
+        "kind": "layout",
+        "ref": "review",
+        "visible": false
+      },
+      {
+        "kind": "layout",
+        "ref": "gpu",
+        "visible": false
+      },
+      {
+        "kind": "action",
+        "ref": "palette.open",
+        "visible": true
+      },
+      {
+        "kind": "panel",
+        "ref": "settings",
+        "visible": true
+      }
+    ]
+  },
+  "header": {
+    "items": [
+      {
+        "id": "verbindung",
+        "visible": true
+      },
+      {
+        "id": "ki-aktiv",
+        "visible": true
+      },
+      {
+        "id": "worker",
+        "visible": true
+      },
+      {
+        "id": "freigaben",
+        "visible": true
+      },
+      {
+        "id": "neustart",
+        "visible": true
+      }
+    ]
+  },
+  "keymap": {
+    "palette.open": [
+      "Ctrl+Shift+P",
+      "F1"
+    ],
+    "terminal.newShell": [
+      "Ctrl+Alt+N"
+    ],
+    "terminal.fontLarger": [
+      "Ctrl+Alt+ArrowUp"
+    ],
+    "terminal.fontSmaller": [
+      "Ctrl+Alt+ArrowDown"
+    ],
+    "ai.newSession": [
+      "Ctrl+Alt+A"
+    ],
+    "panel.open.settings": [
+      "Ctrl+Comma"
+    ],
+    "layout.toggleMaximize": [
+      "Ctrl+Shift+Enter"
+    ],
+    "layout.closePanel": [
+      "Ctrl+Alt+W"
+    ],
+    "layout.closeArea": [],
+    "layout.reset": [],
+    "layout.saveAs": [],
+    "layout.apply.nur-ki": [
+      "Ctrl+Shift+1"
+    ],
+    "layout.apply.ki-editor": [
+      "Ctrl+Shift+2"
+    ],
+    "layout.apply.arbeitsbereich": [
+      "Ctrl+Shift+3"
+    ],
+    "layout.apply.review": [
+      "Ctrl+Shift+4"
+    ],
+    "layout.apply.gpu": [
+      "Ctrl+Shift+5"
+    ],
+    "theme.toggle": [
+      "Ctrl+Alt+T"
+    ],
+    "activityBar.toggle": [
+      "Ctrl+Alt+B"
+    ],
+    "panel.focusNext": [
+      "Ctrl+Alt+ArrowRight"
+    ],
+    "panel.focusPrevious": [
+      "Ctrl+Alt+ArrowLeft"
+    ]
+  },
+  "terminalKeys": [
+    {
+      "label": "Esc",
+      "title": "Escape",
+      "send": "\u001b"
+    },
+    {
+      "label": "Tab",
+      "title": "Tab",
+      "send": "\t"
+    },
+    {
+      "label": "⇧Tab",
+      "title": "Umschalt+Tab (z. B. Modus in Claude wechseln)",
+      "send": "\u001b[Z"
+    },
+    {
+      "label": "^C",
+      "title": "Strg+C (abbrechen)",
+      "send": "\u0003"
+    },
+    {
+      "label": "←",
+      "title": "Pfeil links",
+      "send": "\u001b[D"
+    },
+    {
+      "label": "↑",
+      "title": "Pfeil hoch",
+      "send": "\u001b[A"
+    },
+    {
+      "label": "↓",
+      "title": "Pfeil runter",
+      "send": "\u001b[B"
+    },
+    {
+      "label": "→",
+      "title": "Pfeil rechts",
+      "send": "\u001b[C"
+    },
+    {
+      "label": "⏎",
+      "title": "Enter",
+      "send": "\r"
+    },
+    {
+      "label": "Bild",
+      "title": "Bild oder Archiv anhängen (Galerie/Kamera/Dateien)",
+      "action": "image"
+    },
+    {
+      "label": "Text",
+      "title": "Inhalt als Text anzeigen (markieren und kopieren)",
+      "action": "text"
+    }
+  ]
+}

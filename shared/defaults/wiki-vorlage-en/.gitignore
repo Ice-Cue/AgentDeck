@@ -1,0 +1,13 @@
+# Obsidian: window state and cache
+.obsidian/workspace*.json
+.obsidian/cache
+# Obsidian trash
+.trash/
+# AgentDeck: image attachments and trash
+.deck-anhaenge/
+.deck-papierkorb/
+# Backup copies and temporary files
+*.bak
+*.tmp
+# Personal Claude settings (approvals per machine)
+.claude/settings.local.json

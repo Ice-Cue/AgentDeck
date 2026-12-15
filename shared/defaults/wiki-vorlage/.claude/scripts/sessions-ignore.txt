@@ -1,0 +1,2 @@
+# Sitzungen, die in sessions.md nicht erscheinen sollen (eine Session-ID pro Zeile, # = Kommentar).
+# Die Sitzungsdateien selbst bleiben erhalten.

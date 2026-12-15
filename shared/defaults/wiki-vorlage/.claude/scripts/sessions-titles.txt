@@ -1,0 +1,1 @@
+# Feste Titel für sessions.md: "Session-ID | Titel". Überschreibt den automatischen Sitzungstitel dauerhaft.

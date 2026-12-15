@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# AgentDeck – Ports von Test-Servern in der Firewall öffnen (von install.sh verwaltet).
+# Läuft als root über agentdeck-firewall-ports.path, sobald AgentDeck (Benutzer deck) die
+# gewünschte Port-Liste in firewall-ports.req ablegt, und nach jedem Laden der Regeln
+# (agentdeck-firewall). Kann ausschließlich das nftables-Set „devports“ der Tabelle
+# inet agentdeck füllen; die Regel dazu erlaubt nur Zugriff aus LAN und WireGuard.
+# Erlaubt sind TCP-Ports ab 1024, höchstens 64, nie die Ports der festen Regeln
+# (SSH, SMB, AgentDeck, FIREWALL_EXTRA_PORTS).
+#
+# Sicherheit: requests/ gehört deck. Der Helfer schreibt dort nichts und liest den Auftrag
+# nur über einen geprüften Deskriptor (kein Symlink, reguläre Datei von deck). Die Rückmeldung
+# landet in /var/lib/agentdeck-helper (root:deck 0750), wo deck nichts anlegen oder ersetzen kann.
+set -euo pipefail
+
+DIR=/var/lib/agentdeck/requests
+REQ=$DIR/firewall-ports.req
+OUT=/var/lib/agentdeck-helper
+RES=firewall-ports.status
+RULES=/etc/agentdeck/firewall.nft
+PENDING=/etc/agentdeck/firewall.nft.neu
+MAX=64
+
+# Sprache der Meldungen für die Oberfläche (de|en): globale Einstellung ui.language, sonst Deutsch.
+# Die Einstellungsdatei gehört deck: nur als reguläre Datei (kein Symlink), höchstens 1 MB und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=de
+if [[ -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  case $({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([A-Za-z-]*\)".*/\1/p' | head -n1 || true) in
+    [Ee][Nn]*) AD_LANG=en ;;
+  esac
+fi
+# L "deutscher Text" "English text"
+L() { if [[ $AD_LANG == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+
+json_ports() {
+  local out='' p
+  for p in "$@"; do out+="${out:+,}$p"; done
+  printf '[%s]' "$out"
+}
+
+# write_result <datei> <inhalt>: nur in den Ordner von root schreiben, neue Datei per mktemp, dann umbenennen
+write_result() {
+  [[ -d $OUT ]] || install -d -m 750 -o root -g deck "$OUT" 2>/dev/null || return 0
+  [[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == root ]] || return 0
+  local tmp
+  tmp=$(mktemp "$OUT/.tmp.XXXXXX")
+  printf '%s\n' "$2" >"$tmp"
+  chgrp deck "$tmp"
+  chmod 640 "$tmp"
+  mv -f "$tmp" "$OUT/$1"
+}
+
+# result <ok> <aktiv> <meldung> <ports...>
+result() {
+  local ok=$1 active=$2 msg=$3
+  shift 3
+  write_result "$RES" "$(printf '{"ok":%s,"active":%s,"ports":%s,"message":"%s","time":%s}' \
+    "$ok" "$active" "$(json_ports "$@")" "$msg" "$(date +%s%3N)")"
+}
+
+# open_request <datei>: auf Deskriptor 3 öffnen und am offenen Deskriptor prüfen, dass es genau diese
+# reguläre Datei von deck ist. deck könnte den Namen sonst zwischen Prüfung und Lesen gegen einen Symlink tauschen.
+open_request() {
+  [[ -f $1 && ! -L $1 ]] || return 1
+  exec 3<"$1" || return 1
+  if [[ $(readlink /proc/self/fd/3) == "$1" && -f /proc/self/fd/3 && $(stat -L -c %U /proc/self/fd/3) == deck ]]; then
+    return 0
+  fi
+  exec 3<&-
+  return 1
+}
+
+if ! nft list table inet agentdeck >/dev/null 2>&1; then
+  result true false "$(L "Tabelle inet agentdeck ist nicht geladen." "Table inet agentdeck is not loaded.")"
+  exit 0
+fi
+if ! nft list set inet agentdeck devports >/dev/null 2>&1; then
+  result false true "$(L "Die geladenen Firewall-Regeln kennen das automatische Öffnen noch nicht. Bitte install.sh erneut ausführen und mit agentdeck-firewall confirm bestätigen." "The loaded firewall rules do not support opening ports automatically yet. Please run install.sh again and confirm with agentdeck-firewall confirm.")"
+  exit 0
+fi
+
+# Feste Ports aus den Regeln (bestätigt und im Test) sind tabu
+declare -A fixed=()
+for f in "$RULES" "$PENDING"; do
+  [[ -f $f ]] || continue
+  while read -r p; do fixed[$p]=1; done < <(grep -oE 'tcp dport (\{[^}]*\}|[0-9]+)' "$f" | grep -oE '[0-9]+')
+done
+
+apply_once() {
+  local ports=() p
+  if open_request "$REQ"; then
+    while IFS= read -r p; do
+      [[ $p =~ ^[0-9]{4,5}$ ]] || continue
+      ((10#$p >= 1024 && 10#$p <= 65535)) || continue
+      p=$((10#$p))
+      [[ -z ${fixed[$p]:-} ]] || continue
+      ((${#ports[@]} < MAX)) || break
+      ports+=("$p")
+    done < <(head -c 4096 <&3)
+    exec 3<&-
+  fi
+  local script="flush set inet agentdeck devports"$'\n'
+  if ((${#ports[@]})); then
+    script+="add element inet agentdeck devports { $(IFS=,; printf '%s' "${ports[*]}") }"$'\n'
+  fi
+  if printf '%s' "$script" | nft -f - 2>/dev/null; then
+    result true true "" "${ports[@]}"
+  else
+    result false true "$(L "nft hat die Port-Liste abgelehnt." "nft rejected the port list.")"
+  fi
+}
+
+# Ändert AgentDeck den Auftrag, während der Helfer läuft, gleich noch einmal anwenden
+for _ in 1 2 3 4 5; do
+  before=$(stat -c %Y.%s "$REQ" 2>/dev/null || true)
+  apply_once
+  after=$(stat -c %Y.%s "$REQ" 2>/dev/null || true)
+  [[ $before == "$after" ]] && break
+done

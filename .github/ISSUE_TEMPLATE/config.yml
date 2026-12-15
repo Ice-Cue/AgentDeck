@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke melden / Report a vulnerability
+    url: https://github.com/Ice-Cue/AgentDeck/security/advisories/new
+    about: Vertraulich, nie als öffentliches Issue. – Privately, never as a public issue.
+  - name: Handbuch / Manual (Deutsch)
+    url: https://github.com/Ice-Cue/AgentDeck/tree/main/docs/manual/de
+    about: Hilfe bei Problemen und alle Funktionen erklärt.
+  - name: Manual (English)
+    url: https://github.com/Ice-Cue/AgentDeck/tree/main/docs/manual/en
+    about: Troubleshooting and all features explained.

@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# AgentDeck (Docker) – Update-Helfer auf dem Host. Eingerichtet von host/install-host-helper.sh.
+#   agentdeck-host-update check     nach neuer Version sehen (nur git fetch, nichts wird geändert)
+#   agentdeck-host-update install   ./update.sh ausführen (nur signierte Stände), Protokoll live
+# Zweig und Version wählt die Oberfläche (Einstellungen → System & Updates) per Auftrag in
+# <Datenordner>/requests/<auftrag>.req.
+# AGENTDECK_REPO ist der Ordner docker/ im AgentDeck-Repo (dort liegen .env und compose.yml).
+# Läuft als Besitzer des Repos (systemd-Units, Timer alle 6 h, Aufträge aus der Oberfläche), nie als root.
+# Ergebnis und Protokoll liegen in AGENTDECK_OUT (außerhalb der Container-Volumes); der Container
+# bindet den Ordner nur lesend ein (compose.yml).
+set -uo pipefail
+umask 022
+
+# Sprache der Meldungen im Terminal (de|en): AGENTDECK_LANG (Umgebung, sonst .env des Repos), sonst
+# Spracheinstellung der Oberfläche (vorhandene Installation ohne Eintrag: Deutsch), sonst LANG/LC_ALL.
+# Protokoll und update-status.json bleiben unverändert (AgentDeck liest sie).
+AD_LANG=${AGENTDECK_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}
+L() { if [[ $AD_LANG == de* ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+REPO=${AGENTDECK_REPO:?$(L "AGENTDECK_REPO fehlt" "AGENTDECK_REPO is missing")}
+DATA=${AGENTDECK_DATA:?$(L "AGENTDECK_DATA fehlt" "AGENTDECK_DATA is missing")}
+# Ältere Units (vor 2026-12-15) setzen AGENTDECK_OUT nicht; ihr root-Schritt kopierte den Auftrag in den
+# Datenordner, den der Container beschreiben kann. Läuft der Helfer als root, erneuert er die Units gleich
+# selbst. Sonst bleibt eine Markierung im Datenordner, und AgentDeck zeigt den Befehl als Hinweis an.
+if [[ -n ${AGENTDECK_OUT:-} ]]; then
+  OUT=$AGENTDECK_OUT
+elif [[ $(id -u) -eq 0 ]]; then
+  echo "$(L "Units des Update-Helfers sind veraltet – werden erneuert …" "The update helper units are outdated – renewing them …")" >&2
+  "$REPO/host/install-host-helper.sh" --auto || exit 1
+  # Ausgabeordner wie in install-host-helper.sh (HOST_HELPER_DIR aus .env, sonst ./daten/update-helper)
+  OUT=$(sed -n 's/^HOST_HELPER_DIR=//p' "$REPO/.env" 2>/dev/null | tail -n1 | tr -d '"'"'"'')
+  OUT=${OUT:-./daten/update-helper}
+  [[ $OUT == /* ]] || OUT=$REPO/${OUT#./}
+  # Zweig bzw. Version des Auftrags hat die alte Unit schon verbraucht: nicht blind einspielen, nur prüfen
+  set -- check
+else
+  tmp=$(mktemp "$DATA/.host-helper-erneuern.XXXXXX" 2>/dev/null) && { date -Is >"$tmp"; chmod 644 "$tmp"; mv -f "$tmp" "$DATA/host-helper-erneuern"; }
+  echo "$(L "Units des Update-Helfers sind veraltet: sudo ./host/install-host-helper.sh ausführen" "The update helper units are outdated: run sudo ./host/install-host-helper.sh")" >&2
+  exit 1
+fi
+# Schlüsselliste im Hauptordner des Repos (bis 0.3.0-beta.6 im Ordner docker/)
+SIGNERS=$(git -C "$REPO" rev-parse --show-toplevel 2>/dev/null)/allowed_signers
+[[ -f $SIGNERS ]] || SIGNERS=$REPO/allowed_signers
+
+AD_LANG=${AGENTDECK_LANG:-$( { [[ -f $REPO/.env ]] && sed -n 's/^AGENTDECK_LANG=//p' "$REPO/.env" | tail -n1 | tr -d "\"' "; } || true)}
+if [[ $AD_LANG != de* && $AD_LANG != en* && -f $DATA/config/settings.json && ! -L $DATA/config/settings.json ]]; then
+  AD_LANG=$({ timeout 5 head -c 1048576 "$DATA/config/settings.json" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p' | head -n1 || true)
+fi
+[[ -z $AD_LANG && -e $DATA/agentdeck.db ]] && AD_LANG=de
+[[ $AD_LANG == de* || $AD_LANG == en* ]] || AD_LANG=${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}
+
+# Ausgabeordner muss uns gehören und darf kein Symlink sein
+[[ -d $OUT && ! -L $OUT && $(stat -c %u "$OUT") == "$(id -u)" ]] || { echo "$(L "Ausgabeordner $OUT fehlt oder gehört nicht $(id -un)." "Output folder $OUT is missing or not owned by $(id -un).")" >&2; exit 1; }
+
+write_out() { # <datei> ; Inhalt von stdin
+  local tmp
+  tmp=$(mktemp "$OUT/.tmp.XXXXXX")
+  cat >"$tmp"
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$OUT/$1"
+}
+now_ms() { echo $(($(date +%s) * 1000)); }
+fail() {
+  local msg
+  msg=$(printf '%s' "$1" | tr -cd 'A-Za-z0-9 .,:;()/_äöüÄÖÜß-' | cut -c1-300)
+  printf '{"checkedAt":%s,"ok":false,"error":"%s"}\n' "$(now_ms)" "$msg" | write_out update-status.json
+  exit 0
+}
+
+BRANCH_RE='^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$'
+VERSION_RE='^[0-9]+(\.[0-9]+){1,3}(-[a-z]+\.[0-9]+)?$'
+valid_branch() { [[ $1 =~ $BRANCH_RE && $1 != *..* && $1 != */ && $1 != *.lock ]]; }
+# Inhalt eines Auftrags aus der Oberfläche (<Datenordner>/requests/<name>.req); danach weg.
+# Gelesen als Besitzer des Repos (nicht root), höchstens 256 Byte, ohne Symlink am Ende;
+# der Wert wird danach noch gegen ein Muster geprüft.
+read_args() { # <name> <schlüssel>
+  local f=$DATA/requests/$1.req line=""
+  line=$(dd if="$f" iflag=nofollow bs=256 count=1 status=none 2>/dev/null | grep -m1 "^$2=" || true)
+  rm -f "$f"
+  printf '%s' "${line#"$2"=}"
+}
+read_saved() { # <datei> → gültiger Zweig oder leer
+  local v=""
+  [[ -f $OUT/$1 && ! -L $OUT/$1 ]] && v=$(head -c 128 "$OUT/$1" | head -n1)
+  valid_branch "$v" && printf '%s' "$v"
+}
+save() { printf '%s\n' "$2" | write_out "$1"; }
+
+# Zweig: Wahl aus der Oberfläche, sonst gemerkt, sonst der eingespielte, sonst der eingecheckte, sonst main
+check() {
+  local sub=$REPO wanted branch saved deployedBranch err target deployed signed=false version date note="" heads tags
+  git -C "$sub" rev-parse --git-dir >/dev/null 2>&1 || fail "Kein git-Repo in $REPO."
+  wanted=$(read_args update-check branch)
+  valid_branch "$wanted" || wanted=""
+  saved=$(read_saved update-branch)
+  # eingespielter Zweig: gemerkt nach dem letzten Einspielen, sonst der eingecheckte (Standard main)
+  deployedBranch=$(read_saved deployed-branch)
+  [[ -n $deployedBranch ]] || deployedBranch=$(git -C "$sub" symbolic-ref --short -q HEAD 2>/dev/null || echo main)
+  valid_branch "$deployedBranch" || deployedBranch=main
+  branch=${wanted:-${saved:-$deployedBranch}}
+  heads=$(git -C "$sub" ls-remote --heads origin 2>&1) || fail "git ls-remote fehlgeschlagen: ${heads:-unbekannt}"
+  local branches=() b sha ref t n=0 json_branches="" json_versions=""
+  while read -r _ ref; do
+    b=${ref#refs/heads/}
+    valid_branch "$b" && [[ $b != anhaenge ]] && ((${#branches[@]} < 50)) && branches+=("$b")
+  done <<<"$heads"
+  local found=0 hasbeta=0
+  for b in "${branches[@]}"; do [[ $b == "$branch" ]] && found=1; [[ $b == beta ]] && hasbeta=1; done
+  # Der Zweig test heißt seit 0.3.0 beta: gemerkte bzw. eingespielte Wahl still übernehmen
+  [[ $branch == test ]] && ((!found && hasbeta)) && branch=beta found=1
+  [[ $deployedBranch == test ]] && ((hasbeta)) && deployedBranch=beta && save deployed-branch beta
+  if ((!found)); then
+    [[ $branch != main ]] && note="Zweig $branch gibt es auf GitHub nicht mehr, zurück auf main."
+    branch=main
+  fi
+  save update-branch "$branch"
+  # eigene Referenz statt FETCH_HEAD (das teilen sich alle git-Läufe im Repo)
+  err=$(git -C "$sub" fetch -q origin "+refs/heads/$branch:refs/agentdeck/check" 2>&1) || fail "git fetch fehlgeschlagen: ${err:-unbekannt}"
+  target=$(git -C "$sub" rev-parse --verify "refs/agentdeck/check^{commit}" 2>/dev/null) || fail "Kein Stand auf $branch gefunden."
+  deployed=$(git -C "$sub" rev-parse --verify "HEAD^{commit}" 2>/dev/null || true)
+  [[ -f $SIGNERS ]] && git -C "$sub" -c gpg.ssh.allowedSignersFile="$SIGNERS" -c gpg.program=/bin/false -c gpg.x509.program=/bin/false verify-commit "$target" >/dev/null 2>&1 && signed=true
+  version=$(git -C "$sub" show "$target:package.json" 2>/dev/null | sed -n 's/^  "version": "\([0-9][0-9A-Za-z.-]*\)".*/\1/p' | head -n1)
+  date=$(git -C "$sub" show -s --format=%ct "$target" 2>/dev/null || echo 0)
+  git -C "$sub" show "$target:shared/defaults/changelog.json" 2>/dev/null | head -c 262144 | write_out update-changelog.json
+  # Versionen = Git-Tags v<version>
+  tags=$(git -C "$sub" ls-remote --tags --refs origin 'refs/tags/v*' 2>/dev/null || true)
+  while read -r sha ref; do
+    t=${ref#refs/tags/v}
+    [[ $sha =~ ^[0-9a-f]{40}$ && $t =~ $VERSION_RE ]] || continue
+    ((n++ < 200)) || break
+    json_versions+=$(printf '{"v":"%s","c":"%s"},' "$t" "$sha")
+  done <<<"$tags"
+  ((${#branches[@]})) && json_branches=$(printf '"%s",' "${branches[@]}")
+  printf '{"checkedAt":%s,"ok":true,"error":"","note":"%s","commit":"%s","deployed":"%s","version":"%s","signed":%s,"commitDate":%s,"branch":"%s","deployedBranch":"%s","branches":[%s],"versions":[%s]}\n' \
+    "$(now_ms)" "$note" "$target" "$deployed" "$version" "$signed" "$((date * 1000))" "$branch" "$deployedBranch" "${json_branches%,}" "${json_versions%,}" | write_out update-status.json
+}
+
+# Einspielen: gewählte Version (Tag) oder neuester Stand des gewählten Zweigs; nur signiert (prüft auch update.sh)
+install() {
+  local log=$OUT/update-install.log tmp rc=0 sub=$REPO version branch target out
+  tmp=$(mktemp "$OUT/.tmp.XXXXXX")
+  chmod 644 "$tmp"
+  mv -f "$tmp" "$log"
+  echo "Start: $(date '+%d.%m.%Y %H:%M:%S')" >>"$log"
+  echo "Docker-Ordner: $REPO" >>"$log"
+  version=$(read_args update-install version)
+  [[ $version =~ $VERSION_RE ]] || version=""
+  if [[ -n $version ]]; then
+    # Vorabstände gehören zu beta (bis 0.3.0 hießen sie -test.N), alle anderen zu main
+    branch=main
+    [[ $version == *-* ]] && branch="beta"
+    echo "Version: $version (Zweig $branch)" >>"$log"
+    out=$(git -C "$sub" fetch -q --no-tags origin "+refs/tags/v$version:refs/agentdeck/install" 2>&1) || rc=$?
+  else
+    branch=$(read_saved update-branch)
+    branch=${branch:-main}
+    echo "Zweig: $branch" >>"$log"
+    out=$(git -C "$sub" fetch -q origin "+refs/heads/$branch:refs/agentdeck/install" 2>&1) || rc=$?
+  fi
+  if ((rc == 0)); then
+    target=$(git -C "$sub" rev-parse --verify "refs/agentdeck/install^{commit}" 2>/dev/null) || rc=1
+  else
+    echo "git fetch fehlgeschlagen: $out" >>"$log"
+  fi
+  if ((rc == 0)); then
+    (cd "$REPO" && ./update.sh --ref "$target" --branch "$branch") >>"$log" 2>&1 || rc=$?
+  fi
+  if ((rc == 0)); then
+    save deployed-branch "$branch"
+    save update-branch "$branch"
+    echo "$(L Fertig Done): $(date '+%d.%m.%Y %H:%M:%S')" >>"$log"
+  else
+    echo "$(L "FEHLGESCHLAGEN (Code $rc)" "FAILED (code $rc)"): $(date '+%d.%m.%Y %H:%M:%S')" >>"$log"
+  fi
+  # Prüfen mit dem eben eingespielten Helfer (er kann sich geändert haben); die Sperre auf fd 9 bleibt bestehen
+  exec "$REPO/host/agentdeck-host-update" check
+}
+
+# Prüfen und Einspielen nie gleichzeitig (Sperre auf dem Ordner): Beide arbeiten im selben Repo.
+# Eine Prüfung während des Einspielens endet still (das Einspielen prüft am Ende selbst).
+exec 9<"$REPO"
+if [[ ${1:-} == install ]]; then
+  flock -w 600 9 || { echo "$(L "Ein anderes Update läuft noch." "Another update is still running.")" >&2; exit 1; }
+else
+  flock -w 30 9 || exit 0
+fi
+
+case ${1:-} in
+  check) check ;;
+  install) install ;;
+  *) echo "$(L "Aufruf: $0 check|install" "Usage: $0 check|install")" >&2; exit 2 ;;
+esac

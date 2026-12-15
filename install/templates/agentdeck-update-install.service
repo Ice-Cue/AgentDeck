@@ -1,0 +1,12 @@
+# AgentDeck – Update aus der Oberfläche einspielen (von install.sh verwaltet)
+# Ohne Sandbox: install.sh richtet das ganze System ein. Eingespielt wird nur ein signierter Stand
+# (agentdeck-deploy prüft gegen /etc/agentdeck/allowed_signers).
+[Unit]
+Description=AgentDeck: Update einspielen (nur signierter Stand)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-update-install
+TimeoutStartSec=30min

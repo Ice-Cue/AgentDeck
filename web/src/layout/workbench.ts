@@ -1,0 +1,483 @@
+// Steuerung der Arbeitsfläche (Dockview): Panels öffnen, Vorlagen anwenden,
+// maximieren, einklappen, lösen, Layout speichern. Wird von Aktionen,
+// Bereichsleiste und Befehlspalette benutzt.
+import type { DockviewApi, DockviewGroupPanel, IDockviewPanel } from "dockview-react";
+import { DockLayout, LayoutRecipe, type LayoutTemplate } from "../../../shared/src/docs.ts";
+import { type Lang, LANGS, t } from "../../../shared/src/i18n.ts";
+import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
+import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast } from "../state/store.ts";
+import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
+import { confirmDialog } from "../ui/dialogs.tsx";
+
+let dock: DockviewApi | null = null;
+let restoring = false;
+let saveTimer: number | undefined;
+const collapsedSizes = new Map<string, { width: number; height: number }>();
+
+export function setDockApi(api: DockviewApi | null): void {
+  dock = api;
+}
+
+export function dockApi(): DockviewApi | null {
+  return dock;
+}
+
+// Handy: immer nur eine Gruppe (ein Panel im Vollbild, die übrigen als Tabs)
+let mobile = false;
+let flattening = false;
+export function setMobileMode(on: boolean): void {
+  mobile = on;
+  if (on) flattenGroups();
+}
+export function isMobileMode(): boolean {
+  return mobile;
+}
+export function flattenGroups(): void {
+  if (!dock || !mobile || flattening) return;
+  if (dock.hasMaximizedGroup()) dock.exitMaximizedGroup();
+  const groups = dock.groups;
+  if (groups.length <= 1) return;
+  flattening = true;
+  try {
+    const target = dock.activeGroup ?? groups[0]!;
+    const active = dock.activePanel;
+    for (const g of [...dock.groups]) {
+      if (g === target) continue;
+      for (const p of [...g.panels]) p.api.moveTo({ group: target });
+      // leer gebliebene Bereiche (z. B. nach „Schließen, Bereich bleibt“) gibt es am Handy nicht
+      if (g.panels.length === 0 && dock.groups.includes(g)) dock.removeGroup(g);
+    }
+    active?.api.setActive();
+  } finally {
+    flattening = false;
+  }
+}
+
+function nextPanelId(type: string): string {
+  for (let n = 1; ; n++) {
+    const id = `${type}-${n}`;
+    if (!dock?.getPanel(id)) return id;
+  }
+}
+
+function titleFor(type: string, id: string, l?: Lang): string {
+  const meta = PANELS_BY_ID.get(type);
+  const n = Number(id.split("-").pop());
+  const name = meta ? t(meta.title, undefined, l) : type;
+  return n > 1 ? `${name} ${n}` : name;
+}
+
+// Gespeicherte Layouts enthalten die Reiter-Titel in der Sprache, in der sie gespeichert wurden:
+// Standard-Titel (deutsch oder englisch) nach dem Laden in die aktuelle Sprache bringen.
+// Eigene Titel (z. B. Name einer Terminal-Sitzung) bleiben unverändert.
+function retitleDefaults(): void {
+  if (!dock) return;
+  for (const p of dock.panels) {
+    const type = p.id.replace(/-\d+$/, "");
+    if (!PANELS_BY_ID.has(type)) continue;
+    const want = titleFor(type, p.id);
+    const title = p.title ?? "";
+    if (title !== want && LANGS.some((l) => titleFor(type, p.id, l) === title)) p.api.setTitle(want);
+  }
+}
+
+// Öffnet ein Panel. Bei "nur einmal erlaubt" wird ein vorhandenes aktiviert.
+// opts.groupId: in genau diesen Bereich öffnen (z. B. „+ Öffnen“ in einem leeren Bereich);
+// ein Panel, das es nur einmal gibt, wird dorthin verschoben.
+export function openPanel(type: string, params?: Record<string, unknown>, opts: { newInstance?: boolean; groupId?: string } = {}): void {
+  if (!dock) return;
+  const meta = PANELS_BY_ID.get(type);
+  if (!meta) return toast(t("Unbekannter Panel-Typ {typ}", { typ: type }), "error");
+  const target = opts.groupId ? dock.groups.find((g) => g.id === opts.groupId) : undefined;
+  const existing = dock.panels.find((p) => p.api.component === type);
+  if (existing && (!meta.multiple || (!opts.newInstance && !target))) {
+    if (target && existing.group !== target) existing.api.moveTo({ group: target });
+    existing.api.setActive();
+    // Galerie ohne Ordner geöffnet (Leiste, Palette): zeigt wieder alle Bilder auf dem Server
+    if (type === "gallery" && !params) window.dispatchEvent(new CustomEvent("agentdeck:gallery-open", { detail: { panelId: existing.id, folder: null } }));
+    return;
+  }
+  const id = nextPanelId(type);
+  dock.addPanel({
+    id,
+    component: type,
+    title: titleFor(type, id),
+    ...(params ? { params } : {}),
+    ...placement(target?.id),
+  });
+}
+
+// Wohin ein neues Panel kommt: in den genannten Bereich, sonst neben das aktive Panel,
+// sonst in den aktiven (evtl. leeren) Bereich
+function placement(groupId?: string) {
+  if (!dock) return {};
+  const group = groupId ? dock.groups.find((g) => g.id === groupId) : undefined;
+  if (group) return { position: { referenceGroup: group.id, direction: "within" as const } };
+  const active = dock.activePanel;
+  if (active) return { position: { referencePanel: active.id, direction: "within" as const } };
+  if (dock.activeGroup) return { position: { referenceGroup: dock.activeGroup.id, direction: "within" as const } };
+  return {};
+}
+
+// Panel schließen, der Bereich bleibt stehen (zeigt dann „+ Öffnen“)
+export function closePanelKeepArea(panel: { id: string } | undefined | null): void {
+  if (!dock || !panel) return;
+  const p = dock.getPanel(panel.id);
+  if (p) dock.removePanel(p, { removeEmptyGroup: false });
+}
+
+// Leeren Bereich entfernen
+export function removeArea(groupId: string): void {
+  if (!dock) return;
+  const g = dock.groups.find((x) => x.id === groupId);
+  if (g) dock.removeGroup(g);
+}
+
+// Bereich samt allen Tabs schließen (Raster, schwebend oder Pop-out-Fenster).
+// Terminal-Sitzungen laufen weiter (nur die Ansicht verschwindet); bei ungesicherten
+// Änderungen im Editor wird vorher gefragt.
+export async function closeArea(group?: DockviewGroupPanel): Promise<void> {
+  const g = group ?? dock?.activeGroup;
+  if (!dock || !g) return;
+  const unsaved = g.panels.filter((p) => hasUnsavedChanges(p.id));
+  if (unsaved.length) {
+    const ok = await confirmDialog({
+      title: t("Bereich schließen?"),
+      text: t("{panels}: ungesicherte Änderungen gehen verloren.", { panels: unsaved.map((p) => p.title ?? p.id).join(", ") }),
+      confirmLabel: t("Trotzdem schließen"),
+      danger: true,
+    });
+    if (!ok || !dock.groups.includes(g)) return;
+  }
+  if (dock.hasMaximizedGroup()) dock.exitMaximizedGroup();
+  const before = new Set(dock.groups.map((x) => x.id));
+  dock.removeGroup(g);
+  // Beim Pop-out legt Dockview evtl. einen leeren Ersatzbereich ins Raster: wieder entfernen
+  for (const x of [...dock.groups]) if (!before.has(x.id) && x.panels.length === 0) dock.removeGroup(x);
+  collapsedSizes.delete(g.id);
+}
+
+// Zeigt eine Terminal-Sitzung: vorhandenes Panel mit dieser Sitzung aktivieren,
+// sonst ein neues Terminal-Panel neben dem aktiven Panel öffnen.
+// nearPanelId: neues Panel als Tab neben diesem Panel (z. B. "+" in einer Terminal-Gruppe).
+export function openTerminalSession(sessionId: string, nearPanelId?: string, groupId?: string): void {
+  if (!dock) return;
+  if (groupId && dock.groups.some((g) => g.id === groupId)) {
+    const id = nextPanelId("terminal");
+    dock.addPanel({ id, component: "terminal", title: titleFor("terminal", id), params: { sessionId }, ...placement(groupId) });
+    return;
+  }
+  const existing = dock.panels.find((p) => p.api.component === "terminal" && (p.params as { sessionId?: string } | undefined)?.sessionId === sessionId);
+  if (existing) {
+    existing.api.setActive();
+    return;
+  }
+  if (nearPanelId && dock.getPanel(nearPanelId)) {
+    const id = nextPanelId("terminal");
+    dock.addPanel({
+      id,
+      component: "terminal",
+      title: titleFor("terminal", id),
+      params: { sessionId },
+      position: { referencePanel: nearPanelId, direction: "within" },
+    });
+    return;
+  }
+  openPanel("terminal", { sessionId }, { newInstance: true });
+}
+
+// ---------- Offene Panels beim Vorlagenwechsel mitnehmen ----------
+// Eine Vorlage baut die Arbeitsfläche neu auf. Damit dabei keine offenen Terminals,
+// Editoren, Vorschauen usw. verloren gehen, werden sie vorher gemerkt und danach
+// wieder eingesetzt: zuerst in leere Panels gleicher Art aus der Vorlage (gleiche
+// Stelle), sonst als Tab neben ein Panel gleicher Art bzw. neben das Hauptpanel.
+interface OpenPanel {
+  component: string;
+  params: Record<string, unknown> | undefined;
+  title: string | undefined;
+  active: boolean;
+}
+
+function snapshotPanels(api: DockviewApi): OpenPanel[] {
+  const activeId = api.activePanel?.id;
+  return api.panels.map((p) => ({
+    component: p.api.component,
+    params: p.params as Record<string, unknown> | undefined,
+    title: p.title,
+    active: p.id === activeId,
+  }));
+}
+
+// Was bei einer Panel-Art als Inhalt zählt. Reine Ansichtszustände (aufgeklappte
+// Ordner, aktiver Tab, „folgt dem Editor“) zählen nicht; Panels ohne Eintrag hier
+// (Explorer, Sitzungen, Einstellungen …) sind Werkzeuge, die die Vorlage festlegt.
+const CONTENT_KEYS: Record<string, string[]> = {
+  terminal: ["sessionId"],
+  editor: ["files"],
+  preview: ["ref"],
+  gallery: ["folder"],
+  diff: ["mode", "ref", "textId", "session", "commit", "path"],
+  search: ["q", "root", "path"],
+};
+
+function isEmptyValue(v: unknown): boolean {
+  return v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+}
+
+// Schlüssel für den Inhalt eines Panels, undefined = leer
+function contentKey(component: string, params: Record<string, unknown> | undefined): string | undefined {
+  const keys = CONTENT_KEYS[component];
+  if (!keys || !params) return undefined;
+  if (component === "search" && isEmptyValue(params.q)) return undefined;
+  const parts = keys.filter((k) => !isEmptyValue(params[k])).map((k) => [k, params[k]]);
+  return parts.length ? JSON.stringify(parts) : undefined;
+}
+
+function panelContent(p: IDockviewPanel): string | undefined {
+  return contentKey(p.api.component, p.params as Record<string, unknown> | undefined);
+}
+
+// Setzt die gemerkten Panels in die neue Arbeitsfläche ein.
+// Rückgabe: Panel-ID der Vorlage → ID des Panels, das ihren Platz übernommen hat;
+// dazu die ID des Panels, das vorher aktiv war.
+function carryOver(api: DockviewApi, old: OpenPanel[]): { replaced: Map<string, string>; activeId: string | undefined } {
+  const replaced = new Map<string, string>();
+  let activeId: string | undefined;
+  const anchor = api.activePanel ?? api.panels[0];
+  for (const o of old) {
+    const key = contentKey(o.component, o.params);
+    if (key === undefined) continue; // leere Panels und Werkzeuge liefert die Vorlage
+    const same = api.panels.filter((p) => p.api.component === o.component);
+    const twin = same.find((p) => panelContent(p) === key);
+    if (twin) {
+      if (o.active) activeId = twin.id;
+      continue;
+    }
+    const id = nextPanelId(o.component);
+    const base = { id, component: o.component, title: o.title ?? titleFor(o.component, id), ...(o.params ? { params: o.params } : {}) };
+    const slot = same.find((p) => panelContent(p) === undefined);
+    if (slot) {
+      // leeres Panel der Vorlage an gleicher Stelle ersetzen
+      const index = slot.group.panels.indexOf(slot);
+      api.addPanel({ ...base, position: { referencePanel: slot.id, direction: "within", index } });
+      for (const [k, v] of replaced) if (v === slot.id) replaced.set(k, id);
+      replaced.set(slot.id, id);
+      slot.api.close();
+    } else {
+      const ref = same[0] ?? (anchor && api.getPanel(anchor.id) ? anchor : api.panels[0]);
+      api.addPanel({ ...base, ...(ref ? { position: { referencePanel: ref.id, direction: "within" as const } } : {}) });
+    }
+    if (o.active) activeId = id;
+  }
+  return { replaced, activeId };
+}
+
+function applyRecipe(api: DockviewApi, recipe: LayoutRecipe, old: OpenPanel[]): void {
+  api.clear();
+  for (const step of recipe.recipe) {
+    api.addPanel({
+      id: step.id,
+      component: step.component,
+      title: step.title ?? titleFor(step.component, step.id),
+      ...(step.params ? { params: step.params } : {}),
+      ...(step.ref && api.getPanel(step.ref) ? { position: { referencePanel: step.ref, direction: step.direction ?? "within" } } : {}),
+      ...(step.width ? { initialWidth: step.width } : {}),
+      ...(step.height ? { initialHeight: step.height } : {}),
+    });
+  }
+  const { replaced, activeId } = carryOver(api, old);
+  const idOf = (id: string) => replaced.get(id) ?? id;
+  // erstes Panel jeder Gruppe aktiv lassen, damit die Hauptansicht sichtbar ist
+  const first = api.getPanel(idOf(recipe.recipe[0]!.id));
+  first?.api.setActive();
+  // vorher aktives Panel wieder nach vorn holen (z. B. das gerade benutzte Terminal)
+  if (activeId) api.getPanel(activeId)?.api.setActive();
+  if (recipe.maximize) api.getPanel(idOf(recipe.maximize))?.api.maximize();
+}
+
+// Pop-out-Fenster lassen sich beim Laden nicht automatisch öffnen (Popup-Sperre);
+// sie werden deshalb nicht gespeichert.
+function serialize(api: DockviewApi): DockLayout {
+  const json = api.toJSON() as unknown as Record<string, unknown>;
+  delete json.popoutGroups;
+  return json as DockLayout;
+}
+
+export function applyTemplate(tpl: LayoutTemplate): void {
+  if (!dock) return;
+  restoring = true;
+  const old = snapshotPanels(dock);
+  try {
+    const recipe = LayoutRecipe.safeParse(tpl.layout);
+    if (recipe.success) applyRecipe(dock, recipe.data, old);
+    else {
+      dock.fromJSON(tpl.layout as never);
+      retitleDefaults();
+      const { activeId } = carryOver(dock, old);
+      if (activeId) dock.getPanel(activeId)?.api.setActive();
+    }
+  } catch (err) {
+    toast(t("Vorlage „{name}“ konnte nicht geladen werden: {fehler}", { name: tpl.name, fehler: (err as Error).message }), "error");
+  } finally {
+    restoring = false;
+  }
+  scheduleSave();
+}
+
+export function applyTemplateById(id: string): void {
+  const tpl = getState().bundle?.layouts.find((l) => l.id === id);
+  if (tpl) applyTemplate(tpl);
+  else toast(t("Vorlage {id} nicht gefunden", { id }), "warn");
+}
+
+export function resetLayout(): void {
+  applyTemplateById(defaultTemplateId(getState().bundle));
+  toast(t("Layout zurückgesetzt"));
+}
+
+// Beim Start: letzter Zustand dieses Geräts oder die Standardvorlage.
+export function restoreLayout(): void {
+  if (!dock) return;
+  const b = getState().bundle;
+  const saved = b?.deviceDocs?.layout;
+  if (getSetting<boolean>("layout.restoreLast") && saved) {
+    const parsed = DockLayout.safeParse(saved);
+    if (parsed.success) {
+      restoring = true;
+      try {
+        dock.fromJSON(parsed.data as never);
+        retitleDefaults();
+        return;
+      } catch (err) {
+        toast(t("Gespeichertes Layout defekt ({fehler}), Standard wird geladen", { fehler: (err as Error).message }), "warn");
+      } finally {
+        restoring = false;
+      }
+    } else {
+      toast(t("Gespeichertes Layout ist ungültig, Standard wird geladen"), "warn");
+    }
+  }
+  applyTemplateById(defaultTemplateId(b));
+}
+
+export function scheduleSave(): void {
+  if (restoring || !dock) return;
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    saveTimer = undefined;
+    if (dock) void saveDeviceDoc("layout", serialize(dock), true);
+  }, getSetting<number>("layout.saveDelayMs"));
+}
+
+// Beim Verlassen oder Verstecken der Seite sofort speichern (statt erst nach der Verzögerung).
+export function flushSave(): void {
+  if (saveTimer === undefined || !dock) return;
+  window.clearTimeout(saveTimer);
+  saveTimer = undefined;
+  const id = getState().bundle?.device?.id;
+  if (!id) return;
+  void fetch(`/api/devices/${encodeURIComponent(id)}/docs/layout`, {
+    method: "PUT",
+    keepalive: true,
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: serialize(dock) }),
+  }).catch(() => {});
+}
+
+export async function saveAsTemplate(name: string, validity: "desktop" | "mobile"): Promise<void> {
+  if (!dock) return;
+  const b = getState().bundle;
+  if (!b) return;
+  const base =
+    name
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "vorlage";
+  let id = base;
+  for (let n = 2; b.layouts.some((l) => l.id === id); n++) id = `${base}-${n}`;
+  const template: LayoutTemplate = { id, name, validity, layout: serialize(dock) };
+  if (await saveLayouts([...b.layouts, template])) toast(t("Vorlage „{name}“ gespeichert", { name }), "ok");
+}
+
+// Ersetzt eine Vorlage (mitgeliefert oder eigen) durch das aktuelle Layout.
+export async function overwriteTemplate(id: string): Promise<boolean> {
+  const b = getState().bundle;
+  if (!dock || !b) return false;
+  return saveLayouts(b.layouts.map((l) => (l.id === id ? { ...l, layout: serialize(dock!) } : l)));
+}
+
+function activeGroup(): DockviewGroupPanel | undefined {
+  return dock?.activeGroup;
+}
+
+export function toggleMaximize(panel?: IDockviewPanel): void {
+  const p = panel ?? dock?.activePanel;
+  if (!p || !dock) return;
+  if (dock.hasMaximizedGroup()) dock.exitMaximizedGroup();
+  else p.api.maximize();
+}
+
+// Dockview kann nur Randgruppen einklappen. Für Gruppen im Raster wird die
+// Gruppe auf ihre Kopfzeile verkleinert und beim zweiten Aufruf wiederhergestellt.
+export function toggleCollapse(group?: DockviewGroupPanel): void {
+  const g = group ?? activeGroup();
+  if (!g) return;
+  const prev = collapsedSizes.get(g.id);
+  if (prev) {
+    g.api.setSize({ width: prev.width, height: prev.height });
+    collapsedSizes.delete(g.id);
+    return;
+  }
+  collapsedSizes.set(g.id, { width: g.width, height: g.height });
+  const header = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--tab-height"), 10) || 34;
+  g.api.setSize({ height: header });
+  if (g.height > header + 4) g.api.setSize({ width: 48 }); // nebeneinander angeordnet: schmal machen
+}
+
+export function isCollapsed(groupId: string): boolean {
+  return collapsedSizes.has(groupId);
+}
+
+export async function popout(group?: DockviewGroupPanel): Promise<void> {
+  const g = group ?? activeGroup();
+  if (!g || !dock) return;
+  const ok = await dock.addPopoutGroup(g, { popoutUrl: "/popout.html" });
+  if (!ok) toast(t("Pop-out-Fenster wurde blockiert. Popups für diese Seite erlauben."), "warn");
+}
+
+export function closeActivePanel(): void {
+  closePanelKeepArea(dock?.activePanel);
+}
+
+export function focusNext(): void {
+  dock?.activateNext();
+}
+
+export function focusPrevious(): void {
+  dock?.activatePrevious();
+}
+
+export function currentLayoutJSON(): DockLayout | null {
+  return dock ? serialize(dock) : null;
+}
+
+export function loadLayoutJSON(data: unknown): boolean {
+  if (!dock) return false;
+  const parsed = DockLayout.safeParse(data);
+  if (!parsed.success) {
+    toast(t("Ungültiges Layout"), "error");
+    return false;
+  }
+  try {
+    dock.fromJSON(parsed.data as never);
+    retitleDefaults();
+    scheduleSave();
+    return true;
+  } catch (err) {
+    toast(t("Layout nicht ladbar: {fehler}", { fehler: (err as Error).message }), "error");
+    return false;
+  }
+}

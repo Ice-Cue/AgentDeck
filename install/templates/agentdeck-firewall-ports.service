@@ -1,0 +1,20 @@
+# AgentDeck – Ports von Test-Servern in der Firewall öffnen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Ports von Test-Servern in der Firewall öffnen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-firewall-ports
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+# requests/ (gehört deck) nur lesen, Rückmeldung in den Ordner von root
+ReadWritePaths=-/var/lib/agentdeck-helper
+TimeoutStartSec=30
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_DAC_READ_SEARCH CAP_CHOWN
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

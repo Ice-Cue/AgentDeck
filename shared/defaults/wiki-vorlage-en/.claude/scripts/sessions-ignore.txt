@@ -1,0 +1,2 @@
+# Sessions that should not appear in sessions.md (one session ID per line, # = comment).
+# The session files themselves are kept.

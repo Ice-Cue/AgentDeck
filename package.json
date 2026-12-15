@@ -1,0 +1,30 @@
+{
+  "name": "agentdeck",
+  "version": "0.3.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "description": "Selbst gehostete Oberfläche für KI-Coding-CLIs mit dauerhaften Terminals",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "npm run build -w web",
+    "check": "tsc -p server && tsc -p web && node tools/changelog-check.mjs && node tools/i18n-check.mjs",
+    "start": "node server/src/index.ts",
+    "dev:server": "AGENTDECK_CONFIG=./dev/config.json node --watch server/src/index.ts",
+    "dev:web": "npm run dev -w web"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true
+  }
+}

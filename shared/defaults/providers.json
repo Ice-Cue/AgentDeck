@@ -1,0 +1,103 @@
+[
+  {
+    "id": "claude",
+    "name": "Claude Code",
+    "command": "claude",
+    "configDirEnv": "CLAUDE_CONFIG_DIR",
+    "apiKeyEnv": "ANTHROPIC_API_KEY",
+    "addDirArg": "--add-dir",
+    "instructionsFile": "CLAUDE.md",
+    "imageRefFormat": "{pfad}",
+    "resumeArgs": [
+      "--resume",
+      "{id}"
+    ],
+    "sessionsDir": "projects",
+    "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (offizieller Download, Signatur geprüft).",
+    "loginHint": "Im Terminal /login eingeben und dem Link folgen; den Code danach ins Terminal einfügen.",
+    "color": "#d97757",
+    "enabled": true,
+    "verified": true,
+    "builtin": true
+  },
+  {
+    "id": "codex",
+    "name": "OpenAI Codex CLI",
+    "command": "codex",
+    "args": [
+      "--no-alt-screen",
+      "--no-daemon"
+    ],
+    "configDirEnv": "CODEX_HOME",
+    "apiKeyEnv": "OPENAI_API_KEY",
+    "addDirArg": "--add-dir",
+    "instructionsFile": "AGENTS.md",
+    "imageRefFormat": "",
+    "loginArgs": [
+      "login",
+      "--device-auth"
+    ],
+    "containerArgs": [
+      "--sandbox",
+      "danger-full-access",
+      "--ask-for-approval",
+      "on-request"
+    ],
+    "resumeArgs": [
+      "resume",
+      "{id}"
+    ],
+    "sessionsDir": "sessions",
+    "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (GitHub-Release von OpenAI, SHA-256 geprüft).",
+    "loginHint": "Beim Profil auf „Anmelden“ klicken: Das Terminal zeigt einen Link und einen Code. Link öffnen, mit dem ChatGPT-Konto anmelden, Code eingeben. Falls ChatGPT das ablehnt: in den ChatGPT-Einstellungen unter Sicherheit die Gerätecode-Anmeldung für Codex erlauben.",
+    "color": "#10a37f",
+    "enabled": true,
+    "verified": true,
+    "builtin": true
+  },
+  {
+    "id": "pi",
+    "name": "pi (eigene Modelle per API)",
+    "command": "pi",
+    "configDirEnv": "PI_CODING_AGENT_DIR",
+    "apiKeyEnv": "PI_API_KEY",
+    "contextArg": "--append-system-prompt",
+    "instructionsFile": "AGENTS.md",
+    "imageRefFormat": "@{pfad}",
+    "modelsFile": "models.json",
+    "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (npm-Paket @earendil-works/pi-coding-agent, Prüfsummen und Registry-Signaturen geprüft).",
+    "loginHint": "Eigene Server (OpenAI-kompatibel, z. B. llama.cpp, Ollama, vLLM, OpenRouter) beim Profil unter „Modelle“ eintragen; in pi mit /model wählen. Abos (z. B. Claude, ChatGPT) mit /login in der Sitzung. Achtung: pi fragt vor Befehlen nicht nach.",
+    "color": "#8b5cf6",
+    "enabled": true,
+    "verified": true,
+    "builtin": true
+  },
+  {
+    "id": "antigravity",
+    "name": "Google Antigravity CLI (Gemini)",
+    "command": "agy",
+    "args": [
+      "--effort",
+      "high"
+    ],
+    "addDirArg": "--add-dir",
+    "instructionsFile": "AGENTS.md",
+    "imageRefFormat": "{pfad}",
+    "loginArgs": [
+      "login",
+      "--no-browser"
+    ],
+    "resumeArgs": [
+      "--conversation",
+      "{id}"
+    ],
+    "sessionsDir": ".gemini/antigravity-cli/conversations",
+    "profileHome": true,
+    "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (offizielles Paket von Google, SHA-512 geprüft).",
+    "loginHint": "Beim Profil auf „Anmelden“ klicken: Das Terminal zeigt einen Google-Link. Link öffnen, mit dem Google-Konto anmelden, den angezeigten Code ins Terminal einfügen. Jedes Antigravity-Profil hat sein eigenes Google-Konto (das erste übernimmt die bisherige Anmeldung). Kostenlos mit Wochen-Kontingent.",
+    "color": "#4285f4",
+    "enabled": true,
+    "verified": true,
+    "builtin": true
+  }
+]

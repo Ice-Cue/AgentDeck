@@ -1,0 +1,50 @@
+filters:
+  or:
+    - file.inFolder("wiki/entities")
+    - file.inFolder("wiki/concepts")
+properties:
+  type:
+    displayName: Type
+  status:
+    displayName: Status
+  updated:
+    displayName: Updated
+  file.name:
+    displayName: Page
+views:
+  - type: table
+    name: Active
+    filters:
+      and:
+        - status == "active"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - updated
+      - tags
+    sort:
+      - property: updated
+        direction: ASC
+  - type: table
+    name: Retired / superseded / implemented
+    filters:
+      and:
+        - status != "active"
+    order:
+      - file.name
+      - status
+      - type
+      - updated
+  - type: table
+    name: Recently updated
+    order:
+      - file.name
+      - type
+      - status
+      - updated
+    sort:
+      - property: updated
+        direction: DESC
+    limit: 25

@@ -1,0 +1,1 @@
+# Fixed titles for sessions.md: "Session ID | Title". Permanently overrides the automatic session title.

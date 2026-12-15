@@ -1,0 +1,42 @@
+# AgentDeck – von install.sh verwaltet, Änderungen werden beim nächsten Lauf überschrieben.
+[Unit]
+Description=AgentDeck (Weboberfläche für KI-Coding-CLIs)
+Documentation=file:///opt/agentdeck/app/README.md
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/home/deck /var/lib/agentdeck
+
+[Service]
+Type=simple
+User=deck
+Group=deck
+WorkingDirectory=/opt/agentdeck/app
+Environment=AGENTDECK_CONFIG=/etc/agentdeck/config.json
+Environment=NODE_ENV=production
+ExecStart=/opt/agentdeck/node/bin/node /opt/agentdeck/app/server/src/index.ts
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+# Härtung. Terminals laufen später in einem eigenen tmux-Benutzerdienst,
+# daher gelten diese Einschränkungen nicht für die Shells darin.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agentdeck /home/deck
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

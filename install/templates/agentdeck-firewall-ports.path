@@ -1,0 +1,10 @@
+# AgentDeck – Port-Liste für die Firewall erkennen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Ports von Test-Servern in der Firewall öffnen
+
+[Path]
+PathChanged=/var/lib/agentdeck/requests/firewall-ports.req
+Unit=agentdeck-firewall-ports.service
+
+[Install]
+WantedBy=multi-user.target

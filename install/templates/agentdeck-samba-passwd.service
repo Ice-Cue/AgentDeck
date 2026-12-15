@@ -1,0 +1,20 @@
+# AgentDeck – Samba-Passwort setzen (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Samba-Passwort aus der Oberfläche setzen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/agentdeck-samba-passwd
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/agentdeck/requests -/var/lib/agentdeck-helper /var/lib/samba /var/cache/samba /run/samba /var/log/samba
+TimeoutStartSec=30
+# Auftrag in requests/ (gehört deck) lesen, überschreiben und löschen; Rückmeldung mit Gruppe deck
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_FOWNER
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes

@@ -1,0 +1,101 @@
+#!/bin/bash
+# agentdeck-update-install – spielt auf Wunsch aus der Oberfläche den neuesten signierten Stand ein
+# (von install.sh verwaltet). Läuft als root über agentdeck-update-install.path, sobald AgentDeck
+# (Benutzer deck) requests/update-install.req ablegt. Ruft nur agentdeck-deploy auf: Das prüft die
+# Signatur gegen /etc/agentdeck/allowed_signers und lehnt alles andere ab.
+# Protokoll für die Oberfläche (live): /var/lib/agentdeck-helper/update-install.log
+# Die Ausgabe von install.sh läuft über das Journal der Unit agentdeck-deploy und wird mitgeschrieben.
+# Alles steht in main(): install.sh ersetzt dieses Skript während des Laufs, bash hat es dann schon gelesen.
+set -uo pipefail
+umask 022
+
+# Sprache der Meldungen für die Oberfläche (de|en): globale Einstellung ui.language, sonst Deutsch.
+# Die Einstellungsdatei gehört deck: nur als reguläre Datei (kein Symlink), höchstens 1 MB und mit Zeitgrenze lesen.
+AD_SETTINGS=/var/lib/agentdeck/config/settings.json AD_LANG=de
+if [[ -f $AD_SETTINGS && ! -L $AD_SETTINGS ]]; then
+  case $({ timeout 5 head -c 1048576 "$AD_SETTINGS" 2>/dev/null || true; } | sed -n 's/.*"ui\.language"[[:space:]]*:[[:space:]]*"\([A-Za-z-]*\)".*/\1/p' | head -n1 || true) in
+    [Ee][Nn]*) AD_LANG=en ;;
+  esac
+fi
+# L "deutscher Text" "English text"
+L() { if [[ $AD_LANG == en ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+# Zeitstempel fürs Protokoll (Englisch: britisches Datumsformat)
+ts() { date "+$(L '%d.%m.%Y %H:%M:%S' '%d/%m/%Y %H:%M:%S')"; }
+
+# Schrittzeiten des Laufs für den Fortschrittsbalken beim nächsten Update: Sekunden seit dem Start,
+# zu denen die "==> Schritt"-Zeilen von install.sh im Journal stehen. Erste Zeile: Gesamtdauer.
+save_timing() {
+  local start=$1 end=$2 out=$3 tmp
+  tmp=$(mktemp "$out/.tmp.XXXXXX") || return 0
+  {
+    printf 'total\t%d\n' $((end - start))
+    journalctl -u agentdeck-deploy --since "@$start" -o short-unix --no-pager 2>/dev/null |
+      awk -v s="$start" '{ i = index($0, "==> "); if (i == 0) next
+        t = substr($0, i + 4); gsub(/\033\[[0-9;]*m/, "", t); gsub(/\t/, " ", t)
+        printf "%d\t%s\n", int($1) - s, t }'
+  } >"$tmp"
+  chgrp deck "$tmp" && chmod 640 "$tmp" && mv -f "$tmp" "$out/update-timing.tsv" || rm -f "$tmp"
+}
+
+main() {
+  local REQ=/var/lib/agentdeck/requests/update-install.req
+  local OUT=/var/lib/agentdeck-helper
+  local log follow rc=0 start end
+  start=$(date +%s)
+  # Gewünschte Version aus dem Auftrag ("version=0.2.51"), am offenen Deskriptor geprüft wie in agentdeck-update-check
+  local version=""
+  if [[ -f $REQ && ! -L $REQ ]] && exec 3<"$REQ"; then
+    if [[ $(readlink /proc/self/fd/3) == "$REQ" && -f /proc/self/fd/3 && $(stat -L -c %U /proc/self/fd/3) == deck ]]; then
+      version=$(head -c 256 <&3 | grep -m1 '^version=' || true)
+      version=${version#version=}
+      [[ $version =~ ^[0-9]+(\.[0-9]+){1,3}(-[a-z]+\.[0-9]+)?$ ]] || version=""
+    fi
+    exec 3<&-
+  fi
+  rm -f "$REQ"
+  [[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == root ]] || return 1
+
+  log=$(mktemp "$OUT/.tmp.XXXXXX")
+  chgrp deck "$log"
+  chmod 640 "$log"
+  mv -f "$log" "$OUT/update-install.log"
+  log=$OUT/update-install.log
+
+  echo "Start: $(ts)" >>"$log"
+  # Ausgabe von install.sh (eigene Unit, siehe agentdeck-deploy) live ins Protokoll
+  journalctl -f -n0 -o cat -u agentdeck-deploy >>"$log" 2>/dev/null &
+  follow=$!
+  # Zweig wie zuletzt geprüft (agentdeck-update-check merkt ihn sich in update-branch, root-eigen)
+  local branch=main saved
+  if [[ -f $OUT/update-branch && ! -L $OUT/update-branch ]]; then
+    saved=$(head -c 128 "$OUT/update-branch" | head -n1)
+    [[ $saved =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ && $saved != *..* ]] && branch=$saved
+  fi
+  if [[ -n $version ]]; then
+    # bestimmte Version: Vorabstände gehören zu beta (bis 0.3.0 hießen sie -test.N), alle anderen zu main
+    branch=main
+    [[ $version == *-* ]] && branch="beta"
+    echo "$(L "Version: $version (Zweig $branch)" "Version: $version (branch $branch)")" >>"$log"
+    /usr/local/sbin/agentdeck-deploy --branch "$branch" --tag "v$version" >>"$log" 2>&1 || rc=$?
+  else
+    echo "$(L "Zweig: $branch" "Branch: $branch")" >>"$log"
+    /usr/local/sbin/agentdeck-deploy --branch "$branch" >>"$log" 2>&1 || rc=$?
+  fi
+  end=$(date +%s)
+  sleep 2
+  kill "$follow" 2>/dev/null || true
+  wait "$follow" 2>/dev/null || true
+  # Abschlusszeile: „Fertig“/„FEHLGESCHLAGEN“ bzw. „Done“/„FAILED“ am Zeilenanfang – Server und Oberfläche erkennen
+  # daran das Ende (server/src/update.ts, routes-system.ts, web/src/ui/Updates.tsx), Wortlaut nicht ändern
+  if ((rc == 0)); then
+    save_timing "$start" "$end" "$OUT"
+    echo "$(L Fertig Done): $(ts)" >>"$log"
+  else
+    echo "$(L "FEHLGESCHLAGEN (Code $rc)" "FAILED (code $rc)"): $(ts)" >>"$log"
+  fi
+  # danach neu prüfen (über den Dienst, mit dessen Sandbox), damit die Oberfläche den Stand kennt
+  systemctl start --no-block agentdeck-update-check.service || true
+}
+
+main "$@"
+exit $?

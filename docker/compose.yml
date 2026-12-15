@@ -1,0 +1,39 @@
+# AgentDeck als Container (Ordner docker/ im AgentDeck-Repo). Einstellungen in .env (Vorlage: .env.example).
+# Start:   ./update.sh            (holt den aktuellen AgentDeck-Stand, prüft die Signatur, baut und startet)
+# Passwort: docker compose exec agentdeck agentdeck-admin set-password
+# Fester Projektname: Container, Netz und Beschriftungen bleiben gleich, egal wie der Ordner heißt
+name: ${COMPOSE_PROJECT_NAME:-agentdeck}
+services:
+  agentdeck:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        AGENTDECK_REV: ${AGENTDECK_REV:-unbekannt}
+        WITH_DEV_TOOLS: ${WITH_DEV_TOOLS:-yes}
+    image: agentdeck:local
+    container_name: agentdeck
+    hostname: ${HOSTNAME_AGENTDECK:-agentdeck}
+    restart: unless-stopped
+    # Host-Netz: Firewall (nftables), Samba (445), Test-Server ohne Portliste,
+    # echte Client-IPs für Proxy und GPU-Worker
+    network_mode: host
+    cap_add:
+      - NET_ADMIN   # nur für WITH_FIREWALL=yes nötig
+    stop_grace_period: 30s
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ${HOST_HOME_DIR:-./daten/home}:/home/deck              # Vault, Projekte, ~/.local (Claude), ~/.ai-profiles, ~/.ssh
+      - ${HOST_DATA_DIR:-./daten/data}:/var/lib/agentdeck      # Anmeldung, Datenbank, Sitzungen
+      - ${HOST_CONFIG_DIR:-./daten/etc}:/etc/agentdeck         # config.json (bei jedem Start aus .env erzeugt)
+      - ${HOST_SAMBA_DIR:-./daten/samba}:/var/lib/samba        # Samba-Konten
+      # Ergebnis und Protokoll des Update-Helfers auf dem Host – nur lesbar. Liegt bewusst NICHT im
+      # Datenordner: dort kann deck schreiben und den Ordner gegen einen Symlink tauschen.
+      - ${HOST_HELPER_DIR:-./daten/update-helper}:/var/lib/agentdeck/update-helper:ro
+    # Optional: Passwort für den ersten Start als Secret
+    # secrets: [agentdeck_password]
+# secrets:
+#   agentdeck_password:
+#     file: ./passwort.txt     # dann in .env: PASSWORD_FILE=/run/secrets/agentdeck_password

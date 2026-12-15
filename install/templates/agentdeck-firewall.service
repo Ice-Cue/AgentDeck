@@ -1,0 +1,15 @@
+# AgentDeck – Firewall beim Start laden (von install.sh verwaltet)
+[Unit]
+Description=AgentDeck: Firewall (nftables-Tabelle inet agentdeck)
+Wants=network-pre.target
+Before=network-pre.target
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/agentdeck-firewall apply
+ExecStop=/usr/local/sbin/agentdeck-firewall off
+
+[Install]
+WantedBy=multi-user.target

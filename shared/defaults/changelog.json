@@ -1,0 +1,818 @@
+[
+  {
+    "version": "0.3.0",
+    "date": "2026-12-15",
+    "items": [
+      "Neu: AgentDeck gibt es jetzt auch auf Englisch. Die Sprache stellst du unter Einstellungen → Darstellung → Sprache ein, für dieses Gerät oder für alle Geräte. Nach dem Wechsel lädt die Seite neu. Meldungen des Servers, Benachrichtigungen, die Befehle deck und agentdeck-admin und „Was ist neu?“ folgen der gewählten Sprache.",
+      "Neu: Bei einer Neuinstallation (install.sh oder Docker-setup.sh) wird die Sprache abgefragt. Sie gilt dann für die Einrichtung, als Startsprache der Oberfläche und für die Wiki-Vorlage, die es jetzt auch auf Englisch gibt. Bestehende Installationen bleiben auf Deutsch, bis du die Sprache umstellst.",
+      "Das Wiki-Panel erkennt offene Fragen und Punkte in Todo.md auch unter den englischen Überschriften „Open questions“ und „Open“.",
+      "Neu: Dateien und Ordner im Explorer verschieben, per Ziehen auf einen Ordner oder über Rechtsklick → „Verschieben nach …“. Neu: „Papierkorb …“ (Rechtsklick auf einen Stammordner) zeigt gelöschte Einträge und holt sie mit „Wiederherstellen“ an ihren Platz zurück.",
+      "Neu: Dateien direkt in die KI-Konsole ziehen. Vom PC geht jetzt jede Datei, nicht nur Bilder, PDFs und Archive (Größe bis „Größte Datei“ unter KI-Sitzungen → Anhänge); aus dem Explorer gezogen wird der Pfad eingefügt.",
+      "Neu: Galerie und Anhänge-Panel können markieren: Klick im Auswahlmodus, Strg/Umschalt+Klick, mit der Maus einen Rahmen über mehrere Reihen ziehen oder Strg+A. Entf löscht die Markierung nach Rückfrage (Galerie: in den Papierkorb). Das Anhänge-Panel wählt jetzt den Arbeitsordner statt der Sitzung, denn Sitzungen im selben Ordner teilen sich die Anhänge.",
+      "Die Trennbalken zwischen den Bereichen sind jetzt dezent grau und werden nur beim Darüberfahren und Ziehen blau. Farbe und Dicke lassen sich unter Einstellungen → Darstellung → Trennbalken einstellen.",
+      "Neu: Benutzer-Handbuch auf Deutsch und Englisch (docs/manual, verlinkt in der README).",
+      "Kleinigkeiten: Die Knöpfe zum Neu-Einlesen (Explorer, Anhänge, Kontingente) heißen jetzt einheitlich „Neu laden“; Datum und Zahlen folgen der Sprache.",
+      "AgentDeck steht jetzt unter der Open-Source-Lizenz AGPL-3.0 (siehe „Über AgentDeck“ und die Datei LICENSE). Der Name „AgentDeck“ und das Logo sind davon ausgenommen (TRADEMARKS.md).",
+      "Sicherheit und Datenverlust (Prüfung vom 15.12.): Dateinamen mit „;“ konnten über die Samba-Meldung (agentdeck-smbnotify) Befehle in der Freigabe ausführen, solche Namen werden jetzt übersprungen. Ohne Anmeldung ließ sich der Arbeitsspeicher mit großen Uploads füllen, die 500-MB-Grenze gilt jetzt nur noch für Anhänge. „Zurücksetzen“ im Wiki-Panel sichert ungesicherte Dateien vorher in einem Commit (sie zählten mit, auch Änderungen aus Obsidian, und waren danach weg). Im Editor geht nicht mehr verloren, was während des Speicherns getippt wird. Updates werden unter einem eigenen Benutzer gebaut, auf den KI-Sitzungen keinen Zugriff haben.",
+      "Docker: Nach dem Sicherheits-Update richtet sich der Update-Helfer auf dem Host selbst neu ein, wenn das Docker-Repo root gehört. Sonst erscheint in AgentDeck ein Hinweis mit dem Befehl sudo ./host/install-host-helper.sh (mit Knopf zum Kopieren), bis er einmal ausgeführt wurde.",
+      "Sicherheit und Datenverlust, Teil 2: Die Login-Sperre zählt gleichzeitige Versuche mit (vorher kamen parallele Anfragen alle durch und lösten die Gesamtsperre aus). Der git-Vergleich zeigt keine privaten Schlüssel mehr, und die Schlüsselprüfung liest 256 KB statt 4 KB (PEM-Bündel). Fehlermeldungen laden keine Bilder mehr hoch, deren Bildinfos sich nicht entfernen lassen, und keine Videos mit Aufnahmeort. Ein Profil mit ungültigem Config-Ordner wird nicht mehr gelöscht. Überschreiben per SFTP verliert die Datei nicht mehr. Die GPU-Warteschlange hängt nicht mehr, wenn der Worker verschwindet oder sein Token widerrufen wird. Der ComfyUI-Workflow wird beim Abholen am selben Inhalt geprüft und gelesen. Gleichzeitige Projekt-Einstellungen überschreiben sich nicht mehr.",
+      "Sicherheit und Datenverlust, Teil 3: Einstellungen werden als Änderung gespeichert und auf dem Server zusammengeführt, ein alter Tab macht Änderungen anderer Geräte nicht mehr rückgängig. Zwei Löschungen in derselben Sekunde landen im Papierkorb nicht mehr im selben Ordner. Profilwechsel: keine Endlosschleife, wenn das Zielprofil nicht startet; kein doppelter Wechsel bei zwei Klicks; eine selbst beendete Sitzung wird nicht zurückgeholt. Der gespeicherte API-Schlüssel geht beim Abfragen der Modelle nur an Adressen aus der gespeicherten Modell-Datei. Die Live-Verbindung baut sich nicht mehr doppelt auf. Die Galerie-Großansicht bleibt beim selben Bild, wenn neue Bilder dazukommen. Vorschau und Anhänge-Panel zeigen keine veralteten Antworten mehr. Dialoge erscheinen nacheinander, statt sich gegenseitig zu verdrängen. Update-Prüfung und Einspielen laufen nicht mehr gleichzeitig. Docker: SSH_PORT in der .env für die Firewall.",
+      "Kleinere Fehler und Absicherungen aus der Prüfung: Signaturprüfung beim Update akzeptiert nur noch SSH-Signaturen aus allowed_signers. Vorschau-Links werden beim Abmelden ungültig und stehen nicht mehr im Protokoll. Papierkorb- und Anhang-Ordner folgen keinen Verknüpfungen nach außen. „Zu GitHub hochladen“ erkennt auch Umbenennungen nach .env. Umbenennen überschreibt auch bei gleichzeitigen Aktionen nie. KI-Sitzungen können nur eigene GPU-Aufträge abbrechen. Import mit über 100 oder doppelten Geräten wird abgelehnt. Seltene index.lock-Fehler im Wiki behoben. Editor, Galerie und Terminal-Vorschau: kleine Fehler behoben. Docker: Bei gescheitertem Update kehrt der AgentDeck-Stand zurück, Warnung bei BIND=0.0.0.0 ohne Firewall, DECK_UID 0 wird abgelehnt.",
+      "Weitere Absicherungen: API-Schlüssel stehen beim Start einer KI-Sitzung nicht mehr in der tmux-Befehlszeile. Pfade mit Steuerzeichen im Namen schicken beim Einfügen ins Terminal nichts mehr vorzeitig ab. Die Firewall beendet beim Erzwingen keinen fremden Prozess mit wiederverwendeter Prozessnummer. Prüfdurchläufe des Profilwechsels überlappen nicht mehr. Downloads liefern nie mehr Bytes als angekündigt. „Löschen“ im Panel SSH-Schlüssel greift nur bei echten Schlüsseln (nicht bei config oder known_hosts). Fehlt der Vault-Ordner, wird er beim Start einer KI-Sitzung nicht mehr leer angelegt.",
+      "„Fehler melden“ öffnet jetzt nur noch die GitHub-Seite für ein neues Issue, vorausgefüllt mit Titel, Beschreibung und technischen Angaben. Abgeschickt wird auf GitHub; Bilder oder Videos ziehst du dort hinein. AgentDeck lädt selbst nichts mehr hoch und braucht keinen GitHub-Zugang. In den technischen Angaben werden die eigene Adresse, IP-Adressen und Benutzernamen in Pfaden unkenntlich gemacht.",
+      "Der Zweig für Vorabstände heißt jetzt beta statt test (Versionen wie 0.3.1-beta.2). Wer test gewählt hatte, wird automatisch auf beta umgestellt.",
+      "Docker: Die Docker-Variante liegt jetzt im Ordner docker/ des AgentDeck-Repos statt in einem eigenen Repo mit Submodul. Version, Changelog und Signatur gelten damit für beide Varianten gemeinsam. Bestehende Installationen ziehen einmal mit docker/migrate-from-docker-repo.sh um (Daten und .env werden übernommen, der alte Ordner bleibt als .vor-umzug erhalten).",
+      "Behoben: Unter Profile waren die Reiter „Anbieter“ und „Gemeinsame Regeln“ bei langer Profilliste unsichtbar (zu einem Strich zusammengedrückt). Betraf auch die Kopfzeilen anderer Panels mit langem Inhalt.",
+      "Installation: Handbuch und README nennen jetzt die nötige Größe der VM (Minimum, empfohlen, viele Sitzungen). install.sh läuft auch in einem Proxmox-Container (CT): Der Hinweis zum QEMU-Gast-Agenten entfällt dort, und zu niedrige inotify-Grenzen werden mit dem Befehl für den Host gemeldet statt fälschlich als angehoben.",
+      "Vorbereitung auf das öffentliche Repo: install.sh übernimmt den öffentlichen Signier-Schlüssel des Projekts (allowed_signers im Repo) nach /etc/agentdeck/allowed_signers, wenn dort noch keiner liegt – Updates aus der Oberfläche funktionieren damit gleich nach der Installation. agentdeck-deploy verwirft lokale Änderungen im Quellordner und kommt auch mit einem neu aufgesetzten Repo zurecht.",
+      "Neue Projekte bekommen als Autor den Namen aus der git-Einstellung (git config user.name) statt eines festen Namens. Die Vorgaben für Projektregeln und gemeinsame Regeln sind neutraler gefasst und folgen der Sprache (Deutsch oder Englisch); bestehende Regeln bleiben unverändert.",
+      "Fehler melden: Das Formular auf GitHub fragt die Installationsart (VM, Proxmox-CT, Docker) ab; AgentDeck füllt sie vor. Neu sind SECURITY.md (Sicherheitslücken vertraulich melden) und CONTRIBUTING.md. Die Versionsauswahl zeigt Versionen ab 0.3.0."
+    ],
+    "items_en": [
+      "New: AgentDeck is now also available in English. Choose the language under Settings → Appearance → Language, for this device or for all devices. The page reloads after switching. Server messages, notifications, the deck and agentdeck-admin commands and “What's new?” follow the chosen language.",
+      "New: A fresh installation (install.sh or Docker setup.sh) asks for the language. It is then used for the setup, as the initial interface language and for the wiki template, which is now also available in English. Existing installations stay German until you switch the language.",
+      "The wiki panel also finds open questions and items in Todo.md under the English headings “Open questions” and “Open”.",
+      "New: move files and folders in the explorer, by dragging them onto a folder or via right-click → “Move to …”. New: “Trash …” (right-click on a root folder) shows deleted entries and puts them back in place with “Restore”.",
+      "New: drag files straight into the AI console. From your computer any file now works, not only images, PDFs and archives (size up to “Largest file” under AI sessions → Attachments); dragged from the explorer, its path is inserted.",
+      "New: the gallery and the attachments panel can mark items: click in selection mode, Ctrl/Shift+click, drag a frame across several rows with the mouse, or Ctrl+A. Del deletes the selection after a confirmation (gallery: into the trash). The attachments panel now chooses the working folder instead of the session, because sessions in the same folder share their attachments.",
+      "The dividers between areas are now subtle gray and only turn blue while hovering and dragging. Color and thickness can be set under Settings → Appearance → Dividers.",
+      "New: user manual in English and German (docs/manual, linked from the README).",
+      "Small things: the reload buttons (explorer, attachments, quotas) are now consistently called “Reload”; dates and numbers follow the language.",
+      "AgentDeck is now licensed under the open source license AGPL-3.0 (see “About AgentDeck” and the LICENSE file). The name “AgentDeck” and the logo are excluded (TRADEMARKS.md).",
+      "Security and data loss (review of Dec 15): file names containing “;” could run commands in the share via the Samba notifier (agentdeck-smbnotify); such names are now skipped. Without logging in, large uploads could fill the memory; the 500 MB limit now only applies to attachments. “Revert” in the wiki panel first saves unsaved files in a commit (they were included, even edits from Obsidian, and were lost afterwards). The editor no longer loses what you type while saving. Updates are built by a separate user that AI sessions cannot access.",
+      "Docker: after the security update, the update helper on the host sets itself up again if the Docker repo is owned by root. Otherwise AgentDeck shows a notice with the command sudo ./host/install-host-helper.sh (with a copy button) until it has been run once.",
+      "Security and data loss, part 2: the login lock counts concurrent attempts (parallel requests used to get through and trigger the global lock). The git diff no longer shows private keys, and the key check reads 256 KB instead of 4 KB (PEM bundles). Bug reports no longer upload images whose image info cannot be removed, nor videos with a recording location. A profile with an invalid config folder is no longer deleted. Overwriting via SFTP no longer loses the file. The GPU queue no longer gets stuck when the worker disappears or its token is revoked. The ComfyUI workflow is checked and read from the same content when claimed. Concurrent project settings no longer overwrite each other.",
+      "Security and data loss, part 3: settings are saved as changes and merged on the server; an old tab no longer reverts changes made on other devices. Two deletions in the same second no longer end up in the same trash folder. Profile switch: no endless loop when the target profile fails to start; no double switch on two clicks; a session you ended yourself is not brought back. When querying models, the saved API key is only sent to addresses from the saved models file. The live connection no longer opens twice. The gallery lightbox stays on the same image when new images arrive. Preview and attachments panel no longer show stale responses. Dialogs appear one after another instead of replacing each other. Update check and install no longer run at the same time. Docker: SSH_PORT in .env for the firewall.",
+      "Smaller bugs and hardening from the review: update signature checks only accept SSH signatures from allowed_signers. Preview links become invalid on logout and no longer appear in the log. Trash and attachment folders do not follow links to the outside. “Upload to GitHub” also detects renames to .env. Renaming never overwrites, even with concurrent actions. AI sessions can only cancel their own GPU jobs. Imports with more than 100 or duplicate devices are rejected. Rare index.lock errors in the wiki fixed. Editor, gallery and terminal preview: small bugs fixed. Docker: after a failed update the AgentDeck revision is restored, warning for BIND=0.0.0.0 without firewall, DECK_UID 0 is rejected.",
+      "More hardening: API keys no longer appear in the tmux command line when an AI session starts. Paths with control characters in their name no longer submit input early when pasted into the terminal. When forcing, the firewall no longer kills an unrelated process with a reused process ID. Profile switch checks no longer overlap. Downloads never deliver more bytes than announced. “Delete” in the SSH keys panel only works on real keys (not on config or known_hosts). If the vault folder is missing, starting an AI session no longer creates an empty one.",
+      "“Report a bug” now only opens the GitHub page for a new issue, pre-filled with title, description and technical details. You submit it on GitHub and drag images or videos in there. AgentDeck itself no longer uploads anything and needs no GitHub access. Your own address, IP addresses and user names in paths are masked in the technical details.",
+      "The branch for pre-releases is now called beta instead of test (versions like 0.3.1-beta.2). If you had chosen test, you are switched to beta automatically.",
+      "Docker: the Docker variant now lives in the docker/ folder of the AgentDeck repo instead of a separate repo with a submodule. Version, changelog and signature therefore apply to both variants together. Existing installations move over once with docker/migrate-from-docker-repo.sh (data and .env are taken over, the old folder is kept as .vor-umzug).",
+      "Fixed: under Profiles the tabs “Providers” and “Shared rules” were invisible (squashed into a line) when the profile list was long. Also affected the header rows of other panels with long content.",
+      "Installation: the manual and README now state the required VM size (minimum, recommended, many sessions). install.sh also runs in a Proxmox container (CT): the QEMU guest agent notice is skipped there, and inotify limits that are too low are reported with the command for the host instead of wrongly as raised.",
+      "Preparing the public repo: install.sh copies the project's public signing key (allowed_signers in the repo) to /etc/agentdeck/allowed_signers if there is none yet – updates from the interface work right after installation. agentdeck-deploy discards local changes in the source folder and also copes with a freshly set up repo.",
+      "New projects get the author name from the git settings (git config user.name) instead of a fixed name. The defaults for project rules and shared rules are more neutral and follow the language (German or English); existing rules stay unchanged.",
+      "Report a bug: the form on GitHub asks for the installation type (VM, Proxmox CT, Docker); AgentDeck pre-fills it. New: SECURITY.md (report vulnerabilities privately) and CONTRIBUTING.md. The version selection shows versions from 0.3.0 on."
+    ]
+  },
+  {
+    "version": "0.2.57",
+    "date": "2026-12-14",
+    "items": [
+      "Neu: Profilwechsel, wenn ein Kontingent knapp wird (Einstellungen → KI-Sitzungen → Kontingente, Standard aus). Hat das Konto einer laufenden Sitzung sein 5-Stunden-, Wochen- oder Monatskontingent fast verbraucht (Schwelle einstellbar, Standard 90 %), setzt AgentDeck das Gespräch mit einem anderen Profil desselben Anbieters fort, das noch frei ist (z. B. claude1 → claude2). Der Verlauf bleibt vollständig erhalten. Gewechselt wird nur, wenn die KI gerade fertig ist und du seitdem nichts eingegeben hast, nie mitten in einer Antwort. Mit „Nachfragen“ erscheint stattdessen in der Sitzung eine Leiste mit Knopf. Sind alle Konten knapp, zeigt die Leiste, wann wieder eins frei wird. Geht für Claude, Codex und Antigravity.",
+      "Neu: Knopf „Mit anderem Profil fortsetzen“ (Pfeil-Symbol in der Leiste einer Claude-, Codex- oder Antigravity-Sitzung): setzt das Gespräch sofort mit einem anderen Konto fort.",
+      "Neu: Mehrere Google-Konten für Antigravity. Jedes Antigravity-Profil hat jetzt sein eigenes Konto: beim Profil auf „Anmelden“ klicken und mit dem gewünschten Google-Konto anmelden. Das vorhandene Profil behält die bisherige Anmeldung. Im Panel „Kontingente“ steht jedes Konto einzeln. Beim ersten Start mit einem neuen Konto fragt Antigravity einmal nach den Nutzungsbedingungen und ob es dem Ordner vertrauen darf.",
+      "Eine Antigravity-Sitzung mit einem noch nicht angemeldeten Profil startet nicht mehr, sondern verweist auf „Anmelden“ beim Profil. Die Anmeldung im Begrüßungsbildschirm von Antigravity klappt in AgentDeck nicht (Google leitet dort auf den Server selbst zurück, den der Browser nicht erreicht).",
+      "Das Fenster nach „Anmelden“ bleibt jetzt offen, wenn die Anmeldung endet, und zeigt, ob sie geklappt hat. Vorher schloss es sich sofort und eine Fehlermeldung war nicht zu sehen.",
+      "Der gemeinsame Sitzungsverlauf gilt jetzt auch für Codex- und Antigravity-Profile (Ordner codex-sitzungen bzw. antigravity-sitzungen), damit ein Gespräch mit einem anderen Konto weitergehen kann. Eingerichtet wird das beim nächsten Start einer Sitzung, sobald keine Sitzung dieses Werkzeugs mehr läuft.",
+      "Kontingente: Ein Strich in den Leisten zeigt, ab wann gewechselt wird. Eigene Modell-Server im Heimnetz tragen das Schild „lokales Netz“.",
+      "Behoben: Klickte man nur ins Terminal oder daneben, zählte das als Eingabe (automatische Antworten des Browser-Terminals); Benachrichtigungen wurden dadurch manchmal unterdrückt.",
+      "Behoben: In der Docker-Installation beendete sich eine Codex-Sitzung sofort wieder. Neuere Codex-Versionen kennen die Einstellung „approval_policy = untrusted“ nicht mehr; AgentDeck startet Codex im Container jetzt mit „--ask-for-approval on-request“ (Codex fragt nach, wenn es nötig ist).",
+      "Codex startet in AgentDeck jetzt ohne seinen Hintergrunddienst (--no-daemon). Der Dienst blieb nach jeder Sitzung stehen, meldete „fertig“ für die falsche Sitzung und verhinderte, dass der gemeinsame Verlauf eingerichtet wurde. Übrig gebliebene Dienste eines Profils beendet AgentDeck beim nächsten Start einer Codex-Sitzung, wenn in dem Profil keine Sitzung mehr läuft.",
+      "Behoben: Bei Codex setzte „Mit anderem Profil fortsetzen“ ein falsches Gespräch fort und die Sitzung endete sofort. Codex meldet nach jeder Antwort zusätzlich ein internes Nebengespräch (Titel der Sitzung) als „fertig“; das übergeht AgentDeck jetzt. Dadurch kommt auch keine doppelte „Fertig“-Benachrichtigung mehr."
+    ],
+    "items_en": [
+      "New: switch profile when a quota runs low (Settings → AI sessions → Quotas, off by default). If the account of a running session has almost used up its 5-hour, weekly or monthly quota (threshold adjustable, default 90 %), AgentDeck continues the conversation with another profile of the same provider that still has quota left (e.g. claude1 → claude2). The history is kept in full. It only switches when the AI has just finished and you have not typed anything since, never in the middle of a reply. With “Ask” a bar with a button appears in the session instead. If all accounts are running low, the bar shows when one will be available again. Works for Claude, Codex and Antigravity.",
+      "New: “Continue with another profile” button (arrow icon in the bar of a Claude, Codex or Antigravity session): continues the conversation with another account right away.",
+      "New: several Google accounts for Antigravity. Every Antigravity profile now has its own account: click “Sign in” on the profile and sign in with the Google account you want. The existing profile keeps its previous sign-in. The “Quotas” panel lists every account separately. On the first start with a new account, Antigravity asks once about the terms of use and whether it may trust the folder.",
+      "An Antigravity session with a profile that is not signed in yet no longer starts; instead it points you to “Sign in” on the profile. Signing in on Antigravity's welcome screen does not work in AgentDeck (Google redirects back to the server itself there, which the browser cannot reach).",
+      "The window after “Sign in” now stays open when the sign-in ends and shows whether it worked. Before, it closed immediately and no error message was visible.",
+      "The shared session history now also applies to Codex and Antigravity profiles (folders codex-sitzungen and antigravity-sitzungen), so a conversation can continue with another account. It is set up the next time a session starts, as soon as no session of that tool is running any more.",
+      "Quotas: a marker in the bars shows from which point a switch happens. Your own model servers in the home network carry the label “local network”.",
+      "Fixed: merely clicking into the terminal or next to it counted as input (automatic replies of the browser terminal); this sometimes suppressed notifications.",
+      "Fixed: in the Docker installation a Codex session ended again immediately. Newer Codex versions no longer know the setting “approval_policy = untrusted”; AgentDeck now starts Codex in the container with “--ask-for-approval on-request” (Codex asks when necessary).",
+      "Codex now starts in AgentDeck without its background service (--no-daemon). The service stayed behind after every session, reported “done” for the wrong session and prevented the shared history from being set up. AgentDeck stops leftover services of a profile the next time a Codex session starts, if no session is running in that profile any more.",
+      "Fixed: with Codex, “Continue with another profile” continued the wrong conversation and the session ended immediately. After every reply Codex additionally reports an internal side conversation (the session title) as “done”; AgentDeck now ignores it. As a result there is no longer a duplicate “done” notification either."
+    ]
+  },
+  {
+    "version": "0.2.56",
+    "date": "2026-12-14",
+    "items": [
+      "pi- und Antigravity-Sitzungen erscheinen jetzt in der Projektstatistik (Sitzungen, Eingaben, Zeit, bei pi auch Tokens und Modelle) und in sessions.md des Wikis (mit „pi:“ bzw. „Antigravity:“ vor dem Titel; fortsetzen mit pi --session <id> bzw. agy --conversation <id>). Für ein bereits angelegtes Wiki: .claude/scripts/update-sessions.mjs aus der Vorlage übernehmen.",
+      "Neu: Panel „Kontingente“ (Leiste oder Befehlspalette „Kontingente öffnen“). Zeigt je Konto, wie viel verbraucht ist und wann es zurückgesetzt wird: Claude (5 Stunden, 7 Tage), ChatGPT/Codex, Antigravity (Woche), dazu den Zustand der eigenen Modell-Server der pi-Profile (z. B. Basalt: Modell, Tempo, GPU, Grafikspeicher). Claude meldet seine Werte nur an die Statuszeile; AgentDeck schaltet dafür ein kleines Skript vor die vorhandene Statuszeile des Profils, die weiter gleich aussieht (abschaltbar unter Einstellungen → KI-Sitzungen → Kontingente).",
+      "Neu: Benachrichtigungen, wenn eine KI fertig ist oder auf dich wartet (Einstellungen → Benachrichtigungen). Claude Code, Codex und pi melden sich selbst (AgentDeck trägt die Hooks beim nächsten Sitzungsstart ein), Antigravity erkennt AgentDeck an der Stille im Terminal. In AgentDeck erscheint unten rechts ein Popup mit „Zur Sitzung“. Aufs Handy oder an den PC kommt die Meldung als Push, auch wenn AgentDeck geschlossen ist: dafür auf dem Gerät unter Einstellungen → Benachrichtigungen „Push auf diesem Gerät aktivieren“ (am iPhone nur in der App vom Home-Bildschirm). Ein Tipp auf die Meldung öffnet die Sitzung. Wer die Sitzung gerade vor sich hat und dort tippt, bekommt keine Meldung.",
+      "Behoben: Push ans iPhone scheiterte mit „403 BadJwtToken“ (Apple lehnte die Absenderangabe ab); als Absender dient jetzt die Adresse von AgentDeck."
+    ],
+    "items_en": [
+      "pi and Antigravity sessions now appear in the project statistics (sessions, inputs, time, for pi also tokens and models) and in the wiki's sessions.md (with “pi:” or “Antigravity:” before the title; resume with pi --session <id> or agy --conversation <id>). For a wiki that already exists: copy .claude/scripts/update-sessions.mjs from the template.",
+      "New: “Quotas” panel (activity bar or command palette “Open quotas”). Shows per account how much has been used and when it resets: Claude (5 hours, 7 days), ChatGPT/Codex, Antigravity (week), plus the state of your own model servers of the pi profiles (e.g. Basalt: model, speed, GPU, graphics memory). Claude only reports its values to the status line; for this AgentDeck puts a small script in front of the profile's existing status line, which keeps looking the same (can be turned off under Settings → AI sessions → Quotas).",
+      "New: notifications when an AI is done or waiting for you (Settings → Notifications). Claude Code, Codex and pi report on their own (AgentDeck adds the hooks at the next session start); AgentDeck recognizes Antigravity by the silence in the terminal. In AgentDeck a popup with “Go to session” appears at the bottom right. On your phone or PC the message arrives as a push notification, even when AgentDeck is closed: for this, choose “Enable push on this device” under Settings → Notifications on the device (on the iPhone only in the app from the home screen). Tapping the message opens the session. If you are looking at the session and typing there, you get no message.",
+      "Fixed: push to the iPhone failed with “403 BadJwtToken” (Apple rejected the sender information); the address of AgentDeck now serves as the sender."
+    ]
+  },
+  {
+    "version": "0.2.55",
+    "date": "2026-12-13",
+    "items": [
+      "Neu: Anbieter „pi“ für eigene KI-Modelle per API. Damit laufen Sitzungen auch mit eigenen Servern, die eine OpenAI-kompatible Schnittstelle anbieten (z. B. llama.cpp, Ollama, LM Studio, vLLM oder OpenRouter). Installieren unter Profile → Anbieter, dann ein Profil mit dem Anbieter pi anlegen. Am Profil öffnet der neue Knopf „Modelle“ einen Assistenten: Server aus einer Vorlage hinzufügen (eigener Rechner, Ollama, LM Studio, OpenRouter …), Adresse eintragen, „Modelle vom Server abrufen“ und die gewünschten anhaken; weitere Server und Modelle jederzeit mit „+“. Fehlende Angaben werden vor dem Speichern angezeigt. Wer mag, bearbeitet dieselbe Datei im Reiter „JSON“. In der Sitzung wählt man das Modell mit /model. Braucht ein Server einen Schlüssel, beim Profil „API-Schlüssel“ wählen und in der Datei \"$PI_API_KEY\" eintragen. „Wiki einbinden“ geht auch mit pi: pi bekommt dann den Wiki-Ordner und die Regeln des Wikis (CLAUDE.md) mit.",
+      "Wichtig zu pi: pi fragt vor Befehlen und Dateiänderungen nicht nach, sondern führt sie direkt mit den Rechten des Benutzers deck aus (also auch mit dessen SSH-Zugängen). Am besten nur in Projektordnern einsetzen, bei denen das unkritisch ist.",
+      "Behoben: Beim Bearbeiten eines vorhandenen Profils schlug das Speichern mit „Unrecognized key: apiKeyMasked“ fehl.",
+      "Startet eine Sitzung direkt im Wiki, wird das Wiki nicht zusätzlich eingebunden (bei pi standen die Wiki-Regeln sonst doppelt im Kontext).",
+      "pi: Plan-Modus in jeder Sitzung. Umschalt+Tab (wie bei Claude Code) oder /plan schaltet ihn ein und aus: pi darf dann nur lesen, schreibt einen nummerierten Plan und fragt vor dem Ausführen nach; /todos zeigt den Fortschritt. Die Denkstufe liegt bei pi dafür auf Alt+T (oder /thinking).",
+      "pi startet in jedem Profil mit der Denkstufe „high“. Eine eigene Stufe speichert man in der Sitzung mit Strg+S, sie bleibt dann erhalten.",
+      "pi gilt jetzt als geprüft (getestet mit einem eigenen Qwen-Server im Heimnetz).",
+      "Neu: Anbieter „Google Antigravity CLI“ (Googles Nachfolger der Gemini CLI, Gemini-Modelle mit kostenlosem Wochen-Kontingent für ein normales Google-Konto). Installieren unter Profile → Anbieter, Profil anlegen und auf „Anmelden“ klicken (Google-Link öffnen, Code ins Terminal einfügen). Alle Antigravity-Profile teilen sich ein Google-Konto. Startet im normalen Terminalmodus mit Denkstufe „high“, „Wiki einbinden“ geht.",
+      "Der bisherige, nie freigeschaltete Eintrag „Google Gemini CLI“ ist entfernt: Google hat die Gemini CLI für kostenlose Konten am 18. Juni 2026 durch die Antigravity CLI ersetzt.",
+      "Behoben: Konnte die Wiki-Vorlage sessions.md nicht ersetzen (z. B. weil Obsidian oder Windows die Datei gerade sperrt), blieb eine Datei sessions.md.<Nummer>.tmp im Wiki liegen und landete im Git. Die Zwischendatei wird jetzt immer weggeräumt. Gleiches gilt für .agentdeck.json in Projektordnern. Für ein bereits angelegtes Wiki: .claude/scripts/update-sessions.mjs aus der Vorlage übernehmen.",
+      "Die Google Antigravity CLI gilt jetzt als geprüft (Anmeldung mit Google-Konto bleibt auch nach einem Neustart erhalten).",
+      "Behoben: Beim Öffnen eines Terminals erschienen manchmal Zeichen wie ^[[9999~ in einer gerade startenden Sitzung (automatische Antworten des Browser-Terminals wurden wie Tastendrücke behandelt)."
+    ],
+    "items_en": [
+      "New: provider “pi” for your own AI models via API. This lets sessions run with your own servers that offer an OpenAI-compatible interface (e.g. llama.cpp, Ollama, LM Studio, vLLM or OpenRouter). Install it under Profiles → Providers, then create a profile with the provider pi. On the profile, the new “Models” button opens an assistant: add a server from a template (your own machine, Ollama, LM Studio, OpenRouter …), enter the address, “Fetch models from server” and tick the ones you want; add more servers and models at any time with “+”. Missing details are shown before saving. If you like, you can edit the same file in the “JSON” tab. In the session you choose the model with /model. If a server needs a key, choose “API key” on the profile and enter \"$PI_API_KEY\" in the file. “Include wiki” also works with pi: pi then gets the wiki folder and the wiki's rules (CLAUDE.md).",
+      "Important about pi: pi does not ask before commands and file changes but runs them directly with the permissions of the user deck (including its SSH access). Best use it only in project folders where that is not critical.",
+      "Fixed: saving an existing profile after editing failed with “Unrecognized key: apiKeyMasked”.",
+      "If a session starts directly in the wiki, the wiki is not included a second time (with pi, the wiki rules otherwise appeared twice in the context).",
+      "pi: plan mode in every session. Shift+Tab (as in Claude Code) or /plan turns it on and off: pi may then only read, writes a numbered plan and asks before carrying it out; /todos shows the progress. In return, pi's thinking level is on Alt+T (or /thinking).",
+      "pi starts in every profile with the thinking level “high”. You save your own level in the session with Ctrl+S; it is then kept.",
+      "pi now counts as tested (tested with a self-hosted Qwen server in the home network).",
+      "New: provider “Google Antigravity CLI” (Google's successor to the Gemini CLI, Gemini models with a free weekly quota for a normal Google account). Install it under Profiles → Providers, create a profile and click “Sign in” (open the Google link, paste the code into the terminal). All Antigravity profiles share one Google account. Starts in normal terminal mode with thinking level “high”; “Include wiki” works.",
+      "The previous, never enabled entry “Google Gemini CLI” has been removed: Google replaced the Gemini CLI for free accounts with the Antigravity CLI on 18 June 2026.",
+      "Fixed: if the wiki template could not replace sessions.md (e.g. because Obsidian or Windows was locking the file), a file sessions.md.<number>.tmp stayed behind in the wiki and ended up in git. The temporary file is now always cleaned up. The same applies to .agentdeck.json in project folders. For a wiki that already exists: copy .claude/scripts/update-sessions.mjs from the template.",
+      "The Google Antigravity CLI now counts as tested (sign-in with a Google account is kept even after a restart).",
+      "Fixed: when opening a terminal, characters like ^[[9999~ sometimes appeared in a session that was just starting (automatic replies of the browser terminal were treated like key presses)."
+    ]
+  },
+  {
+    "version": "0.2.54",
+    "date": "2026-12-12",
+    "items": [
+      "Neu: „Fehler melden“ (in „Über AgentDeck“, in der Befehlspalette und im Rechtsklick-Menü des Terminals). Titel, Beschreibung und bis zu fünf Bilder (einfügen mit Strg+V, hineinziehen, auswählen, am Handy Foto) und ein Video: am PC „Video aufnehmen“ zeichnet Bildschirm, Fenster oder Tab bis 60 Sekunden auf; das Fenster minimiert sich dabei zu einer kleinen Leiste unten rechts (dort Stoppen), lässt sich auch jederzeit von Hand minimieren und behält alle Eingaben; Version, Browser und letzte Fehler werden auf Wunsch mitgeschickt. Hat der Server einen GitHub-Zugang mit Schreibrecht auf das Ziel-Repo, entsteht das Issue samt Bildern direkt (Bildinfos wie Aufnahmeort werden entfernt); sonst öffnet sich die GitHub-Seite vorausgefüllt und die Bilder werden dort eingefügt. Ziel unter Einstellungen → System & Updates → Fehler melden.",
+      "Docker: Zweig (main/test) und einzelne Versionen lassen sich jetzt auch in der Docker-Variante unter Einstellungen → System & Updates wählen und einspielen, wie auf der VM. Dafür braucht der Docker-Host einmalig den neuen Update-Helfer (im Docker-Repo ./update.sh, danach sudo ./host/install-host-helper.sh); bis dahin erklärt die Seite, was zu tun ist."
+    ],
+    "items_en": [
+      "New: “Report a bug” (in “About AgentDeck”, in the command palette and in the terminal's right-click menu). Title, description and up to five images (paste with Ctrl+V, drag in, select, take a photo on the phone) and a video: on the PC, “Record video” records the screen, a window or a tab for up to 60 seconds; the window shrinks to a small bar at the bottom right while recording (stop it there), can also be minimized by hand at any time and keeps all inputs; version, browser and recent errors are sent along if you want. If the server has GitHub access with write permission to the target repo, the issue including images is created directly (image metadata such as the location is removed); otherwise the GitHub page opens pre-filled and the images are inserted there. Target under Settings → System & updates → Report a bug.",
+      "Docker: the update branch (main/test) and individual versions can now also be selected and installed in the Docker variant under Settings → System & updates, as on the VM. For this the Docker host needs the new update helper once (in the Docker repo ./update.sh, then sudo ./host/install-host-helper.sh); until then the page explains what to do."
+    ]
+  },
+  {
+    "version": "0.2.53",
+    "date": "2026-12-12",
+    "items": [
+      "Umbenennen einer Claude-Sitzung (Rechtsklick auf den Reiter oder unter Sitzungen) benennt jetzt auch die Unterhaltung in Claude um, der Name erscheint dann auch in /resume. Ist Claudes Eingabezeile leer, schickt AgentDeck /rename (Claudes Anzeige ändert sich sofort); steht dort Text oder ist eine Rückfrage offen, wird der Name direkt in Claudes Sitzungsverlauf eingetragen, ohne die Eingabe zu stören. Abschaltbar unter Einstellungen → Terminal → Bedienung."
+    ],
+    "items_en": [
+      "Renaming a Claude session (right-click on the tab or under Sessions) now also renames the conversation in Claude; the name then also appears in /resume. If Claude's input line is empty, AgentDeck sends /rename (Claude's display changes immediately); if there is text in it or a question is pending, the name is written directly into Claude's session history without disturbing the input. Can be turned off under Settings → Terminal → Controls."
+    ]
+  },
+  {
+    "version": "0.2.52",
+    "date": "2026-12-12",
+    "items": [
+      "Bestimmte Version einspielen: Unter Einstellungen → System & Updates lässt sich eine Version auswählen und einspielen, auch eine ältere (mit Rückfrage); zurück geht es bis 0.2.52. Der Zweig test hat eigene Versionsnummern (z. B. 0.2.52-test.2), die dort mit „Test“ gekennzeichnet sind. Eingespielt wird weiterhin nur ein signierter Stand.",
+      "Markieren am Handy direkt im Terminal: lange drücken markiert das Wort unter dem Finger (kurzes Vibrieren), weiterziehen ohne Loslassen vergrößert die Markierung. Danach lässt sie sich an den beiden Anfassern (Tropfen an Anfang und Ende) anpassen, auch über den sichtbaren Bereich hinaus: Zieht man einen Anfasser an den oberen oder unteren Rand, blättert das Terminal weiter. Beim Wischen bleibt die Markierung erhalten. Unten rechts erscheint „Kopieren“ bzw. „Fertig“. Die Taste ^C der Zusatzleiste kopiert eine Markierung ebenfalls, ohne Markierung bricht sie ab. „Als Text anzeigen“ (Knopf „Text“) gibt es weiterhin."
+    ],
+    "items_en": [
+      "Install a specific version: under Settings → System & updates you can select and install a version, even an older one (after confirmation); you can go back as far as 0.2.52. The test branch has its own version numbers (e.g. 0.2.52-test.2), marked there with “Test”. As before, only a signed state is installed.",
+      "Selecting text on the phone directly in the terminal: a long press selects the word under your finger (short vibration), dragging without letting go extends the selection. Afterwards it can be adjusted with the two handles (drops at the start and end), even beyond the visible area: if you drag a handle to the top or bottom edge, the terminal scrolls on. The selection is kept while swiping. “Copy” or “Done” appears at the bottom right. The ^C key of the extra keys bar also copies a selection; without a selection it cancels. “Show as text” (“Text” button) is still available."
+    ]
+  },
+  {
+    "version": "0.2.51",
+    "date": "2026-12-12",
+    "items": [
+      "Updates aus einem anderen Zweig: Unter Einstellungen → System & Updates lässt sich wählen, ob die normalen Versionen (main) oder der Vorabstand zum Testen (test) geprüft und eingespielt werden. So lässt sich ein neuer Stand vorab ausprobieren; passt er, kommt er auf main, und man stellt wieder auf main zurück. Beim Zurückwechseln ist auch eine ältere Version erlaubt (mit Hinweis). Eingespielt wird weiterhin nur ein signierter Stand.",
+      "Terminal-Größe: Ist eine Sitzung in mehreren Panels oder auf mehreren Geräten offen, bestimmt jetzt immer das Panel die Größe, das du gerade benutzt (Maus, Klick, Tippen, Fenster aktiv). Bisher konnte ein verstecktes Panel, das sich nach einem Neustart neu verband, das Fenster auf 80 Spalten verkleinern; rechts davon ließ sich dann nichts markieren.",
+      "Markieren im Terminal kopiert nicht mehr automatisch. Die Markierung bleibt stehen, kopiert wird mit Strg+C (oder Strg+Umschalt+C bzw. Rechtsklick → „Markierung kopieren“). Ohne Markierung bricht Strg+C wie gewohnt ab. Doppelklick markiert ein Wort, Dreifachklick eine Zeile, ebenfalls ohne Kopieren."
+    ],
+    "items_en": [
+      "Updates from another branch: under Settings → System & updates you can choose whether the regular versions (main) or the preview state for testing (test) are checked and installed. This lets you try out a new state in advance; if it works, it goes to main, and you switch back to main. When switching back, an older version is also allowed (with a notice). As before, only a signed state is installed.",
+      "Terminal size: if a session is open in several panels or on several devices, the size is now always determined by the panel you are currently using (mouse, click, typing, active window). Previously a hidden panel that reconnected after a restart could shrink the window to 80 columns; nothing to the right of it could then be selected.",
+      "Selecting text in the terminal no longer copies automatically. The selection stays; you copy with Ctrl+C (or Ctrl+Shift+C or right-click → “Copy selection”). Without a selection, Ctrl+C cancels as usual. Double-click selects a word, triple-click a line, also without copying."
+    ]
+  },
+  {
+    "version": "0.2.50",
+    "date": "2026-12-12",
+    "items": [
+      "Terminal an mehreren Geräten: Hast du eine Sitzung am Handy benutzt (Fenster wird schmal), bekommt der PC seine volle Breite jetzt zuverlässig zurück, sobald du dort weiterarbeitest: schon beim Bewegen der Maus über dem Terminal, beim Klicken oder wenn das Browserfenster wieder aktiv wird. Ein Gerät im Hintergrund (Handy in der Tasche, verdeckter Tab) holt sich die Breite beim Wiederverbinden nicht mehr zurück.",
+      "Nach dem Wechsel zwischen Handy und PC musste man oft erst Escape drücken, bevor sich wieder etwas tippen ließ. Ursache: Hochwischen am Handy (oder Mausrad, Markieren) schaltet die Sitzung in den Blätter-Modus, und der galt dann auch am anderen Gerät. Jetzt beendet jede Eingabe den Blätter-Modus und kommt direkt beim Programm an. Escape sowie Bild auf/ab blättern bzw. beenden ihn weiterhin wie gewohnt."
+    ],
+    "items_en": [
+      "Terminal on several devices: if you used a session on your phone (the window becomes narrow), the PC now reliably gets its full width back as soon as you continue working there: already when moving the mouse over the terminal, when clicking or when the browser window becomes active again. A device in the background (phone in your pocket, hidden tab) no longer takes the width back when it reconnects.",
+      "After switching between phone and PC, you often had to press Escape before you could type again. Cause: swiping up on the phone (or the mouse wheel, selecting) switches the session into scroll mode, and that then also applied on the other device. Now any input ends scroll mode and goes straight to the program. Escape and Page up/down still scroll or end it as usual."
+    ]
+  },
+  {
+    "version": "0.2.49",
+    "date": "2026-12-09",
+    "items": [
+      "Die Oberfläche lässt sich am Handy und im Browser nicht mehr versehentlich vergrößern oder verschieben: Zoomen mit zwei Fingern, Doppeltipp, Strg+Mausrad und Strg+Plus/Minus ist abgeschaltet. Scrollen funktioniert wie bisher.",
+      "Neu unter Einstellungen → System & Updates: Liste aller verfügbaren Systemupdates der VM (Paket, installierte und neue Version, Sicherheitsupdates markiert). Mit „Paketlisten holen“ (apt update) und „Alle aktualisieren“ (apt upgrade) lässt sich die VM direkt aus AgentDeck aktualisieren, das Protokoll läuft live mit. Dienste werden dabei nicht neu gestartet, Terminal-Sitzungen laufen weiter.",
+      "Steht „Neustart ausstehend“ in der Kopfzeile, führt ein Klick darauf zur neuen Seite. Dort startet „VM jetzt neu starten“ die VM nach einer Rückfrage neu (nur wenn ein Update den Neustart wirklich verlangt). Nach dem Neustart verbindet sich AgentDeck von selbst wieder und die Anzeige verschwindet."
+    ],
+    "items_en": [
+      "The interface can no longer be accidentally zoomed or moved on the phone and in the browser: two-finger zoom, double tap, Ctrl+mouse wheel and Ctrl+plus/minus are turned off. Scrolling works as before.",
+      "New under Settings → System & updates: a list of all available system updates of the VM (package, installed and new version, security updates marked). With “Fetch package lists” (apt update) and “Update all” (apt upgrade) you can update the VM directly from AgentDeck; the log runs live. Services are not restarted, terminal sessions keep running.",
+      "If “Restart pending” is shown in the header, clicking it takes you to the new page. There, “Restart VM now” restarts the VM after confirmation (only if an update really requires the restart). After the restart AgentDeck reconnects by itself and the notice disappears."
+    ]
+  },
+  {
+    "version": "0.2.48",
+    "date": "2026-12-08",
+    "items": [
+      "Bereiche und abgelöste Fenster lassen sich jetzt komplett schließen: Das ✕ oben rechts in jedem Bereich schließt alle Tabs darin und den Bereich selbst, bei einem Pop-out-Fenster das ganze Fenster. Terminal-Sitzungen laufen dabei weiter und bleiben unter „Sitzungen“ erreichbar. Hat ein Editor darin ungesicherte Änderungen, fragt AgentDeck vorher nach. Auch über die Befehlspalette: „Aktiven Bereich samt Tabs schließen“."
+    ],
+    "items_en": [
+      "Areas and detached windows can now be closed completely: the ✕ at the top right of every area closes all tabs in it and the area itself; for a pop-out window, the whole window. Terminal sessions keep running and remain available under “Sessions”. If an editor in it has unsaved changes, AgentDeck asks first. Also via the command palette: “Close active area including tabs”."
+    ]
+  },
+  {
+    "version": "0.2.47",
+    "date": "2026-12-07",
+    "items": [
+      "Alle Claude-Profile teilen jetzt ihren Sitzungsverlauf. /resume zeigt in jedem Konto auch die Gespräche der anderen Konten, und ein Gespräch lässt sich mit einem anderen Konto fortsetzen (wie am PC). Die Umstellung passiert beim nächsten Start einer Sitzung, sobald im Profil keine Claude-Sitzung mehr läuft; vorhandene Verläufe werden übernommen, der alte Ordner bleibt als Sicherung liegen. Abschaltbar unter Einstellungen → KI-Sitzungen → Gedächtnis und Regeln.",
+      "Programme (.exe), die auf der VM gebaut wurden (z. B. Electron-Builds in dist/), lassen sich jetzt direkt vom Netzlaufwerk (P: bzw. W:) aus starten. Bisher meldete Windows „Sie haben keine Berechtigung“, solange die Datei auf der VM nicht von Hand ausführbar gemacht wurde (chmod +x)."
+    ],
+    "items_en": [
+      "All Claude profiles now share their session history. /resume shows the conversations of the other accounts in every account too, and a conversation can be continued with another account (as on the PC). The switch happens the next time a session starts, as soon as no Claude session is running in the profile any more; existing histories are taken over, the old folder stays as a backup. Can be turned off under Settings → AI sessions → Memory and rules.",
+      "Programs (.exe) built on the VM (e.g. Electron builds in dist/) can now be started directly from the network drive (P: or W:). Previously Windows reported “You do not have permission” as long as the file had not been made executable by hand on the VM (chmod +x)."
+    ]
+  },
+  {
+    "version": "0.2.46",
+    "date": "2026-12-06",
+    "items": [
+      "Die Galerie zeigt beim Öffnen alle Bilder auf dem Server (Wiki und Projekte), neueste zuerst. Öffnest du sie über „Als Galerie zeigen“ an einem Ordner, siehst du nur dessen Bilder, auf Wunsch samt Unterordnern (Knopf mit dem Ordnerbaum). Mit dem Weltkugel-Knopf geht es zurück zu allen Bildern. Ordner wie node_modules und versteckte Ordner bleiben außen vor."
+    ],
+    "items_en": [
+      "When opened, the gallery shows all images on the server (wiki and projects), newest first. If you open it via “Show as gallery” on a folder, you only see that folder's images, including subfolders if you want (button with the folder tree). The globe button takes you back to all images. Folders like node_modules and hidden folders are left out."
+    ]
+  },
+  {
+    "version": "0.2.45",
+    "date": "2026-12-06",
+    "items": [
+      "Bilder aus der Galerie lassen sich direkt in ein Terminal ziehen. Bei Claude, Codex und Co. landet das Bild im passenden Format in der Eingabe (ohne Enter), wie bei „In aktive Sitzung einfügen“. Das Bild liegt ja schon auf dem Server und wird deshalb nicht noch einmal hochgeladen."
+    ],
+    "items_en": [
+      "Images from the gallery can be dragged directly into a terminal. With Claude, Codex and the like, the image ends up in the input in the right format (without Enter), as with “Insert into active session”. The image is already on the server and is therefore not uploaded again."
+    ]
+  },
+  {
+    "version": "0.2.44",
+    "date": "2026-12-06",
+    "items": [
+      "Einfügen über das Rechtsklick-Menü teilt das Terminal nicht mehr ungewollt. tmux hatte beim Rechtsklick unsichtbar ein eigenes Menü geöffnet, und der erste eingefügte Buchstabe (etwa das „h“ aus „https://…“) löste dort „Fenster teilen“ aus. Rechtsklick geht jetzt nur noch an Programme, die die Maus selbst nutzen."
+    ],
+    "items_en": [
+      "Pasting via the right-click menu no longer splits the terminal unintentionally. On right-click, tmux had invisibly opened its own menu, and the first pasted letter (such as the “h” of “https://…”) triggered “split window” there. Right-click now only goes to programs that use the mouse themselves."
+    ]
+  },
+  {
+    "version": "0.2.43",
+    "date": "2026-12-03",
+    "items": [
+      "Ist dieselbe Sitzung an mehreren Stellen offen (zwei Panels, Browser und App), wird der Text rechts nicht mehr abgeschnitten: Sobald ein Terminal sichtbar wird oder du in den Tab zurückkehrst, richtet sich die Sitzung nach dieser Ansicht. Bisher passte sie sich erst nach einer Eingabe oder einem Klick an.",
+      "Das Terminal zeichnet jetzt mit WebGL (schneller und zeichengenau). Damit ist das letzte Zeichen am rechten Rand nicht mehr halb abgeschnitten, das besonders in Firefox vorkam. Ohne WebGL bleibt die bisherige Darstellung."
+    ],
+    "items_en": [
+      "If the same session is open in several places (two panels, browser and app), the text on the right is no longer cut off: as soon as a terminal becomes visible or you return to the tab, the session adjusts to that view. Previously it only adjusted after an input or a click.",
+      "The terminal now renders with WebGL (faster and accurate to the character). As a result the last character at the right edge is no longer cut in half, which happened especially in Firefox. Without WebGL the previous rendering remains."
+    ]
+  },
+  {
+    "version": "0.2.42",
+    "date": "2026-12-03",
+    "items": [
+      "„Jetzt prüfen“ bei den Updates zeigt eine neue Version schon beim ersten Klick an. Bisher wurde das Ergebnis gelesen, bevor die Prüfung fertig war, sodass man zweimal klicken musste.",
+      "Markieren im Terminal ist wieder sichtbar, in der eingestellten Markierfarbe. Der Browser hatte Farben, die als genauer Farbwert (#rrggbb) kommen, aus Sicherheitsgründen verworfen. Davon profitieren auch die Farben, die Claude Code selbst verwendet."
+    ],
+    "items_en": [
+      "“Check now” for updates shows a new version on the first click. Previously the result was read before the check had finished, so you had to click twice.",
+      "Selections in the terminal are visible again, in the configured selection color. For security reasons the browser had discarded colors that come as an exact color value (#rrggbb). The colors Claude Code itself uses benefit from this too."
+    ]
+  },
+  {
+    "version": "0.2.41",
+    "date": "2026-12-03",
+    "items": [
+      "Die eingestellte Markierfarbe gilt jetzt auch, wenn das Terminal im Browser selbst markiert. Bisher war diese Markierung im hellen Theme kaum zu sehen, weil sie die Theme-Farbe nur blass darübergelegt hat."
+    ],
+    "items_en": [
+      "The configured selection color now also applies when the terminal in the browser makes the selection itself. Previously this selection was hard to see in the light theme because it only laid the theme color faintly over the text."
+    ]
+  },
+  {
+    "version": "0.2.40",
+    "date": "2026-12-03",
+    "items": [
+      "Im Panel „Sitzungen“ lassen sich jetzt auch KI-Sitzungen starten (und, wenn KI-Sitzungen in den Projekten starten, Wiki-Sitzungen), nicht mehr nur Shells."
+    ],
+    "items_en": [
+      "In the “Sessions” panel you can now also start AI sessions (and, if AI sessions start in the projects, wiki sessions), not just shells."
+    ]
+  },
+  {
+    "version": "0.2.39",
+    "date": "2026-12-03",
+    "items": [
+      "Das Update-Fenster zeigt einen Fortschrittsbalken mit Prozent, dem aktuellen Schritt und der geschätzten Restzeit. Die Schätzung richtet sich nach der Dauer des letzten Updates; beim ersten Update nach dieser Version ist sie noch grob.",
+      "Das Update-Protokoll weist auf lange Schritte hin, etwa wenn Claude Code neu geladen wird (oft einige Minuten) oder die Oberfläche gebaut wird."
+    ],
+    "items_en": [
+      "The update window shows a progress bar with percentage, the current step and the estimated remaining time. The estimate is based on the duration of the last update; for the first update after this version it is still rough.",
+      "The update log points out long steps, for example when Claude Code is downloaded again (often a few minutes) or the interface is built."
+    ]
+  },
+  {
+    "version": "0.2.38",
+    "date": "2026-12-03",
+    "items": [
+      "Markieren im Terminal: Die Markierung ist jetzt hellblau mit dunkler Schrift statt dunkel olivgrün und damit im hellen wie im dunklen Theme gut lesbar.",
+      "Die Farben der Markierung lassen sich unter Einstellungen → Terminal → Shell und tmux ändern (Markierfarbe und Schriftfarbe). Sie gelten für alle Geräte und sofort auch in laufenden Sitzungen."
+    ],
+    "items_en": [
+      "Selecting text in the terminal: the selection is now light blue with dark text instead of dark olive green, and therefore easy to read in both the light and the dark theme.",
+      "The selection colors can be changed under Settings → Terminal → Shell and tmux (selection color and text color). They apply to all devices and immediately in running sessions too."
+    ]
+  },
+  {
+    "version": "0.2.37",
+    "date": "2026-12-03",
+    "items": [
+      "Das Update-Protokoll scrollt jetzt bis zum Ende mit. Bisher blieb es stehen, sobald viele Zeilen auf einmal dazukamen (etwa beim Bauen). Scrollst du selbst nach oben, bleibt die Ansicht dort, bis du wieder ganz nach unten scrollst.",
+      "Das Update-Protokoll zeigt die vielen Systemzeilen „pam_unix … session opened/closed“ nicht mehr, die nichts über den Fortschritt aussagen."
+    ],
+    "items_en": [
+      "The update log now scrolls along to the end. Previously it stopped as soon as many lines were added at once (for example while building). If you scroll up yourself, the view stays there until you scroll all the way down again.",
+      "The update log no longer shows the many system lines “pam_unix … session opened/closed”, which say nothing about the progress."
+    ]
+  },
+  {
+    "version": "0.2.36",
+    "date": "2026-12-03",
+    "items": [
+      "Nach dem Markieren im Terminal wächst die Markierung beim Scrollen nicht mehr mit: Sie bleibt genau so stehen, wie du sie losgelassen hast.",
+      "Einstellungen → Netzlaufwerke: Die Befehle für Windows speichern das Samba-Passwort jetzt zuerst mit cmdkey und verbinden die Laufwerke danach ohne Benutzerangabe. Bisher waren die Laufwerke nach jedem Neustart getrennt, weil Windows das Passwort nicht behalten hat. Wer schon verbunden ist: Laufwerke einmal trennen und mit den neuen Befehlen neu verbinden."
+    ],
+    "items_en": [
+      "After selecting text in the terminal, the selection no longer grows while scrolling: it stays exactly as you released it.",
+      "Settings → Network drives: the commands for Windows now first store the Samba password with cmdkey and then connect the drives without a user name. Previously the drives were disconnected after every restart because Windows did not keep the password. If you are already connected: disconnect the drives once and reconnect them with the new commands."
+    ]
+  },
+  {
+    "version": "0.2.35",
+    "date": "2026-12-03",
+    "items": [
+      "Markieren im Terminal kopiert jetzt auch, wenn du länger markierst (z. B. beim Weiterblättern am Rand) oder die Maus außerhalb des Terminals loslässt. Eine kurze Meldung zeigt, wie viele Zeichen kopiert wurden, oder warum der Browser das Kopieren verweigert hat."
+    ],
+    "items_en": [
+      "Selecting text in the terminal now also copies when you select for longer (e.g. while scrolling on at the edge) or release the mouse outside the terminal. A short message shows how many characters were copied, or why the browser refused to copy."
+    ]
+  },
+  {
+    "version": "0.2.34",
+    "date": "2026-12-03",
+    "items": [
+      "Nach dem Markieren mit der Maus springt das Terminal nicht mehr ans Ende: Ansicht und Markierung bleiben stehen, der Text ist schon kopiert. Sobald du weitertippst, geht es zurück nach unten und die Eingabe kommt normal an."
+    ],
+    "items_en": [
+      "After selecting with the mouse, the terminal no longer jumps to the end: the view and the selection stay, and the text has already been copied. As soon as you continue typing, it goes back down and the input arrives normally."
+    ]
+  },
+  {
+    "version": "0.2.33",
+    "date": "2026-12-03",
+    "items": [
+      "Kopieren aus dem Terminal: Claude Code startet wieder in der klassischen Darstellung statt im Vollbild. Markieren reicht damit über den sichtbaren Bereich hinaus (beim Ziehen an den oberen Rand blättert es weiter), und der ganze Verlauf bleibt erhalten. Gilt für neu gestartete Claude-Sitzungen.",
+      "Strg+C kopiert jetzt, wenn im Terminal etwas markiert ist (oder gerade mit der Maus markiert wurde), statt die KI abzubrechen. Ohne Markierung bricht Strg+C wie gewohnt ab."
+    ],
+    "items_en": [
+      "Copying from the terminal: Claude Code starts in the classic display again instead of full screen. Selections can therefore reach beyond the visible area (dragging to the top edge scrolls on), and the whole history is kept. Applies to newly started Claude sessions.",
+      "Ctrl+C now copies when something is selected in the terminal (or was just selected with the mouse) instead of cancelling the AI. Without a selection, Ctrl+C cancels as usual."
+    ]
+  },
+  {
+    "version": "0.2.32",
+    "date": "2026-12-02",
+    "items": [
+      "Einstellungen → Netzlaufwerke: Nur der erste kopierte net-use-Befehl enthält den Benutzer, die weiteren Laufwerke nutzen dieselbe Anmeldung. Damit kommt unter Windows kein „Systemfehler 1219“ mehr beim zweiten Laufwerk. Dazu ein Hinweis, was bei dem Fehler hilft und wie Windows das Passwort dauerhaft speichert (cmdkey)."
+    ],
+    "items_en": [
+      "Settings → Network drives: only the first copied net use command contains the user; the other drives use the same sign-in. This means Windows no longer shows “System error 1219” for the second drive. Plus a note on what helps with that error and how Windows stores the password permanently (cmdkey)."
+    ]
+  },
+  {
+    "version": "0.2.31",
+    "date": "2026-12-01",
+    "items": [
+      "Verknüpfungen, die AgentDeck automatisch anlegt (z. B. AGENTS.md auf CLAUDE.md für Codex), werden in git-Projekten lokal ausgeschlossen und landen nicht mehr in Commits oder beim Hochladen zu GitHub."
+    ],
+    "items_en": [
+      "Links that AgentDeck creates automatically (e.g. AGENTS.md pointing to CLAUDE.md for Codex) are excluded locally in git projects and no longer end up in commits or when uploading to GitHub."
+    ]
+  },
+  {
+    "version": "0.2.30",
+    "date": "2026-12-01",
+    "items": [
+      "Das „+“ eines Bereichs sitzt jetzt links in der Tab-Leiste direkt hinter dem letzten Tab."
+    ],
+    "items_en": [
+      "The “+” of an area now sits on the left of the tab bar, directly after the last tab."
+    ]
+  },
+  {
+    "version": "0.2.29",
+    "date": "2026-12-01",
+    "items": [
+      "Jeder Bereich hat oben ein „+“: Es öffnet dasselbe Menü wie „+ Öffnen …“ (Terminal, KI-Sitzung, Panels), direkt in diesem Bereich.",
+      "Die Rückfrage „Ungesicherte Änderungen im Wiki“ kommt nicht mehr wegen automatisch gepflegter Dateien wie sessions.md; die werden still mitgesichert. Welche Dateien so gelten: Einstellungen → Wiki → Automatisch gepflegte Dateien."
+    ],
+    "items_en": [
+      "Every area has a “+” at the top: it opens the same menu as “+ Open …” (terminal, AI session, panels), directly in that area.",
+      "The question “Unsaved changes in the wiki” no longer comes up because of automatically maintained files like sessions.md; those are backed up silently. Which files count as such: Settings → Wiki → Automatically maintained files."
+    ]
+  },
+  {
+    "version": "0.2.28",
+    "date": "2026-12-01",
+    "items": [
+      "Die Suche hat jetzt einen festen Knopf oben rechts in der Kopfzeile, neben den Layout-Vorlagen, und steht nicht mehr in der Bereichsleiste.",
+      "Der Hinweis „Neu in Version …“ nach einem Update erscheint mittig im Fenster.",
+      "Schließt man den letzten Tab eines Bereichs, bleibt der Bereich stehen und bietet „+ Öffnen …“: ein Menü mit Terminal, KI-Sitzung und allen Panels; „Bereich schließen“ entfernt ihn. Beim Wegziehen des letzten Tabs verschwindet der leere Bereich wie bisher.",
+      "Das „+“ oben in Terminal-Bereichen entfällt; ein neues Terminal öffnet man über „+ Öffnen …“ in einem leeren Bereich, die Bereichsleiste oder „Neue Shell“."
+    ],
+    "items_en": [
+      "Search now has a fixed button at the top right of the header, next to the layout templates, and is no longer in the activity bar.",
+      "The notice “New in version …” after an update appears in the middle of the window.",
+      "If you close the last tab of an area, the area stays and offers “+ Open …”: a menu with terminal, AI session and all panels; “Close area” removes it. When you drag the last tab away, the empty area disappears as before.",
+      "The “+” at the top of terminal areas is gone; you open a new terminal via “+ Open …” in an empty area, the activity bar or “New shell”."
+    ]
+  },
+  {
+    "version": "0.2.27",
+    "date": "2026-12-01",
+    "items": [
+      "Die Bereichsleiste lässt sich nicht mehr versehentlich per Ziehen umsortieren oder zu Untermenüs zusammenschieben. Reihenfolge und Untermenüs ändert man unter Einstellungen → Darstellung → Leisten bearbeiten."
+    ],
+    "items_en": [
+      "The activity bar can no longer be re-sorted or merged into submenus by accidental dragging. You change the order and submenus under Settings → Appearance → Edit bars."
+    ]
+  },
+  {
+    "version": "0.2.26",
+    "date": "2026-12-01",
+    "items": [
+      "„Jetzt einspielen“ im Updates-Fenster schließt das Fenster; die Rückfrage lag vorher dahinter.",
+      "Rückfragen erscheinen grundsätzlich über allen anderen Fenstern."
+    ],
+    "items_en": [
+      "“Install now” in the updates window closes the window; previously the confirmation was hidden behind it.",
+      "Confirmations always appear above all other windows."
+    ]
+  },
+  {
+    "version": "0.2.25",
+    "date": "2026-12-01",
+    "items": [
+      "Updates sind viel schneller: Claude Code und Codex werden nur noch heruntergeladen, wenn es eine neue Version gibt (bisher bei jedem Update, rund 5 Minuten).",
+      "Ein AgentDeck-Update ohne neue Claude- oder Codex-Version dauert damit unter einer Minute."
+    ],
+    "items_en": [
+      "Updates are much faster: Claude Code and Codex are only downloaded when there is a new version (previously with every update, around 5 minutes).",
+      "An AgentDeck update without a new Claude or Codex version therefore takes less than a minute."
+    ]
+  },
+  {
+    "version": "0.2.24",
+    "date": "2026-12-01",
+    "items": [
+      "Einstellungen aufgeräumt: 13 statt 22 Punkte, Zusammengehöriges steht an einer Stelle, mit Zwischenüberschriften.",
+      "Darstellung: Farben und Theme, Bereichsleiste, Terminal-Schrift, Editor, Handy, dazu „Leisten bearbeiten“ und „Themes bearbeiten“.",
+      "Layout: Verhalten und Layout-Vorlagen (bisher „Layout“ und „Layouts“).",
+      "KI-Sitzungen: Sitzungen, Gedächtnis und Regeln, Anhänge (bisher eigener Punkt) und Freigaben (Auto-Modus).",
+      "Dateien & Explorer: Explorer, Papierkorb und Netzlaufwerke; Konto & Geräte: Passwort, Anmeldedauer und Geräte; Sichern & JSON: Export/Import und JSON-Editor.",
+      "Gespeicherte Werte bleiben erhalten."
+    ],
+    "items_en": [
+      "Settings tidied up: 13 instead of 22 items, things that belong together are in one place, with subheadings.",
+      "Appearance: colors and theme, activity bar, terminal font, editor, phone, plus “Edit bars” and “Edit themes”.",
+      "Layout: behavior and layout templates (previously “Layout” and “Layouts”).",
+      "AI sessions: sessions, memory and rules, attachments (previously a separate item) and approvals (auto mode).",
+      "Files & explorer: explorer, trash and network drives; Account & devices: password, sign-in duration and devices; Backup & JSON: export/import and JSON editor.",
+      "Saved values are kept."
+    ]
+  },
+  {
+    "version": "0.2.23",
+    "date": "2026-12-01",
+    "items": [
+      "Einstellungen: Alles zum Aussehen steht jetzt gesammelt unter „Darstellung“, gegliedert nach Farben und Theme, Bereichsleiste, Terminal, Editor und Vorschau, Handy; der Theme-Editor folgt darunter.",
+      "Der bisherige Punkt „Oberfläche“ entfällt; gespeicherte Werte bleiben erhalten."
+    ],
+    "items_en": [
+      "Settings: everything about the look is now collected under “Appearance”, organized into colors and theme, activity bar, terminal, editor and preview, phone; the theme editor follows below.",
+      "The former item “Interface” is gone; saved values are kept."
+    ]
+  },
+  {
+    "version": "0.2.22",
+    "date": "2026-12-01",
+    "items": [
+      "Update-Protokoll: springt beim Öffnen ans Ende; der Hinweis „Update läuft“ verschwindet, solange das Protokollfenster offen ist."
+    ],
+    "items_en": [
+      "Update log: jumps to the end when opened; the notice “Update running” disappears while the log window is open."
+    ]
+  },
+  {
+    "version": "0.2.21",
+    "date": "2026-12-01",
+    "items": [
+      "Update aus der Oberfläche: Nach dem Einspielen wird der neue Stand zuverlässig erkannt; der Hinweis verschwindet.",
+      "Laufende Updates und neue Versionen werden auch beim Wiederverbinden und beim Zurückkehren in den Tab erkannt."
+    ],
+    "items_en": [
+      "Update from the interface: after installing, the new state is reliably detected; the notice disappears.",
+      "Running updates and new versions are also detected when reconnecting and when returning to the tab."
+    ]
+  },
+  {
+    "version": "0.2.20",
+    "date": "2026-12-01",
+    "items": [
+      "Ein Punkt am Symbol „Über AgentDeck“ zeigt an, wenn eine neue Version bereitliegt."
+    ],
+    "items_en": [
+      "A dot on the “About AgentDeck” icon shows when a new version is available."
+    ]
+  },
+  {
+    "version": "0.2.19",
+    "date": "2026-12-01",
+    "items": [
+      "Update direkt aus der Oberfläche: „Jetzt einspielen“ öffnet ein Fenster, das den Ablauf live protokolliert, auch während AgentDeck neu startet; am Ende „Neu laden“.",
+      "Läuft gerade ein Update (z. B. von einem anderen Gerät gestartet), zeigt AgentDeck das an und bietet das Protokoll an.",
+      "Docker: Hinweis auf neue Versionen und Update aus der Oberfläche über einen Helfer auf dem Host (einmalig: sudo ./host/install-host-helper.sh im Docker-Repo).",
+      "Der Changelog reicht jetzt zurück bis 0.1.0."
+    ],
+    "items_en": [
+      "Update directly from the interface: “Install now” opens a window that logs the process live, even while AgentDeck restarts; at the end “Reload”.",
+      "If an update is currently running (e.g. started from another device), AgentDeck shows this and offers the log.",
+      "Docker: notice about new versions and update from the interface via a helper on the host (once: sudo ./host/install-host-helper.sh in the Docker repo).",
+      "The changelog now goes back to 0.1.0."
+    ]
+  },
+  {
+    "version": "0.2.18",
+    "date": "2026-12-01",
+    "items": [
+      "Neu: Hinweis, wenn eine neue Version auf GitHub bereitliegt; mit „Was ist neu?“ und „Jetzt einspielen“ (nur signierte Stände).",
+      "AgentDeck sieht alle 6 Stunden selbst nach; in „Über AgentDeck“ → Updates lässt sich sofort prüfen.",
+      "Kleinigkeit: Der Hinweis nach einem Update zeigt kein doppeltes „Neu:“ mehr."
+    ],
+    "items_en": [
+      "New: notice when a new version is available on GitHub; with “What's new?” and “Install now” (signed states only).",
+      "AgentDeck checks by itself every 6 hours; in “About AgentDeck” → Updates you can check right away.",
+      "Minor: the notice after an update no longer shows a duplicate “New:”."
+    ]
+  },
+  {
+    "version": "0.2.17",
+    "date": "2026-12-01",
+    "items": [
+      "Neu: „Was ist neu?“ in „Über AgentDeck“ zeigt die Änderungen der letzten Versionen.",
+      "Nach einem Update weist AgentDeck einmal auf die Neuerungen der eingespielten Version hin."
+    ],
+    "items_en": [
+      "New: “What's new?” in “About AgentDeck” shows the changes of the latest versions.",
+      "After an update, AgentDeck points out the new features of the installed version once."
+    ]
+  },
+  {
+    "version": "0.2.16",
+    "date": "2026-12-01",
+    "items": [
+      "PDF-Dokumente lassen sich wie Bilder und Archive ins Terminal ziehen oder über die Büroklammer anhängen; der Pfad wird für die KI eingefügt.",
+      "Angenommen wird nur, was wirklich ein PDF ist. Beim Öffnen werden PDFs heruntergeladen statt im Browser angezeigt."
+    ],
+    "items_en": [
+      "PDF documents can be dragged into the terminal or attached via the paper clip like images and archives; the path is inserted for the AI.",
+      "Only what really is a PDF is accepted. When opened, PDFs are downloaded instead of shown in the browser."
+    ]
+  },
+  {
+    "version": "0.2.15",
+    "date": "2026-12-01",
+    "items": [
+      "OpenAI Codex (Anmeldung mit ChatGPT-Konto) gilt jetzt als geprüft.",
+      "Dialoge berücksichtigen am Handy die eingeblendete Tastatur."
+    ],
+    "items_en": [
+      "OpenAI Codex (sign-in with a ChatGPT account) now counts as tested.",
+      "Dialogs take the on-screen keyboard on the phone into account."
+    ]
+  },
+  {
+    "version": "0.2.14",
+    "date": "2026-12-01",
+    "items": [
+      "Lange Dialoge lassen sich scrollen; die Knöpfe unten (z. B. „Speichern“) bleiben immer sichtbar."
+    ],
+    "items_en": [
+      "Long dialogs can be scrolled; the buttons at the bottom (e.g. “Save”) always stay visible."
+    ]
+  },
+  {
+    "version": "0.2.13",
+    "date": "2026-12-01",
+    "items": [
+      "Projekt-Einstellungen: Der Knopf „Übernehmen“ heißt jetzt „Zurücksetzen“, weil er den Projektwert entfernt.",
+      "Hinweis im Dialog: Änderungen gelten erst nach „Speichern“."
+    ],
+    "items_en": [
+      "Project settings: the “Apply” button is now called “Reset” because it removes the project value.",
+      "Note in the dialog: changes only take effect after “Save”."
+    ]
+  },
+  {
+    "version": "0.2.12",
+    "date": "2026-12-01",
+    "items": [
+      "Projekt-Infos: deutlicher, dass die große Zahl nur Programmcode zählt; darunter steht zusätzlich die Summe mit Konfiguration und Text."
+    ],
+    "items_en": [
+      "Project info: clearer that the big number only counts program code; below it the total including configuration and text is shown as well."
+    ]
+  },
+  {
+    "version": "0.2.11",
+    "date": "2026-12-01",
+    "items": [
+      "Projekte lassen sich aus der Gesamtstatistik ausnehmen: per Rechtsklick, in den Projekt-Einstellungen oder direkt in der Gesamtstatistik."
+    ],
+    "items_en": [
+      "Projects can be excluded from the overall statistics: via right-click, in the project settings or directly in the overall statistics."
+    ]
+  },
+  {
+    "version": "0.2.10",
+    "date": "2026-12-01",
+    "items": [
+      "Zu GitHub hochladen: Dateien, die nach Schlüsseln oder Zugangsdaten aussehen (z. B. id_ed25519, .env), werden nur nach ausdrücklicher Freigabe mit hochgeladen."
+    ],
+    "items_en": [
+      "Upload to GitHub: files that look like keys or credentials (e.g. id_ed25519, .env) are only uploaded after explicit approval."
+    ]
+  },
+  {
+    "version": "0.2.9",
+    "date": "2026-12-01",
+    "items": [
+      "Neu: „Zu GitHub hochladen“ per Rechtsklick auf ein Projekt: Änderungen committen und hochladen, bei Bedarf ein neues Repo anlegen (Standard privat).",
+      "Der Rollbalken im Info-Dialog verdeckt nichts mehr."
+    ],
+    "items_en": [
+      "New: “Upload to GitHub” via right-click on a project: commit and upload changes, create a new repo if needed (private by default).",
+      "The scroll bar in the info dialog no longer covers anything."
+    ]
+  },
+  {
+    "version": "0.2.8",
+    "date": "2026-12-01",
+    "items": [
+      "„Änderungen (git) anzeigen“ gibt es jetzt auch im Projekt-Menü; das Abzeichen „x geändert“ öffnet die Änderungen direkt."
+    ],
+    "items_en": [
+      "“Show changes (git)” is now also available in the project menu; the badge “x changed” opens the changes directly."
+    ]
+  },
+  {
+    "version": "0.2.7",
+    "date": "2026-12-01",
+    "items": [
+      "Statistik: Sprachenleiste wie bei GitHub.",
+      "Neu: Gesamtstatistik aller Projekte (Diagramm-Knopf im Projekte-Panel).",
+      "Anleitung und Vorlagen enthalten nur noch Beispielwerte statt echter Adressen."
+    ],
+    "items_en": [
+      "Statistics: language bar like on GitHub.",
+      "New: overall statistics of all projects (chart button in the Projects panel).",
+      "Guide and templates now only contain example values instead of real addresses."
+    ]
+  },
+  {
+    "version": "0.2.6",
+    "date": "2026-12-01",
+    "items": [
+      "Neu: Reiter „Statistik“ im Info-Dialog: Entstehung, investierte Zeit (aus KI-Sitzungen, git und neuer Zeiterfassung), aktive Tage, Aktivität je Woche, git- und KI-Kennzahlen.",
+      "Projekte lassen sich umbenennen; Einstellungen, Zeiterfassung und GPU-Aufträge ziehen mit.",
+      "Explorer: Projekt-Infos und -Statistik im Rechtsklick-Menü von Projektordnern.",
+      "Hinweis zum Neuladen, wenn eine neue Version eingespielt wurde."
+    ],
+    "items_en": [
+      "New: “Statistics” tab in the info dialog: origin, time invested (from AI sessions, git and new time tracking), active days, activity per week, git and AI figures.",
+      "Projects can be renamed; settings, time tracking and GPU jobs move along.",
+      "Explorer: project info and statistics in the right-click menu of project folders.",
+      "Notice to reload when a new version has been installed."
+    ]
+  },
+  {
+    "version": "0.2.5",
+    "date": "2026-12-01",
+    "items": [
+      "Kleinere Korrekturen im Info-Dialog."
+    ],
+    "items_en": [
+      "Minor corrections in the info dialog."
+    ]
+  },
+  {
+    "version": "0.2.4",
+    "date": "2026-12-01",
+    "items": [
+      "Neu: Rechtsklick auf ein Projekt öffnet ein Menü und den Info-Dialog mit Codezeilen ohne Kommentare und Leerzeilen je Sprache, Dateien, Größe und git-Kennzahlen."
+    ],
+    "items_en": [
+      "New: right-clicking a project opens a menu and the info dialog with lines of code per language excluding comments and blank lines, files, size and git figures."
+    ]
+  },
+  {
+    "version": "0.2.3",
+    "date": "2026-12-01",
+    "items": [
+      "Der Spendenknopf heißt „☕ Buy me a Coffee“.",
+      "Sicherheit: mehrere Funde aus einer Überprüfung behoben (Anmeldeprüfung, Symlinks, GPU-Freigaben durch KI-Sitzungen, Abmelden trennt Terminals).",
+      "Updates werden nur noch mit signiertem Stand eingespielt.",
+      "Gemeinsames Gedächtnis für alle KI-Werkzeuge und eine fertige Wiki-Vorlage für neue Installationen."
+    ],
+    "items_en": [
+      "The donation button is called “☕ Buy me a Coffee”.",
+      "Security: several findings from a review fixed (authentication check, symlinks, GPU approvals by AI sessions, signing out disconnects terminals).",
+      "Updates are only installed from a signed state.",
+      "Shared memory for all AI tools and a ready-made wiki template for new installations."
+    ]
+  },
+  {
+    "version": "0.2.2",
+    "date": "2026-12-01",
+    "items": [
+      "Spendenknopf in „Über AgentDeck“ freigeschaltet."
+    ],
+    "items_en": [
+      "Donation button in “About AgentDeck” enabled."
+    ]
+  },
+  {
+    "version": "0.2.1",
+    "date": "2026-12-01",
+    "items": [
+      "Codex läuft ohne Vollbildmodus: Markieren mit der Maus geht wie bei Claude ohne Shift.",
+      "„Über AgentDeck“: Link zu GitHub und Spendenknopf."
+    ],
+    "items_en": [
+      "Codex runs without full-screen mode: selecting with the mouse works without Shift, as with Claude.",
+      "“About AgentDeck”: link to GitHub and donation button."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "date": "2026-11-30",
+    "items": [
+      "Neu: „Über AgentDeck“ ganz unten in der Bereichsleiste mit Version, Stand, Datum des Einspielens und Credits."
+    ],
+    "items_en": [
+      "New: “About AgentDeck” at the very bottom of the activity bar with version, state, installation date and credits."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-11-30",
+    "items": [
+      "Erste Fassung, aufgebaut in Phasen vom 17. bis 30.11.2026 (bis dahin ohne Versionszählung).",
+      "Grundgerüst: Anmeldung, systemd-Dienst, Installer und Deinstaller mit Rückrollen bei fehlgeschlagenem Update.",
+      "Oberfläche: Einstellungen, Befehlspalette, Tastenkürzel, helle und dunkle Themes, Docking-Layout mit eigenen Layout-Vorlagen.",
+      "Terminals über tmux: laufen bei Gerätewechsel und Verbindungsabbrüchen weiter, Sitzungs-Panel, Titel aus dem Programm, Zwischenablage aus tmux.",
+      "KI-Sitzungen mit Anbietern und Profilen (Claude Code, später Codex), API-Schlüssel, Bilder und Archive ins Terminal, Anhang-Ordner mit Aufräum-Timer.",
+      "Explorer, Vorschau (Markdown mit Obsidian-Syntax, HTML), Editor mit Suchen/Ersetzen, Galerie, Änderungsansicht und Papierkorb.",
+      "Samba-Freigaben für Wiki und Projekte als Windows-Laufwerke, Melde-Dienst für Obsidian, Samba-Passwort in den Einstellungen.",
+      "Projekte-Panel: Liste mit git-Stand, neues Projekt aus Vorlagen, Archiv, Projekt-Einstellungen.",
+      "Wiki-Panel mit Vorab-Sicherung, Änderungen je Sitzung (Übernehmen/Zurücksetzen), Verlauf und Suche.",
+      "GPU-Aufträge über einen Windows-Worker: Warteschlange mit Freigabe, Blender und ComfyUI.",
+      "SSH-Schlüssel und SSH-Hosts; Shell, Explorer und Editor auch auf entfernten Rechnern (SFTP).",
+      "Handy-Ansicht mit Navigation unten, Zusatztasten, Wischen im Terminal, Textansicht zum Markieren; als App installierbar.",
+      "Firewall in der VM: Zugriff nur aus LAN und VPN, Ports von Test-Servern automatisch öffnen, Popup für laufende Test-Server.",
+      "Freigaben (Auto-Modus) für Claude-Profile in der Oberfläche; Bildinfos (z. B. Aufnahmeort) werden vor dem Speichern entfernt.",
+      "Vorbereitung für den Betrieb als Docker-Container."
+    ],
+    "items_en": [
+      "First version, built in phases from 17 to 30 November 2026 (without version numbers until then).",
+      "Foundation: sign-in, systemd service, installer and uninstaller with rollback if an update fails.",
+      "Interface: settings, command palette, keyboard shortcuts, light and dark themes, docking layout with your own layout templates.",
+      "Terminals via tmux: keep running when switching devices and on connection drops, sessions panel, titles from the program, clipboard from tmux.",
+      "AI sessions with providers and profiles (Claude Code, later Codex), API keys, images and archives into the terminal, attachment folder with cleanup timer.",
+      "Explorer, preview (Markdown with Obsidian syntax, HTML), editor with find/replace, gallery, changes view and trash.",
+      "Samba shares for wiki and projects as Windows drives, notification service for Obsidian, Samba password in the settings.",
+      "Projects panel: list with git status, new project from templates, archive, project settings.",
+      "Wiki panel with pre-session backup, changes per session (apply/reset), history and search.",
+      "GPU jobs via a Windows worker: queue with approval, Blender and ComfyUI.",
+      "SSH keys and SSH hosts; shell, explorer and editor also on remote machines (SFTP).",
+      "Phone view with navigation at the bottom, extra keys, swiping in the terminal, text view for selecting; installable as an app.",
+      "Firewall in the VM: access only from LAN and VPN, ports of test servers opened automatically, popup for running test servers.",
+      "Approvals (auto mode) for Claude profiles in the interface; image metadata (e.g. location) is removed before saving.",
+      "Preparation for running as a Docker container."
+    ]
+  }
+]
