@@ -803,7 +803,9 @@ button.danger {
   padding-left: 10px;
 }
 .setting-text {
-  flex: 1;
+  /* feste Lesebreite statt ganzer Zeile: Schalter und Felder stehen direkt neben dem Text (alle auf einer
+     Höhe), auf breiten Bildschirmen nicht am anderen Rand */
+  flex: 0 1 75ch;
   min-width: 0;
 }
 .setting-label {

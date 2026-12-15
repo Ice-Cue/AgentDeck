@@ -3,10 +3,12 @@
     "version": "0.3.5",
     "date": "2026-12-15",
     "items": [
-      "pi: Umschalt+Tab schaltet jetzt wie bei Claude Code reihum durch die Modi: alles fragen → Dateiänderungen frei → Plan-Modus → Freigabe aus → alles fragen. „Freigabe aus“ (pi fragt nie) muss jedes Mal eigens bestätigt werden, auch über /freigabe; ohne Bestätigung bleibt es beim Fragen. Den Plan-Modus allein schaltet weiter /plan oder Strg+Alt+P."
+      "pi: Umschalt+Tab schaltet jetzt wie bei Claude Code reihum durch die Modi: alles fragen → Dateiänderungen frei → Plan-Modus → Freigabe aus → alles fragen. „Freigabe aus“ (pi fragt nie) muss jedes Mal eigens bestätigt werden, auch über /freigabe; ohne Bestätigung bleibt es beim Fragen. Den Plan-Modus allein schaltet weiter /plan oder Strg+Alt+P.",
+      "Einstellungen: Schalter und Eingabefelder stehen jetzt direkt neben ihrem Text, alle auf einer Höhe, statt auf breiten Bildschirmen ganz am rechten Rand."
     ],
     "items_en": [
-      "pi: Shift+Tab now cycles through the modes as in Claude Code: ask for everything → file changes allowed → plan mode → approval off → ask for everything. “Approval off” (pi never asks) must be confirmed every time, also via /freigabe; without confirmation it keeps asking. /plan or Ctrl+Alt+P still toggles plan mode on its own."
+      "pi: Shift+Tab now cycles through the modes as in Claude Code: ask for everything → file changes allowed → plan mode → approval off → ask for everything. “Approval off” (pi never asks) must be confirmed every time, also via /freigabe; without confirmation it keeps asking. /plan or Ctrl+Alt+P still toggles plan mode on its own.",
+      "Settings: switches and input fields now sit right next to their text, all aligned, instead of at the far right edge on wide screens."
     ]
   },
   {
