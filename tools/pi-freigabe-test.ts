@@ -55,13 +55,26 @@ test("Schlüssel für Sitzungs-Erlaubnisse", () => {
 function fakePi(answers: (string | ((opts: string[]) => string | undefined))[], hasUI = true) {
   const handlers: Record<string, ((e: unknown, c: unknown) => unknown)[]> = {};
   const commands: Record<string, { handler: (a: string, c: unknown) => unknown }> = {};
+  const shortcuts: Record<string, { handler: (c: unknown) => unknown }> = {};
+  const sent: string[] = [];
+  const entries: { type: string; customType?: string; data?: { enabled?: boolean } }[] = [];
   const asked: { title: string; options: string[] }[] = [];
   const pi = {
     on: (ev: string, fn: (e: unknown, c: unknown) => unknown) => (handlers[ev] ??= []).push(fn),
     registerCommand: (name: string, def: { handler: (a: string, c: unknown) => unknown }) => (commands[name] = def),
+    registerShortcut: (key: string, def: { handler: (c: unknown) => unknown }) => (shortcuts[key] = def),
+    // /plan der Erweiterung plan-mode nachgebaut: schaltet und schreibt den Eintrag in den Verlauf
+    sendUserMessage: (text: string) => {
+      sent.push(text);
+      if (text === "/plan") {
+        const last = [...entries].reverse().find((e) => e.customType === "plan-mode");
+        entries.push({ type: "custom", customType: "plan-mode", data: { enabled: !(last?.data?.enabled ?? false) } });
+      }
+    },
   };
   const ctx = {
     hasUI,
+    sessionManager: { getEntries: () => entries },
     ui: {
       select: async (title: string, options: string[]) => {
         asked.push({ title, options });
@@ -76,7 +89,7 @@ function fakePi(answers: (string | ((opts: string[]) => string | undefined))[], 
   };
   gate(pi);
   const call = (toolName: string, input: Record<string, unknown>) => handlers.tool_call![0]!({ toolName, input }, ctx) as Promise<unknown>;
-  return { call, asked, commands, ctx };
+  return { call, asked, commands, shortcuts, sent, ctx };
 }
 
 test("Rückfrage: Ja, Nein, Sitzungs-Erlaubnis, Hinweis", async () => {
@@ -114,9 +127,13 @@ test("Modus edits/off und ohne Oberfläche", async () => {
   process.env.AGENTDECK_PI_APPROVAL = "edits";
   const p = fakePi([]);
   assert.equal(await p.call("write", { path: "x" }), undefined);
-  await p.commands.freigabe!.handler("off", p.ctx);
-  assert.equal(await p.call("bash", { command: "rm -rf x" }), undefined);
-  assert.equal(p.asked.length, 0);
+  await p.commands.freigabe!.handler("off", p.ctx); // Bestätigung: Escape → bleibt bei edits
+  assert.equal(p.asked.length, 1, "aus wird bestätigt");
+  assert.equal(await p.call("write", { path: "y" }), undefined);
+  assert.notEqual(await p.call("bash", { command: "rm -rf x" }), undefined, "ohne Bestätigung nicht aus");
+  const ok = fakePi([(o: string[]) => o.find((x) => x.startsWith("Ja, Freigabe"))]);
+  await ok.commands.freigabe!.handler("off", ok.ctx);
+  assert.equal(await ok.call("bash", { command: "rm -rf x" }), undefined, "nach Bestätigung aus");
 
   process.env.AGENTDECK_PI_APPROVAL = "ask";
   const q = fakePi([], false);
@@ -124,4 +141,32 @@ test("Modus edits/off und ohne Oberfläche", async () => {
   assert.equal(r.block, true);
   assert.equal((await q.call("bash", { command: "ls" })) ?? null, null);
   delete process.env.AGENTDECK_PI_APPROVAL;
+});
+
+test("Umschalt+Tab: Fragen → Änderungen frei → Plan → Aus (nur mit Bestätigung) → Fragen", async () => {
+  process.env.AGENTDECK_LANG = "de";
+  delete process.env.AGENTDECK_PI_APPROVAL;
+  const yes = (o: string[]) => o.find((x) => x.startsWith("Ja, Freigabe"));
+  const keep = (o: string[]) => o.find((x) => x.startsWith("Nein, weiter"));
+  const ja = (o: string[]) => o.find((x) => x === "Ja");
+  const p = fakePi([keep, ja, yes]);
+  const tab = () => p.shortcuts["shift+tab"]!.handler(p.ctx);
+
+  await tab(); // → Änderungen frei
+  assert.equal(await p.call("write", { path: "x" }), undefined);
+  await tab(); // → Plan-Modus (an), Freigabe wieder fragen
+  assert.deepEqual(p.sent, ["/plan"]);
+  await tab(); // Plan aus, Bestätigung abgelehnt → Fragen
+  assert.deepEqual(p.sent, ["/plan", "/plan"]);
+  assert.equal(p.asked.length, 1);
+  assert.equal(await p.call("write", { path: "x" }), undefined); // fragt (Antwort Ja)
+  assert.equal(p.asked.length, 2, "nach abgelehnter Bestätigung wird wieder gefragt");
+  const askedBefore = p.asked.length;
+  await tab(); // → Änderungen frei
+  await tab(); // → Plan an
+  await tab(); // Plan aus, bestätigt → aus
+  assert.equal(p.asked.length, askedBefore + 1);
+  assert.equal(await p.call("bash", { command: "rm -rf x" }), undefined, "aus");
+  await tab(); // → Fragen
+  assert.notEqual(await p.call("bash", { command: "rm -rf x" }), undefined);
 });

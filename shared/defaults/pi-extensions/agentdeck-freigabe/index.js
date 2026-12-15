@@ -9,6 +9,10 @@
 // - Rückfrage: „Ja“, „Ja, für diese Sitzung …“ (Befehlsanfang bzw. Werkzeug), „Nein“, „Nein, mit Hinweis“.
 // - Modus: Vorgabe aus AgentDeck (Einstellung ai.piApproval, als AGENTDECK_PI_APPROVAL übergeben),
 //   in der Sitzung umschaltbar mit /freigabe. ask = alles fragen, edits = Dateiänderungen frei, off = aus.
+// - Umschalt+Tab schaltet reihum wie bei Claude Code: Fragen → Dateiänderungen frei → Plan-Modus → Aus → Fragen.
+//   „Aus“ (pi fragt nie) muss jedes Mal eigens bestätigt werden, auch über /freigabe; ohne Bestätigung
+//   bleibt bzw. geht es auf „Fragen“. Den Plan-Modus schaltet /plan (Erweiterung plan-mode); ob er an ist,
+//   steht in deren letztem Eintrag im Sitzungsverlauf.
 // - Ohne Oberfläche (pi -p) wird blockiert, was eine Rückfrage bräuchte (außer Modus off).
 // Sprache: AGENTDECK_LANG (de/en), sonst LANG.
 
@@ -41,6 +45,11 @@ const EN = {
   "✎ Änderungen frei": "✎ edits allowed",
   "⚠ Freigabe aus": "⚠ approval off",
   "Unbekannter Modus „{arg}“ (ask, edits, off).": "Unknown mode “{arg}” (ask, edits, off).",
+  "Freigabe ausschalten? pi führt dann alle Befehle und Dateiänderungen ohne Rückfrage aus, auch ssh zu anderen Servern.":
+    "Turn approval off? pi will then run every command and file change without asking, including ssh to other servers.",
+  "Nein, weiter fragen": "No, keep asking",
+  "Ja, Freigabe ausschalten": "Yes, turn approval off",
+  "Modus reihum: Fragen → Änderungen frei → Plan → Aus (AgentDeck)": "Cycle mode: ask → edits allowed → plan → off (AgentDeck)",
 };
 
 function english() {
@@ -139,6 +148,20 @@ const initialMode = () => {
 
 const short = (s, n = 600) => (s.length > n ? `${s.slice(0, n)} …` : s);
 
+// Plan-Modus an? Die Erweiterung plan-mode schreibt ihren Zustand als Eintrag „plan-mode“ in den Verlauf.
+export function planEnabled(ctx) {
+  try {
+    const entries = ctx?.sessionManager?.getEntries?.() ?? [];
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const e = entries[i];
+      if (e?.type === "custom" && e.customType === "plan-mode") return e.data?.enabled === true;
+    }
+  } catch {
+    // ohne Verlauf: wie aus
+  }
+  return false;
+}
+
 export default function (pi) {
   let mode = initialMode();
   const bashRules = new Set();
@@ -157,6 +180,49 @@ export default function (pi) {
 
   pi.on("session_start", async (_event, ctx) => showStatus(ctx));
 
+  const labelOf = (m) =>
+    ({ ask: tx("Freigabe: alles fragen"), edits: tx("Freigabe: Dateiänderungen frei, Befehle fragen"), off: tx("Freigabe: aus (pi fragt nie)") })[m];
+
+  // „Aus“ jedes Mal eigens bestätigen (Vorauswahl: weiter fragen; Escape = weiter fragen)
+  const confirmOff = async (ctx) => {
+    if (!ctx?.hasUI) return false;
+    const keep = tx("Nein, weiter fragen");
+    const yes = tx("Ja, Freigabe ausschalten");
+    let choice;
+    try {
+      choice = await ctx.ui.select(tx("Freigabe ausschalten? pi führt dann alle Befehle und Dateiänderungen ohne Rückfrage aus, auch ssh zu anderen Servern."), [keep, yes]);
+    } catch {
+      choice = undefined;
+    }
+    return choice === yes;
+  };
+
+  const setMode = (next, ctx) => {
+    mode = next;
+    showStatus(ctx);
+    ctx?.ui?.notify?.(tx("Freigabe-Modus: {mode}", { mode: labelOf(mode) }), mode === "off" ? "warning" : "info");
+  };
+
+  // Umschalt+Tab: Fragen → Dateiänderungen frei → Plan-Modus → Aus (mit Bestätigung) → Fragen
+  pi.registerShortcut("shift+tab", {
+    description: tx("Modus reihum: Fragen → Änderungen frei → Plan → Aus (AgentDeck)"),
+    handler: async (ctx) => {
+      if (planEnabled(ctx)) {
+        pi.sendUserMessage("/plan", { expandPromptTemplates: true }); // Plan-Modus aus
+        setMode((await confirmOff(ctx)) ? "off" : "ask", ctx);
+      } else if (mode === "ask") {
+        setMode("edits", ctx);
+      } else if (mode === "edits") {
+        // im Plan-Modus sind Schreibwerkzeuge ohnehin gesperrt; danach wieder fragen
+        mode = "ask";
+        showStatus(ctx);
+        pi.sendUserMessage("/plan", { expandPromptTemplates: true });
+      } else {
+        setMode("ask", ctx);
+      }
+    },
+  });
+
   pi.registerCommand("freigabe", {
     description: tx("Freigabe vor Befehlen und Dateiänderungen (AgentDeck): ask | edits | off"),
     getArgumentCompletions: (prefix) => {
@@ -165,17 +231,14 @@ export default function (pi) {
     },
     handler: async (args, ctx) => {
       const arg = String(args ?? "").trim();
-      const labels = {
-        ask: tx("Freigabe: alles fragen"),
-        edits: tx("Freigabe: Dateiänderungen frei, Befehle fragen"),
-        off: tx("Freigabe: aus (pi fragt nie)"),
-      };
+      const labels = { ask: labelOf("ask"), edits: labelOf("edits"), off: labelOf("off") };
+      let next = mode;
       if (arg) {
         if (!MODES.includes(arg)) {
           ctx.ui.notify(tx("Unbekannter Modus „{arg}“ (ask, edits, off).", { arg }), "warning");
           return;
         }
-        mode = arg;
+        next = arg;
       } else {
         const reset = tx("Sitzungs-Erlaubnisse zurücksetzen");
         const choice = await ctx.ui.select(tx("Freigabe-Modus wählen"), [labels.ask, labels.edits, labels.off, reset]);
@@ -187,10 +250,10 @@ export default function (pi) {
           ctx.ui.notify(tx("Sitzungs-Erlaubnisse zurückgesetzt."), "info");
           return;
         }
-        mode = MODES.find((m) => labels[m] === choice) ?? mode;
+        next = MODES.find((m) => labels[m] === choice) ?? mode;
       }
-      showStatus(ctx);
-      ctx.ui.notify(tx("Freigabe-Modus: {mode}", { mode: labels[mode] }), mode === "off" ? "warning" : "info");
+      if (next === "off" && mode !== "off" && !(await confirmOff(ctx))) next = mode;
+      setMode(next, ctx);
     },
   });
 

@@ -1,7 +1,7 @@
 // pi-Erweiterung von AgentDeck (in jedem pi-Profil unter extensions/ verknüpft):
-// - Umschalt+Tab schaltet den Plan-Modus ein und aus, wie bei Claude Code. Die Denkstufe, die bei pi
-//   sonst auf Umschalt+Tab liegt, legt AgentDeck in keybindings.json des Profils auf Alt+T.
-//   Braucht die Erweiterung plan-mode (liefert /plan), die AgentDeck ebenfalls verknüpft.
+// - Umschalt+Tab belegt jetzt agentdeck-freigabe (Modus reihum: Fragen → Änderungen frei → Plan → Aus, wie
+//   bei Claude Code). Die Denkstufe, die bei pi sonst auf Umschalt+Tab liegt, legt AgentDeck in
+//   keybindings.json des Profils auf Alt+T. Den Plan-Modus liefert die Erweiterung plan-mode (/plan).
 // - Benachrichtigungen: meldet AgentDeck „fertig“ (agent_settled) und „wartet“ (Auswahl/Rückfrage in pi),
 //   über server/src/cli/notify.ts (nur in AgentDeck-Sitzungen, sonst ohne Wirkung).
 import { spawn } from "node:child_process";
@@ -34,13 +34,6 @@ function lastText(messages) {
 }
 
 export default function (pi) {
-  pi.registerShortcut("shift+tab", {
-    description: "Plan-Modus ein/aus (AgentDeck)",
-    handler: async () => {
-      pi.sendUserMessage("/plan", { expandPromptTemplates: true });
-    },
-  });
-
   let last = "";
   pi.on("agent_end", async (event) => {
     last = lastText(event?.messages) || last;

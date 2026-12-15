@@ -318,7 +318,7 @@ export const serverAi: Record<string, string> = {
   "Modell auswählen": "Select model",
   "Nächstes / voriges Modell": "Next / previous model",
   "Denkstufe wechseln (in AgentDeck statt Umschalt+Tab)": "Cycle thinking level (in AgentDeck instead of Shift+Tab)",
-  "Plan-Modus (AgentDeck-Erweiterung)": "Plan mode (AgentDeck extension)",
+  "Modus reihum: Fragen → Änderungen frei → Plan → Aus (AgentDeck)": "Cycle mode: ask → edits allowed → plan → off (AgentDeck)",
   "Denkblöcke ein-/ausklappen": "Collapse/expand thinking blocks",
   "Werkzeugausgaben ein-/ausklappen": "Collapse/expand tool output",
   "Folgenachricht einreihen": "Queue a follow-up message",

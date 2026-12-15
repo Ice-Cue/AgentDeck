@@ -489,7 +489,7 @@
         "keys": [
           "Shift+Tab"
         ],
-        "label": "Plan-Modus (AgentDeck-Erweiterung)"
+        "label": "Modus reihum: Fragen → Änderungen frei → Plan → Aus (AgentDeck)"
       },
       {
         "group": "Steuerung",

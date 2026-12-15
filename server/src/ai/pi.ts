@@ -54,9 +54,9 @@ export function writeModelsFile(configDir: string, file: string, content: string
 const BUNDLED_EXTENSIONS = ["plan-mode"];
 const piExamples = () => join(homedir(), ".local", "share", "pi", "current", "node_modules", "@earendil-works", "pi-coding-agent", "examples", "extensions");
 
-// Eigene Erweiterungen von AgentDeck (shared/defaults/pi-extensions): agentdeck-tasten (Umschalt+Tab für den
-// Plan-Modus, Benachrichtigungen), agentdeck-freigabe (Rückfrage vor Befehlen und Dateiänderungen, Modus aus
-// der Einstellung ai.piApproval über AGENTDECK_PI_APPROVAL). Fehlende Verknüpfungen kommen beim nächsten
+// Eigene Erweiterungen von AgentDeck (shared/defaults/pi-extensions): agentdeck-tasten (Benachrichtigungen),
+// agentdeck-freigabe (Rückfrage vor Befehlen und Dateiänderungen, Modus aus der Einstellung ai.piApproval über
+// AGENTDECK_PI_APPROVAL; Umschalt+Tab schaltet reihum Fragen → Änderungen frei → Plan → Aus). Fehlende Verknüpfungen kommen beim nächsten
 // Sitzungsstart dazu, also auch in Profilen, die vor dem Update angelegt wurden.
 const OWN_EXTENSIONS = ["agentdeck-tasten", "agentdeck-freigabe"];
 const ownExtensions = () => fileURLToPath(new URL("../../../shared/defaults/pi-extensions/", import.meta.url));
@@ -107,7 +107,7 @@ export function applyPiSettings(configDir: string): string | null {
   return applyPiKeybindings(configDir);
 }
 
-// Umschalt+Tab gehört dem Plan-Modus (Erweiterung agentdeck-tasten); die Denkstufe wandert auf Alt+T.
+// Umschalt+Tab gehört dem Modus reihum (Erweiterung agentdeck-freigabe); die Denkstufe wandert auf Alt+T.
 // Nur ergänzen, wenn der Nutzer für die Denkstufe nichts Eigenes eingetragen hat.
 function applyPiKeybindings(configDir: string): string | null {
   const file = join(configDir, "keybindings.json");
