@@ -3,6 +3,14 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.2.1
+
+- Externe Links öffnen jetzt im Standardbrowser von Windows statt in einem Fenster der App, z. B. Links aus dem Terminal, „Über AgentDeck“, GitHub und Test-Server aus dem Popup „Server läuft“. Seiten der eigenen AgentDeck-Adresse, auch Popout-Fenster, bleiben in der App.
+
+### English
+
+- External links now open in the Windows default browser instead of a window of the app, e.g. links from the terminal, “About AgentDeck”, GitHub and test servers from the “Server running” popup. Pages of your own AgentDeck address, including popout windows, stay in the app.
+
 ## 0.2.0
 
 - Die App ist jetzt Teil des AgentDeck-Repos (Ordner `desktop/`) und wird dort gebaut; das bisherige Repo AgentDeck-Desktop wird nicht mehr weitergeführt.

@@ -8,7 +8,8 @@
 use std::{fs, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{webview::NewWindowResponse, AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
 
 #[derive(Serialize, Deserialize, Default)]
 struct Config {
@@ -57,6 +58,29 @@ fn parse_url(input: &str, lang: &str) -> Result<Url, String> {
     Ok(url)
 }
 
+// Bleibt diese Adresse in der App? Ja für die eigene AgentDeck-Adresse (gleicher Ursprung, auch Popout-
+// Fenster), die lokale Einrichtungsseite und interne Adressen (about:, blob:, data:). Alles andere – externe
+// Links, Test-Server auf anderen Ports, mailto: – öffnet der Standardbrowser von Windows.
+fn stays_in_app(app: &AppHandle, url: &Url) -> bool {
+    match url.scheme() {
+        "about" | "blob" | "data" | "tauri" => return true,
+        _ => {}
+    }
+    if url.host_str() == Some("tauri.localhost") {
+        return true;
+    }
+    match load_config(app).url.as_deref().and_then(|u| Url::parse(u).ok()) {
+        Some(base) => base.origin() == url.origin(),
+        None => false,
+    }
+}
+
+fn open_outside(app: &AppHandle, url: &Url) {
+    if matches!(url.scheme(), "http" | "https" | "mailto") {
+        let _ = app.opener().open_url(url.as_str(), None::<&str>);
+    }
+}
+
 #[tauri::command]
 fn get_url(app: AppHandle) -> Option<String> {
     load_config(&app).url
@@ -82,6 +106,7 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![get_url, set_url])
         .setup(|app| {
             let cfg = load_config(app.handle());
@@ -93,6 +118,8 @@ fn main() {
                 },
                 _ => WebviewUrl::App("index.html".into()),
             };
+            let nav_app = app.handle().clone();
+            let win_app = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", target)
                 .title("AgentDeck")
                 .inner_size(1400.0, 900.0)
@@ -101,6 +128,24 @@ fn main() {
                 // Sonst fängt Tauri Datei-Drops ab und die Seite bekommt kein drop-Ereignis
                 // (Dateien ins Terminal oder in den Explorer ziehen)
                 .disable_drag_drop_handler()
+                // Externe Links im Standardbrowser statt in der App (Link im selben Fenster …)
+                .on_navigation(move |url| {
+                    if stays_in_app(&nav_app, url) {
+                        true
+                    } else {
+                        open_outside(&nav_app, url);
+                        false
+                    }
+                })
+                // … und neue Fenster (target="_blank", window.open): eigene Seiten wie bisher in der App
+                .on_new_window(move |url, _features| {
+                    if stays_in_app(&win_app, &url) {
+                        NewWindowResponse::Allow
+                    } else {
+                        open_outside(&win_app, &url);
+                        NewWindowResponse::Deny
+                    }
+                })
                 // Kein Zoomen: Strg+Mausrad, Strg+Plus/Minus und Touchpad-Pinch würden sonst die ganze
                 // Oberfläche skalieren und verschieben. --disable-pinch schaltet das Pinch-Zoomen in
                 // WebView2 ab; die übrigen Schalter sind Tauris Standardwerte, die beim Überschreiben
