@@ -463,7 +463,50 @@ export async function popout(group?: DockviewGroupPanel): Promise<void> {
 // - Panel aus WINDOW_PANELS im Layout → Tab schließen, als Fenster öffnen
 // - anderes Panel im Layout → schwebendes Fenster in voller Höhe (dockview, behält Inhalt und Zustand)
 // - Panel in einem schwebenden Fenster → zurück in den Bereich, aus dem es kam
-const floatedFrom = new Map<string, string>(); // Panel-ID → Bereich im Layout vor dem Lösen
+// Panel-ID → Bereich im Layout vor dem Lösen. War das Panel allein im Bereich, verschwindet der Bereich beim
+// Lösen; dann zählt die Lage neben einem anderen Bereich (Nachbar, Richtung, Größe), um ihn wieder aufzubauen.
+// edge: Bereich lag über die ganze Länge am Rand der Arbeitsfläche (z. B. Explorer links über die volle Höhe)
+type FloatOrigin = { group: string; neighbour?: string; edge?: boolean; direction?: "left" | "right" | "top" | "bottom"; width?: number; height?: number };
+const floatedFrom = new Map<string, FloatOrigin>();
+
+function originOf(group: DockviewGroupPanel): FloatOrigin {
+  const origin: FloatOrigin = { group: group.id };
+  if (!dock || group.panels.length > 1) return origin;
+  const r = group.element.getBoundingClientRect();
+  const grid = dock.groups.filter((g) => g.api.location.type === "grid").map((g) => g.element.getBoundingClientRect());
+  if (grid.length > 1) {
+    const all = {
+      left: Math.min(...grid.map((b) => b.left)),
+      right: Math.max(...grid.map((b) => b.right)),
+      top: Math.min(...grid.map((b) => b.top)),
+      bottom: Math.max(...grid.map((b) => b.bottom)),
+    };
+    const near = (a: number, b: number) => Math.abs(a - b) < 6;
+    const fullH = near(r.top, all.top) && near(r.bottom, all.bottom);
+    const fullW = near(r.left, all.left) && near(r.right, all.right);
+    const edge: FloatOrigin["direction"] | undefined =
+      fullH && near(r.left, all.left) ? "left" : fullH && near(r.right, all.right) ? "right" : fullW && near(r.top, all.top) ? "top" : fullW && near(r.bottom, all.bottom) ? "bottom" : undefined;
+    if (edge) return { ...origin, edge: true, direction: edge, width: Math.round(r.width), height: Math.round(r.height) };
+  }
+  let best: { g: DockviewGroupPanel; d: number; dir: FloatOrigin["direction"] } | undefined;
+  for (const g of dock.groups) {
+    if (g === group || g.api.location.type !== "grid") continue;
+    const o = g.element.getBoundingClientRect();
+    // direkt angrenzend: gemeinsame Kante, Abstand der Mittelpunkte als Rangfolge
+    const overlapY = Math.min(r.bottom, o.bottom) - Math.max(r.top, o.top);
+    const overlapX = Math.min(r.right, o.right) - Math.max(r.left, o.left);
+    let dir: FloatOrigin["direction"] | undefined;
+    if (overlapY > 0 && Math.abs(r.right - o.left) < 6) dir = "left";
+    else if (overlapY > 0 && Math.abs(o.right - r.left) < 6) dir = "right";
+    else if (overlapX > 0 && Math.abs(r.bottom - o.top) < 6) dir = "top";
+    else if (overlapX > 0 && Math.abs(o.bottom - r.top) < 6) dir = "bottom";
+    if (!dir) continue;
+    const d = Math.hypot(r.left + r.width / 2 - (o.left + o.width / 2), r.top + r.height / 2 - (o.top + o.height / 2));
+    if (!best || d < best.d) best = { g, d, dir };
+  }
+  if (best) Object.assign(origin, { neighbour: best.g.id, direction: best.dir, width: Math.round(r.width), height: Math.round(r.height) });
+  return origin;
+}
 
 export function toggleWindowMode(panel?: IDockviewPanel): void {
   if (!dock) return;
@@ -484,7 +527,7 @@ export function toggleWindowMode(panel?: IDockviewPanel): void {
   }
   if (mobile) return toast(t("Am Handy gibt es keine schwebenden Fenster."), "warn");
   if (p.group.api.location.type !== "grid") return;
-  floatedFrom.set(p.id, p.group.id);
+  floatedFrom.set(p.id, originOf(p.group));
   const box = { width: dock.width, height: dock.height };
   const width = Math.min(1100, Math.max(320, box.width - 32));
   const height = Math.max(200, box.height - 16);
@@ -497,12 +540,30 @@ export function dockFloating(group: DockviewGroupPanel): void {
   if (!dock) return;
   const panels = [...group.panels];
   const active = group.activePanel;
+  const isGrid = (id?: string) => (id ? dock!.groups.find((g) => g.id === id && g.api.location.type === "grid") : undefined);
+  // neu aufgebaute Bereiche: alter Bereich → neuer (weitere Tabs desselben Ursprungs kommen dazu)
+  const rebuilt = new Map<string, DockviewGroupPanel>();
   for (const p of panels) {
     const from = floatedFrom.get(p.id);
     floatedFrom.delete(p.id);
-    const target = (from && dock.groups.find((g) => g.id === from && g.api.location.type === "grid")) || gridGroup();
-    if (target) p.api.moveTo({ group: target, position: "center" });
-    else p.api.moveTo({ position: "right" });
+    const same = (from && (isGrid(from.group) ?? rebuilt.get(from.group))) || undefined;
+    const neighbour = isGrid(from?.neighbour);
+    if (same) p.api.moveTo({ group: same, position: "center" });
+    else if (from?.direction && (from.edge || neighbour)) {
+      // Bereich an alter Stelle neu anlegen: am Rand der Arbeitsfläche bzw. neben dem Nachbarn
+      if (from.edge) {
+        const dir = from.direction === "top" ? "above" : from.direction === "bottom" ? "below" : from.direction;
+        p.api.moveTo({ group: dock.addGroup({ direction: dir }), position: "center" });
+      } else p.api.moveTo({ group: neighbour!, position: from.direction });
+      const g = p.group;
+      rebuilt.set(from.group, g);
+      if (from.direction === "left" || from.direction === "right") from.width && g.api.setSize({ width: from.width });
+      else from.height && g.api.setSize({ height: from.height });
+    } else {
+      const target = gridGroup();
+      if (target) p.api.moveTo({ group: target, position: "center" });
+      else p.api.moveTo({ position: "right" });
+    }
   }
   active?.api.setActive();
 }
