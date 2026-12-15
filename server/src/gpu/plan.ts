@@ -1,7 +1,7 @@
 // Ablaufpläne für den Worker: Der Server baut die Blender-Argumente bzw. den fertigen ComfyUI-Workflow,
 // das GPU-Panel zeigt genau das vor der Freigabe. Der Worker setzt nur noch Windows-Pfade ein.
 import { posix } from "node:path";
-import type { BlenderParams, BlenderPlan, ComfyModels, ComfyParams, ComfyPlan, WorkerArg } from "../../../shared/src/gpu.ts";
+import type { BlenderGpu, BlenderParams, BlenderPlan, ComfyModels, ComfyParams, ComfyPlan, WorkerArg } from "../../../shared/src/gpu.ts";
 import { t } from "../../../shared/src/i18n.ts";
 import { GpuError } from "./queue.ts";
 
@@ -23,6 +23,16 @@ export function checkBlenderParams(p: BlenderParams): void {
   if (p.frameStart !== undefined && p.frameEnd !== undefined && p.frameEnd < p.frameStart) throw new GpuError(t("frameEnd liegt vor frameStart."));
   if (!p.blend.toLowerCase().endsWith(".blend")) throw new GpuError(t("Die Szene muss eine .blend-Datei sein."));
   if (p.script && !p.script.toLowerCase().endsWith(".py")) throw new GpuError(t("Das Skript muss eine .py-Datei sein."));
+}
+
+// Einstellung gpu.blenderDevice in ein Cycles-Gerät übersetzen. "AUTO" = schnellstes Verfahren, für das der
+// Worker eine Grafikkarte gemeldet hat (OptiX nur NVIDIA ab GTX 900, am schnellsten mit RTX; CUDA NVIDIA;
+// HIP AMD; oneAPI Intel Arc; Metal Apple). Ohne Meldung (älterer Worker) oder ohne Grafikkarte: "" = wie
+// in der .blend-Datei bzw. den Blender-Einstellungen. Mit --cycles-device nutzt Blender alle Karten des Verfahrens.
+export const BLENDER_DEVICE_ORDER = ["OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"] as const;
+export function resolveBlenderDevice(setting: string, gpus: BlenderGpu[] | null): string {
+  if (setting !== "AUTO") return setting;
+  return BLENDER_DEVICE_ORDER.find((d) => gpus?.some((g) => g.type === d)) ?? "";
 }
 
 // Argumente in der Reihenfolge, in der Blender sie abarbeitet:

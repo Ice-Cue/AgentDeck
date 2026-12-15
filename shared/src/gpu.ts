@@ -35,6 +35,9 @@ export const ProjectRelPath = z
 
 // Parameter je Auftragsart. In Ausgabepfaden wird {job} durch die Auftrags-ID ersetzt.
 export const BLENDER_DEVICES = ["CPU", "CUDA", "OPTIX", "HIP", "ONEAPI", "METAL"] as const;
+// Grafikkarte, die Blender auf dem PC des Workers gefunden hat (Verfahren + Name), z. B. OPTIX / NVIDIA GeForce RTX 5080
+export const BlenderGpu = z.strictObject({ type: z.enum(BLENDER_DEVICES), name: z.string().max(200) });
+export type BlenderGpu = z.infer<typeof BlenderGpu>;
 export const BLENDER_FORMATS = ["PNG", "JPEG", "OPEN_EXR", "OPEN_EXR_MULTILAYER", "TIFF", "WEBP", "BMP"] as const;
 const Frame = z.number().int().min(0).max(1_000_000);
 
@@ -131,6 +134,7 @@ export interface GpuWorkerState {
   ip: string | null;
   workerVersion: string | null;
   blenderVersion: string | null;
+  blenderDevices: BlenderGpu[] | null; // von Blender erkannte Grafikkarten (ab Worker 0.14), null = nicht gemeldet
   comfyReachable: boolean | null;
   comfyInfo: string | null;
   comfyAutostart: boolean | null; // Worker startet ComfyUI bei Bedarf selbst (ab Worker 0.13)
@@ -172,6 +176,7 @@ export const WorkerHeartbeat = z.strictObject({
   workerVersion: z.string().max(40).optional(),
   hostname: z.string().max(100).optional(),
   blenderVersion: z.string().max(200).nullable().optional(),
+  blenderDevices: z.array(BlenderGpu).max(32).nullable().optional(),
   comfyReachable: z.boolean().nullable().optional(),
   comfyInfo: z.string().max(500).nullable().optional(),
   comfyAutostart: z.boolean().nullable().optional(),

@@ -38,6 +38,7 @@ AgentDeck ist eine schlanke, selbst gehostete Weboberfläche für KI-Coding-CLIs
 - [Das Wiki: ein zweites Gehirn, gepflegt von der KI](#das-wiki-ein-zweites-gehirn-gepflegt-von-der-ki)
 - [Wiki: Sicherung, Sitzungsänderungen, Suche](#wiki-sicherung-sitzungsänderungen-suche)
 - [GPU-Aufträge und Worker](#gpu-aufträge-und-worker)
+- [Desktop-App für Windows](#desktop-app-für-windows)
 - [Netzlaufwerke unter Windows (Samba)](#netzlaufwerke-unter-windows-samba)
 - [Oberfläche anpassen](#oberfläche-anpassen)
 - [Erweitern: neue Einstellung, neues Panel](#erweitern-neue-einstellung-neues-panel)
@@ -473,6 +474,12 @@ Entfernen: `powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\AgentDeck-W
 
 Der Worker startet nur `blender.exe` und den ComfyUI-Server der Comfy-Desktop-Installation und spricht ComfyUI nur auf `127.0.0.1` an. Er aktualisiert sich nie selbst. Nach einem AgentDeck-Update mit neuer Worker-Version die neue Datei herunterladen und mit `-Install` erneut ausführen; Werte und Token werden als Vorschlag übernommen.
 
+**Grafikkarte für Blender (ab Worker 0.14):** Beim Start (und wenn sich `blender.exe` ändert) fragt der Worker Blender, mit welchen Grafikkarten es rendern kann (OptiX, CUDA, HIP, oneAPI, Metal), und meldet sie. Das GPU-Panel zeigt die Liste. Steht **Einstellungen → GPU-Aufträge → Render-Gerät für Blender (Cycles)** auf „Automatisch“ (Standard), nimmt AgentDeck das schnellste Verfahren: OptiX vor CUDA (NVIDIA; OptiX ab GTX 900, am schnellsten mit RTX), HIP (AMD), oneAPI (Intel Arc). Ohne Karte oder mit einem älteren Worker gilt die Einstellung in Blender. Der Worker spricht Deutsch und Englisch (`-Lang de|en`, sonst die Sprache von Windows).
+
+## Desktop-App für Windows
+
+`desktop/` enthält **AgentDeck Desktop**, eine kleine Windows-App (Tauri 2, WebView2), die AgentDeck in einem eigenen Fenster ohne Adressleiste und Tabs zeigt. Sie fragt beim ersten Start nach der Adresse, behält die Anmeldung und spricht Deutsch und Englisch. Downloads unter *Releases* (Tags `desktop-v*`); Bauen und Einzelheiten: [desktop/README.de.md](desktop/README.de.md).
+
 ## Netzlaufwerke unter Windows (Samba)
 
 Mit `install.sh --with-samba` (oder `WITH_SAMBA=yes` in der Antwortdatei) gibt die VM zwei Ordner frei. Spätere Updates behalten die Freigaben bei.
@@ -628,6 +635,7 @@ server/    Fastify-Server in TypeScript, läuft direkt mit Node 26 (ohne Build-S
 shared/    zod-Schemas und Typen für Server und Browser
 web/       React + Vite
 worker/    GPU-Worker für Windows (PowerShell 5.1): AgentDeck-Worker.ps1 (Worker, -Install, -Uninstall)
+desktop/   AgentDeck Desktop: Windows-App (Tauri 2), gebaut von .github/workflows/desktop.yml
 tools/     Test-Instanz, Headless-UI-Tests, Modultests (z. B. node --test tools/gpu-test.ts)
 docker/    Docker-Variante: Dockerfile, compose, setup.sh, update.sh, Host-Helfer (siehe docker/README.de.md)
 docs/      Benutzerhandbuch auf Deutsch und Englisch

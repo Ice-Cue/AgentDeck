@@ -361,8 +361,9 @@ export const settings: Record<string, string> = {
   "So viele beendete Aufträge (fertig, Fehler, abgebrochen, abgelehnt) zeigt das GPU-Panel, die neuesten zuerst. Ältere bleiben gespeichert, bis man sie entfernt.":
     "This many finished jobs (done, error, cancelled, rejected) are shown by the GPU panel, newest first. Older ones stay stored until removed.",
   "Render-Gerät für Blender (Cycles)": "Render device for Blender (Cycles)",
-  "Wird als --cycles-device übergeben, wenn der Auftrag selbst keins nennt. AMD-Grafikkarten: HIP, NVIDIA: OPTIX oder CUDA, Intel: ONEAPI. Leer = wie in der .blend-Datei bzw. den Blender-Einstellungen.":
-    "Passed as --cycles-device if the job doesn't name one itself. AMD graphics cards: HIP, NVIDIA: OPTIX or CUDA, Intel: ONEAPI. Empty = as in the .blend file or the Blender settings.",
+  "Wird als --cycles-device übergeben, wenn der Auftrag selbst keins nennt. „Automatisch“ nimmt die schnellste Grafikkarte, die Blender auf dem PC des Workers findet (die Liste steht im GPU-Panel): OPTIX vor CUDA (NVIDIA; OPTIX ab GTX 900, am schnellsten mit RTX), HIP (AMD), oneAPI (Intel Arc), Metal (Mac). Ohne Grafikkarte oder mit einem Worker vor 0.14 gilt die Einstellung in Blender. Sind mehrere Karten desselben Verfahrens eingebaut, rendert Blender mit allen.":
+    "Passed as --cycles-device if the job doesn't name one itself. “Automatic” takes the fastest graphics card Blender finds on the worker's PC (the list is shown in the GPU panel): OPTIX before CUDA (NVIDIA; OPTIX from GTX 900, fastest with RTX), HIP (AMD), oneAPI (Intel Arc), Metal (Mac). Without a graphics card or with a worker older than 0.14, the setting in Blender applies. If several cards of the same kind are installed, Blender renders with all of them.",
+  "Automatisch (beste erkannte Grafikkarte)": "Automatic (best detected graphics card)",
   "wie in Blender eingestellt": "as set in Blender",
   "HIP (AMD)": "HIP (AMD)",
   "OPTIX (NVIDIA)": "OPTIX (NVIDIA)",

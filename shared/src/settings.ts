@@ -1252,12 +1252,14 @@ export const SETTINGS: SettingDef[] = [
   {
     key: "gpu.blenderDevice",
     type: "select",
-    default: "",
+    default: "AUTO",
     group: "gpu",
     label: "Render-Gerät für Blender (Cycles)",
-    description: "Wird als --cycles-device übergeben, wenn der Auftrag selbst keins nennt. AMD-Grafikkarten: HIP, NVIDIA: OPTIX oder CUDA, Intel: ONEAPI. Leer = wie in der .blend-Datei bzw. den Blender-Einstellungen.",
+    description:
+      "Wird als --cycles-device übergeben, wenn der Auftrag selbst keins nennt. „Automatisch“ nimmt die schnellste Grafikkarte, die Blender auf dem PC des Workers findet (die Liste steht im GPU-Panel): OPTIX vor CUDA (NVIDIA; OPTIX ab GTX 900, am schnellsten mit RTX), HIP (AMD), oneAPI (Intel Arc), Metal (Mac). Ohne Grafikkarte oder mit einem Worker vor 0.14 gilt die Einstellung in Blender. Sind mehrere Karten desselben Verfahrens eingebaut, rendert Blender mit allen.",
     scope: "global",
     options: [
+      { value: "AUTO", label: "Automatisch (beste erkannte Grafikkarte)" },
       { value: "", label: "wie in Blender eingestellt" },
       { value: "HIP", label: "HIP (AMD)" },
       { value: "OPTIX", label: "OPTIX (NVIDIA)" },

@@ -9,11 +9,11 @@ import { highlightElement } from "../preview/highlight.ts";
 import { toast } from "../state/store.ts";
 import { confirmDialog, promptDialog } from "../ui/dialogs.tsx";
 import { openGallery, openInPreview } from "../files/open.ts";
-import type { ComfyModels } from "../../../shared/src/gpu.ts";
+import type { BlenderGpu, ComfyModels } from "../../../shared/src/gpu.ts";
 import { newGpuJob } from "./NewGpuJob.tsx";
 import { useGpu } from "./useGpu.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
-import { fmtDateTime, fmtNum, t, tn } from "../../../shared/src/i18n.ts";
+import { fmtDateTime, fmtNum, lang, t, tn } from "../../../shared/src/i18n.ts";
 import { rich } from "../ui/rich.tsx";
 
 const fmt = (ms: number | null) => (ms ? fmtDateTime(ms, { dateStyle: "short", timeStyle: "medium" }) : "–");
@@ -59,6 +59,13 @@ const run = async (fn: () => Promise<unknown>) => {
   }
 };
 
+
+// Karten mit ihren Verfahren zusammenfassen: „NVIDIA GeForce RTX 5080 (OPTIX, CUDA)“
+function gpuList(gpus: BlenderGpu[]): string {
+  const byName = new Map<string, string[]>();
+  for (const g of gpus) byName.set(g.name, [...(byName.get(g.name) ?? []), g.type]);
+  return [...byName].map(([name, types]) => `${name} (${types.join(", ")})`).join(" · ");
+}
 export function GpuPanel() {
   const { data, error, reload } = useGpu();
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -116,7 +123,7 @@ export function GpuPanel() {
   const activeTokens = data.tokens.filter((tok) => tok.revokedAt === null);
   // Einzeiler für PowerShell (5.1 und 7) mit der Adresse, unter der AgentDeck gerade geöffnet ist
   const origin = window.location.origin;
-  const installCmd = `[Net.ServicePointManager]::SecurityProtocol='Tls12'; $f="$env:TEMP\\AgentDeck-Worker.ps1"; Invoke-WebRequest -UseBasicParsing -Uri '${origin}/api/worker/script' -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f -Install -Url '${origin}'`;
+  const installCmd = `[Net.ServicePointManager]::SecurityProtocol='Tls12'; $f="$env:TEMP\\AgentDeck-Worker.ps1"; Invoke-WebRequest -UseBasicParsing -Uri '${origin}/api/worker/script' -OutFile $f; powershell -NoProfile -ExecutionPolicy Bypass -File $f -Install -Url '${origin}' -Lang ${lang()}`;
   const uninstallCmd = `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\AgentDeck-Worker\\AgentDeck-Worker.ps1" -Uninstall`;
   const finished = data.jobs.filter((j) => !["wartet-auf-freigabe", "freigegeben", "laeuft"].includes(j.status));
   const approved = data.jobs.filter((j) => j.status === "freigegeben");
@@ -139,6 +146,13 @@ export function GpuPanel() {
           <div className="small gpu-facts">
             <span>{w.ip ? t("Zuletzt gemeldet: {zeit} von {ip}", { zeit: fmt(w.lastSeen), ip: w.ip }) : t("Zuletzt gemeldet: {zeit}", { zeit: fmt(w.lastSeen) })}</span>
             <span>Blender: {w.blenderVersion ?? t("nicht gefunden")}</span>
+            {w.blenderDevices && (
+              <span>
+                {t("Grafikkarten für Blender: {liste}", {
+                  liste: w.blenderDevices.length ? gpuList(w.blenderDevices) : t("keine (rendert auf der CPU)"),
+                })}
+              </span>
+            )}
             <span title={w.comfyInfo ?? ""}>ComfyUI: {w.comfyReachable === null ? t("unbekannt") : w.comfyReachable ? t("erreichbar") : w.comfyAutostart ? t("aus, startet bei Bedarf") : t("nicht erreichbar")}{w.comfyInfo && (w.comfyReachable || !w.comfyAutostart) ? ` (${w.comfyInfo})` : ""}</span>
             <span>Token: {w.tokenName ?? "–"}{w.workerVersion ? ` · Worker ${w.workerVersion}` : ""}</span>
           </div>

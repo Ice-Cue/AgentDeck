@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgentDeck einrichten</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #14171c;
+        --surface: #1c2027;
+        --border: #2c323c;
+        --text: #e6e9ee;
+        --muted: #9aa3af;
+        --accent: #5aa9ff;
+        --error: #ff6b6b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+        font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      }
+      form {
+        width: min(460px, calc(100vw - 32px));
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 28px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.4rem;
+      }
+      p {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+      }
+      input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      button {
+        margin-top: 16px;
+        width: 100%;
+        padding: 10px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #0b0e12;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .error {
+        color: var(--error);
+        min-height: 1.5em;
+        margin: 10px 0 0;
+      }
+      .hint {
+        margin: 16px 0 0;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="f">
+      <h1>AgentDeck</h1>
+      <p data-t="question">Unter welcher Adresse ist deine AgentDeck-Instanz erreichbar?</p>
+      <label for="url" data-t="address">Adresse</label>
+      <input id="url" type="text" inputmode="url" placeholder="https://agentdeck.example.de" autocomplete="url" required autofocus />
+      <div class="error" id="err" role="alert"></div>
+      <button type="submit" id="go" data-t="connect">Verbinden</button>
+      <p class="hint" data-t="hint">Später ändern: AgentDeck mit <code>--setup</code> starten (z. B. Verknüpfung anpassen).</p>
+    </form>
+    <script>
+      // Sprache: Deutsch, wenn Windows auf Deutsch steht, sonst Englisch
+      const lang = (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en";
+      const TEXT = {
+        title: { de: "AgentDeck einrichten", en: "Set up AgentDeck" },
+        question: { de: "Unter welcher Adresse ist deine AgentDeck-Instanz erreichbar?", en: "At which address can your AgentDeck instance be reached?" },
+        address: { de: "Adresse", en: "Address" },
+        connect: { de: "Verbinden", en: "Connect" },
+        hint: {
+          de: "Später ändern: AgentDeck mit <code>--setup</code> starten (z. B. Verknüpfung anpassen).",
+          en: "To change it later, start AgentDeck with <code>--setup</code> (e.g. edit the shortcut).",
+        },
+        appOnly: { de: "Diese Seite läuft nur in der AgentDeck-App.", en: "This page only works inside the AgentDeck app." },
+      };
+      document.documentElement.lang = lang;
+      document.title = TEXT.title[lang];
+      for (const el of document.querySelectorAll("[data-t]")) el.innerHTML = TEXT[el.dataset.t][lang];
+      if (lang === "en") document.getElementById("url").placeholder = "https://agentdeck.example.com";
+      const invoke = window.__TAURI__?.core?.invoke;
+      const form = document.getElementById("f");
+      const input = document.getElementById("url");
+      const err = document.getElementById("err");
+      const go = document.getElementById("go");
+      if (invoke) invoke("get_url").then((u) => u && (input.value = u)).catch(() => {});
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err.textContent = "";
+        if (!invoke) {
+          err.textContent = TEXT.appOnly[lang];
+          return;
+        }
+        go.disabled = true;
+        try {
+          await invoke("set_url", { url: input.value, lang });
+        } catch (x) {
+          err.textContent = String(x);
+          go.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

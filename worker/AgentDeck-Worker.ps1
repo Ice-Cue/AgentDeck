@@ -63,6 +63,10 @@
 .PARAMETER ConfigDir
   Ordner mit config.json und token.dat.
 
+.PARAMETER Lang
+  Sprache der Meldungen und des Fensters: de oder en. Ohne Angabe: "lang" aus config.json, sonst
+  die Windows-Anzeigesprache (Deutsch → de, alles andere → en). -Install speichert sie in config.json.
+
 .PARAMETER Once
   Nur ein Durchlauf (Herzschlag, ggf. ein Auftrag), danach Ende. Zum Testen.
 
@@ -89,11 +93,32 @@ param(
     [switch]$NoClaim,
     [switch]$Minimized,
     [switch]$Console,
+    [ValidateSet('de', 'en')][string]$Lang,   # Sprache der Meldungen (sonst config.json "lang", sonst Windows-Sprache)
     [switch]$LoadOnly   # intern: nur Funktionen laden (Worker im Hintergrund des Fensters)
 )
 
 $ErrorActionPreference = 'Stop'
 $TaskName = 'AgentDeck-Worker'
+
+# ---------- Sprache (Deutsch/Englisch) ----------
+# Reihenfolge: -Lang > "lang" in config.json > Windows-Anzeigesprache (de → Deutsch, sonst Englisch).
+# Muss feststehen, bevor die erste Meldung erscheint; config.json wird dafür still gelesen.
+$script:LangFromParam = $PSBoundParameters.ContainsKey('Lang') -and $Lang
+if (-not $script:LangFromParam) {
+    $fromConfig = $null
+    try {
+        $cf = Join-Path $ConfigDir 'config.json'
+        if (Test-Path -LiteralPath $cf) {
+            $lc = [string](Get-Content -Raw -Encoding UTF8 -LiteralPath $cf | ConvertFrom-Json).lang
+            if ($lc -in @('de', 'en')) { $fromConfig = $lc }
+        }
+    } catch { }
+    $Lang = if ($fromConfig) { $fromConfig } elseif ((Get-UICulture).TwoLetterISOLanguageName -eq 'de') { 'de' } else { 'en' }
+}
+$script:Lang = $Lang
+
+# Text in der gewählten Sprache; Platzhalter über -f, z. B. (L 'Auftrag {0}' 'Job {0}') -f $id
+function L([string]$De, [string]$En) { if ($script:Lang -eq 'en') { return $En } return $De }
 
 # Ein Worker je Konfigurationsordner (Sperre und „Fenster nach vorn“ hängen daran)
 function Get-InstanceKey([string]$Dir) {
@@ -103,7 +128,7 @@ function Get-InstanceKey([string]$Dir) {
 }
 $InstanceKey = Get-InstanceKey $ConfigDir
 
-$WorkerVersion = '0.13.2'
+$WorkerVersion = '0.14.0'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }
@@ -112,6 +137,8 @@ $script:ComfyProc = $null        # vom Worker gestarteter ComfyUI-Server (Proces
 $script:ComfyLastUse = $null     # Zeitpunkt der letzten Nutzung (für das Beenden nach Leerlauf)
 $script:BlenderVersion = $null
 $script:BlenderChecked = $null
+$script:BlenderDevices = $null   # von Blender erkannte Grafikkarten (@{ type; name }), $null = unbekannt
+$script:DevicesChecked = $null
 
 # ---------- Hilfen ----------
 function Write-WorkerLog([string]$Text) {
@@ -127,21 +154,23 @@ function Write-WorkerLog([string]$Text) {
 
 function Read-WorkerConfig {
     $file = Join-Path $ConfigDir 'config.json'
-    if (-not (Test-Path $file)) { throw "Konfiguration fehlt: $file (zuerst mit -Install einrichten)" }
+    if (-not (Test-Path $file)) { throw ((L 'Konfiguration fehlt: {0} (zuerst mit -Install einrichten)' 'Configuration missing: {0} (set up with -Install first)') -f $file) }
     $c = Get-Content -Raw -Encoding UTF8 $file | ConvertFrom-Json
-    if (-not $c.url) { throw 'config.json: "url" fehlt.' }
+    # Sprache aus config.json, falls nicht per -Lang vorgegeben
+    if (-not $script:LangFromParam -and ([string]$c.lang) -in @('de', 'en')) { $script:Lang = [string]$c.lang }
+    if (-not $c.url) { throw (L 'config.json: "url" fehlt.' 'config.json: "url" is missing.') }
     # Das Token geht als Kopfzeile mit: nur https (http nur zum Testen auf diesem PC)
-    if ($c.url -notmatch '^(https://[^/\s]+|http://(127\.0\.0\.1|localhost)(:\d+)?)/?$') { throw 'config.json: "url" muss wie https://agentdeck.example.de aussehen (ohne Pfad, nur https).' }
+    if ($c.url -notmatch '^(https://[^/\s]+|http://(127\.0\.0\.1|localhost)(:\d+)?)/?$') { throw (L 'config.json: "url" muss wie https://agentdeck.example.de aussehen (ohne Pfad, nur https).' 'config.json: "url" must look like https://agentdeck.example.com (no path, https only).') }
     $comfy = [string]$c.comfyUrl
-    if ($comfy -and $comfy -notmatch '^http://(127\.0\.0\.1|localhost)(:\d+)?/?$') { throw 'config.json: "comfyUrl" muss auf 127.0.0.1 oder localhost zeigen.' }
-    if (-not $c.projectsDrive -or $c.projectsDrive -notmatch '^[A-Za-z]:$') { throw 'config.json: "projectsDrive" muss ein Laufwerk wie P: sein.' }
+    if ($comfy -and $comfy -notmatch '^http://(127\.0\.0\.1|localhost)(:\d+)?/?$') { throw (L 'config.json: "comfyUrl" muss auf 127.0.0.1 oder localhost zeigen.' 'config.json: "comfyUrl" must point to 127.0.0.1 or localhost.') }
+    if (-not $c.projectsDrive -or $c.projectsDrive -notmatch '^[A-Za-z]:$') { throw (L 'config.json: "projectsDrive" muss ein Laufwerk wie P: sein.' 'config.json: "projectsDrive" must be a drive like P:.') }
     return $c
 }
 
 function Read-WorkerToken {
     if ($env:AGENTDECK_WORKER_TOKEN) { return $env:AGENTDECK_WORKER_TOKEN }   # nur für Tests
     $file = Join-Path $ConfigDir 'token.dat'
-    if (-not (Test-Path $file)) { throw "Token fehlt: $file (mit -Install einrichten)" }
+    if (-not (Test-Path $file)) { throw ((L 'Token fehlt: {0} (mit -Install einrichten)' 'Token missing: {0} (set up with -Install)') -f $file) }
     $secure = (Get-Content -Raw $file).Trim() | ConvertTo-SecureString
     $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
     try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
@@ -186,6 +215,56 @@ function Get-BlenderVersion {
     }
     $script:BlenderChecked = $stamp
     return $script:BlenderVersion
+}
+
+# Grafikkarten, mit denen Blender (Cycles) rendern kann: einmal je blender.exe (wie die Version) Blender ohne
+# Oberfläche starten und die Geräte je Verfahren abfragen (OPTIX, CUDA, HIP, ONEAPI, METAL; dauert ein paar
+# Sekunden). AgentDeck wählt daraus bei „Automatisch“ das Render-Gerät. Ergebnis steht in
+# $script:BlenderDevices: ein Array (auch leer = keine Grafikkarte) oder $null, wenn Blender fehlt oder die
+# Abfrage scheitert. Absichtlich kein Rückgabewert: PowerShell 5.1 würde ein Array beim Zurückgeben
+# entpacken bzw. mit -NoEnumerate als {"value":…,"Count":…} in JSON schreiben.
+function Update-BlenderDevices {
+    # Meldungen von Blender auf stderr dürfen unter PowerShell 5.1 keinen Abbruch auslösen
+    $ErrorActionPreference = 'Continue'
+    $exe = [string]$script:Config.blenderPath
+    if (-not $exe -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { $script:BlenderDevices = $null; $script:DevicesChecked = $null; return }
+    $stamp = (Get-Item -LiteralPath $exe).LastWriteTimeUtc.Ticks.ToString() + $exe
+    if ($script:DevicesChecked -ne $stamp) {
+        $script:DevicesChecked = $stamp
+        $script:BlenderDevices = $null
+        $py = Join-Path $ConfigDir 'blender-geraete.py'
+        $code = @(
+            'import bpy, json',
+            'out = []',
+            'prefs = bpy.context.preferences.addons["cycles"].preferences',
+            'for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):',
+            '    try:',
+            '        devices = prefs.get_devices_for_type(kind)',
+            '    except Exception:',
+            '        continue',
+            '    for d in devices:',
+            '        if d.type != "CPU":',
+            '            out.append({"type": kind, "name": d.name[:200]})',
+            'print("AGENTDECK_DEVICES=" + json.dumps(out))'
+        ) -join "`n"
+        try {
+            [IO.File]::WriteAllText($py, $code, (New-Object Text.UTF8Encoding($false)))
+            $line = & $exe '-b' '--factory-startup' '-noaudio' '--python-exit-code' '1' '-P' $py 2>$null | Where-Object { $_ -like 'AGENTDECK_DEVICES=*' } | Select-Object -First 1
+            if ($line) {
+                # PowerShell 5.1 liefert ein JSON-Array als EIN Objekt; erst die Zuweisung entpackt es
+                $parsed = ConvertFrom-Json ([string]$line).Substring(18)
+                $list = @($parsed | Where-Object { $_ -and @('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL') -contains [string]$_.type } |
+                    ForEach-Object { @{ type = [string]$_.type; name = [string]$_.name } } | Select-Object -First 32)
+                $script:BlenderDevices = $list
+                $names = if ($list.Count) { ($list | ForEach-Object { $_.name + ' (' + $_.type + ')' }) -join ', ' } else { (L 'keine' 'none') }
+                Write-WorkerLog ((L 'Grafikkarten für Blender: {0}' 'Graphics cards for Blender: {0}') -f $names)
+            }
+        } catch {
+            Write-WorkerLog ((L 'Grafikkarten für Blender nicht ermittelt: {0}' 'Could not detect graphics cards for Blender: {0}') -f $_.Exception.Message)
+        } finally {
+            Remove-Item -LiteralPath $py -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 # ---------- ComfyUI bei Bedarf starten (Phase 12, Nachtrag 0.13) ----------
@@ -241,7 +320,7 @@ function Get-ComfyStatus {
     $url = [string]$script:Config.comfyUrl
     $auto = Get-ComfyAutostartEnabled
     $own = Test-OwnComfy
-    if (-not $url) { return @{ reachable = $null; info = 'nicht eingerichtet'; autostart = $false; byWorker = $false } }
+    if (-not $url) { return @{ reachable = $null; info = (L 'nicht eingerichtet' 'not set up'); autostart = $false; byWorker = $false } }
     $candidates = @($url.TrimEnd('/'))
     $deskPort = Get-DesktopComfyPort
     if ($deskPort) {
@@ -254,13 +333,13 @@ function Get-ComfyStatus {
             $s = Invoke-RestMethod -Uri ($base + '/system_stats') -TimeoutSec 3
             $script:ComfyBase = $base
             $info = 'ComfyUI ' + [string]$s.system.comfyui_version
-            if ($s.devices -and $s.devices[0].vram_free) { $info += (', VRAM frei {0:N1} GB' -f ($s.devices[0].vram_free / 1GB)) }
-            if ($own) { $info += ', vom Worker gestartet' } elseif ($base -ne $candidates[0]) { $info += ", Comfy Desktop auf Port $deskPort" }
+            if ($s.devices -and $s.devices[0].vram_free) { $info += ((L ', VRAM frei {0:N1} GB' ', VRAM free {0:N1} GB') -f ($s.devices[0].vram_free / 1GB)) }
+            if ($own) { $info += (L ', vom Worker gestartet' ', started by the worker') } elseif ($base -ne $candidates[0]) { $info += ((L ', Comfy Desktop auf Port {0}' ', Comfy Desktop on port {0}') -f $deskPort) }
             return @{ reachable = $true; info = $info; autostart = $auto; byWorker = $own }
         } catch { $err = $_.Exception.Message }
     }
     $script:ComfyBase = $url.TrimEnd('/')
-    $info = if ($auto) { 'aus, startet bei Bedarf' } else { $err }
+    $info = if ($auto) { (L 'aus, startet bei Bedarf' 'off, starts on demand') } else { $err }
     return @{ reachable = $false; info = $info; autostart = $auto; byWorker = $false }
 }
 
@@ -268,8 +347,8 @@ function Get-ComfyStatus {
 function Start-ComfyServer([string]$JobId) {
     if (Test-OwnComfy) { return $true }
     $inst = Get-ComfyDesktopInstall
-    if (-not $inst) { throw 'Keine Comfy-Desktop-Installation gefunden (installations.json).' }
-    if (Get-DesktopComfyPort) { throw 'Comfy Desktop startet gerade sein eigenes ComfyUI.' }
+    if (-not $inst) { throw (L 'Keine Comfy-Desktop-Installation gefunden (installations.json).' 'No Comfy Desktop installation found (installations.json).') }
+    if (Get-DesktopComfyPort) { throw (L 'Comfy Desktop startet gerade sein eigenes ComfyUI.' 'Comfy Desktop is starting its own ComfyUI right now.') }
     $port = 8188
     if ([string]$script:Config.comfyUrl -match ':(\d+)/?$') { $port = [int]$Matches[1] }
     $shared = Join-Path $env:LOCALAPPDATA 'Comfy-Desktop\ComfyUI-Shared'
@@ -283,10 +362,10 @@ function Start-ComfyServer([string]$JobId) {
     $logOut = Join-Path $ConfigDir 'comfy-server.log'
     $logErr = Join-Path $ConfigDir 'comfy-server-fehler.log'
     foreach ($f in $logOut, $logErr) { if ((Test-Path $f) -and (Get-Item $f).Length -gt 5MB) { Move-Item -Force $f "$f.1" } }
-    $line = '[Worker] Starte ComfyUI (' + $inst.name + ') ohne Oberfläche auf Port ' + $port + ' …'
+    $line = (L '[Worker] Starte ComfyUI ({0}) ohne Oberfläche auf Port {1} …' '[Worker] Starting ComfyUI ({0}) without UI on port {1} …') -f $inst.name, $port
     Write-WorkerLog $line
     if ($JobId) { [void](Send-JobLog $JobId ($line + "`n")) }
-    if ($script:Sync) { $script:Sync.comfyInfo = 'wird gestartet …' }
+    if ($script:Sync) { $script:Sync.comfyInfo = (L 'wird gestartet …' 'starting …') }
     $p = Start-Process -FilePath $inst.python -ArgumentList ($argList | ForEach-Object { ConvertTo-WinArg $_ }) -WorkingDirectory $inst.installPath `
         -NoNewWindow -PassThru -RedirectStandardOutput $logOut -RedirectStandardError $logErr
     $script:ComfyProc = $p
@@ -300,15 +379,21 @@ function Start-ComfyServer([string]$JobId) {
         if ($p.HasExited) {
             $tail = (Get-Content -LiteralPath $logErr -Tail 5 -ErrorAction SilentlyContinue) -join ' | '
             $script:ComfyProc = $null
-            throw "ComfyUI hat sich beim Start beendet (Code $($p.ExitCode)). $tail"
+            throw ((L 'ComfyUI hat sich beim Start beendet (Code {0}). {1}' 'ComfyUI exited during startup (code {0}). {1}') -f $p.ExitCode, $tail)
         }
         try { [void](Invoke-RestMethod -Uri ($base + '/system_stats') -TimeoutSec 3); $script:ComfyBase = $base; break } catch { }
-        if ($JobId -and (Test-JobCancel $JobId)) { Stop-ComfyServer 'Auftrag abgebrochen'; throw 'Abgebrochen, während ComfyUI startete.' }
+        if ($JobId -and (Test-JobCancel $JobId)) {
+            Stop-ComfyServer (L 'Auftrag abgebrochen' 'job canceled')
+            # Kennung für Invoke-ComfyJob (Status „abgebrochen“ statt „fehler“), unabhängig von der Sprache
+            $ex = New-Object Exception (L 'Abgebrochen, während ComfyUI startete.' 'Canceled while ComfyUI was starting.')
+            $ex.Data['agentdeckCanceled'] = $true
+            throw $ex
+        }
     }
-    if ((Get-Date) -ge $deadline) { Stop-ComfyServer 'Start dauerte zu lange'; throw "ComfyUI hat nach $limit s noch nicht geantwortet (Log: $logErr)." }
+    if ((Get-Date) -ge $deadline) { Stop-ComfyServer (L 'Start dauerte zu lange' 'startup took too long'); throw ((L 'ComfyUI hat nach {0} s noch nicht geantwortet (Log: {1}).' 'ComfyUI has not responded after {0} s (log: {1}).') -f $limit, $logErr) }
     $script:ComfyLastUse = Get-Date
     $secs = [int]($limit - ($deadline - (Get-Date)).TotalSeconds)
-    $msg = "[Worker] ComfyUI läuft (nach $secs s)."
+    $msg = (L '[Worker] ComfyUI läuft (nach {0} s).' '[Worker] ComfyUI is running (after {0} s).') -f $secs
     Write-WorkerLog $msg
     if ($JobId) { [void](Send-JobLog $JobId ($msg + "`n")) }
     $script:LastComfy = Get-ComfyStatus
@@ -323,7 +408,7 @@ function Stop-ComfyServer([string]$Reason) {
     try { & taskkill.exe /PID $id /T /F 2>&1 | Out-Null } catch { }
     $script:ComfyProc = $null
     Remove-Item -LiteralPath (Join-Path $ConfigDir 'comfy-server.pid') -Force -ErrorAction SilentlyContinue
-    Write-WorkerLog "ComfyUI (vom Worker gestartet) beendet: $Reason."
+    Write-WorkerLog ((L 'ComfyUI (vom Worker gestartet) beendet: {0}.' 'ComfyUI (started by the worker) stopped: {0}.') -f $Reason)
 }
 
 # Nach einem Absturz des Workers: noch laufenden eigenen Server wieder übernehmen
@@ -336,7 +421,7 @@ function Restore-OwnComfy {
         if ($proc -and $proc.CommandLine -match 'ComfyUI\\main\.py' -and $proc.CommandLine -match '--listen 127\.0\.0\.1') {
             $script:ComfyProc = Get-Process -Id $id -ErrorAction Stop
             $script:ComfyLastUse = Get-Date
-            Write-WorkerLog "Vom Worker gestartetes ComfyUI (PID $id) läuft noch und wird weiter verwaltet."
+            Write-WorkerLog ((L 'Vom Worker gestartetes ComfyUI (PID {0}) läuft noch und wird weiter verwaltet.' 'ComfyUI started by the worker (PID {0}) is still running and stays managed.') -f $id)
             return
         }
     } catch { }
@@ -349,19 +434,21 @@ function Test-ComfyIdle {
     if ($script:CurrentJob) { return }
     $idle = [double]$script:Config.comfyIdleMinutes
     if ($idle -le 0) { $idle = 10 }
-    if ($script:ComfyLastUse -and ((Get-Date) - $script:ComfyLastUse).TotalMinutes -ge $idle) { Stop-ComfyServer ("{0} min ohne Auftrag" -f $idle); return }
+    if ($script:ComfyLastUse -and ((Get-Date) - $script:ComfyLastUse).TotalMinutes -ge $idle) { Stop-ComfyServer ((L '{0} min ohne Auftrag' '{0} min without a job') -f $idle); return }
     try {
-        if (@(Get-CimInstance Win32_Process -Filter "Name='Comfy Desktop.exe'" -ErrorAction Stop).Count) { Stop-ComfyServer 'Comfy Desktop wurde gestartet' }
+        if (@(Get-CimInstance Win32_Process -Filter "Name='Comfy Desktop.exe'" -ErrorAction Stop).Count) { Stop-ComfyServer (L 'Comfy Desktop wurde gestartet' 'Comfy Desktop was started') }
     } catch { }
 }
 
 function Send-Heartbeat {
     $comfy = Get-ComfyStatus
     $script:LastComfy = $comfy
+    Update-BlenderDevices
     $body = @{
         workerVersion  = $WorkerVersion
         hostname       = $env:COMPUTERNAME
         blenderVersion = (Get-BlenderVersion)
+        blenderDevices = $script:BlenderDevices
         comfyReachable = $comfy.reachable
         comfyInfo      = $comfy.info
         comfyAutostart = [bool]$comfy.autostart
@@ -373,9 +460,9 @@ function Send-Heartbeat {
 
 # Projektpfad auf dem PC (z. B. P:\Projekt\szenen\a.blend); nur gültige, relative Pfade
 function Resolve-ProjectFile([string]$Project, [string]$Rel) {
-    if (-not $Project -or $Project -match '[\\/:*?"<>|]' -or $Project.StartsWith('.')) { throw "Ungültiger Projektname: $Project" }
+    if (-not $Project -or $Project -match '[\\/:*?"<>|]' -or $Project.StartsWith('.')) { throw ((L 'Ungültiger Projektname: {0}' 'Invalid project name: {0}') -f $Project) }
     $parts = $Rel -split '/'
-    if ($Rel.StartsWith('/') -or $Rel.Contains('\') -or ($parts | Where-Object { $_ -eq '..' -or $_ -eq '.' -or $_ -eq '' })) { throw "Ungültiger Pfad: $Rel" }
+    if ($Rel.StartsWith('/') -or $Rel.Contains('\') -or ($parts | Where-Object { $_ -eq '..' -or $_ -eq '.' -or $_ -eq '' })) { throw ((L 'Ungültiger Pfad: {0}' 'Invalid path: {0}') -f $Rel) }
     return Join-Path ($script:Config.projectsDrive + '\' + $Project) ($parts -join '\')
 }
 
@@ -384,9 +471,9 @@ function Test-JobInputs($Job) {
     if (-not $Job.checksums) { return $null }
     foreach ($p in $Job.checksums.PSObject.Properties) {
         $file = Resolve-ProjectFile $Job.project $p.Name
-        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return "Eingabe fehlt auf dem PC: $file (Laufwerk $($script:Config.projectsDrive) verbunden?)" }
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return ((L 'Eingabe fehlt auf dem PC: {0} (Laufwerk {1} verbunden?)' 'Input missing on this PC: {0} (is drive {1} connected?)') -f $file, $script:Config.projectsDrive) }
         $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($hash -ne [string]$p.Value) { return "Eingabe nach Freigabe geändert: $($p.Name)" }
+        if ($hash -ne [string]$p.Value) { return ((L 'Eingabe nach Freigabe geändert: {0}' 'Input changed after approval: {0}') -f $p.Name) }
     }
     return $null
 }
@@ -401,7 +488,7 @@ function Complete-Job([string]$Id, [string]$Status, [string]$ErrorText, $Result,
 
 function Invoke-Job($Job) {
     $script:CurrentJob = [string]$Job.id
-    Write-WorkerLog "Auftrag $($Job.id) ($($Job.kind)): $($Job.title)"
+    Write-WorkerLog ((L 'Auftrag {0} ({1}): {2}' 'Job {0} ({1}): {2}') -f $Job.id, $Job.kind, $Job.title)
     try {
         Send-Heartbeat | Out-Null
         $problem = Test-JobInputs $Job
@@ -423,15 +510,15 @@ function Invoke-Job($Job) {
                     driveConnected = (Test-Path -LiteralPath $drive)
                     powershell     = $PSVersionTable.PSVersion.ToString()
                 }
-                $log = "[Worker] Testauftrag auf $env:COMPUTERNAME`n[Worker] Blender: $($result.blenderVersion)`n[Worker] ComfyUI: $($comfy.info)`n[Worker] Laufwerk $drive verbunden: $($result.driveConnected)`n"
+                $log = (L "[Worker] Testauftrag auf {0}`n[Worker] Blender: {1}`n[Worker] ComfyUI: {2}`n[Worker] Laufwerk {3} verbunden: {4}`n" "[Worker] Test job on {0}`n[Worker] Blender: {1}`n[Worker] ComfyUI: {2}`n[Worker] Drive {3} connected: {4}`n") -f $env:COMPUTERNAME, $result.blenderVersion, $comfy.info, $drive, $result.driveConnected
                 Complete-Job $Job.id 'fertig' $null $result $log
             }
             'blender' { Invoke-BlenderJob $Job }
             'comfy' { Invoke-ComfyJob $Job }
-            default { Complete-Job $Job.id 'fehler' "Unbekannte Auftragsart: $($Job.kind)" $null $null }
+            default { Complete-Job $Job.id 'fehler' ((L 'Unbekannte Auftragsart: {0}' 'Unknown job type: {0}') -f $Job.kind) $null $null }
         }
     } catch {
-        Write-WorkerLog "Auftrag $($Job.id) fehlgeschlagen: $($_.Exception.Message)"
+        Write-WorkerLog ((L 'Auftrag {0} fehlgeschlagen: {1}' 'Job {0} failed: {1}') -f $Job.id, $_.Exception.Message)
         try { Complete-Job $Job.id 'fehler' ("Worker: " + $_.Exception.Message) $null $null } catch { }
     } finally {
         $script:CurrentJob = $null
@@ -447,15 +534,29 @@ function Read-Value([string]$Prompt, [string]$Default) {
 }
 
 function Confirm-Step([string]$Question) {
-    $a = Read-Host "$Question (j/n)"
+    $a = Read-Host ("$Question " + (L '(j/n)' '(y/n)'))
     return $a -match '^(j|ja|y|yes)$'
 }
 
 function Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
 
 function Install-Worker {
-    Write-Host 'AgentDeck GPU-Worker einrichten' -ForegroundColor Cyan
-    Write-Host @"
+    Write-Host (L 'AgentDeck GPU-Worker einrichten' 'Set up AgentDeck GPU worker') -ForegroundColor Cyan
+    if ($script:Lang -eq 'en') {
+        Write-Host @"
+What happens:
+  1. Ask for settings (nothing is changed)
+  2. Create folder $ConfigDir with:
+     - AgentDeck-Worker.ps1 (copy of this file)
+     - config.json (address, drive, paths)
+     - token.dat (worker token, readable only by $env:USERNAME via DPAPI)
+     - Start menu shortcut "AgentDeck-Worker" (for your user only)
+  3. Test the connection (one heartbeat)
+  4. Scheduled task "$TaskName": at your sign-in, your user only, no admin rights
+Blender and ComfyUI are not modified.
+"@
+    } else {
+        Write-Host @"
 Was passiert:
   1. Werte abfragen (nichts wird verändert)
   2. Ordner $ConfigDir anlegen mit:
@@ -467,32 +568,33 @@ Was passiert:
   4. Geplante Aufgabe "$TaskName": bei Ihrer Anmeldung, nur Ihr Benutzer, keine Adminrechte
 Blender und ComfyUI werden nicht verändert.
 "@
-    if ($DryRun) { Write-Host '(Probelauf: es wird nichts geschrieben)' -ForegroundColor Yellow }
+    }
+    if ($DryRun) { Write-Host (L '(Probelauf: es wird nichts geschrieben)' '(Dry run: nothing will be written)') -ForegroundColor Yellow }
 
     $workerSrc = $PSCommandPath
 
     # ---------- 1. Werte ----------
-    Step '1. Werte abfragen'
+    Step (L '1. Werte abfragen' '1. Settings')
     $old = $null
     $oldFile = Join-Path $ConfigDir 'config.json'
     if (Test-Path $oldFile) {
-        try { $old = Get-Content -Raw -Encoding UTF8 $oldFile | ConvertFrom-Json; Write-Host 'Vorhandene Konfiguration gefunden, Werte als Vorschlag.' } catch { }
+        try { $old = Get-Content -Raw -Encoding UTF8 $oldFile | ConvertFrom-Json; Write-Host (L 'Vorhandene Konfiguration gefunden, Werte als Vorschlag.' 'Existing configuration found, its values are suggested.') } catch { }
     }
 
     do {
-        $url = Read-Value 'AgentDeck-Adresse' $(if ($Url) { $Url } elseif ($old) { $old.url } else { 'https://agentdeck.example.de' })
+        $url = Read-Value (L 'AgentDeck-Adresse' 'AgentDeck address') $(if ($Url) { $Url } elseif ($old) { $old.url } else { 'https://agentdeck.example.de' })
         $url = $url.TrimEnd('/')
         $ok = $url -match '^(https://[^/\s]+|http://(127\.0\.0\.1|localhost)(:\d+)?)$'
-        if (-not $ok) { Write-Host 'Bitte https mit Hostname, z. B. https://agentdeck.example.de (das Token wird mitgeschickt)' -ForegroundColor Yellow }
+        if (-not $ok) { Write-Host (L 'Bitte https mit Hostname, z. B. https://agentdeck.example.de (das Token wird mitgeschickt)' 'Please use https with a host name, e.g. https://agentdeck.example.com (the token is sent along)') -ForegroundColor Yellow }
     } until ($ok)
 
     do {
-        $drive = (Read-Value 'Laufwerk der Projekte' $(if ($old) { $old.projectsDrive } else { 'P:' })).ToUpper()
+        $drive = (Read-Value (L 'Laufwerk der Projekte' 'Projects drive') $(if ($old) { $old.projectsDrive } else { 'P:' })).ToUpper()
         if ($drive -match '^[A-Z]$') { $drive += ':' }
         $ok = $drive -match '^[A-Z]:$'
-        if (-not $ok) { Write-Host 'Bitte ein Laufwerk wie P: angeben.' -ForegroundColor Yellow }
+        if (-not $ok) { Write-Host (L 'Bitte ein Laufwerk wie P: angeben.' 'Please enter a drive like P:.') -ForegroundColor Yellow }
     } until ($ok)
-    if (-not (Test-Path "$drive\")) { Write-Host "Hinweis: $drive ist gerade nicht verbunden. Der Worker braucht es, sobald Aufträge laufen." -ForegroundColor Yellow }
+    if (-not (Test-Path "$drive\")) { Write-Host ((L 'Hinweis: {0} ist gerade nicht verbunden. Der Worker braucht es, sobald Aufträge laufen.' 'Note: {0} is not connected right now. The worker needs it as soon as jobs run.') -f $drive) -ForegroundColor Yellow }
 
     # Blender: Vorschlag aus Desktop (portabel) oder Programme
     $blenderGuess = $null
@@ -504,15 +606,15 @@ Blender und ComfyUI werden nicht verändert.
         $blenderGuess = $cands | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     }
     do {
-        $blender = Read-Value 'Pfad zu blender.exe (leer = kein Blender)' $blenderGuess
+        $blender = Read-Value (L 'Pfad zu blender.exe (leer = kein Blender)' 'Path to blender.exe (empty = no Blender)') $blenderGuess
         $ok = (-not $blender) -or (Test-Path -LiteralPath $blender -PathType Leaf)
-        if (-not $ok) { Write-Host 'Datei nicht gefunden.' -ForegroundColor Yellow }
+        if (-not $ok) { Write-Host (L 'Datei nicht gefunden.' 'File not found.') -ForegroundColor Yellow }
     } until ($ok)
 
     do {
-        $comfy = (Read-Value 'ComfyUI-Adresse (nur 127.0.0.1/localhost, leer = kein ComfyUI)' $(if ($old) { $old.comfyUrl } else { 'http://127.0.0.1:8188' })).TrimEnd('/')
+        $comfy = (Read-Value (L 'ComfyUI-Adresse (nur 127.0.0.1/localhost, leer = kein ComfyUI)' 'ComfyUI address (127.0.0.1/localhost only, empty = no ComfyUI)') $(if ($old) { $old.comfyUrl } else { 'http://127.0.0.1:8188' })).TrimEnd('/')
         $ok = (-not $comfy) -or ($comfy -match '^http://(127\.0\.0\.1|localhost)(:\d+)?$')
-        if (-not $ok) { Write-Host 'ComfyUI bleibt lokal: bitte http://127.0.0.1:<port>.' -ForegroundColor Yellow }
+        if (-not $ok) { Write-Host (L 'ComfyUI bleibt lokal: bitte http://127.0.0.1:<port>.' 'ComfyUI stays local: please use http://127.0.0.1:<port>.') -ForegroundColor Yellow }
     } until ($ok)
 
     # Ausgabeordner: aus dem laufenden ComfyUI (Startargumente) oder Comfy-Desktop-Standard
@@ -521,47 +623,47 @@ Blender und ComfyUI werden nicht verändert.
         try {
             $argv = @((Invoke-RestMethod -Uri "$comfy/system_stats" -TimeoutSec 3).system.argv)
             $i = [Array]::IndexOf($argv, '--output-directory')
-            if ($i -ge 0 -and $i + 1 -lt $argv.Count) { $outGuess = $argv[$i + 1]; Write-Host "Ausgabeordner aus dem laufenden ComfyUI: $outGuess" }
-        } catch { Write-Host 'ComfyUI ist gerade nicht erreichbar; Vorschlag ist der Standard von Comfy Desktop.' }
+            if ($i -ge 0 -and $i + 1 -lt $argv.Count) { $outGuess = $argv[$i + 1]; Write-Host ((L 'Ausgabeordner aus dem laufenden ComfyUI: {0}' 'Output folder from the running ComfyUI: {0}') -f $outGuess) }
+        } catch { Write-Host (L 'ComfyUI ist gerade nicht erreichbar; Vorschlag ist der Standard von Comfy Desktop.' 'ComfyUI is not reachable right now; suggesting the Comfy Desktop default.') }
     }
     if (-not $outGuess) { $outGuess = Join-Path $env:LOCALAPPDATA 'Comfy-Desktop\ComfyUI-Shared\output' }
-    $comfyOut = if ($comfy) { Read-Value 'ComfyUI-Ausgabeordner' $outGuess } else { '' }
+    $comfyOut = if ($comfy) { Read-Value (L 'ComfyUI-Ausgabeordner' 'ComfyUI output folder') $outGuess } else { '' }
 
     # ComfyUI bei Bedarf selbst starten (ohne Comfy Desktop) und nach Leerlauf beenden
     $comfyAuto = $false; $comfyIdle = 10
     if ($comfy) {
         $inst = Get-ComfyDesktopInstall
         if ($inst) {
-            Write-Host "Comfy-Desktop-Installation gefunden: $($inst.name) ($($inst.installPath))"
-            $comfyAuto = Confirm-Step 'ComfyUI bei Bedarf selbst starten (ohne Oberfläche) und nach Leerlauf beenden?'
+            Write-Host ((L 'Comfy-Desktop-Installation gefunden: {0} ({1})' 'Comfy Desktop installation found: {0} ({1})') -f $inst.name, $inst.installPath)
+            $comfyAuto = Confirm-Step (L 'ComfyUI bei Bedarf selbst starten (ohne Oberfläche) und nach Leerlauf beenden?' 'Start ComfyUI on demand (without UI) and stop it when idle?')
             if ($comfyAuto) {
                 do {
-                    $comfyIdle = Read-Value 'Beenden nach wie vielen Minuten ohne Auftrag' $(if ($old -and $old.comfyIdleMinutes) { [string]$old.comfyIdleMinutes } else { '10' })
+                    $comfyIdle = Read-Value (L 'Beenden nach wie vielen Minuten ohne Auftrag' 'Stop after how many minutes without a job') $(if ($old -and $old.comfyIdleMinutes) { [string]$old.comfyIdleMinutes } else { '10' })
                     $ok = $comfyIdle -match '^\d+$' -and [int]$comfyIdle -ge 1 -and [int]$comfyIdle -le 240
-                    if (-not $ok) { Write-Host 'Bitte 1 bis 240.' -ForegroundColor Yellow }
+                    if (-not $ok) { Write-Host (L 'Bitte 1 bis 240.' 'Please enter 1 to 240.') -ForegroundColor Yellow }
                 } until ($ok)
             }
-        } else { Write-Host 'Keine Comfy-Desktop-Installation gefunden: ComfyUI muss vor Aufträgen von Hand laufen.' }
+        } else { Write-Host (L 'Keine Comfy-Desktop-Installation gefunden: ComfyUI muss vor Aufträgen von Hand laufen.' 'No Comfy Desktop installation found: ComfyUI must be started by hand before jobs.') }
     }
 
     do {
-        $poll = Read-Value 'Abfrageintervall in Sekunden' $(if ($old) { [string]$old.pollSeconds } else { '10' })
+        $poll = Read-Value (L 'Abfrageintervall in Sekunden' 'Poll interval in seconds') $(if ($old) { [string]$old.pollSeconds } else { '10' })
         $ok = $poll -match '^\d+$' -and [int]$poll -ge 3 -and [int]$poll -le 300
-        if (-not $ok) { Write-Host 'Bitte 3 bis 300.' -ForegroundColor Yellow }
+        if (-not $ok) { Write-Host (L 'Bitte 3 bis 300.' 'Please enter 3 to 300.') -ForegroundColor Yellow }
     } until ($ok)
 
     $tokenFile = Join-Path $ConfigDir 'token.dat'
     $keepToken = $false
-    if (Test-Path $tokenFile) { $keepToken = Confirm-Step 'Vorhandenes Token behalten?' }
+    if (Test-Path $tokenFile) { $keepToken = Confirm-Step (L 'Vorhandenes Token behalten?' 'Keep the existing token?') }
     $secure = $null
     if (-not $keepToken) {
         do {
-            $secure = Read-Host 'Worker-Token (aus dem GPU-Panel, Eingabe unsichtbar)' -AsSecureString
+            $secure = Read-Host (L 'Worker-Token (aus dem GPU-Panel, Eingabe unsichtbar)' 'Worker token (from the GPU panel, input hidden)') -AsSecureString
             $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
             try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
             $ok = $plain -match '^adw_[A-Za-z0-9_-]{20,100}$'
             $plain = $null
-            if (-not $ok) { Write-Host 'Das sieht nicht wie ein Worker-Token aus (beginnt mit adw_).' -ForegroundColor Yellow }
+            if (-not $ok) { Write-Host (L 'Das sieht nicht wie ein Worker-Token aus (beginnt mit adw_).' 'That does not look like a worker token (starts with adw_).') -ForegroundColor Yellow }
         } until ($ok)
     }
 
@@ -574,23 +676,29 @@ Blender und ComfyUI werden nicht verändert.
         comfyOutputDir = $comfyOut
         comfyAutostart = [bool]$comfyAuto
         comfyIdleMinutes = [int]$comfyIdle
+        lang           = $script:Lang
     }
 
-    Step 'Zusammenfassung'
-    $config.GetEnumerator() | ForEach-Object { Write-Host ('  {0,-15} {1}' -f $_.Key, $_.Value) }
-    Write-Host ('  {0,-15} {1}' -f 'Token', $(if ($keepToken) { 'vorhandenes' } else { 'neu (DPAPI)' }))
-    Write-Host ('  {0,-15} {1}' -f 'Ordner', $ConfigDir)
-    Write-Host ('  {0,-15} {1}' -f 'Aufgabe', $(if ($NoTask) { 'keine' } else { "$TaskName (bei Anmeldung)" }))
-    if ($DryRun) { Write-Host 'Probelauf beendet, nichts geschrieben.' -ForegroundColor Yellow; return }
-    if (-not (Confirm-Step 'So einrichten?')) { Write-Host 'Abgebrochen, nichts geschrieben.'; return }
+    Step (L 'Zusammenfassung' 'Summary')
+    $config.GetEnumerator() | ForEach-Object { Write-Host ('  {0,-16} {1}' -f $_.Key, $_.Value) }
+    Write-Host ('  {0,-16} {1}' -f 'Token', $(if ($keepToken) { (L 'vorhandenes' 'existing') } else { (L 'neu (DPAPI)' 'new (DPAPI)') }))
+    Write-Host ('  {0,-16} {1}' -f (L 'Ordner' 'Folder'), $ConfigDir)
+    Write-Host ('  {0,-16} {1}' -f (L 'Aufgabe' 'Task'), $(if ($NoTask) { (L 'keine' 'none') } else { (L '{0} (bei Anmeldung)' '{0} (at sign-in)') -f $TaskName }))
+    if ($DryRun) { Write-Host (L 'Probelauf beendet, nichts geschrieben.' 'Dry run finished, nothing written.') -ForegroundColor Yellow; return }
+    if (-not (Confirm-Step (L 'So einrichten?' 'Set up like this?'))) { Write-Host (L 'Abgebrochen, nichts geschrieben.' 'Canceled, nothing written.'); return }
+
+    # weitere Felder einer vorhandenen config.json (z. B. comfyStartSeconds) erhalten
+    if ($old) {
+        foreach ($prop in $old.PSObject.Properties) { if (-not $config.Contains($prop.Name)) { $config[$prop.Name] = $prop.Value } }
+    }
 
     # ---------- 2. Dateien ----------
-    Step '2. Dateien schreiben'
+    Step (L '2. Dateien schreiben' '2. Writing files')
     # Läuft schon ein Worker (alte Fassung oder diese Konfiguration), vorher beenden
     $running = Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" |
         Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*AgentDeck-Worker.ps1*' -and $_.CommandLine -notlike '*-Install*' -and $_.CommandLine -notlike '*-Uninstall*' -and ($_.CommandLine -notlike '*-ConfigDir*' -or $_.CommandLine -like "*$ConfigDir*") }
     foreach ($p in $running) {
-        try { Invoke-CimMethod -InputObject $p -MethodName Terminate | Out-Null; Write-Host "Laufenden Worker (Prozess $($p.ProcessId)) beendet." } catch { }
+        try { Invoke-CimMethod -InputObject $p -MethodName Terminate | Out-Null; Write-Host ((L 'Laufenden Worker (Prozess {0}) beendet.' 'Stopped running worker (process {0}).') -f $p.ProcessId) } catch { }
     }
     New-Item -ItemType Directory -Force -Path $ConfigDir | Out-Null
     $workerDst = Join-Path $ConfigDir 'AgentDeck-Worker.ps1'
@@ -602,25 +710,25 @@ Blender und ComfyUI werden nicht verändert.
         # DPAPI (CurrentUser): nur dieser Windows-Benutzer auf diesem PC kann es entschlüsseln
         [IO.File]::WriteAllText($tokenFile, ($secure | ConvertFrom-SecureString), (New-Object Text.UTF8Encoding($false)))
     }
-    Write-Host "Geschrieben: $workerDst, config.json, $(if ($secure) { 'token.dat' } else { '(token.dat unverändert)' })"
+    Write-Host ((L 'Geschrieben: {0}, config.json, {1}' 'Written: {0}, config.json, {1}') -f $workerDst, $(if ($secure) { 'token.dat' } else { (L '(token.dat unverändert)' '(token.dat unchanged)') }))
 
     # ---------- 3. Test ----------
-    Step '3. Verbindung testen'
+    Step (L '3. Verbindung testen' '3. Testing the connection')
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $workerDst -ConfigDir $ConfigDir -Once -NoClaim
     if ($LASTEXITCODE -ne 0) {
-        Write-Host 'Der Test ist fehlgeschlagen (siehe Meldung oben). Häufige Gründe: falsches Token, Adresse nicht erreichbar, PC nicht im LAN/VPN.' -ForegroundColor Yellow
-        if (-not (Confirm-Step 'Trotzdem weitermachen?')) { return }
+        Write-Host (L 'Der Test ist fehlgeschlagen (siehe Meldung oben). Häufige Gründe: falsches Token, Adresse nicht erreichbar, PC nicht im LAN/VPN.' 'The test failed (see message above). Common causes: wrong token, address not reachable, PC not on the LAN/VPN.') -ForegroundColor Yellow
+        if (-not (Confirm-Step (L 'Trotzdem weitermachen?' 'Continue anyway?'))) { return }
     } else {
-        Write-Host 'Verbindung in Ordnung. Im GPU-Panel sollte der Worker jetzt als online erscheinen.' -ForegroundColor Green
+        Write-Host (L 'Verbindung in Ordnung. Im GPU-Panel sollte der Worker jetzt als online erscheinen.' 'Connection OK. The worker should now show as online in the GPU panel.') -ForegroundColor Green
     }
 
     # ---------- 4. Geplante Aufgabe ----------
     if ($NoTask) {
         Write-Host ''
-        Write-Host "Ohne geplante Aufgabe. Start von Hand: powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$workerDst`""
+        Write-Host ((L 'Ohne geplante Aufgabe. Start von Hand: {0}' 'No scheduled task. Start by hand: {0}') -f "powershell -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$workerDst`"")
         return
     }
-    Step '4. Geplante Aufgabe anlegen'
+    Step (L '4. Geplante Aufgabe anlegen' '4. Creating the scheduled task')
     $user = "$env:USERDOMAIN\$env:USERNAME"
     # über conhost --headless starten: ist Windows Terminal das Standard-Terminal, wirkt -WindowStyle Hidden
     # nicht, das Fenster bleibt offen und Schließen beendet den Worker (0xC000013A)
@@ -631,8 +739,8 @@ Blender und ComfyUI werden nicht verändert.
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'AgentDeck GPU-Worker (fragt AgentDeck nach GPU-Aufträgen)' -Force | Out-Null
-    Write-Host "Aufgabe `"$TaskName`" angelegt (startet bei der Anmeldung mit Symbol im Infobereich)."
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description (L 'AgentDeck GPU-Worker (fragt AgentDeck nach GPU-Aufträgen)' 'AgentDeck GPU worker (asks AgentDeck for GPU jobs)') -Force | Out-Null
+    Write-Host ((L 'Aufgabe "{0}" angelegt (startet bei der Anmeldung mit Symbol im Infobereich).' 'Task "{0}" created (starts at sign-in with an icon in the notification area).') -f $TaskName)
 
     # Startmenü-Verknüpfung nur für diesen Benutzer (öffnet das Fenster bzw. holt es nach vorn)
     $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'AgentDeck-Worker.lnk'
@@ -641,36 +749,36 @@ Blender und ComfyUI werden nicht verändert.
     $sc.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f $workerDst
     $sc.WorkingDirectory = $ConfigDir
-    $sc.Description = 'AgentDeck GPU-Worker'
+    $sc.Description = (L 'AgentDeck GPU-Worker' 'AgentDeck GPU worker')
     $sc.Save()
-    Write-Host "Startmenü-Verknüpfung angelegt: $lnk"
+    Write-Host ((L 'Startmenü-Verknüpfung angelegt: {0}' 'Start menu shortcut created: {0}') -f $lnk)
 
-    if (Confirm-Step 'Worker jetzt starten?') {
+    if (Confirm-Step (L 'Worker jetzt starten?' 'Start the worker now?')) {
         Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$workerDst`"")
-        Write-Host 'Gestartet: Das Fenster erscheint gleich; Schließen blendet es aus, das Symbol bleibt unten rechts.'
+        Write-Host (L 'Gestartet: Das Fenster erscheint gleich; Schließen blendet es aus, das Symbol bleibt unten rechts.' 'Started: the window appears shortly; closing it only hides it, the icon stays in the bottom right.')
     }
     Write-Host ''
-    Write-Host "Fertig. Entfernen: powershell -ExecutionPolicy Bypass -File `"$workerDst`" -Uninstall" -ForegroundColor Green
+    Write-Host ((L 'Fertig. Entfernen: {0}' 'Done. To remove: {0}') -f "powershell -ExecutionPolicy Bypass -File `"$workerDst`" -Uninstall") -ForegroundColor Green
 }
 
 function Uninstall-Worker {
-    Write-Host 'AgentDeck GPU-Worker entfernen' -ForegroundColor Cyan
-    Write-Host "  - laufenden Worker beenden"
-    Write-Host "  - geplante Aufgabe `"$TaskName`" löschen"
-    Write-Host "  - Ordner $ConfigDir löschen (Konfiguration, Token, Log)"
-    Write-Host "  - Startmenü-Verknüpfung löschen"
+    Write-Host (L 'AgentDeck GPU-Worker entfernen' 'Remove AgentDeck GPU worker') -ForegroundColor Cyan
+    Write-Host (L '  - laufenden Worker beenden' '  - stop the running worker')
+    Write-Host ((L '  - geplante Aufgabe "{0}" löschen' '  - delete scheduled task "{0}"') -f $TaskName)
+    Write-Host ((L '  - Ordner {0} löschen (Konfiguration, Token, Log)' '  - delete folder {0} (configuration, token, log)') -f $ConfigDir)
+    Write-Host (L '  - Startmenü-Verknüpfung löschen' '  - delete the Start menu shortcut')
     if (-not $Yes) {
-        $a = Read-Host 'Fortfahren? (j/n)'
-        if ($a -notmatch '^(j|ja|y|yes)$') { Write-Host 'Abgebrochen.'; exit 1 }
+        $a = Read-Host (L 'Fortfahren? (j/n)' 'Continue? (y/n)')
+        if ($a -notmatch '^(j|ja|y|yes)$') { Write-Host (L 'Abgebrochen.' 'Canceled.'); exit 1 }
     }
 
     $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     if ($task) {
         try { Stop-ScheduledTask -TaskName $TaskName } catch { }
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-        Write-Host "Aufgabe `"$TaskName`" gelöscht."
+        Write-Host ((L 'Aufgabe "{0}" gelöscht.' 'Task "{0}" deleted.') -f $TaskName)
     } else {
-        Write-Host 'Keine geplante Aufgabe gefunden.'
+        Write-Host (L 'Keine geplante Aufgabe gefunden.' 'No scheduled task found.')
     }
 
     # Worker-Prozesse dieses Benutzers (auch von Hand gestartete) beenden
@@ -679,9 +787,9 @@ function Uninstall-Worker {
     foreach ($p in $procs) {
         try {
             Invoke-CimMethod -InputObject $p -MethodName Terminate | Out-Null
-            Write-Host "Worker-Prozess $($p.ProcessId) beendet."
+            Write-Host ((L 'Worker-Prozess {0} beendet.' 'Worker process {0} stopped.') -f $p.ProcessId)
         } catch {
-            Write-Host "Prozess $($p.ProcessId) ließ sich nicht beenden: $($_.Exception.Message)" -ForegroundColor Yellow
+            Write-Host ((L 'Prozess {0} ließ sich nicht beenden: {1}' 'Could not stop process {0}: {1}') -f $p.ProcessId, $_.Exception.Message) -ForegroundColor Yellow
         }
     }
 
@@ -691,21 +799,21 @@ function Uninstall-Worker {
         try {
             $cid = [int](Get-Content -LiteralPath $pidFile -Raw).Trim()
             $cp = Get-CimInstance Win32_Process -Filter "ProcessId=$cid"
-            if ($cp -and $cp.CommandLine -match 'ComfyUI\\main\.py') { & taskkill.exe /PID $cid /T /F 2>&1 | Out-Null; Write-Host "Vom Worker gestartetes ComfyUI ($cid) beendet." }
+            if ($cp -and $cp.CommandLine -match 'ComfyUI\\main\.py') { & taskkill.exe /PID $cid /T /F 2>&1 | Out-Null; Write-Host ((L 'Vom Worker gestartetes ComfyUI ({0}) beendet.' 'ComfyUI started by the worker ({0}) stopped.') -f $cid) }
         } catch { }
     }
 
     $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'AgentDeck-Worker.lnk'
-    if (Test-Path $lnk) { Remove-Item -Force $lnk; Write-Host 'Startmenü-Verknüpfung gelöscht.' }
+    if (Test-Path $lnk) { Remove-Item -Force $lnk; Write-Host (L 'Startmenü-Verknüpfung gelöscht.' 'Start menu shortcut deleted.') }
 
     if (Test-Path $ConfigDir) {
         Remove-Item -Recurse -Force $ConfigDir
-        Write-Host "Ordner $ConfigDir gelöscht."
+        Write-Host ((L 'Ordner {0} gelöscht.' 'Folder {0} deleted.') -f $ConfigDir)
     } else {
-        Write-Host 'Kein Worker-Ordner gefunden.'
+        Write-Host (L 'Kein Worker-Ordner gefunden.' 'No worker folder found.')
     }
     Write-Host ''
-    Write-Host 'Fertig. Bitte das Token im GPU-Panel widerrufen.' -ForegroundColor Green
+    Write-Host (L 'Fertig. Bitte das Token im GPU-Panel widerrufen.' 'Done. Please revoke the token in the GPU panel.') -ForegroundColor Green
 }
 
 # ---------- Ausführung: Blender und ComfyUI (Phase 11/12) ----------
@@ -732,7 +840,7 @@ function ConvertTo-WinArg([string]$Arg) {
 function Resolve-PlanArg($Job, $A) {
     if ($A -is [string]) { return $A }
     if ($A.path) { return (Resolve-ProjectFile $Job.project ([string]$A.path)) }
-    throw 'Ungültiges Argument im Plan.'
+    throw (L 'Ungültiges Argument im Plan.' 'Invalid argument in the plan.')
 }
 
 # Windows-Pfad im Projekt → relativer Pfad mit / (für die Ergebnisliste)
@@ -743,7 +851,7 @@ function Get-ProjectRel([string]$Project, [string]$Path) {
 }
 
 function Send-JobLog([string]$Id, [string]$Text) {
-    try { return Invoke-Deck "/api/worker/jobs/$Id/log" @{ text = $Text } } catch { Write-WorkerLog "Log senden: $($_.Exception.Message)"; return $null }
+    try { return Invoke-Deck "/api/worker/jobs/$Id/log" @{ text = $Text } } catch { Write-WorkerLog ((L 'Log senden: {0}' 'Sending log: {0}') -f $_.Exception.Message); return $null }
 }
 
 # Herzschlag während eines Auftrags (hält den Worker online); liefert $true bei Abbruchwunsch
@@ -803,7 +911,7 @@ function Invoke-JobProcess([string]$Exe, [string[]]$ArgList, [string]$JobId, [sc
         if ($canceled -and -not $killed -and -not $p.HasExited) {
             try { $p.Kill() } catch { }
             $killed = $true
-            [void]$buf.AppendLine('[Worker] Abbruch angefordert: Prozess beendet.')
+            [void]$buf.AppendLine((L '[Worker] Abbruch angefordert: Prozess beendet.' '[Worker] Cancel requested: process stopped.'))
         }
         if (-not $any) { Start-Sleep -Milliseconds 150 }
     }
@@ -856,7 +964,7 @@ function Send-ComfyUpload([string]$File, [string]$Name) {
         $base = if ($script:ComfyBase) { $script:ComfyBase } else { ([string]$script:Config.comfyUrl).TrimEnd('/') }
         $resp = $client.PostAsync($base + '/upload/image', $form).Result
         $text = $resp.Content.ReadAsStringAsync().Result
-        if (-not $resp.IsSuccessStatusCode) { throw "Hochladen von $Name fehlgeschlagen: HTTP $([int]$resp.StatusCode) $text" }
+        if (-not $resp.IsSuccessStatusCode) { throw ((L 'Hochladen von {0} fehlgeschlagen: HTTP {1} {2}' 'Uploading {0} failed: HTTP {1} {2}') -f $Name, [int]$resp.StatusCode, $text) }
         $o = ConvertFrom-JsonLoose $text
         $n = [string]$o['name']
         if ($o['subfolder']) { $n = [string]$o['subfolder'] + '/' + $n }
@@ -888,24 +996,24 @@ function Send-ComfyModels {
     try { $nodes = @((ConvertFrom-JsonLoose (Invoke-Comfy 'GET' '/object_info' $null)).Keys | ForEach-Object { [string]$_ }) } catch { }
     Invoke-Deck '/api/worker/models' @{ folders = $folders; samplers = $samplers; schedulers = $schedulers; nodes = $nodes } | Out-Null
     $n = 0; foreach ($v in $folders.Values) { $n += @($v).Count }
-    Write-WorkerLog "Modellliste gemeldet: $n Dateien in $($folders.Count) Ordnern, $($nodes.Count) Knotentypen."
+    Write-WorkerLog ((L 'Modellliste gemeldet: {0} Dateien in {1} Ordnern, {2} Knotentypen.' 'Model list reported: {0} files in {1} folders, {2} node types.') -f $n, $folders.Count, $nodes.Count)
 }
 
 # ---------- Blender ----------
 function Invoke-BlenderJob($Job) {
     $exe = [string]$script:Config.blenderPath
-    if (-not $exe -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { Complete-Job $Job.id 'fehler' 'blender.exe ist im Worker nicht eingerichtet (mit -Install den Pfad setzen).' $null $null; return }
+    if (-not $exe -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { Complete-Job $Job.id 'fehler' (L 'blender.exe ist im Worker nicht eingerichtet (mit -Install den Pfad setzen).' 'blender.exe is not set up in the worker (set the path with -Install).') $null $null; return }
     $plan = $Job.blender
-    if (-not $plan) { Complete-Job $Job.id 'fehler' 'Der Server hat keinen Ablaufplan mitgeschickt (AgentDeck aktualisieren?).' $null $null; return }
+    if (-not $plan) { Complete-Job $Job.id 'fehler' (L 'Der Server hat keinen Ablaufplan mitgeschickt (AgentDeck aktualisieren?).' 'The server sent no execution plan (update AgentDeck?).') $null $null; return }
     if ($plan.outputDir) { New-Item -ItemType Directory -Force -Path (Resolve-ProjectFile $Job.project ([string]$plan.outputDir)) | Out-Null }
 
     # Grafikspeicher von ComfyUI freigeben (ComfyUI arbeitet die Anfrage beim nächsten Durchlauf ab)
     if ($plan.freeComfy -and (Test-OwnComfy)) {
-        Stop-ComfyServer 'Grafikspeicher für Blender'
+        Stop-ComfyServer (L 'Grafikspeicher für Blender' 'freeing GPU memory for Blender')
     } elseif ($plan.freeComfy -and $script:Config.comfyUrl -and $script:LastComfy.reachable -eq $true) {
         try {
             [void](Invoke-Comfy 'POST' '/free' '{"unload_models":true,"free_memory":true}')
-            [void](Send-JobLog $Job.id "[Worker] ComfyUI gebeten, den Grafikspeicher freizugeben (/free).`n")
+            [void](Send-JobLog $Job.id (L "[Worker] ComfyUI gebeten, den Grafikspeicher freizugeben (/free).`n" "[Worker] Asked ComfyUI to free GPU memory (/free).`n"))
             Start-Sleep -Seconds 2
         } catch { }
     }
@@ -919,32 +1027,32 @@ function Invoke-BlenderJob($Job) {
         param($l)
         if ($l -match "Saved: '(.+)'") { $script:Saved.Add($Matches[1]) }
         if ($l -match '\| Fra:\s*(\d+)\s*\|') {
-            if ($script:Frame -ne $Matches[1]) { $script:Frame = $Matches[1]; if ($script:Sync) { $script:Sync.job = "blender: $($Job.title) · Bild $($script:Frame)" } }
+            if ($script:Frame -ne $Matches[1]) { $script:Frame = $Matches[1]; if ($script:Sync) { $script:Sync.job = (L 'blender: {0} · Bild {1}' 'blender: {0} · frame {1}') -f $Job.title, $script:Frame } }
         }
     }
     $files = @($script:Saved | ForEach-Object { Get-ProjectRel $Job.project $_ } | Where-Object { $_ })
     $result = @{ files = $files; outputDir = [string]$plan.outputDir; seconds = [int]((Get-Date) - $start).TotalSeconds; exitCode = $r.exit; blenderVersion = $script:BlenderVersion }
-    if ($r.canceled) { Complete-Job $Job.id 'abgebrochen' 'Abgebrochen.' $result $null; return }
+    if ($r.canceled) { Complete-Job $Job.id 'abgebrochen' (L 'Abgebrochen.' 'Canceled.') $result $null; return }
     if ($r.exit -ne 0 -or $files.Count -eq 0) {
         $err = @($r.tail | Where-Object { $_ -match '(?i)error|traceback|exception|cannot|failed' } | Select-Object -Last 3) -join ' | '
-        if (-not $err) { $err = "Blender endete mit Code $($r.exit) und hat keine Bilder gespeichert." }
+        if (-not $err) { $err = (L 'Blender endete mit Code {0} und hat keine Bilder gespeichert.' 'Blender exited with code {0} and saved no images.') -f $r.exit }
         Complete-Job $Job.id 'fehler' $err $result $null
         return
     }
-    Complete-Job $Job.id 'fertig' $null $result "[Worker] $($files.Count) Bild(er) gespeichert in $($plan.outputDir).`n"
+    Complete-Job $Job.id 'fertig' $null $result ((L "[Worker] {0} Bild(er) gespeichert in {1}.`n" "[Worker] {0} image(s) saved to {1}.`n") -f $files.Count, $plan.outputDir)
 }
 
 # ---------- ComfyUI ----------
 function Invoke-ComfyJob($Job) {
     $plan = $Job.comfy
-    if (-not $plan) { Complete-Job $Job.id 'fehler' 'Der Server hat keinen Ablaufplan mitgeschickt (AgentDeck aktualisieren?).' $null $null; return }
-    if (-not $script:Config.comfyUrl) { Complete-Job $Job.id 'fehler' 'ComfyUI ist im Worker nicht eingerichtet.' $null $null; return }
+    if (-not $plan) { Complete-Job $Job.id 'fehler' (L 'Der Server hat keinen Ablaufplan mitgeschickt (AgentDeck aktualisieren?).' 'The server sent no execution plan (update AgentDeck?).') $null $null; return }
+    if (-not $script:Config.comfyUrl) { Complete-Job $Job.id 'fehler' (L 'ComfyUI ist im Worker nicht eingerichtet.' 'ComfyUI is not set up in the worker.') $null $null; return }
     $script:LastComfy = Get-ComfyStatus
     if ($script:LastComfy.reachable -ne $true) {
-        if (-not (Get-ComfyAutostartEnabled)) { Complete-Job $Job.id 'fehler' "ComfyUI nicht erreichbar: $($script:LastComfy.info)" $null $null; return }
+        if (-not (Get-ComfyAutostartEnabled)) { Complete-Job $Job.id 'fehler' ((L 'ComfyUI nicht erreichbar: {0}' 'ComfyUI not reachable: {0}') -f $script:LastComfy.info) $null $null; return }
         try { [void](Start-ComfyServer $Job.id) } catch {
             $m = $_.Exception.Message
-            if ($m -like 'Abgebrochen*') { Complete-Job $Job.id 'abgebrochen' $m $null $null } else { Complete-Job $Job.id 'fehler' "ComfyUI ließ sich nicht starten: $m" $null $null }
+            if ($_.Exception.Data['agentdeckCanceled'] -or $m -like 'Abgebrochen*') { Complete-Job $Job.id 'abgebrochen' $m $null $null } else { Complete-Job $Job.id 'fehler' ((L 'ComfyUI ließ sich nicht starten: {0}' 'ComfyUI could not be started: {0}') -f $m) $null $null }
             return
         }
     }
@@ -959,13 +1067,13 @@ function Invoke-ComfyJob($Job) {
         $safe = ([IO.Path]::GetFileName($file)) -replace '[^A-Za-z0-9._-]', '_'
         $name = Send-ComfyUpload $file ("agentdeck_$($Job.id)_$($i)_$safe")
         $prompt = $prompt.Replace("@@AGENTDECK_IMAGE_$($i)@@", $name)
-        [void](Send-JobLog $Job.id "[Worker] Eingabebild $rel hochgeladen als $name`n")
+        [void](Send-JobLog $Job.id ((L "[Worker] Eingabebild {0} hochgeladen als {1}`n" "[Worker] Input image {0} uploaded as {1}`n") -f $rel, $name))
         $i++
     }
     $resp = ConvertFrom-JsonLoose (Invoke-Comfy 'POST' '/prompt' ('{"prompt":' + $prompt + ',"client_id":"agentdeck-worker"}'))
     $pid2 = [string]$resp['prompt_id']
-    if (-not $pid2) { Complete-Job $Job.id 'fehler' "ComfyUI hat den Workflow nicht angenommen." $null $null; return }
-    [void](Send-JobLog $Job.id "[Worker] An ComfyUI übergeben (prompt_id $pid2).`n")
+    if (-not $pid2) { Complete-Job $Job.id 'fehler' (L 'ComfyUI hat den Workflow nicht angenommen.' 'ComfyUI did not accept the workflow.') $null $null; return }
+    [void](Send-JobLog $Job.id ((L "[Worker] An ComfyUI übergeben (prompt_id {0}).`n" "[Worker] Handed to ComfyUI (prompt_id {0}).`n") -f $pid2))
     if ($script:Sync) { $script:Sync.job = "comfy: $($Job.title)" }
 
     # Auf das Ergebnis warten: /history/<id>; Abbruch per /interrupt und /queue delete
@@ -985,21 +1093,21 @@ function Invoke-ComfyJob($Job) {
             if (Test-JobCancel $Job.id) {
                 try { [void](Invoke-Comfy 'POST' '/interrupt' ('{"prompt_id":"' + $pid2 + '"}')) } catch { }
                 try { [void](Invoke-Comfy 'POST' '/queue' ('{"delete":["' + $pid2 + '"]}')) } catch { }
-                Complete-Job $Job.id 'abgebrochen' 'Abgebrochen (ComfyUI unterbrochen).' $null "[Worker] /interrupt und aus der Warteschlange entfernt.`n"
+                Complete-Job $Job.id 'abgebrochen' (L 'Abgebrochen (ComfyUI unterbrochen).' 'Canceled (ComfyUI interrupted).') $null (L "[Worker] /interrupt und aus der Warteschlange entfernt.`n" "[Worker] /interrupt sent and removed from the queue.`n")
                 return
             }
         }
         if (($now - $lastNote).TotalSeconds -ge 15) {
             $lastNote = $now
-            [void](Send-JobLog $Job.id ("[Worker] läuft seit {0} s`n" -f [int]((Get-Date) - $start).TotalSeconds))
+            [void](Send-JobLog $Job.id ((L "[Worker] läuft seit {0} s`n" "[Worker] running for {0} s`n") -f [int]((Get-Date) - $start).TotalSeconds))
         }
     }
 
     $st = $entry['status']
     if ([string]$st['status_str'] -eq 'error') {
-        $msg = 'ComfyUI meldet einen Fehler.'
+        $msg = (L 'ComfyUI meldet einen Fehler.' 'ComfyUI reports an error.')
         foreach ($m in @($st['messages'])) {
-            if ($m[0] -eq 'execution_error') { $e = $m[1]; $msg = "ComfyUI: $($e['exception_message']) (Knoten $($e['node_id']), $($e['node_type']))" }
+            if ($m[0] -eq 'execution_error') { $e = $m[1]; $msg = (L 'ComfyUI: {0} (Knoten {1}, {2})' 'ComfyUI: {0} (node {1}, {2})') -f $e['exception_message'], $e['node_id'], $e['node_type'] }
         }
         Complete-Job $Job.id 'fehler' $msg $null $null
         return
@@ -1029,9 +1137,9 @@ function Invoke-ComfyJob($Job) {
     [IO.File]::WriteAllText((Join-Path $outDir 'workflow.json'), $prompt, $utf8)
     [IO.File]::WriteAllText((Join-Path $outDir 'ueberschreibungen.json'), ($plan.overrides | ConvertTo-Json -Depth 5), $utf8)
     $result = @{ files = @($files); outputDir = [string]$plan.outputDir; seconds = [int]((Get-Date) - $start).TotalSeconds; promptId = $pid2 }
-    if ($files.Count -eq 0) { Complete-Job $Job.id 'fehler' 'ComfyUI hat keine Ausgabe gespeichert (fehlt ein „Save Image“-Knoten?).' $result $null; return }
+    if ($files.Count -eq 0) { Complete-Job $Job.id 'fehler' (L 'ComfyUI hat keine Ausgabe gespeichert (fehlt ein „Save Image“-Knoten?).' 'ComfyUI saved no output (is a "Save Image" node missing?).') $result $null; return }
     $script:ComfyLastUse = Get-Date
-    Complete-Job $Job.id 'fertig' $null $result "[Worker] $($files.Count) Datei(en) gespeichert in $($plan.outputDir).`n"
+    Complete-Job $Job.id 'fertig' $null $result ((L "[Worker] {0} Datei(en) gespeichert in {1}.`n" "[Worker] {0} file(s) saved to {1}.`n") -f $files.Count, $plan.outputDir)
 }
 
 # Welche Auftragsarten dieser Worker gerade annehmen kann
@@ -1056,7 +1164,7 @@ function Invoke-WorkerLoop($Sync) {
         $script:Config = Read-WorkerConfig
         $script:Token = Read-WorkerToken
     } catch {
-        Write-WorkerLog ('Fehler: ' + $_.Exception.Message)
+        Write-WorkerLog ((L 'Fehler: ' 'Error: ') + $_.Exception.Message)
         if ($Sync) { $Sync.state = 'fehler'; $Sync.lastError = $_.Exception.Message; return }
         exit 1
     }
@@ -1064,7 +1172,7 @@ function Invoke-WorkerLoop($Sync) {
     if ($poll -lt 3) { $poll = 10 }
     $script:Poll = $poll
     if ($Sync) { $Sync.url = [string]$script:Config.url; $Sync.drive = [string]$script:Config.projectsDrive }
-    Write-WorkerLog "AgentDeck-Worker $WorkerVersion startet ($($script:Config.url), Laufwerk $($script:Config.projectsDrive))"
+    Write-WorkerLog ((L 'AgentDeck-Worker {0} startet ({1}, Laufwerk {2})' 'AgentDeck worker {0} starting ({1}, drive {2})') -f $WorkerVersion, $script:Config.url, $script:Config.projectsDrive)
     Restore-OwnComfy
     while ($true) {
         if ($Sync -and $Sync.stop) { break }
@@ -1072,7 +1180,7 @@ function Invoke-WorkerLoop($Sync) {
             $hb = Send-Heartbeat
             if ($hb.pollSeconds -ge 3) { $poll = [int]$hb.pollSeconds; $script:Poll = $poll }
             # Modellliste von ComfyUI melden, wenn AgentDeck sie anfordert (beim Start, stündlich, auf Wunsch)
-            if ($hb.models -and -not $NoClaim) { try { Send-ComfyModels } catch { Write-WorkerLog ('Modellliste: ' + $_.Exception.Message) } }
+            if ($hb.models -and -not $NoClaim) { try { Send-ComfyModels } catch { Write-WorkerLog ((L 'Modellliste: ' 'Model list: ') + $_.Exception.Message) } }
             if ($Sync) {
                 $Sync.connected = $true
                 $Sync.lastContact = Get-Date
@@ -1092,10 +1200,10 @@ function Invoke-WorkerLoop($Sync) {
                     if ($Sync) { $Sync.job = $null; $Sync.jobsDone = $Sync.jobsDone + 1; $Sync.state = 'verbunden' }
                 }
             }
-            if ($Once) { Write-WorkerLog 'Verbindung in Ordnung.' }
+            if ($Once) { Write-WorkerLog (L 'Verbindung in Ordnung.' 'Connection OK.') }
             Test-ComfyIdle
         } catch {
-            Write-WorkerLog ('Fehler: ' + $_.Exception.Message)
+            Write-WorkerLog ((L 'Fehler: ' 'Error: ') + $_.Exception.Message)
             if ($Sync) { $Sync.connected = $false; $Sync.lastError = $_.Exception.Message; $Sync.state = 'getrennt' }
             if ($Once) { exit 1 }
         }
@@ -1108,7 +1216,7 @@ function Invoke-WorkerLoop($Sync) {
         if ($Sync) { $Sync.pollNow = $false }
     }
     # Beim Beenden des Workers auch das selbst gestartete ComfyUI beenden
-    if (Test-OwnComfy) { Stop-ComfyServer 'Worker beendet' }
+    if (Test-OwnComfy) { Stop-ComfyServer (L 'Worker beendet' 'worker stopped') }
 }
 
 # ---------- Fenster mit Symbol im Infobereich ----------
@@ -1139,10 +1247,11 @@ function Start-WorkerGui([switch]$Minimized) {
     $ps.Runspace = $rs
     [void]$ps.AddScript({
         # Parameter nicht $Sync nennen: das Laden des Skripts setzt $script:Sync zurück
-        param($Path, $Dir, $SharedState)
-        . $Path -LoadOnly -ConfigDir $Dir
+        # Sprache ausdrücklich mitgeben, damit Meldungen im Hintergrund dieselbe Sprache haben wie das Fenster
+        param($Path, $Dir, $SharedState, $UiLang)
+        . $Path -LoadOnly -ConfigDir $Dir -Lang $UiLang
         Invoke-WorkerLoop $SharedState
-    }).AddArgument($PSCommandPath).AddArgument($ConfigDir).AddArgument($sync)
+    }).AddArgument($PSCommandPath).AddArgument($ConfigDir).AddArgument($sync).AddArgument($script:Lang)
     $handle = $ps.BeginInvoke()
 
     # Symbole: farbiger Punkt je Zustand
@@ -1165,7 +1274,15 @@ function Start-WorkerGui([switch]$Minimized) {
         fehler    = & $makeIcon ([Drawing.Color]::FromArgb(210, 60, 50))
         startet   = & $makeIcon ([Drawing.Color]::FromArgb(140, 140, 140))
     }
-    $stateText = @{ verbunden = 'Verbunden'; arbeitet = 'Arbeitet an einem Auftrag'; pausiert = 'Pausiert (holt keine Aufträge)'; getrennt = 'Keine Verbindung'; fehler = 'Fehler'; startet = 'Startet …' }
+    # Schlüssel sind interne Zustände (nicht übersetzen), Werte die Anzeige
+    $stateText = @{
+        verbunden = (L 'Verbunden' 'Connected')
+        arbeitet  = (L 'Arbeitet an einem Auftrag' 'Working on a job')
+        pausiert  = (L 'Pausiert (holt keine Aufträge)' 'Paused (not taking jobs)')
+        getrennt  = (L 'Keine Verbindung' 'Not connected')
+        fehler    = (L 'Fehler' 'Error')
+        startet   = (L 'Startet …' 'Starting …')
+    }
 
     # ---- Fenster ----
     $form = New-Object Windows.Forms.Form
@@ -1188,12 +1305,25 @@ function Start-WorkerGui([switch]$Minimized) {
     $grid.AutoSize = $true
     $grid.ColumnCount = 2
     $grid.Padding = New-Object Windows.Forms.Padding 10, 4, 10, 4
-    [void]$grid.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle 'Absolute', 140))
+    # erste Spalte passt sich der längsten Beschriftung an (Englisch/Deutsch), mindestens 140 px
+    [void]$grid.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle 'AutoSize'))
     [void]$grid.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle 'Percent', 100))
     $rows = [ordered]@{}
-    foreach ($name in 'AgentDeck', 'Letzter Kontakt', 'Blender', 'ComfyUI', 'Projektlaufwerk', 'Auftrag', 'Erledigt', 'Letzter Fehler') {
+    # Schlüssel bleiben intern (deutsch), angezeigt wird die Beschriftung in der gewählten Sprache
+    $rowLabels = [ordered]@{
+        'AgentDeck'       = 'AgentDeck'
+        'Letzter Kontakt' = (L 'Letzter Kontakt' 'Last contact')
+        'Blender'         = 'Blender'
+        'ComfyUI'         = 'ComfyUI'
+        'Projektlaufwerk' = (L 'Projektlaufwerk' 'Projects drive')
+        'Auftrag'         = (L 'Auftrag' 'Job')
+        'Erledigt'        = (L 'Erledigt' 'Completed')
+        'Letzter Fehler'  = (L 'Letzter Fehler' 'Last error')
+    }
+    foreach ($name in $rowLabels.Keys) {
         $k = New-Object Windows.Forms.Label
-        $k.Text = $name
+        $k.Text = $rowLabels[$name]
+        $k.MinimumSize = New-Object Drawing.Size 140, 0
         $k.AutoSize = $true
         $k.ForeColor = [Drawing.Color]::DimGray
         $k.Margin = New-Object Windows.Forms.Padding 0, 3, 0, 3
@@ -1250,11 +1380,13 @@ function Start-WorkerGui([switch]$Minimized) {
         [Windows.Forms.Application]::ExitThread()
     }
 
-    $pauseBtn = & $newButton 'Pausieren' $togglePause
-    [void](& $newButton 'Jetzt prüfen' { $sync.pollNow = $true })
-    [void](& $newButton 'AgentDeck öffnen' $openDeck)
-    [void](& $newButton 'Log-Ordner' $openLogDir)
-    [void](& $newButton 'Beenden' $quit)
+    $txtPause = L 'Pausieren' 'Pause'
+    $txtResume = L 'Fortsetzen' 'Resume'
+    $pauseBtn = & $newButton $txtPause $togglePause
+    [void](& $newButton (L 'Jetzt prüfen' 'Check now') { $sync.pollNow = $true })
+    [void](& $newButton (L 'AgentDeck öffnen' 'Open AgentDeck') $openDeck)
+    [void](& $newButton (L 'Log-Ordner' 'Log folder') $openLogDir)
+    [void](& $newButton (L 'Beenden' 'Quit') $quit)
 
     # ---- Symbol im Infobereich ----
     $tray = New-Object Windows.Forms.NotifyIcon
@@ -1262,15 +1394,15 @@ function Start-WorkerGui([switch]$Minimized) {
     $tray.Text = 'AgentDeck-Worker'
     $tray.Visible = $true
     $menu = New-Object Windows.Forms.ContextMenuStrip
-    $miOpen = $menu.Items.Add('Öffnen')
+    $miOpen = $menu.Items.Add((L 'Öffnen' 'Open'))
     $miOpen.Font = New-Object Drawing.Font $miOpen.Font, ([Drawing.FontStyle]::Bold)
     $miOpen.Add_Click($showForm)
-    $miPause = $menu.Items.Add('Pausieren')
+    $miPause = $menu.Items.Add($txtPause)
     $miPause.Add_Click($togglePause)
-    [void]$menu.Items.Add('AgentDeck öffnen').Add_Click($openDeck)
-    [void]$menu.Items.Add('Log-Ordner öffnen').Add_Click($openLogDir)
+    [void]$menu.Items.Add((L 'AgentDeck öffnen' 'Open AgentDeck')).Add_Click($openDeck)
+    [void]$menu.Items.Add((L 'Log-Ordner öffnen' 'Open log folder')).Add_Click($openLogDir)
     [void]$menu.Items.Add('-')
-    [void]$menu.Items.Add('Beenden').Add_Click($quit)
+    [void]$menu.Items.Add((L 'Beenden' 'Quit')).Add_Click($quit)
     $tray.ContextMenuStrip = $menu
     $tray.Add_MouseDoubleClick($showForm)
 
@@ -1282,7 +1414,7 @@ function Start-WorkerGui([switch]$Minimized) {
             $e.Cancel = $true
             $form.Hide()
             if (-not $script:HintShown) {
-                $tray.ShowBalloonTip(4000, 'AgentDeck-Worker', 'Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet das Fenster wieder.', 'Info')
+                $tray.ShowBalloonTip(4000, 'AgentDeck-Worker', (L 'Läuft im Hintergrund weiter. Doppelklick auf das Symbol öffnet das Fenster wieder.' 'Keeps running in the background. Double-click the icon to open the window again.'), 'Info')
                 $script:HintShown = $true
             }
         }
@@ -1292,7 +1424,7 @@ function Start-WorkerGui([switch]$Minimized) {
     $showEvent = New-Object Threading.EventWaitHandle($false, 'AutoReset', "Local\AgentDeck-Worker-Show-$InstanceKey")
 
     # ---- Anzeige aktualisieren ----
-    $fmtTime = { param($t) if ($t) { $s = [int]((Get-Date) - $t).TotalSeconds; if ($s -lt 60) { "vor $s s" } else { "vor $([int]($s / 60)) min ($($t.ToString('HH:mm:ss')))" } } else { '–' } }
+    $fmtTime = { param($t) if ($t) { $s = [int]((Get-Date) - $t).TotalSeconds; if ($s -lt 60) { (L 'vor {0} s' '{0} s ago') -f $s } else { (L 'vor {0} min ({1})' '{0} min ago ({1})') -f [int]($s / 60), $t.ToString('HH:mm:ss') } } else { '–' } }
     $timer = New-Object Windows.Forms.Timer
     $timer.Interval = 1000
     $timer.Add_Tick({
@@ -1308,13 +1440,13 @@ function Start-WorkerGui([switch]$Minimized) {
         $tray.Text = if ($tip.Length -gt 63) { $tip.Substring(0, 63) } else { $tip }
         $rows['AgentDeck'].Text = if ($sync.url) { $sync.url } else { '–' }
         $rows['Letzter Kontakt'].Text = & $fmtTime $sync.lastContact
-        $rows['Blender'].Text = if ($sync.blender) { $sync.blender } else { 'nicht gefunden / nicht eingerichtet' }
-        $rows['ComfyUI'].Text = if ($sync.comfyReachable -eq $true) { "erreichbar · $($sync.comfyInfo)" } elseif ($sync.comfyReachable -eq $false -and $sync.comfyAuto) { 'aus · startet bei Bedarf' } elseif ($sync.comfyReachable -eq $false) { 'nicht erreichbar (ComfyUI gestartet?)' } else { [string]$sync.comfyInfo }
-        $rows['Projektlaufwerk'].Text = if (-not $sync.drive) { '–' } elseif ($sync.driveOk) { "$($sync.drive) verbunden" } else { "$($sync.drive) NICHT verbunden" }
-        $rows['Auftrag'].Text = if ($sync.job) { $sync.job } else { 'keiner' }
-        $rows['Erledigt'].Text = "$($sync.jobsDone) Auftrag/Aufträge seit dem Start"
+        $rows['Blender'].Text = if ($sync.blender) { $sync.blender } else { (L 'nicht gefunden / nicht eingerichtet' 'not found / not set up') }
+        $rows['ComfyUI'].Text = if ($sync.comfyReachable -eq $true) { (L 'erreichbar · {0}' 'reachable · {0}') -f $sync.comfyInfo } elseif ($sync.comfyReachable -eq $false -and $sync.comfyAuto) { (L 'aus · startet bei Bedarf' 'off · starts on demand') } elseif ($sync.comfyReachable -eq $false) { (L 'nicht erreichbar (ComfyUI gestartet?)' 'not reachable (is ComfyUI running?)') } else { [string]$sync.comfyInfo }
+        $rows['Projektlaufwerk'].Text = if (-not $sync.drive) { '–' } elseif ($sync.driveOk) { (L '{0} verbunden' '{0} connected') -f $sync.drive } else { (L '{0} NICHT verbunden' '{0} NOT connected') -f $sync.drive }
+        $rows['Auftrag'].Text = if ($sync.job) { $sync.job } else { (L 'keiner' 'none') }
+        $rows['Erledigt'].Text = (L '{0} Auftrag/Aufträge seit dem Start' '{0} job(s) since start') -f $sync.jobsDone
         $rows['Letzter Fehler'].Text = if ($sync.lastError) { $sync.lastError } else { '–' }
-        $pauseBtn.Text = if ($sync.paused) { 'Fortsetzen' } else { 'Pausieren' }
+        $pauseBtn.Text = if ($sync.paused) { $txtResume } else { $txtPause }
         $miPause.Text = $pauseBtn.Text
         # neue Log-Zeilen anhängen (höchstens 300 im Fenster)
         while ($sync.log.Count -gt 0) {
@@ -1324,7 +1456,7 @@ function Start-WorkerGui([switch]$Minimized) {
         }
         if ($logBox.Lines.Count -gt 300) { $logBox.Lines = $logBox.Lines[-300..-1]; $logBox.SelectionStart = $logBox.TextLength; $logBox.ScrollToCaret() }
         # Worker-Runspace beendet (z. B. Konfigurationsfehler): Zustand stehen lassen
-        if ($handle.IsCompleted -and $sync.state -notin 'fehler') { $sync.state = 'fehler'; if (-not $sync.lastError) { $sync.lastError = 'Worker wurde beendet.' } }
+        if ($handle.IsCompleted -and $sync.state -notin 'fehler') { $sync.state = 'fehler'; if (-not $sync.lastError) { $sync.lastError = (L 'Worker wurde beendet.' 'Worker has stopped.') } }
       } catch {
         # Anzeigefehler nie den Worker stören lassen, aber festhalten
         try { Add-Content -Path (Join-Path $ConfigDir 'fenster-fehler.log') -Value ('{0} {1} (Zeile {2})' -f (Get-Date -Format 's'), $_.Exception.Message, $_.InvocationInfo.ScriptLineNumber) -Encoding UTF8 } catch { }
@@ -1348,12 +1480,12 @@ function Start-WorkerGui([switch]$Minimized) {
 
 # ---------- Start ----------
 if ($LoadOnly) { return }   # nur Funktionen laden (Worker-Runspace im Fenster-Modus)
-if ($Install -and $Uninstall) { throw '-Install und -Uninstall gehen nicht zusammen.' }
+if ($Install -and $Uninstall) { throw (L '-Install und -Uninstall gehen nicht zusammen.' '-Install and -Uninstall cannot be combined.') }
 # Ohne Schalter und ohne Einrichtung (z. B. Rechtsklick → „Mit PowerShell ausführen“ auf die heruntergeladene Datei):
 # Einrichtung starten und das Konsolenfenster am Ende offen lassen
 if (-not ($Install -or $Uninstall -or $Console -or $Once -or $NoClaim -or $Minimized) -and -not (Test-Path (Join-Path $ConfigDir 'config.json'))) {
-    try { Install-Worker } catch { Write-Host ('Fehler: ' + $_.Exception.Message) -ForegroundColor Red }
-    Read-Host 'Enter drücken zum Schließen' | Out-Null
+    try { Install-Worker } catch { Write-Host ((L 'Fehler: ' 'Error: ') + $_.Exception.Message) -ForegroundColor Red }
+    Read-Host (L 'Enter drücken zum Schließen' 'Press Enter to close') | Out-Null
     exit 0
 }
 if ($Install) { Install-Worker; exit 0 }
@@ -1363,7 +1495,7 @@ if ($Uninstall) { Uninstall-Worker; exit 0 }
 $mutex = New-Object Threading.Mutex($false, "Local\AgentDeck-Worker-$InstanceKey")
 if (-not $mutex.WaitOne(0)) {
     try { ([Threading.EventWaitHandle]::OpenExisting("Local\AgentDeck-Worker-Show-$InstanceKey")).Set() | Out-Null } catch { }
-    Write-Host 'Der AgentDeck-Worker läuft bereits.'
+    Write-Host (L 'Der AgentDeck-Worker läuft bereits.' 'The AgentDeck worker is already running.')
     exit 0
 }
 

@@ -2,7 +2,7 @@
 // Immer nur ein Auftrag gleichzeitig; das Abholen ist ein einziges UPDATE mit Bedingung (atomar).
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import type { GpuJob, GpuJobKind, GpuJobStatus, GpuTokenInfo, GpuWorkerState } from "../../../shared/src/gpu.ts";
+import type { BlenderGpu, GpuJob, GpuJobKind, GpuJobStatus, GpuTokenInfo, GpuWorkerState } from "../../../shared/src/gpu.ts";
 import { t } from "../../../shared/src/i18n.ts";
 
 export class GpuError extends Error {}
@@ -87,6 +87,7 @@ interface WorkerSeen {
   hostname: string | null;
   workerVersion: string | null;
   blenderVersion: string | null;
+  blenderDevices: BlenderGpu[] | null;
   comfyReachable: boolean | null;
   comfyInfo: string | null;
   comfyAutostart: boolean | null;
@@ -360,6 +361,7 @@ export class GpuQueue {
       ip: s?.ip ?? null,
       workerVersion: s?.workerVersion ?? null,
       blenderVersion: s?.blenderVersion ?? null,
+      blenderDevices: s?.blenderDevices ?? null,
       comfyReachable: s?.comfyReachable ?? null,
       comfyInfo: s?.comfyInfo ?? null,
       comfyAutostart: s?.comfyAutostart ?? null,

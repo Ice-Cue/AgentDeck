@@ -111,7 +111,7 @@ test("Reihenfolge, Abbruch, Ablehnen, Entfernen", async () => {
   const run = (await q.claim(t.id, async () => null))!;
   assert.equal(run.title, "A");
   assert.equal(q.cancel(run.id), "angefordert");
-  assert.deepEqual(q.heartbeat(t, "192.168.1.9", { hostname: "PC", workerVersion: "1", blenderVersion: null, comfyReachable: false, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: run.id }).cancel, [run.id]);
+  assert.deepEqual(q.heartbeat(t, "192.168.1.9", { hostname: "PC", workerVersion: "1", blenderVersion: null, blenderDevices: null, comfyReachable: false, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: run.id }).cancel, [run.id]);
   assert.equal(q.appendLog(run.id, t.id, "").cancel, true);
   q.finish(run.id, t.id, { status: "abgebrochen" });
   assert.throws(() => q.remove(c.id), /Nur beendete/);
@@ -144,7 +144,7 @@ test("Token: Hash, Widerruf, fremde Aufträge", async () => {
   // verwaister Auftrag: Herzschlag ohne currentJob nach > 30 s
   db.prepare("UPDATE gpu_jobs SET started_at = ? WHERE id = ?").run(Date.now() - 60_000, j.id);
   db.prepare("UPDATE gpu_jobs SET worker_token = ? WHERE id = ?").run(other.id, j.id);
-  q.heartbeat(other, "10.8.0.2", { hostname: null, workerVersion: null, blenderVersion: null, comfyReachable: null, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: null });
+  q.heartbeat(other, "10.8.0.2", { hostname: null, workerVersion: null, blenderVersion: null, blenderDevices: null, comfyReachable: null, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: null });
   assert.equal(q.get(j.id)?.status, "fehler");
   assert.ok(q.workerState(45).online);
   assert.equal(q.workerState(45).ip, "10.8.0.2");
@@ -199,4 +199,20 @@ test("Token widerrufen beendet seine laufenden Aufträge; Abbruch bei verschwund
   } finally {
     db3.close();
   }
+});
+
+test("Blender-Gerät „Automatisch“ wählt die beste gemeldete Grafikkarte", async () => {
+  const { blenderPlan, resolveBlenderDevice } = await import("../server/src/gpu/plan.ts");
+  const nvidia = [
+    { type: "CUDA" as const, name: "NVIDIA GeForce RTX 5080" },
+    { type: "OPTIX" as const, name: "NVIDIA GeForce RTX 5080" },
+  ];
+  assert.equal(resolveBlenderDevice("AUTO", nvidia), "OPTIX");
+  assert.equal(resolveBlenderDevice("AUTO", [{ type: "HIP", name: "AMD Radeon RX 6800 XT" }]), "HIP");
+  assert.equal(resolveBlenderDevice("AUTO", []), "", "keine Karte: wie in Blender");
+  assert.equal(resolveBlenderDevice("AUTO", null), "", "älterer Worker ohne Meldung");
+  assert.equal(resolveBlenderDevice("CUDA", nvidia), "CUDA", "feste Wahl bleibt");
+  assert.equal(resolveBlenderDevice("", nvidia), "");
+  const plan = blenderPlan("j1", { blend: "a.blend", output: "out/####", frame: 1, animation: false }, { device: resolveBlenderDevice("AUTO", nvidia), freeComfy: false });
+  assert.deepEqual(plan.args.slice(-3), ["--", "--cycles-device", "OPTIX"]);
 });

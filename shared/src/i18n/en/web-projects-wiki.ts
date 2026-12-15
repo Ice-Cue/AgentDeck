@@ -321,6 +321,8 @@ export const webProjectsWiki: Record<string, string> = {
   "Zuletzt gemeldet: {zeit}": "Last reported: {zeit}",
   "Zuletzt gemeldet: {zeit} von {ip}": "Last reported: {zeit} from {ip}",
   "nicht gefunden": "not found",
+  "Grafikkarten für Blender: {liste}": "Graphics cards for Blender: {liste}",
+  "keine (rendert auf der CPU)": "none (renders on the CPU)",
   "erreichbar": "reachable",
   "aus, startet bei Bedarf": "off, starts on demand",
   "nicht erreichbar": "not reachable",

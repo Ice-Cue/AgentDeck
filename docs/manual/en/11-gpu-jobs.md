@@ -178,7 +178,7 @@ Under **ComfyUI models** the panel shows the models, samplers, schedulers and no
 | Worker counts as offline after | `gpu.offlineSeconds` | 45 s | Without a heartbeat in this time the worker counts as offline. |
 | Allowed networks for the worker | `gpu.workerNetworks` | empty | IPv4 networks, e.g. `192.168.1.0/24`. Empty = LAN and VPN networks of the installation. |
 | Finished jobs in the list | `gpu.keepFinished` | 30 | This many finished jobs are shown in the panel; older ones stay stored until you remove them. |
-| Render device for Blender (Cycles) | `gpu.blenderDevice` | as set in Blender | Passed as `--cycles-device` if the job names none. AMD: HIP, NVIDIA: OPTIX or CUDA, Intel: ONEAPI. |
+| Render device for Blender (Cycles) | `gpu.blenderDevice` | Automatic | Passed as `--cycles-device` if the job names none. “Automatic” takes the fastest graphics card the worker (0.14 or later) reported: OPTIX before CUDA (NVIDIA), HIP (AMD), ONEAPI (Intel). The detected cards are shown in the GPU panel under “Graphics cards for Blender”. Without a card or with an older worker, Blender's own setting applies. |
 | Popup for new approvals | `gpu.approvalPopup` | on | Popup at the bottom right; the "Approvals" indicator blinks in any case. Applies per device. |
 | Free ComfyUI's graphics memory before Blender | `gpu.freeComfyBeforeBlender` | on | If ComfyUI is running, it unloads its models from graphics memory before every Blender job. |
 | Approve Blender jobs automatically | `gpu.autoApprove.blender` | off | Only turn on for individual, trusted projects (project settings). |

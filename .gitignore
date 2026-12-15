@@ -9,3 +9,8 @@ docker/.env
 docker/.env.vorher-*
 docker/daten/
 docker/passwort.txt
+# AgentDeck Desktop (desktop/): Bauergebnisse, aus app-icon.png erzeugte Symbole
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+desktop/src-tauri/icons/
+desktop/out/

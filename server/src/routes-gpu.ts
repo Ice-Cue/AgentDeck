@@ -29,7 +29,7 @@ import {
 import { resolveSetting } from "../../shared/src/settings.ts";
 import type { Config } from "./config.ts";
 import { checksumsOf, resolveInput, verifyChecksums } from "./gpu/inputs.ts";
-import { blenderPlan, checkBlenderParams, comfyPlan, modelWarnings, parseWorkflow, showArgs } from "./gpu/plan.ts";
+import { blenderPlan, checkBlenderParams, comfyPlan, modelWarnings, parseWorkflow, resolveBlenderDevice, showArgs } from "./gpu/plan.ts";
 import { GpuError, type GpuQueue } from "./gpu/queue.ts";
 import { ProjectError, type ProjectStore } from "./projects/store.ts";
 
@@ -111,7 +111,11 @@ export function registerGpuRoutes(
   };
 
   // Ablaufplan je Auftrag (Blender-Argumente bzw. ComfyUI-Workflow); wirft bei ungültigen Angaben
-  const blenderOpts = () => ({ device: setting<string>("gpu.blenderDevice"), freeComfy: setting<boolean>("gpu.freeComfyBeforeBlender") });
+  // Gerät „AUTO“: beste Grafikkarte, die der Worker zuletzt gemeldet hat (OptiX vor CUDA vor HIP …)
+  const blenderOpts = () => ({
+    device: resolveBlenderDevice(setting<string>("gpu.blenderDevice"), gpu.workerState(setting<number>("gpu.offlineSeconds")).blenderDevices),
+    freeComfy: setting<boolean>("gpu.freeComfyBeforeBlender"),
+  });
   // expected: freigegebene Prüfsumme. Geprüft wird derselbe Puffer, der danach gelesen wird – sonst ließe sich die
   // Datei zwischen Prüfung (claim) und Plan austauschen und die Freigabe umgehen.
   const readWorkflow = async (project: string | null, rel: string, expected?: string) => {
@@ -455,6 +459,7 @@ export function registerGpuRoutes(
       hostname: hb.data.hostname ?? null,
       workerVersion: hb.data.workerVersion ?? null,
       blenderVersion: hb.data.blenderVersion ?? null,
+      blenderDevices: hb.data.blenderDevices ?? null,
       comfyReachable: hb.data.comfyReachable ?? null,
       comfyInfo: hb.data.comfyInfo ?? null,
       comfyAutostart: hb.data.comfyAutostart ?? null,

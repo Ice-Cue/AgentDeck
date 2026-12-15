@@ -178,7 +178,7 @@ Unter **ComfyUI-Modelle** zeigt das Panel Modelle, Sampler, Scheduler und Knoten
 | Worker gilt als offline nach | `gpu.offlineSeconds` | 45 s | Ohne Herzschlag in dieser Zeit gilt der Worker als offline. |
 | Erlaubte Netze für den Worker | `gpu.workerNetworks` | leer | IPv4-Netze, z. B. `192.168.1.0/24`. Leer = LAN- und VPN-Netze der Installation. |
 | Beendete Aufträge in der Liste | `gpu.keepFinished` | 30 | So viele beendete Aufträge zeigt das Panel; ältere bleiben gespeichert, bis du sie entfernst. |
-| Render-Gerät für Blender (Cycles) | `gpu.blenderDevice` | wie in Blender eingestellt | Wird als `--cycles-device` übergeben, wenn der Auftrag keins nennt. AMD: HIP, NVIDIA: OPTIX oder CUDA, Intel: ONEAPI. |
+| Render-Gerät für Blender (Cycles) | `gpu.blenderDevice` | Automatisch | Wird als `--cycles-device` übergeben, wenn der Auftrag keins nennt. „Automatisch“ nimmt die schnellste Grafikkarte, die der Worker (ab 0.14) gemeldet hat: OPTIX vor CUDA (NVIDIA), HIP (AMD), ONEAPI (Intel). Welche Karten erkannt wurden, steht im GPU-Panel unter „Grafikkarten für Blender“. Ohne Karte oder mit älterem Worker gilt die Einstellung in Blender. |
 | Popup bei neuen Freigaben | `gpu.approvalPopup` | an | Popup unten rechts; die Anzeige „Freigaben“ blinkt in jedem Fall. Gilt je Gerät. |
 | Vor Blender den Grafikspeicher von ComfyUI freigeben | `gpu.freeComfyBeforeBlender` | an | Läuft ComfyUI, entlädt es vor jedem Blender-Auftrag seine Modelle aus dem Grafikspeicher. |
 | Blender-Aufträge automatisch freigeben | `gpu.autoApprove.blender` | aus | Nur für einzelne, vertrauenswürdige Projekte einschalten (Projekt-Einstellungen). |
