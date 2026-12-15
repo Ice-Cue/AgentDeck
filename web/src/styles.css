@@ -3111,8 +3111,12 @@ button.ghost.danger:hover:not(:disabled) {
   vertical-align: top;
 }
 .shortcuts-keys {
+  width: 40%;
+}
+/* Alternativen dürfen umbrechen, eine einzelne Tastenfolge nicht */
+.shortcuts-alt {
+  display: inline-block;
   white-space: nowrap;
-  width: 1%;
 }
 .kb-seq {
   display: inline-flex;

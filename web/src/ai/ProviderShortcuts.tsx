@@ -138,8 +138,8 @@ export function ProviderShortcutsHost() {
                     <tr key={i}>
                       <td className="shortcuts-keys">
                         {s.keys.map((k, j) => (
-                          <span key={j}>
-                            {j > 0 && <span className="muted"> / </span>}
+                          <span key={j} className="shortcuts-alt">
+                            {j > 0 && <span className="muted">&nbsp;/ </span>}
                             <Keys seq={k} />
                           </span>
                         ))}
