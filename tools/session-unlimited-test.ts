@@ -1,4 +1,4 @@
-// Test der Anmeldung „unbegrenzt“ (auth.sessionUnlimited): node --test tools/session-unlimited-test.ts
+// Test der Anmeldung „unbegrenzt“ (auth.sessionHours = 0): node --test tools/session-unlimited-test.ts
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -52,4 +52,15 @@ test("Abmelden beendet auch eine unbegrenzte Anmeldung", () => {
   const { token } = store.create(undefined, undefined, undefined, true);
   store.delete(token);
   assert.equal(store.validate(token), null);
+});
+
+test("Einstellung: 0 heißt unbegrenzt, sonst gilt der Bereich", async () => {
+  const { SETTINGS, checkSettingValue } = await import("../shared/src/settings.ts");
+  const def = SETTINGS.find((d) => d.key === "auth.sessionHours")!;
+  assert.equal(def.unlimited?.value, 0);
+  assert.equal(checkSettingValue(def, 0), null);
+  assert.equal(checkSettingValue(def, 48), null);
+  assert.notEqual(checkSettingValue(def, 0.1), null);
+  assert.notEqual(checkSettingValue(def, 721), null);
+  assert.equal(SETTINGS.some((d) => d.key === "auth.sessionUnlimited"), false);
 });

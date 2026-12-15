@@ -38,6 +38,8 @@ export interface SettingDef {
   // Optionen werden zur Laufzeit ergänzt (z. B. Liste der Themes)
   optionsFrom?: "themes";
   restartRequired?: boolean;
+  // Zahl: Haken „unbegrenzt“ neben dem Feld; gesetzt = dieser Wert (außerhalb von min/max), Feld gesperrt
+  unlimited?: { value: number; label: string };
 }
 
 export const SETTING_GROUPS: { id: string; label: string }[] = [
@@ -1313,23 +1315,14 @@ export const SETTINGS: SettingDef[] = [
     group: "konto",
     section: "Anmeldung",
     label: "Gültigkeit einer Anmeldung",
-    description: "Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Ohne Wirkung, wenn „Anmeldung unbegrenzt“ eingeschaltet ist.",
+    description:
+      "Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Mit „unbegrenzt“ bleiben Geräte angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet: Browser lassen eine Anmeldung höchstens 400 Tage gelten, AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff auf Terminals und Dateien.",
     scope: "global",
     min: 0.25,
     max: 720,
     step: 0.25,
     unit: "h",
-  },
-  {
-    key: "auth.sessionUnlimited",
-    type: "bool",
-    default: false,
-    group: "konto",
-    section: "Anmeldung",
-    label: "Anmeldung unbegrenzt (bis zur Abmeldung)",
-    description:
-      "Angemeldete Geräte bleiben angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet. Browser lassen eine Anmeldung höchstens 400 Tage gelten; AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Gilt für neue Anmeldungen. Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dauerhaft Zugriff auf Terminals und Dateien.",
-    scope: "global",
+    unlimited: { value: 0, label: "unbegrenzt" },
   },
   {
     key: "firewall.autoOpen",
@@ -1434,6 +1427,7 @@ export function checkSettingValue(def: SettingDef, value: unknown, extraOptions:
       return typeof value === "boolean" ? null : t("muss ja/nein sein");
     case "number": {
       if (typeof value !== "number" || !Number.isFinite(value)) return t("muss eine Zahl sein");
+      if (def.unlimited && value === def.unlimited.value) return null;
       if (def.min !== undefined && value < def.min) return t("mindestens {min}", { min: def.min });
       if (def.max !== undefined && value > def.max) return t("höchstens {max}", { max: def.max });
       return null;

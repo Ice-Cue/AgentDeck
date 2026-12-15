@@ -349,8 +349,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
-| Gültigkeit einer Anmeldung | `auth.sessionHours` | 12 h | global | Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Ohne Wirkung, wenn „Anmeldung unbegrenzt“ eingeschaltet ist. *(Bereich 0,25–720 h)* |
-| Anmeldung unbegrenzt (bis zur Abmeldung) | `auth.sessionUnlimited` | Aus | global | Angemeldete Geräte bleiben angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet. Browser lassen eine Anmeldung höchstens 400 Tage gelten; AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Gilt für neue Anmeldungen. Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dauerhaft Zugriff auf Terminals und Dateien. |
+| Gültigkeit einer Anmeldung | `auth.sessionHours` | 12 h | global | Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Mit „unbegrenzt“ bleiben Geräte angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet: Browser lassen eine Anmeldung höchstens 400 Tage gelten, AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff auf Terminals und Dateien. *(Bereich 0,25–720 h, oder unbegrenzt = 0)* |
 
 **Außerdem in dieser Gruppe:** Vor der Einstellung steht **Konto** mit **Passwort ändern** und **Geräte abmelden**, danach die Liste **Geräte**. Siehe [Sicherheit und Zugang](15-security-and-access.md).
 

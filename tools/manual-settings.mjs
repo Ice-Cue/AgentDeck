@@ -36,7 +36,12 @@ function fmtDefault(lang, d) {
 function range(lang, d) {
   if (d.type !== "number" || d.min === undefined) return "";
   const u = d.unit ? " " + tr(lang, d.unit) : "";
-  return lang === "de" ? ` *(Bereich ${num(lang, d.min)}–${num(lang, d.max)}${u})*` : ` *(range ${num(lang, d.min)}–${num(lang, d.max)}${u})*`;
+  const unl = d.unlimited
+    ? lang === "de"
+      ? `, oder ${esc(tr(lang, d.unlimited.label))} = ${num(lang, d.unlimited.value)}`
+      : `, or ${esc(tr(lang, d.unlimited.label))} = ${num(lang, d.unlimited.value)}`
+    : "";
+  return lang === "de" ? ` *(Bereich ${num(lang, d.min)}–${num(lang, d.max)}${u}${unl})*` : ` *(range ${num(lang, d.min)}–${num(lang, d.max)}${u}${unl})*`;
 }
 
 function options(lang, d) {

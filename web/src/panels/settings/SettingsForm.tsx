@@ -64,7 +64,14 @@ export function Control({ def, value, onChange }: { def: SettingDef; value: Sett
           ))}
         </select>
       );
-    case "number":
+    case "number": {
+      // Haken „unbegrenzt“: gesetzt = Sonderwert, Feld gesperrt; weggenommen = Standardwert (bzw. letzte Eingabe)
+      const unl = def.unlimited;
+      const isUnlimited = !!unl && value === unl.value;
+      const fallback = () => {
+        const n = Number(draft);
+        return Number.isFinite(n) && n !== unl?.value && !checkSettingValue({ ...def, unlimited: undefined }, n) ? n : (def.default as number);
+      };
       return (
         <span className="row">
           <input
@@ -73,14 +80,22 @@ export function Control({ def, value, onChange }: { def: SettingDef; value: Sett
             min={def.min}
             max={def.max}
             step={def.step ?? 1}
-            value={draft}
+            value={isUnlimited ? "" : draft}
+            disabled={isUnlimited}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => commit(Number(draft))}
-            onKeyDown={(e) => e.key === "Enter" && commit(Number(draft))}
+            onBlur={() => !isUnlimited && commit(Number(draft))}
+            onKeyDown={(e) => e.key === "Enter" && !isUnlimited && commit(Number(draft))}
           />
           {def.unit && <span className="muted">{t(def.unit)}</span>}
+          {unl && (
+            <label className="switch">
+              <input type="checkbox" checked={isUnlimited} onChange={(e) => onChange(e.target.checked ? unl.value : fallback())} />
+              <span>{t(unl.label)}</span>
+            </label>
+          )}
         </span>
       );
+    }
     case "color":
       return <input type="color" value={String(value)} onChange={(e) => commit(e.target.value)} />;
     case "list":

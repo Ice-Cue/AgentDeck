@@ -23,7 +23,7 @@ Nach 5 Fehlversuchen ist deine Adresse 15 Minuten gesperrt, nach 20 Fehlversuche
 Die Anmeldung funktioniert nur über **HTTPS**. Rufe AgentDeck über die Adresse des Reverse-Proxys mit `https://` auf, nicht direkt über `http://<VM-IP>:8420`. Siehe [Sicherheit und Zugang](15-security-and-access.md#https-und-reverse-proxy).
 
 **„Sitzung abgelaufen“ oder plötzlich abgemeldet.**
-Eine Anmeldung gilt 12 Stunden (`auth.sessionHours`), mit **Anmeldung unbegrenzt** (`auth.sessionUnlimited`) bis zur Abmeldung. Außerdem melden ein Passwortwechsel, **Alle anderen Geräte abmelden** und `agentdeck-admin logout-all` andere Geräte ab. Einfach neu anmelden; laufende Terminal-Sitzungen bleiben erhalten.
+Eine Anmeldung gilt 12 Stunden (`auth.sessionHours`), mit dem Haken **unbegrenzt** bis zur Abmeldung. Außerdem melden ein Passwortwechsel, **Alle anderen Geräte abmelden** und `agentdeck-admin logout-all` andere Geräte ab. Einfach neu anmelden; laufende Terminal-Sitzungen bleiben erhalten.
 
 **„Server nicht erreichbar.“**
 AgentDeck selbst oder der Weg dorthin ist nicht erreichbar. Auf dem Server den Dienst prüfen:

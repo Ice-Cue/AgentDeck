@@ -28,7 +28,7 @@ export class SessionStore {
   }
 
   // lifetimeHours überschreibt die Vorgabe aus der Konfiguration (Einstellung auth.sessionHours).
-  // sliding: Anmeldung „unbegrenzt“ (auth.sessionUnlimited), läuft erst nach SLIDING_MS ohne Nutzung ab.
+  // sliding: Anmeldung „unbegrenzt“ (auth.sessionHours = 0), läuft erst nach SLIDING_MS ohne Nutzung ab.
   create(ip: string | undefined, userAgent: string | undefined, lifetimeHours?: number, sliding = false): { token: string; expiresAt: number } {
     this.purgeExpired();
     const token = randomBytes(32).toString("base64url");

@@ -385,9 +385,9 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
 
       attempt.finish(true);
       const global = configStore.getGlobalSettings();
+      // 0 = unbegrenzt (Haken neben der Stundenzahl): Ablauf verschiebt sich bei Nutzung
       const hours = resolveSetting("auth.sessionHours", { global }).value as number;
-      const unlimited = resolveSetting("auth.sessionUnlimited", { global }).value === true;
-      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours, unlimited);
+      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours, hours === 0);
       setSessionCookie(reply, token, expiresAt);
       req.log.info({ ip }, "Login erfolgreich");
       return { ok: true, expiresAt };

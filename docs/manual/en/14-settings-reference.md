@@ -349,8 +349,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
-| Sign-in validity | `auth.sessionHours` | 12 h | global | After this time you have to sign in again. Applies to new sign-ins. Has no effect while “Unlimited sign-in” is on. *(range 0.25–720 h)* |
-| Unlimited sign-in (until you sign out) | `auth.sessionUnlimited` | Off | global | Signed-in devices stay signed in until you sign out or sign them out under “Devices”. Browsers keep a sign-in for at most 400 days, so AgentDeck extends it whenever the device is used (at most once a day). Only a device that has not been used for over a year has to sign in again. Applies to new sign-ins. Caution: anyone who gets hold of an unlocked device has lasting access to terminals and files. |
+| Sign-in validity | `auth.sessionHours` | 12 h | global | After this time you have to sign in again. Applies to new sign-ins. With “unlimited” devices stay signed in until you sign out or sign them out under “Devices”: browsers keep a sign-in for at most 400 days, so AgentDeck extends it whenever the device is used (at most once a day). Caution: anyone who gets hold of an unlocked device then has lasting access to terminals and files. *(range 0.25–720 h, or unlimited = 0)* |
 
 **Also in this group:** Before the setting comes **Account** with **Change password** and **Sign out devices**, followed by the **Devices** list. See [Security and access](15-security-and-access.md).
 

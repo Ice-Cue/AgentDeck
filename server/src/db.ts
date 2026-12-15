@@ -75,7 +75,7 @@ const MIGRATIONS: string[] = [
      minute   INTEGER NOT NULL,   -- Unix-Zeit in Minuten
      PRIMARY KEY (project, minute)
    ) WITHOUT ROWID;`,
-  // Anmeldung „unbegrenzt“: Ablauf verschiebt sich bei Nutzung (Einstellung auth.sessionUnlimited)
+  // Anmeldung „unbegrenzt“: Ablauf verschiebt sich bei Nutzung (Einstellung auth.sessionHours = 0)
   `ALTER TABLE sessions ADD COLUMN sliding INTEGER NOT NULL DEFAULT 0;`,
 ];
 
