@@ -51,6 +51,7 @@ Panels sit as **tabs** in **areas**. Each area has buttons on the right of its t
 | **Open in this area …** | Opens a menu: new terminal, new AI session or another panel in this area. |
 | **Collapse** / **Expand** | Collapses the area to its tab row. |
 | **Maximize** / **Restore** | Enlarges the area to the full workspace. |
+| **As a full-height window** / **Back into the layout** (Ctrl+Alt+F) | Brings the active panel over the workspace as a floating full-height window; content and state are kept (e.g. a running terminal). In the window the same button puts it back into the area it came from. Settings, profiles, SSH keys, SSH hosts, quotas and GPU jobs open as a window anyway; there **As a tab in the layout** puts them into the active area as a tab. Not on the phone. |
 | **Detach into its own window** | Moves the area into a separate browser window (pop-out). If nothing happens, allow pop-ups for the site. |
 | **Close area with all tabs** | Closes the area. If a panel has unsaved changes, AgentDeck asks first. |
 
@@ -128,6 +129,7 @@ Default shortcuts:
 | Ctrl+Alt+N | New shell |
 | Ctrl+, | Open settings |
 | Ctrl+Shift+Enter | Maximize / restore panel |
+| Ctrl+Alt+F | Window mode: active panel as a window / back into the layout |
 | Ctrl+Alt+W | Close active panel |
 | Ctrl+Alt+→ / Ctrl+Alt+← | Next / previous panel |
 | Ctrl+Shift+1 … 5 | Switch to a built-in layout template |
@@ -235,7 +237,7 @@ The interface is available in English and German. Change it under **Settings →
 
 ## Settings at a glance
 
-The **Settings** panel (gear icon, Ctrl+,) opens as a window over the workspace at full height (close it with X or Esc) and is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
+The **Settings** panel (gear icon, Ctrl+,) opens as a window over the workspace at full height (close it with X or Esc; as a tab with **As a tab in the layout** or Ctrl+Alt+F) and is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
 
 - **Search settings …** finds a setting by name.
 - **Changes apply to** chooses whether you change the value for **This device** or **All devices**.

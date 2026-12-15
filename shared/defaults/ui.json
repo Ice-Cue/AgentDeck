@@ -179,6 +179,9 @@
     "layout.toggleMaximize": [
       "Ctrl+Shift+Enter"
     ],
+    "layout.toggleWindow": [
+      "Ctrl+Alt+F"
+    ],
     "layout.closePanel": [
       "Ctrl+Alt+W"
     ],

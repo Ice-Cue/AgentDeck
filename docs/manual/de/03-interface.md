@@ -51,6 +51,7 @@ Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben sein
 | **In diesem Bereich öffnen …** | Öffnet ein Menü: neues Terminal, neue KI-Sitzung oder ein anderes Panel in diesem Bereich. |
 | **Einklappen** / **Ausklappen** | Klappt den Bereich auf seine Tab-Zeile zusammen. |
 | **Maximieren** / **Wiederherstellen** | Vergrößert den Bereich auf den ganzen Arbeitsbereich. |
+| **Als Fenster in voller Höhe** / **Zurück ins Layout** (Strg+Alt+F) | Holt das aktive Panel als schwebendes Fenster in voller Höhe über die Arbeitsfläche; Inhalt und Zustand bleiben erhalten (z. B. ein laufendes Terminal). Im Fenster bringt derselbe Knopf es zurück in den Bereich, aus dem es kam. Einstellungen, Profile, SSH-Schlüssel, SSH-Hosts, Kontingente und GPU-Aufträge öffnen ohnehin als Fenster; dort legt **Als Tab ins Layout** sie als Tab in den aktiven Bereich. Nicht am Handy. |
 | **In eigenes Fenster lösen** | Verschiebt den Bereich in ein eigenes Browserfenster (Pop-out). Passiert nichts, erlaube Popups für die Seite. |
 | **Bereich samt Tabs schließen** | Schließt den Bereich. Hat ein Panel ungesicherte Änderungen, fragt AgentDeck vorher nach. |
 
@@ -128,6 +129,7 @@ Standard-Kürzel:
 | Strg+Alt+N | Neue Shell |
 | Strg+, | Einstellungen öffnen |
 | Strg+Umschalt+Eingabe | Panel maximieren / wiederherstellen |
+| Strg+Alt+F | Fenstermodus: aktives Panel als Fenster / zurück ins Layout |
 | Strg+Alt+W | Aktives Panel schließen |
 | Strg+Alt+→ / Strg+Alt+← | Nächstes / vorheriges Panel |
 | Strg+Umschalt+1 … 5 | Zu einer mitgelieferten Layout-Vorlage wechseln |
@@ -235,7 +237,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch. Du stellst sie unter **Einstel
 
 ## Einstellungen im Überblick
 
-Das Panel **Einstellungen** (Zahnrad, Strg+,) öffnet sich als Fenster über der Arbeitsfläche in voller Höhe (schließen mit X oder Esc) und ist in Reiter gegliedert: Darstellung, Layout, Terminal, KI-Sitzungen, Dateien & Explorer, Editor & Vorschau, Projekte, Wiki, GPU-Aufträge, Benachrichtigungen, Firewall, System & Updates, Tastenkürzel, Konto & Geräte und Sichern & JSON.
+Das Panel **Einstellungen** (Zahnrad, Strg+,) öffnet sich als Fenster über der Arbeitsfläche in voller Höhe (schließen mit X oder Esc, als Tab mit **Als Tab ins Layout** bzw. Strg+Alt+F) und ist in Reiter gegliedert: Darstellung, Layout, Terminal, KI-Sitzungen, Dateien & Explorer, Editor & Vorschau, Projekte, Wiki, GPU-Aufträge, Benachrichtigungen, Firewall, System & Updates, Tastenkürzel, Konto & Geräte und Sichern & JSON.
 
 - **Einstellungen suchen …** findet eine Einstellung über ihren Namen.
 - **Änderungen gelten für** legt fest, ob du den Wert für **Dieses Gerät** oder **Alle Geräte** änderst.

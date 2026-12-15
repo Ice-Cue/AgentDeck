@@ -8,7 +8,7 @@ import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
 import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast } from "../state/store.ts";
 import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
-import { settingsWindow } from "../panels/settings/settings-window.ts";
+import { panelWindow, WINDOW_PANELS } from "../panels/panel-window.ts";
 
 let dock: DockviewApi | null = null;
 let restoring = false;
@@ -87,9 +87,14 @@ function retitleDefaults(): void {
 // ein Panel, das es nur einmal gibt, wird dorthin verschoben.
 export function openPanel(type: string, params?: Record<string, unknown>, opts: { newInstance?: boolean; groupId?: string } = {}): void {
   if (!dock) return;
-  // Einstellungen öffnen als Fenster über der Arbeitsfläche (volle Höhe); nur ausdrücklich in einen Bereich
-  // gelegt (Menü „Panel öffnen“ eines Bereichs) bleiben sie ein Tab
-  if (type === "settings" && !opts.groupId) return settingsWindow.open();
+  // Einstellungen, Profile, SSH, Kontingente und GPU-Aufträge öffnen als Fenster über der Arbeitsfläche (volle
+  // Höhe). Liegen sie schon als Tab im Layout (über „In diesem Bereich öffnen“ oder „Als Tab ins Layout“), wird
+  // dieser Tab gezeigt.
+  if (WINDOW_PANELS.has(type) && !opts.groupId) {
+    const docked = dock.panels.find((p) => p.api.component === type);
+    if (docked) return docked.api.setActive();
+    return panelWindow.open(type);
+  }
   const meta = PANELS_BY_ID.get(type);
   if (!meta) return toast(t("Unbekannter Panel-Typ {typ}", { typ: type }), "error");
   const target = opts.groupId ? dock.groups.find((g) => g.id === opts.groupId) : undefined;
@@ -450,6 +455,65 @@ export async function popout(group?: DockviewGroupPanel): Promise<void> {
   if (!g || !dock) return;
   const ok = await dock.addPopoutGroup(g, { popoutUrl: "/popout.html" });
   if (!ok) toast(t("Pop-out-Fenster wurde blockiert. Popups für diese Seite erlauben."), "warn");
+}
+
+// ---------- Fenstermodus ----------
+// Knopf in der Kopfzeile eines Bereichs bzw. Tastenkürzel (layout.toggleWindow):
+// - Fenster über der Arbeitsfläche offen → als Tab zurück ins Layout (in den aktiven Bereich)
+// - Panel aus WINDOW_PANELS im Layout → Tab schließen, als Fenster öffnen
+// - anderes Panel im Layout → schwebendes Fenster in voller Höhe (dockview, behält Inhalt und Zustand)
+// - Panel in einem schwebenden Fenster → zurück in den Bereich, aus dem es kam
+const floatedFrom = new Map<string, string>(); // Panel-ID → Bereich im Layout vor dem Lösen
+
+export function toggleWindowMode(panel?: IDockviewPanel): void {
+  if (!dock) return;
+  const overlay = panelWindow.current();
+  if (overlay && !panel) {
+    panelWindow.close();
+    const g = gridGroup();
+    openPanel(overlay, undefined, g ? { groupId: g.id } : {});
+    return;
+  }
+  const p = panel ?? dock.activePanel;
+  if (!p) return;
+  const type = p.api.component;
+  if (p.group.api.location.type === "floating") return dockFloating(p.group);
+  if (WINDOW_PANELS.has(type)) {
+    p.api.close();
+    panelWindow.open(type);
+    return;
+  }
+  if (mobile) return toast(t("Am Handy gibt es keine schwebenden Fenster."), "warn");
+  if (p.group.api.location.type !== "grid") return;
+  floatedFrom.set(p.id, p.group.id);
+  const box = { width: dock.width, height: dock.height };
+  const width = Math.min(1100, Math.max(320, box.width - 32));
+  const height = Math.max(200, box.height - 16);
+  dock.addFloatingGroup(p, { position: { top: 8, left: Math.max(0, Math.round((box.width - width) / 2)) }, width, height });
+  p.api.setActive();
+}
+
+// alle Tabs eines schwebenden Fensters zurück ins Layout
+export function dockFloating(group: DockviewGroupPanel): void {
+  if (!dock) return;
+  const panels = [...group.panels];
+  const active = group.activePanel;
+  for (const p of panels) {
+    const from = floatedFrom.get(p.id);
+    floatedFrom.delete(p.id);
+    const target = (from && dock.groups.find((g) => g.id === from && g.api.location.type === "grid")) || gridGroup();
+    if (target) p.api.moveTo({ group: target, position: "center" });
+    else p.api.moveTo({ position: "right" });
+  }
+  active?.api.setActive();
+}
+
+// ein Bereich im Layout (nicht schwebend, nicht ausgelöst): bevorzugt der aktive
+function gridGroup(): DockviewGroupPanel | undefined {
+  if (!dock) return undefined;
+  const a = dock.activeGroup;
+  if (a && a.api.location.type === "grid") return a;
+  return dock.groups.find((g) => g.api.location.type === "grid");
 }
 
 export function closeActivePanel(): void {

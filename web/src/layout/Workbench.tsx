@@ -9,16 +9,18 @@ import {
   type IWatermarkPanelProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Maximize2, Minimize2, Plus, SquareTerminal, X } from "lucide-react";
+import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Maximize2, Minimize2, PanelTop, Plus, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
-import { toast } from "../state/store.ts";
+import { keymapOverrides, toast, useAppState } from "../state/store.ts";
+import { effectiveKeymap, formatShortcut } from "../keymap/keys.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
 import { cspNonce } from "../ui/csp.ts";
 import {
   closeArea,
   closePanelKeepArea,
+  dockFloating,
   flattenGroups,
   flushSave,
   isCollapsed,
@@ -33,6 +35,7 @@ import {
   setMobileMode,
   toggleCollapse,
   toggleMaximize,
+  toggleWindowMode,
 } from "./workbench.ts";
 import { t } from "../../../shared/src/i18n.ts";
 import { PANELS } from "../../../shared/src/panels.ts";
@@ -135,6 +138,8 @@ function GroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps)
   }, [containerApi]);
   // am Handy kein Teilen, Maximieren oder Auslösen (nur eine Gruppe)
   const inGrid = api.location.type === "grid" && !isMobileMode();
+  const floating = api.location.type === "floating";
+  const windowKey = useAppState((s) => effectiveKeymap(keymapOverrides(s.bundle))["layout.toggleWindow"]?.[0]);
   return (
     <div className="ad-group-actions">
       {inGrid && !maximized && (
@@ -152,6 +157,15 @@ function GroupActions({ api, containerApi, group }: IDockviewHeaderActionsProps)
       {inGrid && (
         <button className="icon-btn" title={maximized ? t("Wiederherstellen") : t("Maximieren")} onClick={() => toggleMaximize(group.activePanel)}>
           {maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </button>
+      )}
+      {(inGrid || floating) && !isMobileMode() && (
+        <button
+          className="icon-btn"
+          title={(floating ? t("Zurück ins Layout") : t("Als Fenster in voller Höhe")) + (windowKey ? ` (${formatShortcut(windowKey)})` : "")}
+          onClick={() => (floating ? dockFloating(group) : group.activePanel && toggleWindowMode(group.activePanel))}
+        >
+          {floating ? <PanelTop size={15} /> : <AppWindow size={15} />}
         </button>
       )}
       {inGrid && (

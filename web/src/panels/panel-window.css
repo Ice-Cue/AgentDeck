@@ -1,9 +1,9 @@
-/* Einstellungen als Fenster über der Arbeitsfläche, volle Höhe */
-.overlay.settings-window-overlay {
+/* Bereich (z. B. Einstellungen) als Fenster über der Arbeitsfläche, volle Höhe */
+.overlay.panel-window-overlay {
   padding: 8px 16px;
   align-items: stretch;
 }
-.settings-window {
+.panel-window {
   width: min(1100px, 100%);
   height: calc(var(--app-height, 100dvh) - 16px);
   display: flex;
@@ -12,20 +12,20 @@
   overflow: hidden;
   outline: none;
 }
-.settings-window-bar {
+.panel-window-bar {
   padding: 8px 8px 8px 16px;
   border-bottom: 1px solid var(--c-border);
   flex-shrink: 0;
 }
-.settings-window-body {
+.panel-window-body {
   flex: 1;
   min-height: 0;
 }
 @media (max-width: 700px) {
-  .overlay.settings-window-overlay {
+  .overlay.panel-window-overlay {
     padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
   }
-  .settings-window {
+  .panel-window {
     width: 100%;
     height: calc(var(--app-height, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     border-radius: 0;
