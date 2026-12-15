@@ -75,6 +75,8 @@ Einstellungen dazu unter **Einstellungen → Projekte**:
 | **Name der Regeldatei** | `projects.rulesFile` | `CLAUDE.md` | `CLAUDE.md (Claude Code)` oder `AGENTS.md (Codex u. a.)` |
 | **Regeldatei standardmäßig anlegen** | `projects.rulesByDefault` | an | ob „Regeldatei anlegen“ im Dialog vorausgewählt ist |
 
+**Projekte aus einer KI-Sitzung:** Die KI legt neue Projekte mit dem Befehl `deck-project new <name>` an, nicht von Hand mit `mkdir`. Das Ergebnis ist dasselbe wie mit „Projekt erstellen“: Vorlage, Projektregeln (`CLAUDE.md`), `.agentdeck.json`, `.gitignore` und git. Optionen: `--template leer|webseite|node|python|wordpress-plugin`, `--description <text>`, `--blender`, `--comfyui`, `--no-rules`, `--no-git` (Hilfe: `deck-project --help`, Vorlagen: `deck-project templates`). Die gemeinsamen Regeln der KI-Profile weisen die KI darauf hin.
+
 ## Projekt-Infos und Statistik
 
 1. Klicke auf den **Infos**-Knopf einer Projektzeile (oder Rechtsklick → **Infos …**).

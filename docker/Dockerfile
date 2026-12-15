@@ -49,7 +49,7 @@ COPY --from=build /opt/agentdeck /opt/agentdeck
 
 # Hilfsprogramme aus dem Haupt-Repo (unverändert)
 RUN T=/opt/agentdeck/app/install/templates \
- && install -m 755 "$T/agentdeck-admin" "$T/deck-blender" "$T/deck-comfy" /usr/local/bin/ \
+ && install -m 755 "$T/agentdeck-admin" "$T/deck-blender" "$T/deck-comfy" "$T/deck-project" /usr/local/bin/ \
  && install -m 755 "$T/agentdeck-firewall-ports" "$T/agentdeck-samba-passwd" /usr/local/sbin/ \
  && git config --system core.autocrlf input && git config --system init.defaultBranch main
 

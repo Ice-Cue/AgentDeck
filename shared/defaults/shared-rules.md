@@ -8,6 +8,7 @@ Diese Datei gilt für alle Profile in AgentDeck. Sie wird in jedem Profil als An
 - Das Wiki (Obsidian-Vault) liegt unter `{{vault}}`. Seine Regeln stehen in `{{vault}}/CLAUDE.md`.
 - Projekte liegen unter `{{projects}}`.
 - Projektregeln stehen in der `CLAUDE.md` des Projektordners. Lege **keine** Verknüpfungen (Symlinks) an, auch nicht `AGENTS.md → CLAUDE.md`: Windows kann sie über die Netzlaufwerke nicht kopieren oder sichern. Andere KI-Werkzeuge finden die Regeln trotzdem (sie lesen `CLAUDE.md` mit, sonst legt AgentDeck beim Start einer Sitzung eine kleine Verweisdatei an).
+- Neue Projekte legst du mit `deck-project new <Name>` an (Hilfe: `deck-project --help`), nicht von Hand mit `mkdir`: So entstehen sie genau wie über „Projekt erstellen“ in AgentDeck (Vorlage, `CLAUDE.md`, `.agentdeck.json`, git).
 
 <!-- gedaechtnis:anfang -->
 ## Gemeinsames Gedächtnis

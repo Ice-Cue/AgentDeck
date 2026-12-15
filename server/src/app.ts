@@ -101,6 +101,9 @@ const CLI_ROUTES: [string, RegExp][] = [
   ["POST", /^\/api\/gpu\/models\/refresh$/],
   // Hooks der KI-Werkzeuge: „fertig“ / „wartet“ (cli/notify.ts)
   ["POST", /^\/api\/ai\/attention$/],
+  // deck-project: Projekt anlegen wie über „Projekt erstellen“ (Vorlagen lesen, anlegen; nichts überschreiben)
+  ["GET", /^\/api\/projects\/templates$/],
+  ["POST", /^\/api\/projects$/],
 ];
 
 // Schlüssel der Kommandozeile: Datei im Datenordner (nur für den Benutzer deck lesbar)

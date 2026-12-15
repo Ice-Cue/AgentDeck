@@ -75,6 +75,8 @@ Related settings under **Settings → Projects**:
 | **Rules file name** | `projects.rulesFile` | `CLAUDE.md` | `CLAUDE.md (Claude Code)` or `AGENTS.md (Codex and others)` |
 | **Create rules file by default** | `projects.rulesByDefault` | on | whether “Create rules file” is preselected in the dialog |
 
+**Projects from an AI session:** The AI creates new projects with the command `deck-project new <name>`, not by hand with `mkdir`. The result is the same as with “Create project”: template, project rules (`CLAUDE.md`), `.agentdeck.json`, `.gitignore` and git. Options: `--template leer|webseite|node|python|wordpress-plugin`, `--description <text>`, `--blender`, `--comfyui`, `--no-rules`, `--no-git` (help: `deck-project --help`, templates: `deck-project templates`). The shared rules of the AI profiles point the AI to it.
+
 ## Project info and statistics
 
 1. Click the **Info** button of a project row (or right-click → **Info …**).

@@ -1,6 +1,8 @@
 // deck-blender / deck-comfy: GPU-Aufträge aus einer Sitzung auf der VM anlegen und verfolgen.
 // Aufträge warten immer auf Freigabe im GPU-Panel (oder automatische Freigabe, falls im Projekt eingeschaltet);
 // freigeben kann die Kommandozeile nicht. Aufruf über /usr/local/bin/deck-blender bzw. deck-comfy.
+// deck-project: neues Projekt genau wie „Projekt erstellen“ in AgentDeck anlegen (Vorlage, CLAUDE.md,
+// .agentdeck.json, git), damit KI-Sitzungen Projekte nicht von Hand mit mkdir anlegen.
 import { readFileSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fmtDateTime, fmtTime, LANG_COOKIE, lang, t, tn } from "../../../shared/src/i18n.ts";
@@ -24,7 +26,7 @@ type Job = {
 const { config } = loadConfig(configPathFromEnv());
 installCliLang(() => config.paths.data);
 
-const tool = process.argv[2] === "comfy" ? "comfy" : "blender";
+const tool = process.argv[2] === "comfy" ? "comfy" : process.argv[2] === "project" ? "project" : "blender";
 const NAME = `deck-${tool}`;
 const argv = process.argv.slice(3);
 
@@ -36,7 +38,7 @@ function die(msg: string, code = 2): never {
 // ---------- Argumente ----------
 const flags = new Map<string, string[]>();
 const positional: string[] = [];
-const BOOL = new Set(["json", "wait", "anim", "help", "refresh"]);
+const BOOL = new Set(["json", "wait", "anim", "help", "refresh", "blender", "comfyui", "no-rules", "no-git"]);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i]!;
   if (a === "-h") flags.set("help", ["1"]);
@@ -57,6 +59,12 @@ const json = flags.has("json");
 function helpBlender(): string {
   return t(
     "deck-blender – Blender-Aufträge für den GPU-Worker (Windows-PC)\n\n  deck-blender render <datei.blend> (--frame N | --anim | --start A --end B) [Optionen]\n      --script <datei.py>   Python-Skript, läuft nach dem Laden der Szene und vor dem Rendern\n      --output <muster>     Ausgabe, Standard renders/{job}/frame_#### ({job} = Auftrags-ID, #### = Bildnummer)\n      --engine <name>       z. B. CYCLES, BLENDER_EEVEE, BLENDER_WORKBENCH\n      --format <name>       PNG, JPEG, OPEN_EXR, OPEN_EXR_MULTILAYER, TIFF, WEBP, BMP\n      --device <name>       Cycles-Gerät: HIP, OPTIX, CUDA, ONEAPI, METAL, CPU (Standard: Einstellung in AgentDeck)\n      --scene <name>        Szene in der Datei\n      --title <text>        Titel in der Warteschlange\n      --wait                warten, bis der Auftrag fertig ist (Freigabe im GPU-Panel nötig)\n  deck-blender status <id> | wait <id> | cancel <id> | list\n  Alle Befehle: --json für maschinenlesbare Ausgabe.\n\nPfade gelten relativ zum aktuellen Ordner und müssen im Projekt liegen (unter dem Projektordner).\nJeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel von AgentDeck.",
+  );
+}
+
+function helpProject(): string {
+  return t(
+    "deck-project – neues Projekt anlegen, genau wie „Projekt erstellen“ in AgentDeck\n\n  deck-project new <name> [Optionen]\n      --template <id>        Vorlage: leer (Standard), webseite, node, python, wordpress-plugin (Liste: deck-project templates)\n      --description <text>  kurze Beschreibung (steht in .agentdeck.json und der README)\n      --blender              Abschnitt und Ordner für Blender-Aufträge (deck-blender)\n      --comfyui              Abschnitt und Ordner für ComfyUI-Aufträge (deck-comfy)\n      --no-rules             keine Projektregeln (CLAUDE.md) anlegen\n      --no-git               kein git-Repository anlegen\n  deck-project templates     verfügbare Vorlagen und Optionen\n  Alle Befehle: --json für maschinenlesbare Ausgabe.\n\nDer Name darf Buchstaben, Ziffern, - und _ enthalten (keine Leerzeichen). Das Projekt entsteht im Projektordner von AgentDeck; ein vorhandener Ordner wird nie überschrieben.",
   );
 }
 
@@ -196,8 +204,43 @@ async function create(body: Record<string, unknown>): Promise<void> {
 }
 
 // ---------- Befehle ----------
+// ---------- deck-project ----------
+type Template = { id: string; name: string; description: string };
+async function projectMain(cmd: string | undefined): Promise<void> {
+  if (!cmd || flags.has("help") || cmd === "help") return void console.log(helpProject());
+  if (cmd === "templates") {
+    const r = await call<{ templates: Template[]; options: Template[] }>("GET", "/api/projects/templates");
+    if (json) return void console.log(JSON.stringify(r, null, 2));
+    console.log(t("Vorlagen (--template):"));
+    for (const x of r.templates) console.log(`  ${x.id.padEnd(18)} ${x.name} – ${x.description}`);
+    console.log(t("Optionen:"));
+    for (const x of r.options) console.log(`  --${x.id.padEnd(16)} ${x.name} – ${x.description}`);
+    return;
+  }
+  if (cmd === "new") {
+    const name = positional[1];
+    if (!name || positional.length > 2) die(t("Aufruf: {befehl} <name> (ohne Leerzeichen, z. B. mein-projekt)", { befehl: `${NAME} new` }));
+    const body = {
+      name,
+      template: flag("template") ?? "leer",
+      description: flag("description") ?? "",
+      rules: !flags.has("no-rules"),
+      blender: flags.has("blender"),
+      comfyui: flags.has("comfyui"),
+      git: !flags.has("no-git"),
+    };
+    const r = await call<{ name: string; path: string; warnings: string[] }>("POST", "/api/projects", body);
+    if (json) return void console.log(JSON.stringify(r, null, 2));
+    console.log(t("Projekt „{name}“ angelegt: {pfad}", { name: r.name, pfad: r.path }));
+    for (const w of r.warnings ?? []) console.log(t("Hinweis: {text}", { text: w }));
+    return;
+  }
+  die(t("Unbekannter Befehl „{befehl}“. Hilfe: {hilfe}", { befehl: cmd, hilfe: `${NAME} --help` }));
+}
+
 async function main(): Promise<void> {
   const cmd = positional[0];
+  if (tool === "project") return projectMain(cmd);
   if (!cmd || flags.has("help") || cmd === "help") return void console.log(tool === "blender" ? helpBlender() : helpComfy());
 
   if (cmd === "list") {

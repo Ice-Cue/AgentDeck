@@ -69,6 +69,11 @@ const RULES_PROJECT_LINE = {
   de: "- Projektregeln stehen in der `CLAUDE.md` des Projektordners. Lege **keine** Verknüpfungen (Symlinks) an, auch nicht `AGENTS.md → CLAUDE.md`: Windows kann sie über die Netzlaufwerke nicht kopieren oder sichern. Andere KI-Werkzeuge finden die Regeln trotzdem (sie lesen `CLAUDE.md` mit, sonst legt AgentDeck beim Start einer Sitzung eine kleine Verweisdatei an).",
   en: "- Project rules are in the `CLAUDE.md` of the project folder. Do **not** create links (symlinks), not even `AGENTS.md → CLAUDE.md`: Windows cannot copy or back them up over the network drives. Other AI tools still find the rules (they also read `CLAUDE.md`, otherwise AgentDeck creates a small pointer file when a session starts).",
 };
+// Hinweis auf deck-project (0.3.3): folgt direkt auf die Projektregel-Zeile; fehlt er dort, wird er ergänzt
+const RULES_NEW_PROJECT_LINE = {
+  de: "- Neue Projekte legst du mit `deck-project new <Name>` an (Hilfe: `deck-project --help`), nicht von Hand mit `mkdir`: So entstehen sie genau wie über „Projekt erstellen“ in AgentDeck (Vorlage, `CLAUDE.md`, `.agentdeck.json`, git).",
+  en: "- Create new projects with `deck-project new <name>` (help: `deck-project --help`), not by hand with `mkdir`: that way they are set up exactly like “Create project” in AgentDeck (template, `CLAUDE.md`, `.agentdeck.json`, git).",
+};
 const OLD_PROJECT_LINES: { de: boolean; line: string }[] = [
   { de: true, line: "- Projektregeln stehen in der `CLAUDE.md` bzw. `AGENTS.md` des Projektordners. Beide zeigen auf dieselbe Datei: Legst du in einem Projekt eine davon an, die andere als Verknüpfung darauf anlegen (`ln -s CLAUDE.md AGENTS.md`). AgentDeck legt fehlende Verknüpfungen beim Start einer Sitzung selbst an." },
   { de: true, line: "- Projektregeln stehen in der `CLAUDE.md` bzw. `AGENTS.md` des Projektordners (beide zeigen auf dieselbe Datei). Legst du in einem Projekt eine dieser Dateien an, die jeweils andere als Verknüpfung darauf anlegen (`ln -s CLAUDE.md AGENTS.md`)." },
@@ -82,16 +87,20 @@ const OLD_WIKI_LINE = [
 
 export function migrateSharedRules(text: string): string {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
-  return text
-    .split(eol)
-    .map((line) => {
-      const old = OLD_PROJECT_LINES.find((o) => o.line === line);
-      if (old) return RULES_PROJECT_LINE[old.de ? "de" : "en"];
-      for (const re of OLD_WIKI_LINE) {
-        const m = re.exec(line);
-        if (m) return `${m[1]}.`;
-      }
-      return line;
-    })
-    .join(eol);
+  const lines = text.split(eol).map((line) => {
+    const old = OLD_PROJECT_LINES.find((o) => o.line === line);
+    if (old) return RULES_PROJECT_LINE[old.de ? "de" : "en"];
+    for (const re of OLD_WIKI_LINE) {
+      const m = re.exec(line);
+      if (m) return `${m[1]}.`;
+    }
+    return line;
+  });
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    out.push(lines[i]!);
+    const l = lines[i] === RULES_PROJECT_LINE.de ? "de" : lines[i] === RULES_PROJECT_LINE.en ? "en" : null;
+    if (l && !text.includes("deck-project")) out.push(RULES_NEW_PROJECT_LINE[l]);
+  }
+  return out.join(eol);
 }

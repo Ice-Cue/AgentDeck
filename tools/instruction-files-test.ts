@@ -67,6 +67,7 @@ test("gemeinsame Regeln: alte Anweisung „ln -s CLAUDE.md AGENTS.md“ wird ers
   assert.match(next, /Lege \*\*keine\*\* Verknüpfungen/);
   assert.match(next, /Seine Regeln stehen in `\/home\/deck\/vault\/CLAUDE\.md`\.\n/);
   assert.match(next, /Eigene Regel des Nutzers bleibt\./);
+  assert.match(next, /Lege \*\*keine\*\* Verknüpfungen[^\n]*\n- Neue Projekte legst du mit `deck-project new <Name>` an/);
   assert.equal(migrateSharedRules(next), next, "zweiter Lauf ändert nichts");
   // Vorlagen enthalten die Anweisung nicht mehr, und eine umformulierte Zeile bleibt unberührt
   for (const f of ["shared-rules.md", "shared-rules.en.md"]) assert.ok(!readFileSync(new URL(`../shared/defaults/${f}`, import.meta.url), "utf8").includes("ln -s"), f);
@@ -75,6 +76,6 @@ test("gemeinsame Regeln: alte Anweisung „ln -s CLAUDE.md AGENTS.md“ wird ers
   // Englisch und Windows-Zeilenenden
   const en = "- Project rules are in the `CLAUDE.md` or `AGENTS.md` of the project folder. Both point to the same file: if you create one of them in a project, create the other as a link to it (`ln -s CLAUDE.md AGENTS.md`). AgentDeck creates missing links itself when a session starts.\r\nx\r\n";
   const enNext = migrateSharedRules(en);
-  assert.match(enNext, /Do \*\*not\*\* create links/);
+  assert.match(enNext, /Do \*\*not\*\* create links[^\r]*\r\n- Create new projects with `deck-project new <name>`/);
   assert.ok(enNext.endsWith("\r\nx\r\n"));
 });

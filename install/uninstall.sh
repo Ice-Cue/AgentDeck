@@ -110,8 +110,8 @@ main() {
 
   step "Programm entfernen"
   run rm -rf "$PREFIX"
-  run rm -f "$ADMIN_BIN" /usr/local/sbin/agentdeck-deploy /usr/local/bin/deck-blender /usr/local/bin/deck-comfy "$SYSCTL_FILE" "$ETC_DIR/tmux.conf"
-  ok "$PREFIX, $ADMIN_BIN, deck-blender, deck-comfy, $SYSCTL_FILE entfernt"
+  run rm -f "$ADMIN_BIN" /usr/local/sbin/agentdeck-deploy /usr/local/bin/deck-blender /usr/local/bin/deck-comfy /usr/local/bin/deck-project "$SYSCTL_FILE" "$ETC_DIR/tmux.conf"
+  ok "$PREFIX, $ADMIN_BIN, deck-blender, deck-comfy, deck-project, $SYSCTL_FILE entfernt"
 
   if ((PURGE)); then
     step "Daten löschen (--purge)"
