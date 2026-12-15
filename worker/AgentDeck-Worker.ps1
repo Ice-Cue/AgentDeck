@@ -138,7 +138,7 @@ function Get-InstanceKey([string]$Dir) {
 $InstanceKey = Get-InstanceKey $ConfigDir
 $script:Elevated = Test-Elevated
 
-$WorkerVersion = '0.14.2'
+$WorkerVersion = '0.15.0'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }
@@ -550,6 +550,73 @@ function Confirm-Step([string]$Question) {
 
 function Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
 
+# Symbol von AgentDeck (web/public/icon.svg, 64×64) mit GDI+ nachgezeichnet: dunkles abgerundetes Quadrat,
+# blaues Terminalfenster mit „>_“. Optional ein Zustandspunkt unten rechts (Farbe je Zustand des Workers).
+function New-AgentDeckBitmap([int]$Size, $Dot) {
+    Add-Type -AssemblyName System.Drawing
+    $bmp = New-Object Drawing.Bitmap $Size, $Size
+    $g = [Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'
+    $g.Clear([Drawing.Color]::Transparent)
+    $k = $Size / 64.0
+    $round = {
+        param([double]$x, [double]$y, [double]$w, [double]$h, [double]$r)
+        $p = New-Object Drawing.Drawing2D.GraphicsPath
+        $d = [single](2 * $r * $k)
+        $X = [single]($x * $k); $Y = [single]($y * $k); $W = [single]($w * $k); $H = [single]($h * $k)
+        $p.AddArc($X, $Y, $d, $d, 180, 90)
+        $p.AddArc($X + $W - $d, $Y, $d, $d, 270, 90)
+        $p.AddArc($X + $W - $d, $Y + $H - $d, $d, $d, 0, 90)
+        $p.AddArc($X, $Y + $H - $d, $d, $d, 90, 90)
+        $p.CloseFigure()
+        $p
+    }
+    $bg = & $round 0 0 64 64 14
+    $g.FillPath((New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(20, 23, 28))), $bg)
+    $blue = New-Object Drawing.Pen ([Drawing.Color]::FromArgb(90, 169, 255)), ([single](4 * $k))
+    $blue.StartCap = 'Round'; $blue.EndCap = 'Round'; $blue.LineJoin = 'Round'
+    $g.DrawPath($blue, (& $round 10 14 44 36 5))
+    $g.DrawLines($blue, [Drawing.PointF[]]@(
+            (New-Object Drawing.PointF ([single](19 * $k)), ([single](27 * $k))),
+            (New-Object Drawing.PointF ([single](26 * $k)), ([single](32 * $k))),
+            (New-Object Drawing.PointF ([single](19 * $k)), ([single](37 * $k)))))
+    $white = New-Object Drawing.Pen ([Drawing.Color]::FromArgb(230, 233, 238)), ([single](4 * $k))
+    $white.StartCap = 'Round'; $white.EndCap = 'Round'
+    $g.DrawLine($white, [single](31 * $k), [single](38 * $k), [single](44 * $k), [single](38 * $k))
+    if ($Dot) {
+        $dd = [single]($Size * 0.42); $dx = [single]($Size - $dd - 0.5)
+        $g.FillEllipse((New-Object Drawing.SolidBrush $Dot), $dx, $dx, $dd, $dd)
+        $g.DrawEllipse((New-Object Drawing.Pen ([Drawing.Color]::FromArgb(20, 23, 28)), ([single][Math]::Max(1, $Size / 24.0))), $dx, $dx, $dd, $dd)
+    }
+    $g.Dispose()
+    return $bmp
+}
+
+# Symboldatei für die Startmenü-Verknüpfung (PNG-komprimiertes ICO mit 256, 48, 32 und 16 Pixeln)
+function Save-AgentDeckIco([string]$Path) {
+    $sizes = @(256, 48, 32, 16)
+    $pngs = foreach ($sz in $sizes) {
+        $bmp = New-AgentDeckBitmap $sz $null
+        $ms = New-Object IO.MemoryStream
+        $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png)
+        $bmp.Dispose()
+        , $ms.ToArray()
+    }
+    $out = New-Object IO.MemoryStream
+    $w = New-Object IO.BinaryWriter $out
+    $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)
+    $offset = 6 + 16 * $sizes.Count
+    for ($i = 0; $i -lt $sizes.Count; $i++) {
+        $sz = $sizes[$i]; $len = $pngs[$i].Length
+        $w.Write([byte]($sz % 256)); $w.Write([byte]($sz % 256)); $w.Write([byte]0); $w.Write([byte]0)
+        $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$len); $w.Write([uint32]$offset)
+        $offset += $len
+    }
+    foreach ($png in $pngs) { $w.Write([byte[]]$png) }
+    $w.Flush()
+    [IO.File]::WriteAllBytes($Path, $out.ToArray())
+}
+
 function Install-Worker {
     Write-Host (L 'AgentDeck GPU-Worker einrichten' 'Set up AgentDeck GPU worker') -ForegroundColor Cyan
     if (Test-Elevated) {
@@ -763,6 +830,11 @@ Blender und ComfyUI werden nicht verändert.
     $sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f $workerDst
     $sc.WorkingDirectory = $ConfigDir
     $sc.Description = (L 'AgentDeck GPU-Worker' 'AgentDeck GPU worker')
+    try {
+        $ico = Join-Path $ConfigDir 'AgentDeck-Worker.ico'
+        Save-AgentDeckIco $ico
+        $sc.IconLocation = "$ico,0"
+    } catch { }   # ohne Symbol bleibt das PowerShell-Symbol
     $sc.Save()
     Write-Host ((L 'Startmenü-Verknüpfung angelegt: {0}' 'Start menu shortcut created: {0}') -f $lnk)
 
@@ -1277,16 +1349,10 @@ function Start-WorkerGui([switch]$Minimized) {
     }).AddArgument($PSCommandPath).AddArgument($ConfigDir).AddArgument($sync).AddArgument($script:Lang)
     $handle = $ps.BeginInvoke()
 
-    # Symbole: farbiger Punkt je Zustand
+    # Symbole: AgentDeck-Symbol mit farbigem Zustandspunkt unten rechts (32 px, Windows verkleinert bei Bedarf)
     $makeIcon = {
         param([Drawing.Color]$Color)
-        $bmp = New-Object Drawing.Bitmap 16, 16
-        $g = [Drawing.Graphics]::FromImage($bmp)
-        $g.SmoothingMode = 'AntiAlias'
-        $g.Clear([Drawing.Color]::Transparent)
-        $g.FillEllipse((New-Object Drawing.SolidBrush $Color), 1, 1, 14, 14)
-        $g.DrawEllipse((New-Object Drawing.Pen ([Drawing.Color]::FromArgb(90, 0, 0, 0))), 1, 1, 14, 14)
-        $g.Dispose()
+        $bmp = New-AgentDeckBitmap 32 $Color
         [Drawing.Icon]::FromHandle($bmp.GetHicon())
     }
     $icons = @{
