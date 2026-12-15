@@ -519,6 +519,22 @@ export const SETTINGS: SettingDef[] = [
     scope: "project",
   },
   {
+    key: "ai.piApproval",
+    type: "select",
+    default: "ask",
+    group: "ki",
+    section: "Sitzungen",
+    label: "pi: Rückfrage vor Befehlen und Dateiänderungen",
+    description:
+      "pi fragt von sich aus nie nach, bevor es Befehle ausführt oder Dateien ändert, auch nicht bei ssh zu anderen Servern. AgentDeck legt dafür in jedes pi-Profil die Erweiterung „agentdeck-freigabe“: Lesen und reine Lesebefehle (ls, cat, git status …) bleiben frei, alles andere zeigt eine Auswahl mit „Ja“, „Ja, für diese Sitzung“ und „Nein“. In der Sitzung lässt sich der Modus mit /freigabe umschalten. Gilt ab dem nächsten Start einer pi-Sitzung.",
+    scope: "global",
+    options: [
+      { value: "ask", label: "Befehle und Dateiänderungen fragen" },
+      { value: "edits", label: "Dateiänderungen frei, Befehle fragen" },
+      { value: "off", label: "Aus (pi fragt nie)" },
+    ],
+  },
+  {
     key: "ai.defaultCwd",
     type: "select",
     default: "vault",

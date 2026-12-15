@@ -54,8 +54,11 @@ export function writeModelsFile(configDir: string, file: string, content: string
 const BUNDLED_EXTENSIONS = ["plan-mode"];
 const piExamples = () => join(homedir(), ".local", "share", "pi", "current", "node_modules", "@earendil-works", "pi-coding-agent", "examples", "extensions");
 
-// Eigene Erweiterungen von AgentDeck (shared/defaults/pi-extensions), z. B. Umschalt+Tab für den Plan-Modus
-const OWN_EXTENSIONS = ["agentdeck-tasten"];
+// Eigene Erweiterungen von AgentDeck (shared/defaults/pi-extensions): agentdeck-tasten (Umschalt+Tab für den
+// Plan-Modus, Benachrichtigungen), agentdeck-freigabe (Rückfrage vor Befehlen und Dateiänderungen, Modus aus
+// der Einstellung ai.piApproval über AGENTDECK_PI_APPROVAL). Fehlende Verknüpfungen kommen beim nächsten
+// Sitzungsstart dazu, also auch in Profilen, die vor dem Update angelegt wurden.
+const OWN_EXTENSIONS = ["agentdeck-tasten", "agentdeck-freigabe"];
 const ownExtensions = () => fileURLToPath(new URL("../../../shared/defaults/pi-extensions/", import.meta.url));
 
 function linkBundledExtensions(configDir: string): void {
@@ -79,7 +82,7 @@ export function applyPiSettings(configDir: string): string | null {
   try {
     linkBundledExtensions(configDir);
   } catch (err) {
-    return t("pi: Erweiterung plan-mode nicht eingerichtet: {fehler}", { fehler: (err as Error).message });
+    return t("pi: Erweiterungen nicht eingerichtet: {fehler}", { fehler: (err as Error).message });
   }
   const file = join(configDir, "settings.json");
   let settings: Record<string, unknown> = {};

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.3.3",
+    "date": "2026-12-15",
+    "items": [
+      "Neu: pi fragt jetzt vor Befehlen und Dateiänderungen nach, wie Claude Code. Lesen und reine Lesebefehle (ls, cat, git status …) bleiben frei, für alles andere wählst du „Ja“, „Ja, für diese Sitzung“, „Nein“ oder „Nein, mit Hinweis an die KI“. Bisher führte pi alles ohne Rückfrage aus, auch ssh zu anderen Servern. Die Erweiterung kommt beim nächsten Start einer pi-Sitzung automatisch in jedes Profil; der Modus lässt sich unter Einstellungen → KI-Sitzungen → Sitzungen und in der Sitzung mit /freigabe umstellen."
+    ],
+    "items_en": [
+      "New: pi now asks before commands and file changes, like Claude Code. Reading and pure read commands (ls, cat, git status …) stay free; for everything else you choose “Yes”, “Yes, for this session”, “No” or “No, and tell the AI what to do instead”. Until now pi ran everything without asking, including ssh to other servers. The extension is added to every profile automatically at the next start of a pi session; change the mode under Settings → AI sessions → Sessions or inside the session with /freigabe."
+    ]
+  },
+  {
     "version": "0.3.2",
     "date": "2026-12-15",
     "items": [

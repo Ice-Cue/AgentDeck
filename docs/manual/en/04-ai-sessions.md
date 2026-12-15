@@ -58,6 +58,8 @@ The start dialog has no fields for model, plan mode or thinking level. You set t
 - **pi:** **Shift+Tab** or `/plan` turns plan mode on and off (pi may then only read, writes a numbered plan and asks before carrying it out); `/todos` shows the progress. The thinking level is on **Alt+T** (or `/thinking`). pi starts with the thinking level “high”; you save your own level in the session with **Ctrl+S**. You choose the model with `/model`.
 - **Antigravity** starts with the thinking level “high”.
 
+**pi asks before commands:** On its own, pi would run commands and change files without asking. AgentDeck therefore adds the extension “agentdeck-freigabe” to every pi profile. Reading and pure read commands (`ls`, `cat`, `git status` …) run without a question; for everything else a choice appears: **Yes**, **Yes, for this session** (e.g. every `npm test` or all file changes), **No** (the AI stops) or **No, and tell the AI what to do instead**. `/freigabe` switches the mode inside a session: ask for everything, file changes allowed, or off. The default is under **Settings → AI sessions → Sessions → pi: ask before commands and file changes**. It is an aid, not a security boundary: whatever you approve runs with all the rights of the user.
+
 ## The “Sessions” panel
 
 The **Sessions** panel (activity bar or command palette) lists all terminal sessions, shells and AI sessions.

@@ -681,6 +681,9 @@ export function registerAiRoutes(
       // normaler Terminalmodus statt Vollbild (Markieren/Kopieren/Verlauf in tmux)
       const w = applyPiSettings(configDir);
       if (w) warnings.push(w);
+      // Freigabe vor Befehlen und Dateiänderungen (Erweiterung agentdeck-freigabe) und deren Sprache
+      env.AGENTDECK_PI_APPROVAL = setting<string>("ai.piApproval");
+      env.AGENTDECK_LANG = lang();
     }
     if (provider.id === "antigravity") {
       // normaler Terminalmodus, gemeinsame Regeln als ~/.gemini/GEMINI.md, kein Selbst-Update

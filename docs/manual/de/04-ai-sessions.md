@@ -58,6 +58,8 @@ Der Startdialog hat keine eigenen Felder für Modell, Plan-Modus oder Denkstufe.
 - **pi:** **Umschalt+Tab** oder `/plan` schaltet den Plan-Modus ein und aus (pi darf dann nur lesen, schreibt einen nummerierten Plan und fragt vor dem Ausführen); `/todos` zeigt den Fortschritt. Die Denkstufe liegt auf **Alt+T** (oder `/thinking`). pi startet mit der Denkstufe „high“; eine eigene Stufe speicherst du in der Sitzung mit **Strg+S**. Das Modell wählst du mit `/model`.
 - **Antigravity** startet mit der Denkstufe „high“.
 
+**pi fragt vor Befehlen nach:** pi selbst würde Befehle und Dateiänderungen ohne Rückfrage ausführen. AgentDeck legt deshalb in jedes pi-Profil die Erweiterung „agentdeck-freigabe“. Lesen und reine Lesebefehle (`ls`, `cat`, `git status` …) laufen ohne Frage, für alles andere erscheint eine Auswahl: **Ja**, **Ja, für diese Sitzung** (z. B. alle `npm test` oder alle Dateiänderungen), **Nein** (die KI hält an) oder **Nein, mit Hinweis an die KI**. Mit `/freigabe` schaltest du in der Sitzung um: alles fragen, Dateiänderungen frei oder aus. Die Vorgabe steht unter **Einstellungen → KI-Sitzungen → Sitzungen → pi: Rückfrage vor Befehlen und Dateiänderungen**. Sie ist eine Bedienhilfe und keine Sicherheitsgrenze: Was du freigibst, läuft mit allen Rechten des Benutzers.
+
 ## Das Panel „Sitzungen“
 
 Das Panel **Sitzungen** (Bereichsleiste oder Befehlspalette) listet alle Terminal-Sitzungen, Shells und KI-Sitzungen.

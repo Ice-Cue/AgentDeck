@@ -13,7 +13,7 @@ export const serverAi: Record<string, string> = {
   "Die Datei ist zu groß (höchstens 200 KB).": "The file is too large (200 KB at most).",
   "Kein gültiges JSON: {fehler}": "Not valid JSON: {fehler}",
   "Die Datei muss ein JSON-Objekt sein, z. B. {beispiel}.": "The file must be a JSON object, e.g. {beispiel}.",
-  "pi: Erweiterung plan-mode nicht eingerichtet: {fehler}": "pi: plan-mode extension not set up: {fehler}",
+  "pi: Erweiterungen nicht eingerichtet: {fehler}": "pi: extensions not set up: {fehler}",
   "pi: settings.json ist kein JSON-Objekt und wurde nicht angepasst.": "pi: settings.json is not a JSON object and was not adjusted.",
   "pi: settings.json ist kein gültiges JSON und wurde nicht angepasst.": "pi: settings.json is not valid JSON and was not adjusted.",
   "pi: keybindings.json ist kein JSON-Objekt und wurde nicht angepasst.": "pi: keybindings.json is not a JSON object and was not adjusted.",
