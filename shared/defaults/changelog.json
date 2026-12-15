@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.3.2",
+    "date": "2026-12-15",
+    "items": [
+      "pi ließ sich über Profile → Anbieter nicht installieren: Die Signaturprüfung („npm audit signatures“) scheiterte, weil /tmp im gehärteten Dienst schreibgeschützt war. Der Dienst bekommt jetzt ein eigenes /tmp, der Installer nutzt zusätzlich einen eigenen Temp-Ordner, und bei einem Fehler zeigt die Oberfläche die echte Meldung von npm (gemeldet in Issue #1, danke!)."
+    ],
+    "items_en": [
+      "pi could not be installed via Profiles → Providers: the signature check (“npm audit signatures”) failed because /tmp was read-only in the hardened service. The service now gets its own /tmp, the installer also uses its own temp folder, and on an error the interface shows npm's real message (reported in issue #1, thanks!)."
+    ]
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-15",
     "items": [

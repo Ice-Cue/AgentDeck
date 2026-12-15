@@ -23,6 +23,9 @@ UMask=0077
 NoNewPrivileges=yes
 ProtectSystem=strict
 ReadWritePaths=/var/lib/agentdeck /home/deck
+# Eigenes /tmp: ProtectSystem=strict macht das gemeinsame /tmp schreibgeschützt, Werkzeuge wie
+# „npm audit signatures“ brauchen aber einen Temp-Ordner (Issue #1)
+PrivateTmp=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes

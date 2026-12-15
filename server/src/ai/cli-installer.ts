@@ -362,6 +362,9 @@ export async function installPi(log: Log, opts: { force?: boolean } = {}): Promi
   const stage = join(releases, `.staging.${version}.${process.pid}`);
   const cache = join(homedir(), ".cache", "agentdeck", "npm");
   mkdirSync(cache, { recursive: true, mode: 0o700 });
+  // eigener Temp-Ordner: unabhängig davon, ob /tmp im Dienst beschreibbar ist (npm audit signatures braucht einen)
+  const tmp = join(homedir(), ".cache", "agentdeck", "tmp");
+  mkdirSync(tmp, { recursive: true, mode: 0o700 });
   // npm ohne Benutzer- und globale Konfiguration (~/.npmrc usw.) und fest gegen die offizielle Registry;
   // zwei getrennte leere Dateien (dieselbe Datei für beide lehnt npm ab)
   const emptyRc = (name: string) => {
@@ -373,6 +376,7 @@ export async function installPi(log: Log, opts: { force?: boolean } = {}): Promi
     HOME: homedir(),
     PATH: `${join(nodeDir(), "bin")}:/usr/local/bin:/usr/bin:/bin`,
     LANG: "C.UTF-8",
+    TMPDIR: tmp,
     npm_config_userconfig: emptyRc("npmrc-benutzer"),
     npm_config_globalconfig: emptyRc("npmrc-global"),
     npm_config_registry: `${NPM_REGISTRY}/`,
@@ -399,7 +403,9 @@ export async function installPi(log: Log, opts: { force?: boolean } = {}): Promi
     log(t("Prüfe die Registry-Signaturen aller Pakete (npm audit signatures) …"));
     const sig = await npm(["audit", "signatures"], 300_000);
     for (const l of sig.out.split("\n").filter((x) => /verified|missing|invalid|signature/i.test(x))) log(l.trim());
-    if (sig.code !== 0 || /invalid|missing/i.test(sig.out)) throw new InstallError(t("Die Signaturprüfung von npm ist fehlgeschlagen. Abbruch."));
+    if (sig.code !== 0 || /invalid|missing/i.test(sig.out))
+      // die echte Meldung von npm mitgeben (vorher nur gefilterte Zeilen, ein EROFS o. Ä. blieb unsichtbar)
+      throw new InstallError(t("„{befehl}“ ist fehlgeschlagen: {ausgabe}", { befehl: "npm audit signatures", ausgabe: sig.out.trim().split("\n").slice(-8).join(" ") }));
 
     const pkgFile = join(stage, "node_modules", ...PI_PACKAGE.split("/"), "package.json");
     const pkg = JSON.parse(readFileSync(pkgFile, "utf8")) as { bin?: Record<string, string> };

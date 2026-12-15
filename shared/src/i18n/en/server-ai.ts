@@ -149,7 +149,6 @@ export const serverAi: Record<string, string> = {
   "Prüfsumme oder Version des installierten Pakets passt nicht zur Registry. Abbruch.": "Checksum or version of the installed package does not match the registry. Aborting.",
   "Prüfsumme stimmt ({pruefsumme}…)": "Checksum matches ({pruefsumme}…)",
   "Prüfe die Registry-Signaturen aller Pakete (npm audit signatures) …": "Checking the registry signatures of all packages (npm audit signatures) …",
-  "Die Signaturprüfung von npm ist fehlgeschlagen. Abbruch.": "The npm signature check failed. Aborting.",
   "Das Paket nennt kein gültiges Startprogramm (bin.pi).": "The package does not name a valid start program (bin.pi).",
   "pi entfernt (~/.local/bin/pi, ~/.local/share/pi). Die Config-Ordner der Profile (Modelle, Anmeldungen, Verlauf) bleiben.":
     "pi removed (~/.local/bin/pi, ~/.local/share/pi). The profiles' config folders (models, sign-ins, history) remain.",
