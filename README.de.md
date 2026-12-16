@@ -7,7 +7,7 @@
 <p align="center">Selbst gehostete Weboberfläche für Claude Code, Codex, pi und andere KI-Coding-CLIs.<br>Die Terminals laufen weiter, wenn du das Gerät wechselst oder die Verbindung abreißt.</p>
 
 <p align="center">
-  <img src="docs/images/screenshot.png" alt="AgentDeck im Browser: Explorer, Editor und Terminal" width="900">
+  <img src="docs/images/screenshot-ai-session.png" alt="Claude Code bei der Arbeit in AgentDeck: links die Sitzung, rechts die geänderte Datei, live aktualisiert" width="900">
 </p>
 
 [🇬🇧 English](README.md) | **🇩🇪 Deutsch**
@@ -23,7 +23,6 @@ AgentDeck ist eine schlanke, selbst gehostete Weboberfläche für KI-Coding-CLIs
 > - Projekte, Wiki-Pflege, GPU-Aufträge über einen Windows-Worker (Blender, ComfyUI)
 > - SSH-Schlüssel und -Hosts samt Shell und Explorer auf den Hosts
 > - Netzlaufwerke (Samba), Firewall in der VM, Handy-Ansicht und PWA
->
 > - Docker-Variante (amd64/arm64, z. B. Raspberry Pi 5), Oberfläche auf Deutsch und Englisch
 >
 > Die Installation ist auf frischen Ubuntu-26.04-VMs und Proxmox-Containern getestet. AgentDeck ist ein Ein-Personen-Projekt: Issues sind willkommen, siehe [Mitmachen](CONTRIBUTING.md).
@@ -32,6 +31,15 @@ AgentDeck ist eine schlanke, selbst gehostete Weboberfläche für KI-Coding-CLIs
 > **Nur im lokalen Netz betreiben – nicht auf einem Rootserver, VPS oder anderen Rechnern mit öffentlicher IP.**
 > AgentDeck ist eine Shell im Browser: Wer angemeldet ist, führt Befehle aus, startet KI-Sitzungen und kommt an die Zugangsdaten der KI-Konten und die SSH-Schlüssel. Ein einzelnes Passwort ist dafür im offenen Internet zu wenig, und die Firewall-Funktion (`--with-firewall`) übernimmt die Firewall des ganzen Rechners.
 > Gedacht ist AgentDeck für eine VM oder ein Gerät im Heimnetz hinter einem Reverse-Proxy (Nginx Proxy Manager oder vergleichbar) mit Zugriffsliste nur für LAN und VPN. Von unterwegs geht es über ein VPN ins Heimnetz (WireGuard, Tailscale/Headscale), nie über eine öffentliche Adresse.
+
+## Bildschirmfotos
+
+<table>
+  <tr>
+    <td width="66%" valign="top"><b>Wiki als gemeinsames Gedächtnis:</b> Die KI hakt den Punkt auf der Projektseite ab.<br><br><img src="docs/images/screenshot-wiki.png" alt="Wiki-Seite in der Vorschau, von der KI aktualisiert"></td>
+    <td valign="top"><b>Dieselbe Sitzung am Handy:</b> überall weitermachen.<br><br><img src="docs/images/screenshot-phone.png" alt="Die laufende Claude-Sitzung in der Handy-Ansicht"></td>
+  </tr>
+</table>
 
 ## Inhalt
 

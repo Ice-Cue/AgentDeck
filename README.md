@@ -7,7 +7,7 @@
 <p align="center">Self-hosted web interface for Claude Code, Codex, pi and other AI coding CLIs.<br>Terminals keep running when you switch devices or lose the connection.</p>
 
 <p align="center">
-  <img src="docs/images/screenshot.png" alt="AgentDeck in the browser: explorer, editor and terminal" width="900">
+  <img src="docs/images/screenshot-ai-session.png" alt="Claude Code working in AgentDeck: session on the left, the changed file updating live on the right" width="900">
 </p>
 
 **🇬🇧 English** | [🇩🇪 Deutsch](README.de.md)
@@ -23,7 +23,6 @@ AgentDeck is a lean, self-hosted web interface for AI coding CLIs such as Claude
 > - Projects, wiki maintenance, GPU jobs via a Windows worker (Blender, ComfyUI)
 > - SSH keys and hosts, including shell and explorer on the hosts
 > - Network drives (Samba), firewall in the VM, phone view and PWA
->
 > - Docker variant (amd64/arm64, e.g. Raspberry Pi 5), German and English interface
 >
 > Installation is tested on fresh Ubuntu 26.04 VMs and Proxmox containers. AgentDeck is a one-person project: issues are welcome, see [Contributing](CONTRIBUTING.md).
@@ -32,6 +31,15 @@ AgentDeck is a lean, self-hosted web interface for AI coding CLIs such as Claude
 > **Only run it in the local network – not on a root server, VPS or other machines with a public IP.**
 > AgentDeck is a shell in the browser: whoever is signed in runs commands, starts AI sessions and has access to the credentials of the AI accounts and the SSH keys. A single password is not enough for that on the open internet, and the firewall feature (`--with-firewall`) takes over the firewall of the whole machine.
 > AgentDeck is meant for a VM or a device in the home network behind a reverse proxy (Nginx Proxy Manager or similar) with an access list for LAN and VPN only. When you are away, go through a VPN into the home network (WireGuard, Tailscale/Headscale), never via a public address.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="66%" valign="top"><b>Wiki as shared memory:</b> the AI ticks off the item on the project page.<br><br><img src="docs/images/screenshot-wiki.png" alt="Wiki page in the preview, updated by the AI"></td>
+    <td valign="top"><b>Same session on the phone:</b> pick it up anywhere.<br><br><img src="docs/images/screenshot-phone.png" alt="The running Claude session in the phone view"></td>
+  </tr>
+</table>
 
 ## Contents
 
