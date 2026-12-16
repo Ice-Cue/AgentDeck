@@ -1,7 +1,7 @@
 [
   {
     "version": "0.3.5",
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "items": [
       "pi: Umschalt+Tab schaltet jetzt wie bei Claude Code reihum durch die Modi: alles fragen → Dateiänderungen frei → Plan-Modus → Freigabe aus → alles fragen. „Freigabe aus“ (pi fragt nie) muss jedes Mal eigens bestätigt werden, auch über /freigabe; ohne Bestätigung bleibt es beim Fragen. Den Plan-Modus allein schaltet weiter /plan oder Strg+Alt+P.",
       "Einstellungen: Schalter und Eingabefelder stehen jetzt direkt neben ihrem Text, alle auf einer Höhe, statt auf breiten Bildschirmen ganz am rechten Rand.",
