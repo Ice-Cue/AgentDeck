@@ -3,6 +3,18 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.4.0
+
+- Neu: Kiosk-Modus mit `--kiosk`. Auf einem Linux-Rechner ohne Desktop (nur Textkonsole) startet die App über cage im Vollbild, bedienbar mit Maus und Tastatur; Strg+Q beendet sie und führt zurück zur Konsole. In einer Desktop-Sitzung und unter Windows wird das Fenster zum Vollbild ohne Rahmen.
+- Neu: Schalter `--url <adresse>` (Adresse ohne Einrichtungsseite setzen), `--version` und `--help`.
+- Neu für Arch Linux und CachyOS: Das Release enthält eine `PKGBUILD`; `makepkg -si` installiert die App mit dem WebKitGTK des Systems.
+
+### English
+
+- New: kiosk mode with `--kiosk`. On a Linux computer without a desktop (text console only) the app starts via cage in full screen, usable with mouse and keyboard; Ctrl+Q quits and returns to the console. In a desktop session and on Windows the window becomes full screen without a frame.
+- New: options `--url <address>` (set the address without the setup page), `--version` and `--help`.
+- New for Arch Linux and CachyOS: the release includes a `PKGBUILD`; `makepkg -si` installs the app using the system's WebKitGTK.
+
 ## 0.3.0
 
 - Neu: AgentDeck Desktop gibt es jetzt auch für Linux, als AppImage (ohne Installation) und als .deb-Paket für Debian und Ubuntu. Es läuft auf WebKitGTK 4.1, ab Ubuntu 22.04 bzw. Debian 12.

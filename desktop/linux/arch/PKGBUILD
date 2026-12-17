@@ -1,0 +1,25 @@
+# Vorlage für Arch Linux / CachyOS. Der Release-Job (.github/workflows/desktop.yml) setzt Version und
+# Prüfsumme ein und hängt die fertige Datei als „PKGBUILD“ an das Release desktop-v<version>.
+# Template for Arch Linux / CachyOS. The release job fills in version and checksum and attaches the
+# result as “PKGBUILD” to the release desktop-v<version>.
+#
+# Installieren / install:  makepkg -si   (im Ordner mit der PKGBUILD aus dem Release)
+pkgname=agentdeck-desktop-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc="AgentDeck in its own window (Tauri, WebKitGTK)"
+arch=('x86_64')
+url="https://github.com/Ice-Cue/AgentDeck"
+license=('AGPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3')
+optdepends=('cage: kiosk mode without a desktop (agentdeck-desktop --kiosk)')
+provides=('agentdeck-desktop')
+conflicts=('agentdeck-desktop')
+source=("AgentDeck_${pkgver}_amd64.deb::https://github.com/Ice-Cue/AgentDeck/releases/download/desktop-v${pkgver}/AgentDeck_${pkgver}_amd64.deb")
+sha256sums=('@SHA256@')
+
+package() {
+  # makepkg hat das .deb schon entpackt (debian-binary, control.tar.*, data.tar.*)
+  bsdtar -xf "$srcdir"/data.tar.* -C "$pkgdir"
+  chmod 755 "$pkgdir/usr/bin/agentdeck-desktop"
+}

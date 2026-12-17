@@ -4,7 +4,7 @@
 // Beim ersten Start (oder mit --setup) fragt eine kleine lokale Seite nach der Adresse; sie wird in
 // config.json im Konfigurationsordner der App gespeichert (Windows: %APPDATA%\de.ice-cue.agentdeck-desktop,
 // Linux: ~/.config/de.ice-cue.agentdeck-desktop). Die Anmeldung bleibt im Browser-Profil der App erhalten.
-// Fenstergröße und -position merkt sich das Window-State-Plugin.
+// Fenstergröße und -position merkt sich das Window-State-Plugin. Schalter: agentdeck-desktop --help.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{fs, path::PathBuf};
@@ -97,15 +97,154 @@ fn set_url(app: AppHandle, url: String, lang: Option<String>) -> Result<(), Stri
     win.navigate(parsed).map_err(|e| e.to_string())
 }
 
+// Schalter auf der Befehlszeile (von Hand ausgewertet, kein zusätzliches Crate)
+struct Args {
+    setup: bool,
+    kiosk: bool,
+    url: Option<String>,
+}
+
+// Sprache der Konsolen-Ausgaben: Deutsch, wenn die Umgebung auf Deutsch steht, sonst Englisch
+fn cli_lang() -> &'static str {
+    for var in ["LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"] {
+        if let Ok(v) = std::env::var(var) {
+            if !v.is_empty() {
+                return if v.starts_with("de") { "de" } else { "en" };
+            }
+        }
+    }
+    "en"
+}
+
+fn help_text(lang: &str, version: &str) -> String {
+    if lang == "de" {
+        format!(
+            "AgentDeck Desktop {version} – AgentDeck im eigenen Fenster
+
+Aufruf: agentdeck-desktop [Schalter]
+
+  --url <adresse>  Adresse der AgentDeck-Instanz speichern und öffnen
+  --setup          Einrichtungsseite zeigen (Adresse ändern)
+  --kiosk          Vollbild ohne Rahmen; Strg+Q beendet. Ohne grafische
+                   Oberfläche (Textkonsole) startet die App über cage.
+  --version        Version ausgeben
+  --help           Diese Hilfe
+"
+        )
+    } else {
+        format!(
+            "AgentDeck Desktop {version} – AgentDeck in its own window
+
+Usage: agentdeck-desktop [options]
+
+  --url <address>  save and open the address of the AgentDeck instance
+  --setup          show the setup page (change the address)
+  --kiosk          full screen without frame; Ctrl+Q quits. Without a
+                   graphical session (text console) the app starts via cage.
+  --version        print the version
+  --help           this help
+"
+        )
+    }
+}
+
+fn parse_args() -> Args {
+    let lang = cli_lang();
+    let version = env!("CARGO_PKG_VERSION");
+    let mut args = Args { setup: false, kiosk: false, url: None };
+    let mut it = std::env::args().skip(1);
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--setup" => args.setup = true,
+            "--kiosk" => args.kiosk = true,
+            "--url" => match it.next() {
+                Some(u) => args.url = Some(u),
+                None => {
+                    eprintln!("{}", msg(lang, "--url braucht eine Adresse, z. B. --url https://agentdeck.example.de", "--url needs an address, e.g. --url https://agentdeck.example.com"));
+                    std::process::exit(2);
+                }
+            },
+            "--version" | "-V" => {
+                println!("AgentDeck Desktop {version}");
+                std::process::exit(0);
+            }
+            "--help" | "-h" => {
+                print!("{}", help_text(lang, version));
+                std::process::exit(0);
+            }
+            _ if a.starts_with("--url=") => args.url = Some(a["--url=".len()..].to_string()),
+            // Unbekanntes wird übergangen (z. B. Schalter, die eine AppImage selbst auswertet)
+            _ => {}
+        }
+    }
+    args
+}
+
+// Linux ohne grafische Oberfläche (Textkonsole): --kiosk startet die App in cage, einem kleinen
+// Wayland-Compositor für genau ein Vollbild-Fenster mit Maus und Tastatur. Innerhalb von cage ist
+// WAYLAND_DISPLAY gesetzt, dort geht es normal weiter. Endet die App, endet cage, und die Konsole ist zurück.
+#[cfg(target_os = "linux")]
+fn relaunch_in_cage_if_needed(args: &Args) {
+    let graphical = std::env::var_os("WAYLAND_DISPLAY").is_some() || std::env::var_os("DISPLAY").is_some();
+    if !args.kiosk || graphical {
+        return;
+    }
+    let lang = cli_lang();
+    // AppImage: der Pfad der AppImage selbst (current_exe läge im vorübergehend eingehängten Abbild)
+    let exe = std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok());
+    let Some(exe) = exe else {
+        eprintln!("{}", msg(lang, "Programmpfad nicht gefunden.", "Program path not found."));
+        std::process::exit(1);
+    };
+    // -s: Wechsel auf andere Konsolen (Strg+Alt+F2 …) bleibt möglich
+    match std::process::Command::new("cage").arg("-s").arg("--").arg(&exe).args(std::env::args_os().skip(1)).status() {
+        Ok(status) => std::process::exit(status.code().unwrap_or(1)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            eprintln!(
+                "{}",
+                msg(
+                    lang,
+                    "Für den Kiosk-Modus ohne grafische Oberfläche fehlt cage.\n  Debian/Ubuntu: sudo apt install cage\n  Arch/CachyOS:  sudo pacman -S cage",
+                    "Kiosk mode without a graphical session needs cage.\n  Debian/Ubuntu: sudo apt install cage\n  Arch/CachyOS:  sudo pacman -S cage",
+                )
+            );
+            std::process::exit(1);
+        }
+        Err(e) => {
+            eprintln!("cage: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
+// Kiosk: Strg+Q öffnet diese Adresse als neues Fenster; on_new_window erkennt sie und beendet die App.
+// (Die AgentDeck-Seite hat bewusst keinen Zugriff auf Tauri-Befehle, und window.close() ist für sie gesperrt.)
+const QUIT_URL: &str = "agentdeck-quit:now";
+const KIOSK_SCRIPT: &str = r#"window.addEventListener("keydown", (e) => {
+  if (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && (e.key === "q" || e.key === "Q")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.open("agentdeck-quit:now");
+  }
+}, true);"#;
+
 fn main() {
+    let args = parse_args();
+
     // Linux: WebKitGTK zeigt mit dem DMA-BUF-Renderer unter Wayland und mit NVIDIA-Treibern oft nur ein
     // leeres Fenster. Abschalten, außer der Nutzer hat die Variable selbst gesetzt.
     #[cfg(target_os = "linux")]
-    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
-        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    {
+        relaunch_in_cage_if_needed(&args);
+        if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        }
     }
 
-    tauri::Builder::default()
+    let kiosk = args.kiosk;
+    let mut builder = tauri::Builder::default()
         // zweiter Start: vorhandenes Fenster nach vorn holen statt ein zweites zu öffnen
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
@@ -114,13 +253,26 @@ fn main() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+    // Fenstergröße und -position nur im normalen Fenster merken; im Kiosk würde das Plugin das Vollbild
+    // überschreiben bzw. den Vollbild-Zustand für den nächsten normalen Start speichern.
+    if !kiosk {
+        builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+    }
+    builder
         .invoke_handler(tauri::generate_handler![get_url, set_url])
-        .setup(|app| {
+        .setup(move |app| {
+            // --url: Adresse prüfen und speichern, bevor das Fenster sie öffnet
+            if let Some(u) = &args.url {
+                let lang = cli_lang();
+                let saved = parse_url(u, lang).and_then(|url| save_config(app.handle(), &Config { url: Some(url.to_string()) }, lang));
+                if let Err(e) = saved {
+                    eprintln!("{e}");
+                    std::process::exit(2);
+                }
+            }
             let cfg = load_config(app.handle());
-            let setup = std::env::args().any(|a| a == "--setup");
-            let target = match (&cfg.url, setup) {
+            let target = match (&cfg.url, args.setup) {
                 (Some(u), false) => match parse_url(u, "en") {
                     Ok(url) => WebviewUrl::External(url),
                     Err(_) => WebviewUrl::App("index.html".into()),
@@ -130,20 +282,21 @@ fn main() {
             // AgentDeck erkennt die App, ihre Version und das System (Einstellungen → Konto & Geräte,
             // Update-Hinweis mit der passenden Datei). Nur Angaben für die Seite, kein Zugriff auf Tauri-Befehle.
             let version_script = format!(
-                "window.agentdeckDesktop = Object.freeze({{ version: {:?}, platform: {:?} }});",
+                "window.agentdeckDesktop = Object.freeze({{ version: {:?}, platform: {:?}, kiosk: {} }});",
                 app.package_info().version.to_string(),
-                std::env::consts::OS
+                std::env::consts::OS,
+                kiosk
             );
             let nav_app = app.handle().clone();
             let win_app = app.handle().clone();
-            let builder = WebviewWindowBuilder::new(app, "main", target)
+            let mut builder = WebviewWindowBuilder::new(app, "main", target)
                 .title("AgentDeck")
                 .inner_size(1400.0, 900.0)
                 .min_inner_size(480.0, 360.0)
                 .theme(Some(tauri::Theme::Dark))
+                .initialization_script(&version_script)
                 // Sonst fängt Tauri Datei-Drops ab und die Seite bekommt kein drop-Ereignis
                 // (Dateien ins Terminal oder in den Explorer ziehen)
-                .initialization_script(&version_script)
                 .disable_drag_drop_handler()
                 // Externe Links im Standardbrowser statt in der App (Link im selben Fenster …)
                 .on_navigation(move |url| {
@@ -156,6 +309,10 @@ fn main() {
                 })
                 // … und neue Fenster (target="_blank", window.open): eigene Seiten wie bisher in der App
                 .on_new_window(move |url, _features| {
+                    if kiosk && url.as_str() == QUIT_URL {
+                        win_app.exit(0);
+                        return NewWindowResponse::Deny;
+                    }
                     if stays_in_app(&win_app, &url) {
                         NewWindowResponse::Allow
                     } else {
@@ -166,6 +323,9 @@ fn main() {
                 // Kein Zoomen: Strg+Mausrad, Strg+Plus/Minus und Touchpad-Pinch würden sonst die ganze
                 // Oberfläche skalieren und verschieben.
                 .zoom_hotkeys_enabled(false);
+            if kiosk {
+                builder = builder.fullscreen(true).decorations(false).initialization_script(KIOSK_SCRIPT);
+            }
             // Nur WebView2: --disable-pinch schaltet das Pinch-Zoomen ab; die übrigen Schalter sind Tauris
             // Standardwerte, die beim Überschreiben erhalten bleiben müssen.
             #[cfg(windows)]

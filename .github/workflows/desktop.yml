@@ -117,6 +117,13 @@ jobs:
           awk -v v="$ver" '/^## /{ if (on) exit; if ($0 == "## " v || index($0, "## " v " ") == 1) on = 1; next } on' desktop/CHANGELOG.md > release-notes.md
           if ! grep -q '[^[:space:]]' release-notes.md; then echo "Kein Eintrag für $ver in CHANGELOG.md / no entry for $ver"; exit 1; fi
           cat release-notes.md
+
+      - name: PKGBUILD für Arch / CachyOS
+        run: |
+          ver="${GITHUB_REF_NAME#desktop-v}"
+          sum=$(sha256sum "out/AgentDeck_${ver}_amd64.deb" | cut -d' ' -f1)
+          sed -e "s/@VERSION@/$ver/" -e "s/@SHA256@/$sum/" desktop/linux/arch/PKGBUILD > out/PKGBUILD
+          grep -E '^(pkgver|sha256sums)=' out/PKGBUILD
           ls -l out
 
       - uses: softprops/action-gh-release@v2
