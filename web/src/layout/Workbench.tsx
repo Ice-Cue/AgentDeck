@@ -262,11 +262,16 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
     restoreLayout();
     setMobileMode(mobile);
     // gesperrt: Tabs lassen sich weiter in andere Bereiche ziehen (Tab-Leiste oder Mitte), aber nicht an den Rand
-    // eines Bereichs oder der Arbeitsfläche, denn dabei entstünde ein neuer Bereich
+    // eines Bereichs oder der Arbeitsfläche, denn dabei entstünde ein neuer Bereich. Ein ganzer Bereich (Ziehen an
+    // der leeren Fläche der Tab-Leiste) lässt sich gar nicht verschieben, das würde das Raster umbauen.
+    e.api.onWillDragGroup((ev) => {
+      if (isLayoutLocked()) ev.nativeEvent.preventDefault();
+    });
     e.api.onWillShowOverlay((ev) => {
       if (!isLayoutLocked()) return;
+      const wholeArea = ev.getData()?.panelId === null;
       const intoArea = ev.kind === "tab" || ev.kind === "header_space" || (ev.kind === "content" && ev.position === "center");
-      if (!intoArea || ev.edge) ev.preventDefault();
+      if (wholeArea || !intoArea || ev.edge) ev.preventDefault();
     });
     e.api.onDidLayoutChange(() => {
       // am Handy entstehen durch Vorlagen u. Ä. evtl. weitere Gruppen: zusammenlegen

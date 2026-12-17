@@ -79,7 +79,7 @@ The **lock** at the top right next to search (or **Lock / unlock layout** in the
 - The borders between areas can no longer be dragged; the size stays fixed.
 - Areas can't be closed, collapsed, detached into a browser window or rearranged by splitting. The buttons for this disappear.
 - **As a full-height window** still works and takes only the active tab; its area stays in place (empty if need be) until the window's X puts the tab back.
-- You can still open, close and move tabs as usual: dragging into the tab bar or the middle of another area works, dropping at an edge (splitting) doesn't. An area without a tab stays and shows **Open …**.
+- You can still open, close and move tabs as usual: dragging into the tab bar or the middle of another area works, dropping at an edge (splitting) doesn't, nor does dragging a whole area by the empty space of its tab bar. An area without a tab stays and shows **Open …**.
 - Maximizing (double-click on the tab) still works, since it is only temporary.
 
 The lock applies to this device and stays after reloading (**Settings → Layout → Lock layout**, `layout.locked`, default off). While it is on, the lock is highlighted in color.
