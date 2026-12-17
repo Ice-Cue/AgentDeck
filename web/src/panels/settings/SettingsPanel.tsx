@@ -2,9 +2,20 @@
 // zuerst die Einstellungen der Gruppe, nach Zwischenüberschrift (Feld „section“) geordnet, dazu
 // eingebettete Ansichten (Leisten, Themes, Layout-Vorlagen, Freigaben, Netzlaufwerke, Konto,
 // Geräte, Export/Import, JSON, System). So steht Zusammengehöriges an einer Stelle.
+// Oben links der Schalter Basic/Expert (Einstellung ui.mode des Geräts): Basic zeigt nur Einstellungen und
+// Ansichten mit der Marke „basic“; Bedingungen (showIf, nur Handy, nur mit Firewall) gelten in beiden Modi.
 import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { type SettingDef, SETTING_GROUPS, SETTING_SECTIONS, SETTINGS } from "../../../../shared/src/settings.ts";
-import { t } from "../../../../shared/src/i18n.ts";
+import {
+  resolveSetting,
+  type SettingDef,
+  SETTING_GROUP_ALIASES,
+  SETTING_GROUPS,
+  SETTING_SECTIONS,
+  settingApplies,
+  SETTINGS,
+  type SettingViewContext,
+} from "../../../../shared/src/settings.ts";
+import { t, tn } from "../../../../shared/src/i18n.ts";
 import { AccountView } from "./AccountView.tsx";
 import { AutoModeView } from "./AutoModeView.tsx";
 import { BarsEditor } from "./BarsEditor.tsx";
@@ -20,6 +31,8 @@ import { type EditLevel, resetGroup, SettingRow } from "./SettingsForm.tsx";
 import { SystemView } from "./SystemView.tsx";
 import { ThemeEditor } from "./ThemeEditor.tsx";
 import { openPanel } from "../../layout/workbench.ts";
+import { useDevServers } from "../../firewall/useDevServers.tsx";
+import { setUiMode, settingLayers, useAppState, useExpert, useSetting } from "../../state/store.ts";
 
 const JsonSettings = lazy(() => import("./JsonSettings.tsx"));
 function JsonView() {
@@ -32,30 +45,33 @@ function JsonView() {
 
 // Eingebettete Ansichten je Gruppe. title = Zwischenüberschrift (null, wenn die Ansicht eine eigene hat);
 // at: "start" vor den Einstellungen, "end" danach, sonst nach der genannten Zwischenüberschrift.
+// basic: auch im Modus „Basic“ zeigen; needs: nur mit installierter Firewall.
 interface GroupView {
   title: string | null;
   at: "start" | "end" | string;
   view: ComponentType;
+  basic?: true;
+  needs?: "firewall";
 }
 const GROUP_VIEWS: Record<string, GroupView[]> = {
   darstellung: [
-    { title: t("Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)"), at: "end", view: BarsEditor },
+    { title: t("Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)"), at: "end", view: BarsEditor, basic: true },
     { title: t("Themes bearbeiten"), at: "end", view: ThemeEditor },
+    { title: t("Layout-Vorlagen"), at: "end", view: LayoutManager },
   ],
-  layout: [{ title: t("Layout-Vorlagen"), at: "end", view: LayoutManager }],
   ki: [{ title: null, at: "end", view: AutoModeView }],
   dateien: [{ title: null, at: "Windows-Laufwerksbuchstaben", view: NetworkDrivesView }],
-  benachrichtigungen: [{ title: null, at: "end", view: NotificationsView }],
-  firewall: [{ title: null, at: "end", view: FirewallView }],
-  system: [{ title: null, at: "end", view: SystemView }],
+  benachrichtigungen: [{ title: null, at: "end", view: NotificationsView, basic: true }],
+  system: [
+    { title: null, at: "start", view: SystemView, basic: true },
+    { title: null, at: "Firewall", view: FirewallView, needs: "firewall" },
+  ],
   tastenkuerzel: [{ title: null, at: "end", view: KeymapEditor }],
   konto: [
-    { title: null, at: "start", view: AccountView },
-    { title: t("Geräte"), at: "end", view: DevicesView },
-    { title: t("Desktop-App"), at: "end", view: DesktopAppView },
-  ],
-  daten: [
-    { title: t("Export / Import"), at: "end", view: ImportExport },
+    { title: null, at: "start", view: AccountView, basic: true },
+    { title: t("Geräte"), at: "end", view: DevicesView, basic: true },
+    { title: t("Desktop-App"), at: "end", view: DesktopAppView, basic: true },
+    { title: t("Export / Import"), at: "end", view: ImportExport, basic: true },
     { title: t("JSON (alle Einstellungen als Text)"), at: "end", view: JsonView },
   ],
 };
@@ -81,12 +97,31 @@ function ViewBlock({ v }: { v: GroupView }) {
   );
 }
 
+const resolveGroup = (id: string) => SETTING_GROUP_ALIASES[id] ?? id;
+
 // Einstellungen auf einer bestimmten Gruppe öffnen (z. B. aus der Kopfzeile „Neustart ausstehend“)
 let pendingTab: string | null = null;
 export function openSettingsTab(id: string): void {
-  pendingTab = id;
+  pendingTab = resolveGroup(id);
   openPanel("settings");
-  window.dispatchEvent(new CustomEvent("agentdeck:settings-tab", { detail: id }));
+  window.dispatchEvent(new CustomEvent("agentdeck:settings-tab", { detail: pendingTab }));
+}
+
+// Umschalter Basic | Expert (gilt für dieses Gerät)
+export function ModeSwitch() {
+  const expert = useExpert();
+  return (
+    <div className="mode-switch" title={t("Basic zeigt nur die wichtigsten Einstellungen und Bereiche, Expert alles. Gilt für dieses Gerät.")}>
+      <div className="segmented">
+        <button className={!expert ? "on" : ""} onClick={() => setUiMode("basic")}>
+          {t("Basic")}
+        </button>
+        <button className={expert ? "on" : ""} onClick={() => setUiMode("expert")}>
+          {t("Expert")}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function SettingsPanel() {
@@ -98,7 +133,7 @@ export function SettingsPanel() {
   useEffect(() => {
     const on = (e: Event) => {
       pendingTab = null;
-      setTab((e as CustomEvent<string>).detail);
+      setTab(resolveGroup((e as CustomEvent<string>).detail));
       setQuery("");
     };
     window.addEventListener("agentdeck:settings-tab", on);
@@ -107,25 +142,64 @@ export function SettingsPanel() {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<EditLevel>("device");
 
+  const expert = useExpert();
+  const settings = useAppState((s) => s.bundle?.settings);
+  const deviceKind = useAppState((s) => s.bundle?.device?.kind);
+  const mobileSetting = useSetting<string>("ui.mobileLayout");
+  // Firewall nur zeigen, wenn sie installiert ist (install.sh --with-firewall)
+  const { info: firewall } = useDevServers(null);
+
+  const ctx: SettingViewContext = useMemo(() => {
+    const layers = settingLayers();
+    return {
+      expert,
+      mobile: mobileSetting === "on" || (mobileSetting !== "off" && deviceKind === "mobile"),
+      firewall: firewall?.installed === true,
+      value: (key) => resolveSetting(key, layers).value,
+    };
+    // settings: neu rechnen, wenn sich Werte ändern (showIf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expert, mobileSetting, deviceKind, firewall?.installed, settings]);
+
+  const viewShown = (v: GroupView) => (expert || v.basic === true) && (v.needs !== "firewall" || ctx.firewall);
+  const applies = (d: SettingDef) => settingApplies(d, ctx);
+  const shown = (d: SettingDef) => applies(d) && (expert || d.basic === true);
+
+  // Gruppen mit sichtbarem Inhalt
+  const groups = SETTING_GROUPS.filter(
+    (g) => SETTINGS.some((d) => d.group === g.id && shown(d)) || (GROUP_VIEWS[g.id] ?? []).some(viewShown),
+  );
+  const current = groups.some((g) => g.id === tab) ? tab : (groups[0]?.id ?? SETTING_GROUPS[0]!.id);
+
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return null;
-    // in beiden Sprachen suchen (deutscher Schema-Text und Übersetzung)
-    return SETTINGS.filter((s) => `${s.label} ${s.description} ${t(s.label)} ${t(s.description)} ${s.key}`.toLowerCase().includes(q));
-  }, [query]);
+    // in beiden Sprachen suchen (deutscher Schema-Text und Übersetzung); in Basic auch Expert-Einstellungen
+    return SETTINGS.filter(
+      (s) => applies(s) && `${s.label} ${s.description} ${t(s.label)} ${t(s.description)} ${s.key}`.toLowerCase().includes(q),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, ctx]);
 
-  const groupDefs = SETTINGS.filter((s) => s.group === tab);
-  const views = GROUP_VIEWS[tab] ?? [];
+  const groupDefs = SETTINGS.filter((s) => s.group === current && shown(s));
+  const views = (GROUP_VIEWS[current] ?? []).filter(viewShown);
   const sections = bySection(groupDefs);
+
+  // In Basic: wie viel in dieser Gruppe nur im Modus Expert steht
+  const hiddenDefs = expert ? [] : SETTINGS.filter((s) => s.group === current && applies(s) && s.basic !== true);
+  const hiddenViews = expert ? 0 : (GROUP_VIEWS[current] ?? []).filter((v) => !v.basic && (v.needs !== "firewall" || ctx.firewall)).length;
+  const layers = { global: settings?.global ?? {}, device: settings?.device ?? {} };
+  const hiddenModified = hiddenDefs.filter((d) => resolveSetting(d.key, layers).origin !== "standard").length;
 
   return (
     <div className="settings-panel">
       <aside className="settings-nav">
+        <ModeSwitch />
         <input placeholder={t("Einstellungen suchen …")} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {SETTING_GROUPS.map((g) => (
+        {groups.map((g) => (
           <button
             key={g.id}
-            className={`nav-item ${tab === g.id && !matches ? "active" : ""}`}
+            className={`nav-item ${current === g.id && !matches ? "active" : ""}`}
             onClick={() => {
               setTab(g.id);
               setQuery("");
@@ -160,7 +234,7 @@ export function SettingsPanel() {
           <>
             {matches.length === 0 && <p className="muted">{t("Keine Einstellung gefunden.")}</p>}
             {matches.map((d) => (
-              <SettingRow key={d.key} def={d} editLevel={level} />
+              <SettingRow key={d.key} def={d} editLevel={level} expertBadge={!expert && d.basic !== true} />
             ))}
           </>
         ) : (
@@ -190,6 +264,17 @@ export function SettingsPanel() {
               .map((v, i) => (
                 <ViewBlock key={`e${i}`} v={v} />
               ))}
+            {(hiddenDefs.length > 0 || hiddenViews > 0) && (
+              <p className="muted small expert-hint">
+                {hiddenDefs.length > 0
+                  ? tn(hiddenDefs.length, "Eine weitere Einstellung gibt es im Modus Expert.", "{n} weitere Einstellungen gibt es im Modus Expert.")
+                  : t("Weitere Bereiche gibt es im Modus Expert.")}
+                {hiddenModified > 0 && ` ${tn(hiddenModified, "Davon ist eine geändert.", "Davon sind {n} geändert.")}`}{" "}
+                <button className="link" onClick={() => setUiMode("expert")}>
+                  {t("Expert einschalten")}
+                </button>
+              </p>
+            )}
           </>
         )}
       </section>

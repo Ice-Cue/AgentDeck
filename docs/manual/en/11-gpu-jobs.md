@@ -22,7 +22,7 @@ How it works:
 
 ## Setting up the worker on the Windows PC
 
-1. In AgentDeck, open the **GPU jobs** panel from the activity bar.
+1. In AgentDeck, open the **GPU jobs** panel from the activity bar (**Server** submenu; the panel only exists in Expert mode, see [Interface](03-interface.md#basic-and-expert)).
 2. At the bottom, expand **Set up worker · tokens (n)**.
 3. Next to **Generate a token:** click **New token**. Enter a name, e.g. the name of the PC, and click **Generate**.
 4. The token is shown **only now**. Click **Copy**. AgentDeck only stores a checksum; if the token is lost, simply generate a new one and revoke the old one.
@@ -61,7 +61,7 @@ If a ComfyUI job arrives and no ComfyUI is reachable, the worker starts the Comf
 
 ### Status in the header
 
-As soon as a worker is set up, the header shows **GPU online**, **GPU working** or **GPU offline**. A click opens the GPU panel. The worker counts as offline if it has not reported for longer than `gpu.offlineSeconds`.
+As soon as a worker is set up, the header shows **GPU online**, **GPU working** or **GPU offline**. A click opens the GPU panel. The worker counts as offline if it has not reported for longer than about 4.5 times the polling interval, at the earliest after 15 seconds (so after 45 s at the default of 10 s).
 
 ## Testing the worker
 
@@ -170,12 +170,11 @@ Under **ComfyUI models** the panel shows the models, samplers, schedulers and no
 
 ## Settings in the GPU jobs group
 
-**Settings → GPU jobs**
+**Settings → GPU jobs** (the group only exists in Expert mode)
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
 | Worker polling interval | `gpu.pollSeconds` | 10 s | How often the worker asks for jobs and reports. The worker adopts the value with the next heartbeat. |
-| Worker counts as offline after | `gpu.offlineSeconds` | 45 s | Without a heartbeat in this time the worker counts as offline. |
 | Allowed networks for the worker | `gpu.workerNetworks` | empty | IPv4 networks, e.g. `192.168.1.0/24`. Empty = LAN and VPN networks of the installation. |
 | Finished jobs in the list | `gpu.keepFinished` | 30 | This many finished jobs are shown in the panel; older ones stay stored until you remove them. |
 | Render device for Blender (Cycles) | `gpu.blenderDevice` | Automatic | Passed as `--cycles-device` if the job names none. “Automatic” takes the fastest graphics card the worker (0.14 or later) reported: OPTIX before CUDA (NVIDIA), HIP (AMD), ONEAPI (Intel). The detected cards are shown in the GPU panel under “Graphics cards for Blender”. Without a card or with an older worker, Blender's own setting applies. |

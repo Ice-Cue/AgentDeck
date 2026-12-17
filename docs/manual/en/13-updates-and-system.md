@@ -26,7 +26,7 @@ To open it:
 The window shows:
 
 - **Running** – the running version and branch.
-- **Branch** – which branch is checked (change it under **Settings → System & updates**).
+- **Branch** – which branch is checked (change it under **Settings → System, updates & firewall**).
 - **On GitHub** – the newest version there and its date.
 - **Checked** – when it last looked (automatically every 6 hours).
 - For a new version, the list of changes per version.
@@ -36,7 +36,7 @@ Buttons: **Check now** looks immediately, **Install now** starts the update, **C
 
 ## Installing an update
 
-1. Click **Install now** (in the notice at the bottom, in the **Updates** window or under **Settings → System & updates**).
+1. Click **Install now** (in the notice at the bottom, in the **Updates** window or under **Settings → System, updates & firewall**).
 2. Confirm the prompt with **Install**. It names the version and branch and says what happens:
    - **VM installation:** AgentDeck downloads the signed state from GitHub, sets it up and restarts – usually in under a minute, a few minutes longer with a new Claude or Codex version. **Running terminal sessions are kept.**
    - **Docker:** The Docker host fetches the signed state, rebuilds the container and restarts it (5–15 minutes depending on the machine). **Running terminal sessions will end.**
@@ -52,7 +52,7 @@ After an update, other open browsers show “AgentDeck has been updated (… →
 
 ## Choosing the update branch and version
 
-Under **Settings → System & updates → AgentDeck updates** you decide what is checked and installed.
+Under **Settings → System, updates & firewall → AgentDeck updates** you decide what is checked and installed.
 
 **Switching the branch:**
 
@@ -79,7 +79,7 @@ In the Docker variant, a helper on the Docker host performs the update. It is se
 sudo ./host/install-host-helper.sh
 ```
 
-- Without the helper, **Settings → System & updates** shows “Updates are not done through the interface here (e.g. in the Docker container: update.sh)”.
+- Without the helper, **Settings → System, updates & firewall** shows “Updates are not done through the interface here (e.g. in the Docker container: update.sh)”.
 - If the helper is too old for choosing branch and version, the page tells you what to do: in the folder `docker/`, run `./update.sh` once and then `sudo ./host/install-host-helper.sh`.
 
 ## What's new?
@@ -88,7 +88,7 @@ The **What's new?** window lists the changes of every version, newest first; the
 
 ## VM system packages (apt)
 
-Under **Settings → System & updates → System packages (apt)** you update the VM's operating system without signing in via SSH.
+Under **Settings → System, updates & firewall → System packages (apt)** you update the VM's operating system without signing in via SSH.
 
 1. The page shows how many updates are available, how many of them are security updates, and when the package lists were fetched.
 2. Click **Fetch package lists** (apt update) to refresh the lists.
@@ -104,7 +104,7 @@ Services are not restarted automatically, terminal sessions keep running.
 
 If a system update requires a restart, the header shows **Restart pending**.
 
-1. Click **Restart pending** – this opens **Settings → System & updates**.
+1. Click **Restart pending** – this opens **Settings → System, updates & firewall**.
 2. Under **VM restart** you see which packages trigger the restart and how many terminal sessions will end.
 3. Click **Restart VM now …** and confirm with **Restart**.
 
@@ -132,7 +132,7 @@ The fixed last entry of the activity bar (on a phone in the **More** menu) opens
 3. Under **Technical details (copied into the form)** you choose whether **Version, browser, device** and **Recent errors in the browser** are included. Your own address, IP addresses and user names in paths are masked.
 4. **Open on GitHub** opens the target repo's form pre-filled in a new tab (GitHub sign-in required). Check everything there, drag **images or videos** into the text field if needed and submit.
 
-You set the target under **Settings → System & updates → Report a bug** (`bugs.repo`, default `Ice-Cue/AgentDeck`). Another repo needs the issue forms `fehler.yml` and `idee.yml` from `.github/ISSUE_TEMPLATE`, otherwise an empty form appears.
+You set the target under **Settings → System, updates & firewall → Report a bug** (`bugs.repo`, default `Ice-Cue/AgentDeck`). Another repo needs the issue forms `fehler.yml` and `idee.yml` from `.github/ISSUE_TEMPLATE`, otherwise an empty form appears.
 
 > **Note:** Reports in the AgentDeck repo are public. Do not include passwords, keys or private addresses, and look at images before attaching them.
 
@@ -140,7 +140,7 @@ You set the target under **Settings → System & updates → Report a bug** (`bu
 
 AgentDeck is available in **German** and **English**.
 
-1. Open **Settings → Appearance → Language**.
+1. Open **Settings → Appearance & layout → Language**.
 2. At the top, under **Changes apply to**, choose whether the language applies to **This device** only or to **All devices**.
 3. Choose **Deutsch** or **English**. The page then reloads.
 
@@ -149,5 +149,5 @@ Set globally, the language also applies to server messages without a device, suc
 ## See also
 
 - [Installation](02-installation.md) – updates on the server with `sudo agentdeck-deploy` and signature verification
-- [Settings reference](14-settings-reference.md#system--updates)
+- [Settings reference](14-settings-reference.md#system-updates--firewall)
 - [Troubleshooting → Update hangs or fails](16-troubleshooting.md#update-hangs-or-fails)

@@ -36,7 +36,7 @@ journalctl -u agentdeck -f
 ## Terminal does not connect
 
 **The header shows “Disconnected”, the terminal “disconnected · retrying in … s”.**
-The connection was lost. AgentDeck reconnects by itself at growing intervals, at most every 30 seconds (`terminal.reconnectMaxSeconds`). The session keeps running on the server in tmux; after reconnecting everything is back.
+The connection was lost. AgentDeck reconnects by itself at growing intervals, at most every 30 seconds (fixed value). The session keeps running on the server in tmux; after reconnecting everything is back.
 
 **The terminal never connects, but the rest of the interface works.**
 Usually the reverse proxy does not pass WebSockets through. Turn on **WebSockets** in the proxy and set long timeouts (1 day). See [Security and access](15-security-and-access.md#https-and-reverse-proxy).
@@ -53,7 +53,7 @@ The sign-in has expired or was ended – see [Sign-in does not work](#sign-in-do
 
 ## Network drive: system error 1219 and disconnected drives
 
-The matching commands for Windows are under **Settings → Files & explorer → Network drives**.
+The matching commands for Windows are under **Settings → Files, editor & preview → Network drives**.
 
 **“System error 1219” when connecting.**
 An old connection to the server still exists, often with a different user.
@@ -168,7 +168,7 @@ The top shows “… configuration notices”: a stored value was invalid (e.g. 
 
 ## “Restart pending” in the header
 
-A system update requires a restart of the VM. Click the indicator and restart the VM under **Settings → System & updates** when it suits you – running terminal and AI sessions end. See [Updates and system](13-updates-and-system.md#restarting-the-vm).
+A system update requires a restart of the VM. Click the indicator and restart the VM under **Settings → System, updates & firewall** when it suits you – running terminal and AI sessions end. See [Updates and system](13-updates-and-system.md#restarting-the-vm).
 
 ## Report a bug
 

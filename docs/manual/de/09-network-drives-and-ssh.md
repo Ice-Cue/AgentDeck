@@ -26,7 +26,7 @@ Angemeldet wird mit einem eigenen Samba-Benutzer, standardmäßig `deck-smb`. Da
 
 ### Die Seite „Netzlaufwerke“
 
-Alles, was du für Windows brauchst, zeigt AgentDeck unter **Einstellungen → Dateien & Explorer**, ganz unten im Abschnitt **Netzlaufwerke**:
+Alles, was du für Windows brauchst, zeigt AgentDeck unter **Einstellungen → Dateien, Editor & Vorschau**, ganz unten im Abschnitt **Netzlaufwerke**:
 
 - den **Benutzer** (z. B. `deck-smb`),
 - je Freigabe den Laufwerksbuchstaben, die Windows-Adresse `\\<VM-IP>\<freigabe>` und den Ordner auf dem Server,
@@ -39,7 +39,7 @@ Die Laufwerksbuchstaben in den Befehlen kommen aus den Einstellungen **Windows-L
 
 ### Laufwerke verbinden – Schritt für Schritt
 
-1. Öffne **Einstellungen → Dateien & Explorer** und scrolle zu **Netzlaufwerke**.
+1. Öffne **Einstellungen → Dateien, Editor & Vorschau** und scrolle zu **Netzlaufwerke**.
 2. Klicke unter **Unter Windows verbinden** auf **Befehle kopieren**. Die Befehle sehen so aus (mit der IP deiner VM und deinen Laufwerksbuchstaben):
 
    ```
@@ -80,7 +80,7 @@ Weitere Fehlerbilder findest du unter [Fehlerbehebung](16-troubleshooting.md).
 
 ### Samba-Passwort ändern
 
-1. Öffne **Einstellungen → Dateien & Explorer → Netzlaufwerke**.
+1. Öffne **Einstellungen → Dateien, Editor & Vorschau → Netzlaufwerke**.
 2. Gib unter **Passwort ändern** ein **Neues Passwort (mind. 12 Zeichen)** ein (höchstens 128 Zeichen) und **Wiederholen**.
 3. Klicke auf **Passwort ändern**. AgentDeck meldet, ob es geklappt hat.
 4. Erneuere danach das gespeicherte Passwort in Windows. Führe dazu den `cmdkey`-Befehl noch einmal aus (er überschreibt den alten Eintrag):
@@ -95,7 +95,7 @@ Weitere Fehlerbilder findest du unter [Fehlerbehebung](16-troubleshooting.md).
 
 ## SSH-Hosts und -Schlüssel
 
-AgentDeck hat zwei Panels für SSH, beide erreichbar über die Bereichsleiste:
+AgentDeck hat zwei Panels für SSH, beide erreichbar über die Bereichsleiste (Untermenü **Server**, nur im Modus Expert):
 
 - **SSH-Schlüssel**: Schlüssel im Ordner `~/.ssh` des Benutzers auf der VM und der ssh-agent.
 - **SSH-Hosts**: Server, mit denen sich AgentDeck verbinden soll.

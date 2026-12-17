@@ -5,7 +5,7 @@ import { openAbout } from "../ui/About.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { t } from "../../../shared/src/i18n.ts";
 import type { ActivityItem } from "../../../shared/src/docs.ts";
-import { effectiveActivityBar, useAppState } from "../state/store.ts";
+import { effectiveActivityBar, shownActivityBar, useAppState, useExpert } from "../state/store.ts";
 import { activate, itemInfo } from "./ActivityBar.tsx";
 import { childrenOf, itemKey } from "./activityGroups.ts";
 
@@ -13,7 +13,8 @@ const SLOTS = 5;
 
 export function BottomNav() {
   const bundle = useAppState((s) => s.bundle);
-  const items = useMemo(() => effectiveActivityBar(bundle), [bundle]);
+  const expert = useExpert();
+  const items = useMemo(() => shownActivityBar(effectiveActivityBar(bundle), expert), [bundle, expert]);
   const layoutName = (id: string) => bundle?.layouts.find((l) => l.id === id)?.name;
   // null = zu; "more" = alle übrigen; sonst ID eines Untermenüs
   const [sheet, setSheet] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function BottomNav() {
         <div className="bottom-sheet-overlay" onClick={() => setSheet(null)}>
           <div className="bottom-sheet" onClick={(e) => e.stopPropagation()} role="menu">
             <div className="row">
-              <strong className="grow">{group ? group.label || t("Untermenü") : t("Mehr")}</strong>
+              <strong className="grow">{group ? (group.label ? t(group.label) : t("Untermenü")) : t("Mehr")}</strong>
               <button className="icon-btn" title={t("Schließen")} onClick={() => setSheet(null)}>
                 <X size={18} />
               </button>

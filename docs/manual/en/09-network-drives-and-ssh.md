@@ -26,7 +26,7 @@ You sign in with a separate Samba user, `deck-smb` by default. `install.sh` asks
 
 ### The “Network drives” section
 
-AgentDeck shows everything you need for Windows under **Settings → Files & explorer**, at the very bottom in the **Network drives** section:
+AgentDeck shows everything you need for Windows under **Settings → Files, editor & preview**, at the very bottom in the **Network drives** section:
 
 - the **User** (e.g. `deck-smb`),
 - for each share the drive letter, the Windows address `\\<VM-IP>\<share>` and the folder on the server,
@@ -39,7 +39,7 @@ The drive letters in the commands come from the settings **Windows drive for the
 
 ### Connecting the drives – step by step
 
-1. Open **Settings → Files & explorer** and scroll to **Network drives**.
+1. Open **Settings → Files, editor & preview** and scroll to **Network drives**.
 2. Under **Connect on Windows**, click **Copy commands**. The commands look like this (with your VM's IP and your drive letters):
 
    ```
@@ -80,7 +80,7 @@ More problems and solutions are in [Troubleshooting](16-troubleshooting.md).
 
 ### Changing the Samba password
 
-1. Open **Settings → Files & explorer → Network drives**.
+1. Open **Settings → Files, editor & preview → Network drives**.
 2. Under **Change password**, enter a **New password (at least 12 characters)** (at most 128 characters) and **Repeat** it.
 3. Click **Change password**. AgentDeck reports whether it worked.
 4. Then update the stored password on Windows. Run the `cmdkey` command once more (it overwrites the old entry):
@@ -95,7 +95,7 @@ More problems and solutions are in [Troubleshooting](16-troubleshooting.md).
 
 ## SSH hosts and keys
 
-AgentDeck has two panels for SSH, both available from the activity bar:
+AgentDeck has two panels for SSH, both available from the activity bar (**Server** submenu, Expert mode only):
 
 - **SSH keys**: keys in the user's `~/.ssh` folder on the VM, and the ssh-agent.
 - **SSH hosts**: servers AgentDeck should connect to.

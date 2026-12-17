@@ -7,7 +7,7 @@ import { t } from "../../../shared/src/i18n.ts";
 import { displayName } from "../lang.ts";
 import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
 import { findAction, runAction } from "../registry/actions.ts";
-import { effectiveActivityBar, useAppState, useSetting } from "../state/store.ts";
+import { effectiveActivityBar, shownActivityBar, useAppState, useExpert, useSetting } from "../state/store.ts";
 import { openAbout } from "../ui/About.tsx";
 import { useUpdateStatus } from "../ui/Updates.tsx";
 import { iconFor } from "../ui/icons.ts";
@@ -15,7 +15,7 @@ import { childrenOf, itemKey } from "./activityGroups.ts";
 import { applyTemplateById, openPanel } from "./workbench.ts";
 
 export function itemInfo(item: ActivityItem, layoutName: (id: string) => string | undefined) {
-  if (item.kind === "group") return { label: item.label || t("Untermenü"), icon: iconFor(item.icon ?? "folder") };
+  if (item.kind === "group") return { label: item.label ? t(item.label) : t("Untermenü"), icon: iconFor(item.icon ?? "folder") };
   if (item.kind === "panel") {
     const m = PANELS_BY_ID.get(item.ref);
     return { label: m ? t(m.title) : item.ref, icon: iconFor(m?.icon) };
@@ -47,7 +47,8 @@ export function ActivityBar() {
   const bundle = useAppState((s) => s.bundle);
   const position = useSetting<string>("ui.activityBar.position");
   const labels = useSetting<string>("ui.activityBar.labels") === "icons+text";
-  const items = useMemo(() => effectiveActivityBar(bundle), [bundle]);
+  const expert = useExpert();
+  const items = useMemo(() => shownActivityBar(effectiveActivityBar(bundle), expert), [bundle, expert]);
   const [flyout, setFlyout] = useState<Flyout | null>(null);
   const layoutName = (id: string) => {
     const n = bundle?.layouts.find((l) => l.id === id)?.name;
@@ -129,7 +130,7 @@ export function ActivityBar() {
           }}
           role="menu"
         >
-          <div className="activity-flyout-title">{open.label || t("Untermenü")}</div>
+          <div className="activity-flyout-title">{open.label ? t(open.label) : t("Untermenü")}</div>
           {flyoutItems.length === 0 && <div className="muted small pad">{t("Leer. Einträge in den Einstellungen oder per Ziehen hinzufügen.")}</div>}
           {flyoutItems.map((c) => {
             const { label, icon: Icon } = itemInfo(c, layoutName);

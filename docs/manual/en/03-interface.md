@@ -16,20 +16,22 @@ Layout, activity bar, keyboard shortcuts and device settings are saved **per dev
 
 ## Activity bar
 
-The activity bar gives you one-click access to panels, actions and layout templates. By default it contains, among others:
+The activity bar gives you one-click access to panels, actions and layout templates. Related entries sit in **submenus**: clicking the icon opens a list. By default the bar contains:
 
 - **New AI session …** (robot icon),
-- the panels Terminal, Explorer, Editor, Preview, Wiki, Projects, Sessions, Search, GPU jobs, Profiles and Quotas,
-- **Edit shared rules**,
-- the layouts "AI only", "AI + editor" and "Workspace",
-- the **command palette** and **Settings**,
+- **Sessions**,
+- **Work** (submenu): Projects, Wiki, Explorer, Editor, Preview, Gallery, Attachments, Changes and Terminal,
+- **AI** (submenu): Profiles, Quotas and **Edit shared rules**,
+- **Server** (submenu): SSH hosts, SSH keys and GPU jobs,
+- **Layouts** (submenu): the layout templates and the **command palette**,
+- **Settings**,
 - **About AgentDeck** (with a dot when an update is available).
 
-Clicking a panel entry opens the panel or brings it to the front.
+Clicking a panel entry opens the panel or brings it to the front. In **Basic** mode some entries are missing (see [Basic and Expert](#basic-and-expert)). If you had already customized the bar before the update, your arrangement is kept; you can get the default bar back with **Restore default activity bar** (see below).
 
 ### Adjusting the activity bar
 
-1. Open **Settings → Appearance**.
+1. Open **Settings → Appearance & layout**.
 2. Under **Activity bar**, choose:
    - **Activity bar position** (`ui.activityBar.position`): **Left** (default), **Right**, **Top** or **Bottom**.
    - **Activity bar labels** (`ui.activityBar.labels`): **Icons only** (default) or **Icon and text**.
@@ -37,8 +39,34 @@ Clicking a panel entry opens the panel or brings it to the front.
    - Drag rows to sort them: onto an entry = place before it, onto a submenu = move into it.
    - Tick or untick entries to show or hide them.
    - **Add submenu** groups several entries under one icon.
+   - Entries marked **Expert** only appear in Expert mode.
+   - **Restore default activity bar** replaces this device's bar with the built-in one (with the submenus Work, AI, Server and Layouts). Your own submenus and order are lost.
 
 The order is deliberately not changed in the bar itself, so nothing slips out of place by accident. Ctrl+Alt+B shows or hides the activity bar.
+
+## Basic and Expert
+
+AgentDeck has two modes that apply per device (`ui.mode`):
+
+- **Basic** shows only the most important settings, panels and activity bar entries.
+- **Expert** shows everything.
+
+To switch:
+
+1. Open **Settings**. The **Basic | Expert** switch sits at the very top of the left column.
+2. Click the mode you want. Alternatively, choose **Toggle Basic/Expert** in the command palette.
+
+What Basic hides:
+
+- the panels **GPU jobs**, **SSH keys**, **SSH hosts**, **Changes** and **Attachments**,
+- the layout entries and the **command palette** in the activity bar (you can still reach the layout templates via the icon in the header),
+- in the settings, the **GPU jobs** and **Keyboard shortcuts** groups, the **Firewall** section and all rarely used settings. At the bottom of each group you see how many more settings Expert mode has, with a link to switch. Search still finds all settings and marks those from Expert.
+
+On phones, the bottom navigation bar shows exactly 5 entries in Basic.
+
+New installations and new devices start in **Basic**. Devices that already existed before the update to 0.3.6 were switched to **Expert** once – so nothing changes for them until you switch.
+
+> **Tip:** The profile dialog also groups rarely used fields: **Config folder**, **Default working folder** and **Layout template** are under **Advanced**, which is collapsed in Basic.
 
 ## Panels and areas
 
@@ -70,7 +98,7 @@ More controls:
    - drop it in the **middle** or on the tab row to add it as another tab.
 3. Release the mouse. You can resize areas by dragging the borders between them.
 
-The current state is saved automatically and restored the next time you open AgentDeck on this device (**Settings → Layout → Restore last layout**, `layout.restoreLast`, default on).
+The current state is saved automatically and restored the next time you open AgentDeck on this device (**Settings → Appearance & layout → Layout → Restore last layout**, `layout.restoreLast`, default on).
 
 ### Locking the layout
 
@@ -82,9 +110,9 @@ The **lock** at the top right next to search (or **Lock / unlock layout** in the
 - You can still open, close and move tabs as usual: dragging into the tab bar or the middle of another area works, dropping at an edge (splitting) doesn't, nor does dragging a whole area by the empty space of its tab bar. An area without a tab stays and shows **Open …**.
 - Maximizing (double-click on the tab) still works, since it is only temporary.
 
-The lock applies to this device and stays after reloading (**Settings → Layout → Lock layout**, `layout.locked`, default off). While it is on, the lock is highlighted in color.
+The lock applies to this device and stays after reloading (**Settings → Appearance & layout → Layout → Lock layout**, `layout.locked`, default off). While it is on, the lock is highlighted in color.
 
-> **Tip:** **Preview follows editor** (`ui.coupling.previewFollowsEditor`) and **Explorer follows active file** (`ui.coupling.explorerFollowsFile`) under **Settings → Layout** couple these panels. Both are on by default.
+> **Tip:** **Preview follows editor** (`ui.coupling.previewFollowsEditor`) and **Explorer follows active file** (`ui.coupling.explorerFollowsFile`) under **Settings → Appearance & layout → Layout** couple these panels. Both are on by default.
 
 ## Layout templates
 
@@ -111,7 +139,7 @@ A layout template stores a complete arrangement of panels. Built-in templates:
 2. Click the **Layout templates** icon in the header and choose **Save current layout …**.
 3. Enter a **Template name** and save.
 
-Under **Settings → Layout → Layout templates** you can:
+Under **Settings → Appearance & layout → Layout templates** (Expert mode only) you can:
 
 - **Apply** a template,
 - **Set as default** (star) – the default template is loaded on the first start and on **Reset layout**; there is one default for desktop devices and one for phones,
@@ -154,7 +182,7 @@ Default shortcuts:
 
 ### Changing shortcuts
 
-1. Open **Settings → Keyboard shortcuts**.
+1. Open **Settings → Keyboard shortcuts** (Expert mode only).
 2. Search for the action, click **+ Shortcut** and press the keys (Esc cancels).
 3. Remove a shortcut with **Remove shortcut**; **Reset to default** or **Reset all to default** restores the defaults.
 
@@ -172,19 +200,19 @@ The header shows the device name and status indicators:
 | **AI active: n** | Number of running AI sessions. **AI in wiki** appears when an AI session is working in the wiki – a click shows its changes. |
 | **GPU worker** | GPU online, working or offline. |
 | **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
-| **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System & updates**). |
+| **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System, updates & firewall**). |
 
 On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), the **bell** (mute notifications, see [Notifications](12-notifications.md)), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
 
-You can sort or hide the status indicators under **Settings → Appearance → Edit bars (activity bar, extra keys, header)** in the **Header** section.
+You can sort or hide the status indicators under **Settings → Appearance & layout → Edit bars (activity bar, extra keys, header)** in the **Header** section.
 
 ## Phone and PWA
 
 ### Phone view
 
-On devices of type **Phone**, AgentDeck switches to the phone view: one panel fills the screen, with a navigation bar at the bottom. It shows the **first 5 entries of the activity bar** and **More**, which lists all other entries and **About AgentDeck**.
+On devices of type **Phone**, AgentDeck switches to the phone view: one panel fills the screen, with a navigation bar at the bottom. It shows the **first 5 entries of the activity bar** and **More**, which lists all other entries and **About AgentDeck**. A submenu (e.g. **Work**) opens a list of its entries at the bottom. With the default bar there are exactly 5 entries in Basic mode, so **More** only contains **About AgentDeck**.
 
-Settings under **Settings → Appearance → Phone**:
+Settings under **Settings → Appearance & layout → Phone** (the section only appears on phones, always in Expert mode):
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
@@ -204,7 +232,7 @@ Below the terminal, a row of keys that an on-screen keyboard lacks:
 - the **paperclip** to attach an image, PDF or archive (gallery, camera or files),
 - **Text** to show the terminal content as text, so you can select and copy it.
 
-To sort or hide keys: **Settings → Appearance → Edit bars (activity bar, extra keys, header)**, section **Extra keys (terminal)** – drag to sort, tick to show or hide.
+To sort or hide keys: **Settings → Appearance & layout → Edit bars (activity bar, extra keys, header)**, section **Extra keys (terminal)** – drag to sort, tick to show or hide.
 
 ### Installing as an app (PWA)
 
@@ -222,19 +250,19 @@ This requires a certificate the device trusts (see [Installation](02-installatio
 - Click the sun/moon icon in the header. It cycles through **Dark**, **Light** and **Same as system**.
 - Or use Ctrl+Alt+T (toggle light/dark) or the command palette entry **Light/dark same as system**.
 
-The setting is **Light or dark mode** (`ui.colorMode`, default **Dark**) under **Settings → Appearance → Colors and theme**. **System** follows the operating system and switches automatically.
+The setting is **Light or dark mode** (`ui.colorMode`, default **Dark**) under **Settings → Appearance & layout → Colors and theme**. **System** follows the operating system and switches automatically.
 
 ### Dividers between areas
 
-The bars between the areas (drag them to resize) are subtle gray by default and turn into the accent color while you hover or drag. Under **Settings → Appearance → Dividers** you choose the color (**Subtle gray**, **Theme accent color** or **Custom color**, `ui.sash.color` / `ui.sash.customColor`) and the thickness (`ui.sash.width`, 1–8 px, default 2 px). The area you grab stays the same size.
+The bars between the areas (drag them to resize) are subtle gray by default and turn into the accent color while you hover or drag. Under **Settings → Appearance & layout → Dividers** you choose the color (**Subtle gray**, **Theme accent color** or **Custom color**, `ui.sash.color` / `ui.sash.customColor`) and the thickness (`ui.sash.width`, 1–8 px, default 2 px). The area you grab stays the same size.
 
 ### Choosing and editing themes
 
-Under **Settings → Appearance → Colors and theme**, choose which theme applies in each mode: **Theme in dark mode** (`ui.theme.dark`) and **Theme in light mode** (`ui.theme.light`). Built-in themes are **Dark** and **Light**.
+Under **Settings → Appearance & layout → Colors and theme**, choose which theme applies in each mode: **Theme in dark mode** (`ui.theme.dark`) and **Theme in light mode** (`ui.theme.light`). Built-in themes are **Dark** and **Light**.
 
 To create your own theme:
 
-1. Open **Settings → Appearance** and scroll to **Edit themes**.
+1. Open **Settings → Appearance & layout** and scroll to **Edit themes**.
 2. Click **Duplicate** next to a built-in theme.
 3. Click **Edit** and adjust:
    - **Colors** (background, surface, border, text, accent, warning, error, selection …),
@@ -246,12 +274,13 @@ Themes can be exported and imported (**Export**, **Import …**).
 
 ## Language
 
-The interface is available in English and German. Change it under **Settings → Appearance → Language** (`ui.language`) for **This device** or **All devices**; the page then reloads. Details: [Getting started](01-getting-started.md#change-the-language).
+The interface is available in English and German. Change it under **Settings → Appearance & layout → Language** (`ui.language`) for **This device** or **All devices**; the page then reloads. Details: [Getting started](01-getting-started.md#change-the-language).
 
 ## Settings at a glance
 
-The **Settings** panel (gear icon, Ctrl+,) opens as a window over the workspace at full height (close it with X or Esc; as a tab with **As a tab in the layout** or Ctrl+Alt+F) and is organized in tabs: Appearance, Layout, Terminal, AI sessions, Files & explorer, Editor & preview, Projects, Wiki, GPU jobs, Notifications, Firewall, System & updates, Keyboard shortcuts, Account & devices and Backup & JSON.
+The **Settings** panel (gear icon, Ctrl+,) opens as a window over the workspace at full height (close it with X or Esc; as a tab with **As a tab in the layout** or Ctrl+Alt+F) and is organized in tabs: Appearance & layout, Terminal, AI sessions, Files, editor & preview, Projects & wiki, GPU jobs, Notifications, System, updates & firewall, Keyboard shortcuts, and Account, devices & backup.
 
+- **Basic | Expert** at the very top left switches between the two modes (see [Basic and Expert](#basic-and-expert)). In Basic, the GPU jobs and Keyboard shortcuts tabs are missing.
 - **Search settings …** finds a setting by name.
 - **Changes apply to** chooses whether you change the value for **This device** or **All devices**.
 - **Reset group** resets the values of the current tab.

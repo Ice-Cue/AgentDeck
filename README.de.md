@@ -233,7 +233,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
   - Links sind anklickbar.
 - **Maus und Verlauf:** Standardmäßig ist die tmux-Maus an. Das Mausrad blättert dann im Verlauf der Sitzung (bis 50 000 Zeilen, einstellbar). Mit der Maus markierter Text bleibt stehen und wird mit Strg+C kopiert (siehe oben). Mit Umschalt markiert man im Browser-Terminal selbst. Die tmux-Maus lässt sich unter *Einstellungen → Terminal* abschalten.
 - **Tastenkürzel:** Im Terminal gehen Strg+Buchstabe, Alt+Taste, Tab und Esc an die Shell. Globale Kürzel greifen dort nur mit Strg+Umschalt, Strg+Alt oder einer Funktionstaste.
-- **Einstellungen:** Schrift, Größe, Zeilenhöhe (leer bzw. 0 = aus dem Theme), Cursorform und Blinken unter *Einstellungen → Darstellung → Terminal*; Scrollback, Kopieren bei Markierung, Strg+V, Shell, Startordner, Verlauf und Maus in tmux unter *Einstellungen → Terminal*.
+- **Einstellungen:** Schrift, Größe, Zeilenhöhe (leer bzw. 0 = aus dem Theme), Cursorform und Blinken unter *Einstellungen → Terminal → Darstellung*; Scrollback, Kopieren bei Markierung, Strg+V, Shell, Startordner, Verlauf und Maus in tmux unter *Einstellungen → Terminal*.
 - **Auf dem Server:**
   ```bash
   systemctl --user -M deck@ status agentdeck-tmux        # Zustand des tmux-Dienstes
@@ -308,7 +308,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
 ## Dateien: Explorer, Vorschau, Editor
 
 - **Stammordner:**
-  - **Wiki** (Vault) und **Projekte** sind immer da und hervorgehoben. Weitere Ordner trägst du unter *Einstellungen → Dateien & Explorer* ein; sie müssen unter `/home/deck/` liegen.
+  - **Wiki** (Vault) und **Projekte** sind immer da und hervorgehoben. Weitere Ordner trägst du unter *Einstellungen → Dateien, Editor & Vorschau* ein; sie müssen unter `/home/deck/` liegen.
   - Jeder Pfad wird auf dem Server aufgelöst (realpath) und muss im Stammordner bleiben.
   - Symlinks, die hinausführen, sind sichtbar (kursiv), lassen sich aber nicht öffnen.
   - Am Stammordner steht das **Ziel** („lokal“ oder der SSH-Host). Ordner auf SSH-Hosts (Panel „SSH-Hosts“, Feld „Ordner“) laufen über SFTP.
@@ -330,7 +330,7 @@ Jede Terminal-Sitzung ist eine **tmux-Sitzung auf dem Server**. Das Browser-Term
   - Rechtsklick, am Handy Langdruck.
   - Einträge: Editor, Vorschau, KI hier starten, Shell hier öffnen, neue Datei/neuer Ordner, Umbenennen, Papierkorb, Pfad bzw. Windows-Pfad kopieren (Laufwerke W:/P: einstellbar), Herunterladen, Hochladen, Bild in die aktive Sitzung einfügen, Galerie, git-Änderungen.
   - Reihenfolge und Auswahl: Einstellung „Kontextmenü“.
-- **Papierkorb:** Löschen verschiebt nach `<Stammordner>/.deck-papierkorb/<Datum>/…`. Der tägliche Timer `agentdeck-cleanup` löscht Einträge, die älter als 30 Tage sind (*Einstellungen → Dateien & Explorer → Papierkorb*, 0 = nie). Von Hand: `agentdeck-admin cleanup-trash`.
+- **Papierkorb:** Löschen verschiebt nach `<Stammordner>/.deck-papierkorb/<Datum>/…`. Der tägliche Timer `agentdeck-cleanup` löscht Einträge, die älter als 30 Tage sind (*Einstellungen → Dateien, Editor & Vorschau → Papierkorb*, 0 = nie). Von Hand: `agentdeck-admin cleanup-trash`.
 - **Vorschau:**
   - Markdown mit Obsidian-Syntax:
     - Wikilinks mit Alias und Überschrift; nicht auflösbare sind rot.
@@ -374,7 +374,7 @@ Bei einer **Neuinstallation** legt AgentDeck beim ersten Start einmalig das komp
 > - Als Neuinstallation gilt nur ein völlig neuer Datenordner (noch ohne Datenbank und Passwort); dann legen `install.sh` bzw. das Docker-Startskript die Merkdatei `wiki-vorlage.neu` an. Bei einem Update (`agentdeck-deploy`, `install.sh`, Docker-`update.sh`) fehlt sie, und AgentDeck legt nichts an – auch nicht in einen leeren Vault-Ordner.
 > - Liegt im Vault schon irgendetwas, passiert ebenfalls nichts.
 > - Danach wird nie wieder geprüft, auch nicht, wenn der Ordner später leer erscheint (z. B. Daten-Disk nicht eingehängt).
-> - Ausschalten lässt sich die Vorlage unter *Einstellungen → Wiki* („Leeres Wiki aus der Vorlage anlegen“).
+> - Ausschalten lässt sich die Vorlage unter *Einstellungen → Projekte & Wiki → Wiki* („Leeres Wiki aus der Vorlage anlegen“).
 >
 > Wer AgentDeck schon nutzt und die Vorlage nachträglich will: den Inhalt von `shared/defaults/wiki-vorlage/` (auf der VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage/`) selbst in den leeren Vault kopieren und `{{name}}`/`{{date}}` ersetzen.
 
@@ -497,7 +497,7 @@ Der Worker startet nur `blender.exe` und den ComfyUI-Server der Comfy-Desktop-In
 
 ## Desktop-App für Windows
 
-`desktop/` enthält **AgentDeck Desktop**, eine kleine App für Windows und Linux (Tauri 2; WebView2 bzw. WebKitGTK), die AgentDeck in einem eigenen Fenster ohne Adressleiste und Tabs zeigt. Sie fragt beim ersten Start nach der Adresse, behält die Anmeldung und spricht Deutsch und Englisch. Downloads unter *Releases* (Tags `desktop-v*`) und direkt in AgentDeck unter **Einstellungen → Konto & Geräte → Desktop-App**; dort zeigt die App auch ihre Version, und AgentDeck weist auf eine neuere hin (ab App 0.2.2). Bauen und Einzelheiten: [desktop/README.de.md](desktop/README.de.md).
+`desktop/` enthält **AgentDeck Desktop**, eine kleine App für Windows und Linux (Tauri 2; WebView2 bzw. WebKitGTK), die AgentDeck in einem eigenen Fenster ohne Adressleiste und Tabs zeigt. Sie fragt beim ersten Start nach der Adresse, behält die Anmeldung und spricht Deutsch und Englisch. Downloads unter *Releases* (Tags `desktop-v*`) und direkt in AgentDeck unter **Einstellungen → Konto, Geräte & Sicherung → Desktop-App**; dort zeigt die App auch ihre Version, und AgentDeck weist auf eine neuere hin (ab App 0.2.2). Bauen und Einzelheiten: [desktop/README.de.md](desktop/README.de.md).
 
 ## Netzlaufwerke unter Windows (Samba)
 
@@ -540,14 +540,14 @@ Alles, was sich anpassen lässt, sind Daten (JSON) und wird beim Laden gegen ein
   - **Doppelklick auf einen Tab** maximiert, ein zweiter Doppelklick stellt wieder her. Dasselbe geht mit Strg+Umschalt+Eingabe.
   - Die Knöpfe rechts in der Gruppe: einklappen, maximieren, in ein eigenes Fenster lösen (Pop-out).
   - Der letzte Zustand wird automatisch gemerkt.
-- **Vorlagen:** Über das Layout-Symbol oben oder *Einstellungen → Layout → Layout-Vorlagen*. Mitgeliefert sind „Nur KI“, „KI + Editor“, „Arbeitsbereich“, „Review“, „GPU“ und „Handy“. Die eigene Vorlage speichert man über „Aktuelles Layout speichern“. Vorlagen lassen sich umbenennen, löschen, als Standard setzen (Stern), exportieren und importieren. Die Kürzel Strg+Umschalt+1 bis 5 wechseln zwischen den mitgelieferten Vorlagen.
-- **Bereichsleiste:** Reihenfolge und Untermenüs änderst du unter *Einstellungen → Darstellung → Leisten bearbeiten* (per Ziehen dort; in der Leiste selbst bewusst nicht, damit nichts versehentlich verrutscht). Position (links, rechts, oben, unten), Beschriftung und Sichtbarkeit der Einträge stehen unter *Einstellungen → Darstellung* (Bereichsleiste, „Leisten bearbeiten“), ebenso die Statusanzeigen der Kopfzeile.
+- **Vorlagen:** Über das Layout-Symbol oben oder *Einstellungen → Darstellung & Layout → Layout-Vorlagen*. Mitgeliefert sind „Nur KI“, „KI + Editor“, „Arbeitsbereich“, „Review“, „GPU“ und „Handy“. Die eigene Vorlage speichert man über „Aktuelles Layout speichern“. Vorlagen lassen sich umbenennen, löschen, als Standard setzen (Stern), exportieren und importieren. Die Kürzel Strg+Umschalt+1 bis 5 wechseln zwischen den mitgelieferten Vorlagen.
+- **Bereichsleiste:** Reihenfolge und Untermenüs änderst du unter *Einstellungen → Darstellung & Layout → Leisten bearbeiten* (per Ziehen dort; in der Leiste selbst bewusst nicht, damit nichts versehentlich verrutscht). Position (links, rechts, oben, unten), Beschriftung und Sichtbarkeit der Einträge stehen unter *Einstellungen → Darstellung & Layout* (Bereichsleiste, „Leisten bearbeiten“), ebenso die Statusanzeigen der Kopfzeile.
 - **Befehlspalette:** Strg+Umschalt+P oder F1. Darüber erreichst du alle Aktionen, Panels und Layout-Vorlagen. In Firefox öffnet Strg+Umschalt+P ein privates Fenster; dort F1 benutzen.
 - **Tastenkürzel:** *Einstellungen → Tastenkürzel*: „+ Kürzel“ anklicken und die Tasten drücken. Konflikte und Kürzel, die der Browser oder das Terminal selbst nutzt, werden markiert. Im Terminal-Fokus gehen Strg+Buchstabe, Alt+Taste, Tab und Esc an die Shell; globale Kürzel brauchen dort Strg+Umschalt, Strg+Alt oder eine Funktionstaste. Strg+Alt mit Ziffern oder Buchstaben, die mit AltGr ein Zeichen ergeben (z. B. @, €, µ, ²), sind auf deutschen Tastaturen nicht belegt.
-- **Hell/Dunkel:** Das Sonne-/Mond-Symbol oben wechselt zwischen Dunkel, Hell und „wie das System“. Welches Theme in welchem Modus gilt, stellst du unter *Einstellungen → Darstellung* ein.
-- **Themes:** *Einstellungen → Darstellung → Themes bearbeiten*: Ein mitgeliefertes Theme duplizieren und dann anpassen. Einstellbar sind Farben, Schriften und Schriftgrößen (getrennt für Oberfläche, Editor und Terminal), Zeilenhöhe, Dichte und Eckenradius. Themes lassen sich exportieren und importieren.
+- **Hell/Dunkel:** Das Sonne-/Mond-Symbol oben wechselt zwischen Dunkel, Hell und „wie das System“. Welches Theme in welchem Modus gilt, stellst du unter *Einstellungen → Darstellung & Layout* ein.
+- **Themes:** *Einstellungen → Darstellung & Layout → Themes bearbeiten*: Ein mitgeliefertes Theme duplizieren und dann anpassen. Einstellbar sind Farben, Schriften und Schriftgrößen (getrennt für Oberfläche, Editor und Terminal), Zeilenhöhe, Dichte und Eckenradius. Themes lassen sich exportieren und importieren.
 - **Einstellungen:** Die Reiter werden aus dem Schema erzeugt. Es gibt eine Suche, geänderte Werte sind markiert, und man kann einzeln oder je Gruppe zurücksetzen. Die Rangfolge ist Projekt > Gerät > alle Geräte > Standard; woher ein Wert stammt, steht neben dem Namen. Unter „JSON“ lassen sich alle Werte direkt bearbeiten, beim Speichern wird geprüft.
-- **Export/Import:** *Einstellungen → Sichern & JSON* schreibt eine Datei mit allen Einstellungen, Vorlagen, Themes, Geräten und Kürzeln. Passwörter und Schlüssel sind nie enthalten. Ein Import ersetzt alles und führt nichts aus.
+- **Export/Import:** *Einstellungen → Konto, Geräte & Sicherung* schreibt eine Datei mit allen Einstellungen, Vorlagen, Themes, Geräten und Kürzeln. Passwörter und Schlüssel sind nie enthalten. Ein Import ersetzt alles und führt nichts aus.
 
 ## Erweitern: neue Einstellung, neues Panel
 
@@ -589,7 +589,7 @@ Die Proxmox-Firewall kann zusätzlich aktiv bleiben.
 
 ### Ports von Test-Servern automatisch öffnen
 
-Startet ein Programm von AgentDeck (Terminal, KI-Sitzung, also Benutzer `deck`) einen Server, öffnet die Firewall dessen Port für LAN und WireGuard; endet der Server, wird der Port nach einer kurzen Wartezeit wieder geschlossen. Eingestellt wird das unter **Einstellungen → Firewall** (`firewall.autoOpen`, Portbereich `firewall.portMin`/`portMax`, Standard 3000–9999, Ausnahmen, „Immer offen“, Wartezeit, Meldungen). Dort steht auch, welche Server gerade laufen, ob ihr Port offen ist, und ein Link zum Öffnen.
+Startet ein Programm von AgentDeck (Terminal, KI-Sitzung, also Benutzer `deck`) einen Server, öffnet die Firewall dessen Port für LAN und WireGuard; endet der Server, wird der Port nach einer kurzen Wartezeit wieder geschlossen. Eingestellt wird das unter **Einstellungen → System, Updates & Firewall → Firewall** (`firewall.autoOpen`, Portbereich `firewall.portMin`/`portMax`, Standard 3000–9999, Ausnahmen, „Immer offen“, Wartezeit, Meldungen). Dort steht auch, welche Server gerade laufen, ob ihr Port offen ist, und ein Link zum Öffnen.
 
 - **Ablauf:** AgentDeck liest alle 3 s `/proc/net/tcp(6)` (nur Sockets von `deck`) und legt die gewünschte Port-Liste in `/var/lib/agentdeck/requests/firewall-ports.req` ab. Die path-Unit `agentdeck-firewall-ports.path` startet den Root-Helfer `agentdeck-firewall-ports`, der **nur** das nftables-Set `devports` füllt und das Ergebnis nach `/var/lib/agentdeck-helper/firewall-ports.status` schreibt (Ordner von root, für `deck` nur lesbar). Erlaubt sind TCP-Ports ab 1024, höchstens 64, nie die Ports der festen Regeln (SSH, SMB, AgentDeck, `FIREWALL_EXTRA_PORTS`).
 - **Popup:** Solange ein Server im Portbereich läuft (auch nur lokal), zeigt ein Fenster unten rechts Port, Programm, Zustand, Link und „Beenden“ (`firewall.serverPopup`, pro Gerät). Schließen blendet es aus, bis ein weiterer Server startet. Das geht auch ohne Firewall in der VM.
@@ -600,7 +600,7 @@ Startet ein Programm von AgentDeck (Terminal, KI-Sitzung, also Benutzer `deck`) 
 
 ## Verwaltung auf dem Server
 
-Das Passwort der Oberfläche lässt sich auch unter **Einstellungen → Konto & Geräte** ändern (mit dem aktuellen Passwort; alle anderen Geräte werden abgemeldet, dieses bleibt angemeldet). Dort gibt es auch „Alle anderen Geräte abmelden“.
+Das Passwort der Oberfläche lässt sich auch unter **Einstellungen → Konto, Geräte & Sicherung** ändern (mit dem aktuellen Passwort; alle anderen Geräte werden abgemeldet, dieses bleibt angemeldet). Dort gibt es auch „Alle anderen Geräte abmelden“.
 
 ```bash
 agentdeck-admin set-password     # Passwort ändern (meldet alle Geräte ab)

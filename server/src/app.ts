@@ -25,7 +25,7 @@ import { registerAutoModeRoutes } from "./routes-automode.ts";
 import { AutoModeStore } from "./ai/automode.ts";
 import { AiStore } from "./ai/ai-store.ts";
 import { TerminalManager } from "./terminals/manager.ts";
-import { resolveSetting } from "../../shared/src/settings.ts";
+import { FIXED, resolveSetting } from "../../shared/src/settings.ts";
 import { openDatabase } from "./db.ts";
 import { ActivityTracker } from "./projects/activity.ts";
 import { UpdateChecker } from "./update.ts";
@@ -170,6 +170,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   // Adressen bestehender Sitzungen gelten als bekannt (Gesamtsperre greift für sie nicht)
   for (const row of db.prepare("SELECT DISTINCT ip FROM sessions WHERE ip IS NOT NULL").all() as { ip: string }[]) guard.markKnown(row.ip);
   const configStore = new ConfigStore(config.paths.data);
+  configStore.migrateUiMode();
 
   // Ereignisse an alle offenen Live-Verbindungen (kurz gebündelt)
   type BroadcastType = "terminals-changed" | "cli-install" | "gpu-changed" | "ssh-changed" | "devservers-changed";
@@ -778,7 +779,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
             .then(async (r) => {
               if (r.root.target.kind !== "local") return; // SFTP: kein Überwachen
               const entries = await r.root.target.readdir(r.abs);
-              if (entries.length > globalSetting<number>("files.watchMaxEntries")) return;
+              if (entries.length > FIXED.watchMaxEntries) return;
               watchHub.watch(socket, root, r.rel, r.abs, (ro, pa) => {
                 if (socket.readyState === socket.OPEN) send({ type: "files-changed", root: ro, path: pa });
               });

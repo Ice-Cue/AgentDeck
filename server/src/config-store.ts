@@ -3,7 +3,7 @@
 // Teile fallen auf Standardwerte zurück und werden als Warnung gemeldet.
 import { isLang, type Lang, t } from "../../shared/src/i18n.ts";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { z } from "zod";
 import builtinLayouts from "../../shared/defaults/layouts.json" with { type: "json" };
@@ -175,6 +175,26 @@ export class ConfigStore {
   }
 
   // ---------- Einstellungen ----------
+  // Einmalig (0.3.6-beta.12): Geräte, die es vor dem Schalter Basic/Expert schon gab, bleiben im Modus
+  // „Expert“ (so sehen sie alles wie bisher). Neue Geräte starten mit dem Standard „Basic“.
+  // Merkdatei ui-mode.migrated, damit ein später auf Basic gestelltes Gerät nicht wieder umspringt.
+  migrateUiMode(): number {
+    const marker = join(this.dir, "ui-mode.migrated");
+    if (existsSync(marker)) return 0;
+    let changed = 0;
+    for (const d of this.listDevices()) {
+      const rel = `${ConfigStore.deviceDir(d.id)}/settings.json`;
+      const raw = this.readRaw(rel);
+      if (raw !== undefined && (typeof raw !== "object" || raw === null || Array.isArray(raw) || "__unreadable" in raw)) continue;
+      const values = (raw ?? {}) as Record<string, unknown>;
+      if (values["ui.mode"] !== undefined) continue;
+      this.writeRaw(rel, { ...values, "ui.mode": "expert" });
+      changed++;
+    }
+    writeFileSync(marker, `${new Date().toISOString()}\n`, { mode: 0o600 });
+    return changed;
+  }
+
   getGlobalSettings(warnings: string[] = []): SettingValues {
     const r = sanitizeSettings(this.readRaw("settings.json"), "global", "settings.json");
     warnings.push(...r.warnings);

@@ -26,7 +26,7 @@ import {
   WorkerLog,
   WorkerModels,
 } from "../../shared/src/gpu.ts";
-import { resolveSetting } from "../../shared/src/settings.ts";
+import { gpuOfflineSeconds, resolveSetting } from "../../shared/src/settings.ts";
 import type { Config } from "./config.ts";
 import { checksumsOf, resolveInput, verifyChecksums } from "./gpu/inputs.ts";
 import { blenderPlan, checkBlenderParams, comfyPlan, modelWarnings, parseWorkflow, resolveBlenderDevice, showArgs } from "./gpu/plan.ts";
@@ -113,7 +113,7 @@ export function registerGpuRoutes(
   // Ablaufplan je Auftrag (Blender-Argumente bzw. ComfyUI-Workflow); wirft bei ungültigen Angaben
   // Gerät „AUTO“: beste Grafikkarte, die der Worker zuletzt gemeldet hat (OptiX vor CUDA vor HIP …)
   const blenderOpts = () => ({
-    device: resolveBlenderDevice(setting<string>("gpu.blenderDevice"), gpu.workerState(setting<number>("gpu.offlineSeconds")).blenderDevices),
+    device: resolveBlenderDevice(setting<string>("gpu.blenderDevice"), gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds"))).blenderDevices),
     freeComfy: setting<boolean>("gpu.freeComfyBeforeBlender"),
   });
   // expected: freigegebene Prüfsumme. Geprüft wird derselbe Puffer, der danach gelesen wird – sonst ließe sich die
@@ -182,7 +182,7 @@ export function registerGpuRoutes(
   };
 
   const state = (): GpuStateResponse => {
-    const worker = gpu.workerState(setting<number>("gpu.offlineSeconds"));
+    const worker = gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds")));
     const jobs = gpu.list(setting<number>("gpu.keepFinished"));
     const waiting = jobs.filter((j) => j.status === "freigegeben").length;
     let hint: string | null = null;
@@ -201,7 +201,7 @@ export function registerGpuRoutes(
   // Online/Offline-Wechsel des Workers melden, auch wenn sich sonst nichts tut
   let wasOnline = false;
   const timer = setInterval(() => {
-    const online = gpu.workerState(setting<number>("gpu.offlineSeconds")).online;
+    const online = gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds"))).online;
     if (online !== wasOnline) {
       wasOnline = online;
       gpu.notify();
@@ -254,7 +254,7 @@ export function registerGpuRoutes(
   app.get<{ Params: { id: string } }>("/api/gpu/jobs/:id", async (req, reply) => {
     const job = gpu.get(req.params.id);
     if (!job) return reply.code(404).send({ error: t("Auftrag nicht gefunden.") });
-    return { job, worker: gpu.workerState(setting<number>("gpu.offlineSeconds")) };
+    return { job, worker: gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds"))) };
   });
 
   // Modelle und Knoten aus ComfyUI (zuletzt vom Worker gemeldet); refresh fordert eine neue Liste an

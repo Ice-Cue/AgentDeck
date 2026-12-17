@@ -32,7 +32,7 @@ Rechts stehen Knöpfe für **Infos**, **Im Explorer zeigen**, **Shell im Projekt
 
 Mit **Rechtsklick** (am Handy langes Drücken) auf eine Projektzeile öffnest du das Kontextmenü mit allen Aktionen: **Infos …**, **Statistik …**, **Nicht in Gesamtstatistik** bzw. **In Gesamtstatistik mitzählen**, **Im Explorer zeigen**, **Shell im Projekt öffnen**, **KI-Sitzung im Projekt …**, **Änderungen (git) anzeigen**, **Zu GitHub hochladen …**, **Umbenennen …**, **Projekt-Einstellungen …** und **Archivieren …**.
 
-Branch, Änderungen und letzte Änderung liest das Panel regelmäßig neu, solange es sichtbar ist: **Einstellungen → Projekte → Projektliste aktualisieren alle** (`projects.refreshSeconds`, Standard: 30 s, 0 = nur von Hand).
+Branch, Änderungen und letzte Änderung liest das Panel regelmäßig neu, solange es sichtbar ist: **Einstellungen → Projekte & Wiki → Projektliste aktualisieren alle** (`projects.refreshSeconds`, Standard: 30 s, 0 = nur von Hand).
 
 > **Tipp:** Die Projekt-Aktionen **Projekt-Infos …**, **Projekt-Statistik …** und **Zu GitHub hochladen …** findest du auch im Explorer: Rechtsklick auf einen Ordner direkt im Stammordner **Projekte**.
 
@@ -68,7 +68,7 @@ Die Vorlagen und ihre Beschreibungen zeigt der Dialog so, wie sie hier stehen:
 | **Blender-Projekt** | Ordner `blender/`, `skripte/`, `renders/`; Renderings und Sicherungsdateien (`*.blend1`) werden ignoriert. Die Regeldatei bekommt einen Abschnitt zum Rendern über den GPU-Worker. |
 | **ComfyUI-Projekt** | Ordner `workflows/`, `eingabe/`, `ausgabe/`; Ergebnisse werden ignoriert. Die Regeldatei bekommt einen Abschnitt zum Erzeugen von Bildern über den GPU-Worker. |
 
-Einstellungen dazu unter **Einstellungen → Projekte**:
+Einstellungen dazu unter **Einstellungen → Projekte & Wiki**:
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
@@ -140,7 +140,7 @@ Laufen im Projekt noch Sitzungen, lehnt AgentDeck das Archivieren ab; beende sie
 1. Klappe unten im Panel **Archiv (…)** auf.
 2. Klicke beim gewünschten Projekt auf **Zurückholen**.
 
-Der Archiv-Ordner heißt standardmäßig `_archiv`: **Einstellungen → Projekte → Archiv-Ordner** (`projects.archiveFolder`). Gibt es schon einen Ordner mit anderer Groß-/Kleinschreibung (z. B. `_Archiv`), wird dieser benutzt. Archivierte Namen gelten weiter als belegt: Ein neues Projekt mit gleichem Namen geht erst, wenn das alte zurückgeholt oder im Archiv umbenannt ist.
+Der Archiv-Ordner heißt standardmäßig `_archiv`: **Einstellungen → Projekte & Wiki → Archiv-Ordner** (`projects.archiveFolder`). Gibt es schon einen Ordner mit anderer Groß-/Kleinschreibung (z. B. `_Archiv`), wird dieser benutzt. Archivierte Namen gelten weiter als belegt: Ein neues Projekt mit gleichem Namen geht erst, wenn das alte zurückgeholt oder im Archiv umbenannt ist.
 
 ## Projekt-Einstellungen
 
@@ -175,4 +175,4 @@ Das **×** blendet das Fenster aus, bis ein weiterer Server startet.
 
 > **Tipp:** Steht **nur lokal** da, lauscht der Server nur auf `127.0.0.1` und ist von deinem Rechner aus nicht erreichbar. Starte ihn mit `--host 0.0.0.0` (bzw. `HOST=0.0.0.0`).
 
-Das Fenster schaltest du unter **Einstellungen → Firewall → Laufende Server als Popup anzeigen** ab (`firewall.serverPopup`, Standard: an, pro Gerät). Dass die Firewall der VM die Ports solcher Server automatisch öffnet, setzt die Installation mit `--with-firewall` voraus; die übrigen Firewall-Einstellungen beschreibt die [Einstellungs-Referenz](14-settings-reference.md).
+Das Fenster schaltest du unter **Einstellungen → System, Updates & Firewall → Firewall → Laufende Server als Popup anzeigen** ab (nur im Modus Expert) (`firewall.serverPopup`, Standard: an, pro Gerät). Dass die Firewall der VM die Ports solcher Server automatisch öffnet, setzt die Installation mit `--with-firewall` voraus; die übrigen Firewall-Einstellungen beschreibt die [Einstellungs-Referenz](14-settings-reference.md).

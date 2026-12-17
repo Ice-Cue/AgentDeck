@@ -36,7 +36,7 @@ journalctl -u agentdeck -f
 ## Terminal verbindet nicht
 
 **In der Kopfzeile steht „Getrennt“, im Terminal „getrennt · neuer Versuch in … s“.**
-Die Verbindung ist abgebrochen. AgentDeck verbindet sich mit wachsendem Abstand selbst neu, höchstens alle 30 Sekunden (`terminal.reconnectMaxSeconds`). Die Sitzung läuft auf dem Server in tmux weiter; nach dem Neuverbinden ist alles wieder da.
+Die Verbindung ist abgebrochen. AgentDeck verbindet sich mit wachsendem Abstand selbst neu, höchstens alle 30 Sekunden (fest eingestellt). Die Sitzung läuft auf dem Server in tmux weiter; nach dem Neuverbinden ist alles wieder da.
 
 **Das Terminal verbindet nie, die übrige Oberfläche geht aber.**
 Meist reicht der Reverse-Proxy keine WebSockets durch. Im Proxy **WebSockets** einschalten und lange Zeitlimits setzen (1 Tag). Siehe [Sicherheit und Zugang](15-security-and-access.md#https-und-reverse-proxy).
@@ -53,7 +53,7 @@ Die Anmeldung ist abgelaufen oder wurde beendet – siehe [Anmeldung klappt nich
 
 ## Netzlaufwerk: Systemfehler 1219 und getrennte Laufwerke
 
-Die passenden Befehle für Windows stehen unter **Einstellungen → Dateien & Explorer → Netzlaufwerke**.
+Die passenden Befehle für Windows stehen unter **Einstellungen → Dateien, Editor & Vorschau → Netzlaufwerke**.
 
 **„Systemfehler 1219“ beim Verbinden.**
 Es besteht noch eine alte Verbindung zum Server, oft mit einem anderen Benutzer.
@@ -168,7 +168,7 @@ Oben erscheint „… Hinweise zur Konfiguration“: Ein gespeicherter Wert war 
 
 ## „Neustart ausstehend“ in der Kopfzeile
 
-Ein Systemupdate verlangt einen Neustart der VM. Klicke auf die Anzeige und starte die VM unter **Einstellungen → System & Updates** neu, wenn es passt – laufende Terminal- und KI-Sitzungen enden dabei. Siehe [Updates und System](13-updates-and-system.md#neustart-der-vm).
+Ein Systemupdate verlangt einen Neustart der VM. Klicke auf die Anzeige und starte die VM unter **Einstellungen → System, Updates & Firewall** neu, wenn es passt – laufende Terminal- und KI-Sitzungen enden dabei. Siehe [Updates und System](13-updates-and-system.md#neustart-der-vm).
 
 ## Fehler melden
 

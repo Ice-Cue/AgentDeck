@@ -23,7 +23,7 @@ Wiki and projects are always there and highlighted. Next to each root folder the
 
 To add another root folder:
 
-1. Open **Settings → Files & explorer**.
+1. Open **Settings → Files, editor & preview**.
 2. Under **Additional root folders** (`files.extraRoots`, default: empty), enter an absolute path, one folder per line.
 3. The folder must be inside the app user's home folder (e.g. `/home/deck/…`). Other paths are not shown.
 
@@ -46,14 +46,14 @@ At the top of the explorer there are three buttons:
 
 Expanded folders are watched live: when an AI session changes a file, you see it right away. Very large folders show **Large folder: no live updates.**; use **Reload** there.
 
-> **Tip:** With **Explorer follows active file** turned on (**Settings → Layout**, `ui.coupling.explorerFollowsFile`, default: on), the explorer automatically expands down to the file you are editing.
+> **Tip:** With **Explorer follows active file** turned on (**Settings → Appearance & layout → Layout**, `ui.coupling.explorerFollowsFile`, default: on), the explorer automatically expands down to the file you are editing.
 
 ### Hidden files
 
 By default, the explorer hides some names to keep the tree tidy: `node_modules`, `.git`, `.obsidian`, `.venv`, `.deck-anhaenge` and `.deck-papierkorb`.
 
 - Use the **eye** at the top of the explorer to show them anyway (dimmed). AgentDeck remembers this per device (`files.showHidden`, default: off).
-- Change the list under **Settings → Files & explorer → Hidden names** (`files.hiddenPatterns`). Wildcards `*` and `?` are allowed.
+- Change the list under **Settings → Files, editor & preview → Hidden names** (`files.hiddenPatterns`). Wildcards `*` and `?` are allowed.
 
 ### git markers
 
@@ -63,7 +63,7 @@ If a folder is a git project, the explorer shows a small chip next to it with:
 - the number of **uncommitted changes**,
 - **↑** commits not pushed yet and **↓** newer commits on the server.
 
-AgentDeck re-reads the git status regularly while the explorer is visible. Set the interval under **Settings → Files & explorer → Refresh git status every** (`files.gitRefreshSeconds`, default: 30 s, 0 = only on changes).
+AgentDeck re-reads the git status regularly while the explorer is visible. Set the interval under **Settings → Files, editor & preview → Refresh git status every** (`files.gitRefreshSeconds`, default: 30 s, 0 = only on changes).
 
 ### Context menu
 
@@ -89,7 +89,7 @@ AgentDeck re-reads the git status regularly while the explorer is visible. Set t
 | **Show changes (git)** | changes view for files in git projects |
 | **Reload** | re-read the folder contents |
 
-You choose which entries appear and in which order under **Settings → Files & explorer → Context menu** (`files.contextMenu`, a list of action IDs such as `file.rename`; `-` is a separator).
+You choose which entries appear and in which order under **Settings → Files, editor & preview → Context menu** (`files.contextMenu`, a list of action IDs such as `file.rename`; `-` is a separator).
 
 ### Uploading by drag and drop
 
@@ -135,7 +135,7 @@ Here's how:
 3. Click **Restore** next to the entry. It goes back to its original place; missing parent folders are created again.
 4. If the name is taken there in the meantime, the entry is restored as e.g. `notes (restored).md`; a message tells you the new name.
 
-Related settings under **Settings → Files & explorer → Trash**:
+Related settings under **Settings → Files, editor & preview → Trash**:
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
@@ -149,7 +149,7 @@ Related settings under **Settings → Files & explorer → Trash**:
 - **Copy path** copies the full path on the server, e.g. `/home/deck/projekte/My-Project/README.md`.
 - **Copy Windows path** turns it into the path on your network drive, e.g. `P:\My-Project\README.md`. This works for the wiki and the projects folder.
 
-Set the drive letters under **Settings → Files & explorer → Windows drive letters**:
+Set the drive letters under **Settings → Files, editor & preview → Windows drive letters**:
 
 | Setting | Key | Default |
 |---|---|---|
@@ -166,7 +166,7 @@ The editor opens text files in tabs. It detects the language automatically and h
 - **Close tabs:** with the **×** on the tab or a middle click. If a tab has unsaved changes, AgentDeck asks: **Save** or **Discard**.
 - A **●** on the tab means unsaved changes, a **!** means the file was changed externally.
 - **Find and replace:** Ctrl+F.
-- Toggle **Line wrap** with the button at the top. Initial values: **Settings → Appearance → Line wrap** (`editor.lineWrap`, default: off) and **Line wrap in Markdown** (`editor.lineWrapMarkdown`, default: on).
+- Toggle **Line wrap** with the button at the top. Initial values: **Settings → Files, editor & preview → Editor → Line wrap** (`editor.lineWrap`, default: off) and **Line wrap in Markdown** (`editor.lineWrapMarkdown`, default: on).
 - In Markdown files, typing `[[` suggests matching notes.
 - An `.editorconfig` in the project is respected (indentation, line endings, trailing whitespace, final newline).
 - If an AI session is running in the file's folder, you see the warning **AI working here: …** at the top.
@@ -186,7 +186,7 @@ When saving, AgentDeck checks that the file on disk is still the version you ope
 
 An AI session often changes the same file while you have it open. The editor handles this as follows:
 
-**You have no changes of your own:** The file is reloaded automatically (setting **Reload files changed externally**, `editor.autoReload`, default: on, under **Settings → Editor & preview**).
+**You have no changes of your own:** The file is reloaded automatically (setting **Reload files changed externally**, `editor.autoReload`, default: on, under **Settings → Files, editor & preview → Editor**).
 
 **You have unsaved changes of your own:** A notice **The file was changed externally and you have your own changes.** appears at the top with three buttons:
 
@@ -208,7 +208,7 @@ If the file was deleted or moved, you see **The file was deleted or moved. Savin
 
 The **Preview** shows files fully rendered. At the top you find **Back** (to the previously shown file), the chain button **Follow the editor**, **Open in editor** and **Reload**. When the file changes, the preview reloads by itself.
 
-When the preview follows the editor, it always shows the file you are currently editing. Initial value: **Preview follows editor** (**Settings → Layout**, `ui.coupling.previewFollowsEditor`, default: on).
+When the preview follows the editor, it always shows the file you are currently editing. Initial value: **Preview follows editor** (**Settings → Appearance & layout → Layout**, `ui.coupling.previewFollowsEditor`, default: on).
 
 ### Markdown
 
@@ -223,7 +223,7 @@ Raw HTML in Markdown notes is not executed.
 
 ### Code and text
 
-Other text files are shown with line numbers and colors. Choose the color scheme under **Settings → Appearance → Code colors in the preview** (`preview.codeTheme`, default: **Automatic**, follows light/dark).
+Other text files are shown with line numbers and colors. Choose the color scheme under **Settings → Appearance & layout → Colors and theme → Code colors in the preview** (`preview.codeTheme`, default: **Automatic**, follows light/dark).
 
 ### HTML
 
@@ -298,9 +298,10 @@ In the projects panel, clicking **… changed** opens the same view for the whol
 
 ## Settings at a glance
 
-All settings of this chapter with descriptions are also in the [settings reference](14-settings-reference.md). More explorer settings under **Settings → Files & explorer**:
+All settings of this chapter with descriptions are also in the [settings reference](14-settings-reference.md). More explorer settings under **Settings → Files, editor & preview**:
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
-| **Live updates up to** | `files.watchMaxEntries` | 2000 entries | larger folders are not watched live |
 | **Maximum entries shown per folder** | `files.listMaxEntries` | 5000 | very large folders are truncated with a notice |
+
+Folders with more than 2000 entries are not watched live; use **Refresh** there (fixed value).

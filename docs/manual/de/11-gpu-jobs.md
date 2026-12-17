@@ -22,7 +22,7 @@ So funktioniert es:
 
 ## Worker auf dem Windows-PC einrichten
 
-1. Öffne in AgentDeck das Panel **GPU-Aufträge** über die Bereichsleiste.
+1. Öffne in AgentDeck das Panel **GPU-Aufträge** über die Bereichsleiste (Untermenü **Server**; das Panel gibt es nur im Modus Expert, siehe [Oberfläche](03-interface.md#basic-und-expert)).
 2. Klappe unten **Worker einrichten · Token (n)** auf.
 3. Klicke bei **Token erzeugen:** auf **Neues Token**. Gib einen Namen ein, z. B. den Namen des PCs, und klicke auf **Erzeugen**.
 4. Das Token wird **nur jetzt** angezeigt. Klicke auf **Kopieren**. AgentDeck speichert nur eine Prüfsumme; ist das Token weg, erzeugst du einfach ein neues und widerrufst das alte.
@@ -61,7 +61,7 @@ Kommt ein ComfyUI-Auftrag und ist kein ComfyUI erreichbar, startet der Worker de
 
 ### Status in der Kopfzeile
 
-Sobald ein Worker eingerichtet ist, zeigt die Kopfzeile **GPU online**, **GPU arbeitet** oder **GPU offline**. Ein Klick öffnet das GPU-Panel. Als offline gilt der Worker, wenn er sich länger als `gpu.offlineSeconds` nicht gemeldet hat.
+Sobald ein Worker eingerichtet ist, zeigt die Kopfzeile **GPU online**, **GPU arbeitet** oder **GPU offline**. Ein Klick öffnet das GPU-Panel. Als offline gilt der Worker, wenn er sich länger als etwa das 4,5-fache Abfrageintervall nicht gemeldet hat, frühestens nach 15 Sekunden (beim Standard von 10 s also nach 45 s).
 
 ## Den Worker testen
 
@@ -170,12 +170,11 @@ Unter **ComfyUI-Modelle** zeigt das Panel Modelle, Sampler, Scheduler und Knoten
 
 ## Einstellungen der Gruppe GPU-Aufträge
 
-**Einstellungen → GPU-Aufträge**
+**Einstellungen → GPU-Aufträge** (die Gruppe gibt es nur im Modus Expert)
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
 | Abfrageintervall des Workers | `gpu.pollSeconds` | 10 s | So oft fragt der Worker nach Aufträgen und meldet sich. Der Worker übernimmt den Wert beim nächsten Herzschlag. |
-| Worker gilt als offline nach | `gpu.offlineSeconds` | 45 s | Ohne Herzschlag in dieser Zeit gilt der Worker als offline. |
 | Erlaubte Netze für den Worker | `gpu.workerNetworks` | leer | IPv4-Netze, z. B. `192.168.1.0/24`. Leer = LAN- und VPN-Netze der Installation. |
 | Beendete Aufträge in der Liste | `gpu.keepFinished` | 30 | So viele beendete Aufträge zeigt das Panel; ältere bleiben gespeichert, bis du sie entfernst. |
 | Render-Gerät für Blender (Cycles) | `gpu.blenderDevice` | Automatisch | Wird als `--cycles-device` übergeben, wenn der Auftrag keins nennt. „Automatisch“ nimmt die schnellste Grafikkarte, die der Worker (ab 0.14) gemeldet hat: OPTIX vor CUDA (NVIDIA), HIP (AMD), ONEAPI (Intel). Welche Karten erkannt wurden, steht im GPU-Panel unter „Grafikkarten für Blender“. Ohne Karte oder mit älterem Worker gilt die Einstellung in Blender. |

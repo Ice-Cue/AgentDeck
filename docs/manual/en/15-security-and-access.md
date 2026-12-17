@@ -21,7 +21,7 @@ As long as none is set, the sign-in page shows exactly this command.
 1. Open AgentDeck's address (over HTTPS, see below).
 2. Enter the **Password** and click **Sign in**.
 
-A sign-in is valid for **12 hours**; after that you sign in again. You set the duration under **Settings → Account & devices → Sign-in → Sign-in validity** (`auth.sessionHours`, 0.25–720 h; applies to new sign-ins). With the **unlimited** checkbox next to it (stored as `0`) devices stay signed in until you sign them out: since browsers keep a sign-in for at most 400 days, AgentDeck extends it whenever the device is used (at most once a day). Only a device that has not been used for over a year has to sign in again. Anyone who gets hold of an unlocked device then has lasting access; sign out single devices under **Devices**.
+A sign-in is valid for **12 hours**; after that you sign in again. You set the duration under **Settings → Account, devices & backup → Sign-in → Sign-in validity** (`auth.sessionHours`, 0.25–720 h; applies to new sign-ins). With the **unlimited** checkbox next to it (stored as `0`) devices stay signed in until you sign them out: since browsers keep a sign-in for at most 400 days, AgentDeck extends it whenever the device is used (at most once a day). Only a device that has not been used for over a year has to sign in again. Anyone who gets hold of an unlocked device then has lasting access; sign out single devices under **Devices**.
 
 For a single device you can also do this right when signing in: with the **Stay signed in (unlimited)** checkbox in the sign-in window only this device stays signed in without limit; all others keep the set duration. The device remembers the checkbox for the next sign-in. If the setting is already **unlimited**, the checkbox is fixed.
 
@@ -35,7 +35,7 @@ For a single device you can also do this right when signing in: with the **Stay 
 
 ### Changing the password
 
-1. Open **Settings → Account & devices**.
+1. Open **Settings → Account, devices & backup**.
 2. Under **Change password**, enter the **Current password**, then **New password (at least 12 characters)** and **Repeat new password**.
 3. Click **Change password**.
 
@@ -53,7 +53,7 @@ The first time you open AgentDeck in a browser, it asks **Which device is this?*
 
 The assignment is stored only in the browser. If you clear the browser data, AgentDeck asks again.
 
-Under **Settings → Account & devices → Devices** you see all devices with “last active”. For each device you can:
+Under **Settings → Account, devices & backup → Devices** you see all devices with “last active”. For each device you can:
 
 - switch the type between **Desktop** and **Phone**,
 - **Rename** it,
@@ -66,7 +66,7 @@ Your own browser is marked “this browser” and cannot be deleted.
 
 If you signed in on someone else's computer, for example:
 
-1. Open **Settings → Account & devices**.
+1. Open **Settings → Account, devices & backup**.
 2. Under **Sign out devices**, click **Sign out all other devices** and confirm.
 
 All other browsers and phones will have to sign in again. This device stays signed in; running terminal sessions keep running. On the server, `agentdeck-admin logout-all` does the same (signs out everyone).
@@ -116,7 +116,7 @@ agentdeck-firewall off        # turn off until the next load
 
 If you start a server in a terminal or an AI session (e.g. `npm run dev -- --host` or `python3 -m http.server 8000`), AgentDeck opens its port automatically for LAN and WireGuard – never to the internet. When the server ends, the port is closed again after a short delay.
 
-**Configure it:** **Settings → Firewall**
+**Configure it:** **Settings → System, updates & firewall → Firewall** (Expert mode only, and only with the firewall installed)
 
 | Setting | Key | Default |
 |---|---|---|
@@ -155,5 +155,5 @@ The name **“AgentDeck”** and the logo are not covered by the license: modifi
 
 ## See also
 
-- [Settings reference → Account & devices](14-settings-reference.md#account--devices) and [→ Firewall](14-settings-reference.md#firewall)
+- [Settings reference → Account, devices & backup](14-settings-reference.md#account-devices--backup) and [→ Firewall](14-settings-reference.md#firewall)
 - [Troubleshooting → Sign-in does not work](16-troubleshooting.md#sign-in-does-not-work)

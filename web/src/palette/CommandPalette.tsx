@@ -3,7 +3,7 @@ import { t } from "../../../shared/src/i18n.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatShortcut, effectiveKeymap } from "../keymap/keys.ts";
 import { allActions, runAction } from "../registry/actions.ts";
-import { keymapOverrides, setState, useAppState } from "../state/store.ts";
+import { isExpert, keymapOverrides, setState, useAppState } from "../state/store.ts";
 
 // Einfache Suche: alle Wörter müssen vorkommen; Treffer am Wortanfang zuerst.
 function score(text: string, query: string): number {
@@ -28,7 +28,9 @@ export function CommandPalette() {
   const keymap = useMemo(() => effectiveKeymap(keymapOverrides(bundle)), [bundle]);
   const results = useMemo(() => {
     if (!open) return [];
+    const expert = isExpert();
     return allActions()
+      .filter((a) => expert || !a.expert)
       .map((a) => ({ a, s: query ? score(`${a.category} ${a.title}`, query) : 0 }))
       .filter((r) => r.s >= 0)
       .sort((x, y) => y.s - x.s)

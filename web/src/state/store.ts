@@ -262,7 +262,7 @@ export function effectiveActivityBar(b: StateBundle | null): ActivityItem[] {
   const saved = b?.deviceDocs?.activityBar?.items ?? DEFAULT_ACTIVITY.items;
   const layoutIds = new Set((b?.layouts ?? []).map((l) => l.id));
   const groupIds = new Set(saved.filter((i) => i.kind === "group").map((i) => i.ref));
-  const items = saved
+  const items: ActivityItem[] = saved
     .filter(
       (i) =>
         (i.kind === "panel" && PANELS_BY_ID.has(i.ref) && !HEADER_PANELS.has(i.ref)) ||
@@ -280,10 +280,19 @@ export function effectiveActivityBar(b: StateBundle | null): ActivityItem[] {
     });
   // Einträge aus der Standardleiste, die in der gespeicherten fehlen (z. B. nach einem Update),
   // mit ihrer Standard-Sichtbarkeit an passender Stelle ergänzen
+  // (Standard-Untermenüs selbst nicht: eigene Leisten behalten ihre eigene Ordnung). Gehört der Eintrag im
+  // Standard zu einem Untermenü, das es in der gespeicherten Leiste gibt, kommt er dorthin, sonst nach oben.
   DEFAULT_ACTIVITY.items.forEach((d, idx) => {
     if (d.kind === "panel" && HEADER_PANELS.has(d.ref)) return;
+    if (d.kind === "group") return;
     if (items.some((i) => i.kind === d.kind && i.ref === d.ref)) return;
-    items.splice(Math.min(idx, items.length), 0, { ...d });
+    const { group, ...plain } = d;
+    if (group && groupIds.has(group)) {
+      const members = items.filter((i) => i.group === group || (i.kind === "group" && i.ref === group));
+      items.splice(items.indexOf(members[members.length - 1]!) + 1, 0, { ...plain, group });
+      return;
+    }
+    items.splice(Math.min(idx, items.length), 0, { ...plain });
   });
   for (const p of PANELS) {
     if (HEADER_PANELS.has(p.id)) continue;
@@ -300,6 +309,41 @@ export function effectiveActivityBar(b: StateBundle | null): ActivityItem[] {
     else items.push(item);
   }
   return items;
+}
+
+// ---------- Basic / Expert ----------
+export function isExpert(s: AppState = state): boolean {
+  return resolveSetting("ui.mode", settingLayers(s)).value === "expert";
+}
+
+export function useExpert(): boolean {
+  return useAppState((s) => isExpert(s));
+}
+
+export function setUiMode(mode: "basic" | "expert"): void {
+  void updateSettings("device", { "ui.mode": mode });
+}
+
+// Nur im Modus „Expert“ sichtbare Einträge der Bereichsleiste: Expert-Panels, Layout-Vorlagen, Befehlspalette
+export function activityItemExpert(i: ActivityItem): boolean {
+  if (i.kind === "panel") return PANELS_BY_ID.get(i.ref)?.expert === true;
+  if (i.kind === "layout") return true;
+  if (i.kind === "action") return i.ref === "palette.open";
+  return false;
+}
+
+// Was die Leiste tatsächlich zeigt: sichtbare Einträge, in Basic ohne Expert-Einträge, ohne leere Untermenüs.
+// Einstellungen bleiben immer erreichbar.
+export function shownActivityBar(items: ActivityItem[], expert: boolean): ActivityItem[] {
+  const keep = (i: ActivityItem) =>
+    i.visible && (expert || !activityItemExpert(i) || (i.kind === "panel" && i.ref === "settings"));
+  const kept = items.filter((i) => i.kind === "group" || keep(i));
+  const groups = new Set(kept.filter((i) => i.kind === "group" && i.visible).map((i) => i.ref));
+  const filled = new Set(kept.filter((i) => i.group && groups.has(i.group)).map((i) => i.group));
+  const out = kept.filter((i) => (i.kind === "group" ? i.visible && filled.has(i.ref) : !i.group || groups.has(i.group)));
+  // Einstellungen in einem ausgeblendeten Untermenü oder ganz ausgeblendet → oben anhängen
+  if (!out.some((i) => i.kind === "panel" && i.ref === "settings")) out.push({ kind: "panel", ref: "settings", visible: true });
+  return out;
 }
 
 export function effectiveHeader(b: StateBundle | null) {

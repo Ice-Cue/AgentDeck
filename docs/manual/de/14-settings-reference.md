@@ -7,10 +7,21 @@ Hier findest du jede Einstellung von AgentDeck: wie die Einstellungsseite aufgeb
 ## Einstellungen öffnen
 
 1. Klicke in der Bereichsleiste auf **Einstellungen** – oder öffne die Befehlspalette (Strg+Umschalt+P oder F1) und wähle das Panel **Einstellungen**. Die Einstellungen öffnen sich als Fenster über der Arbeitsfläche in voller Höhe; schließen mit X oder Esc. Als Tab in einen Bereich legst du sie über das Plus des Bereichs (**In diesem Bereich öffnen**).
-2. Links stehen die Gruppen (z. B. **Darstellung**, **KI-Sitzungen**, **System & Updates**). Ein Klick zeigt die Einstellungen der Gruppe, geordnet nach Zwischenüberschriften, und darunter die eingebetteten Ansichten der Gruppe (z. B. Themes oder Geräte).
+2. Links stehen die Gruppen (z. B. **Darstellung & Layout**, **KI-Sitzungen**, **System, Updates & Firewall**). Ein Klick zeigt die Einstellungen der Gruppe, geordnet nach Zwischenüberschriften, und darunter die eingebetteten Ansichten der Gruppe (z. B. Themes oder Geräte).
 3. Jede Zeile zeigt Name, Beschreibung, den Schlüssel (z. B. `ui.language`) und, auf welchen Ebenen sie gilt: „gilt für alle Geräte“, „gilt global oder je Gerät“ oder „gilt global, je Gerät oder je Projekt“.
 
 Geänderte Werte sind markiert; ein Schild neben dem Namen sagt, woher der Wert stammt (**Alle Geräte** oder **Dieses Gerät**).
+
+## Basic und Expert
+
+Ganz oben in der linken Spalte sitzt der Schalter **Basic | Expert** (`ui.mode`, je Gerät). Umschalten geht auch über die Befehlspalette mit **Basic/Expert umschalten**.
+
+- **Basic** zeigt nur die wichtigsten Einstellungen. Die Gruppen **GPU-Aufträge** und **Tastenkürzel** sowie der Abschnitt **Firewall** sind ausgeblendet. Unten in jeder Gruppe steht, wie viele weitere Einstellungen es gibt („N weitere Einstellungen gibt es im Modus Expert“), mit einem Link zum Umschalten. Auch Bereichsleiste und Panels werden schlanker (siehe [Oberfläche](03-interface.md#basic-und-expert)).
+- **Expert** zeigt alles.
+- Die Suche findet auch in Basic alle Einstellungen; solche aus Expert sind mit **Expert** markiert.
+- Neue Installationen und neue Geräte starten in **Basic**. Geräte, die es vor dem Update auf 0.3.6 schon gab, wurden einmalig auf **Expert** gestellt.
+
+Unabhängig vom Modus erscheinen manche Einstellungen nur, wenn sie gerade etwas bewirken: die eigene Farbe der Trennbalken nur bei „Eigene Farbe“, die Schwellen für den Profilwechsel nur, wenn der Wechsel an ist, die Einzelheiten der Benachrichtigungen nur bei eingeschalteten Benachrichtigungen, die Firewall-Einzelheiten nur bei „Ports von Test-Servern automatisch öffnen“ und der Gedächtnis-Ordner nur bei eingeschaltetem gemeinsamem Gedächtnis. Der Abschnitt **Handy** erscheint nur auf Handys (in Expert immer). Die Tabellen unten nennen alle Einstellungen, auch die nur in Expert sichtbaren.
 
 ## Ebenen: dieses Gerät, alle Geräte, Projekt
 
@@ -50,7 +61,7 @@ Das Feld **Einstellungen suchen …** oben links durchsucht Namen, Beschreibunge
 
 ## Export, Import und JSON
 
-Die Gruppe **Sichern & JSON** hat zwei Ansichten.
+Am Ende der Gruppe **Konto, Geräte & Sicherung** stehen zwei Ansichten.
 
 **Export / Import** – eine Datei mit allen Einstellungen, Layout-Vorlagen, Themes, Geräten samt Layout, Bereichsleiste und Tastenkürzeln, etwa für ein Backup oder den Umzug auf ein neues System. Passwörter, API-Schlüssel und SSH-Schlüssel sind nie enthalten.
 
@@ -72,9 +83,9 @@ Die Gruppe **Sichern & JSON** hat zwei Ansichten.
 
 Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Bei Zahlen steht der erlaubte Bereich am Ende der Beschreibung.
 
-[Darstellung](#darstellung) · [Layout](#layout) · [Terminal](#terminal-1) · [KI-Sitzungen](#ki-sitzungen) · [Dateien & Explorer](#dateien--explorer) · [Editor & Vorschau](#editor--vorschau) · [Projekte](#projekte) · [Wiki](#wiki) · [GPU-Aufträge](#gpu-aufträge) · [Benachrichtigungen](#benachrichtigungen) · [Firewall](#firewall) · [System & Updates](#system--updates) · [Tastenkürzel](#tastenkürzel) · [Konto & Geräte](#konto--geräte) · [Sichern & JSON](#sichern--json)
+[Darstellung & Layout](#darstellung--layout) · [Terminal](#terminal) · [KI-Sitzungen](#ki-sitzungen) · [Dateien, Editor & Vorschau](#dateien-editor--vorschau) · [Projekte & Wiki](#projekte--wiki) · [GPU-Aufträge](#gpu-aufträge) · [Benachrichtigungen](#benachrichtigungen) · [System, Updates & Firewall](#system-updates--firewall) · [Tastenkürzel](#tastenkürzel) · [Konto, Geräte & Sicherung](#konto-geräte--sicherung)
 
-### Darstellung
+### Darstellung & Layout
 
 #### Sprache
 
@@ -83,6 +94,12 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Sprache | `ui.language` | Deutsch | Gerät | Sprache der Oberfläche. Global gesetzt gilt sie auch für Meldungen des Servers ohne Gerät (z. B. Benachrichtigungen). Nach dem Wechsel lädt die Seite neu. *Auswahl: Deutsch / English.* |
 
 > **Hinweis:** Bei einer Neuinstallation fragt die Einrichtung nach der Sprache und setzt sie als globale Startsprache; ohne Eintrag gilt Deutsch. Mehr in [Updates und System](13-updates-and-system.md#sprache).
+
+#### Modus
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Basic oder Expert | `ui.mode` | Basic | Gerät | „Basic“ zeigt nur die wichtigsten Einstellungen, Bereiche und Einträge der Bereichsleiste. „Expert“ zeigt alles. Gilt je Gerät. Steht nicht in der Liste, sondern als Schalter oben links in den Einstellungen (siehe [Basic und Expert](#basic-und-expert)). *Auswahl: Basic / Expert.* |
 
 #### Farben und Theme
 
@@ -108,7 +125,33 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Eigene Farbe der Trennbalken | `ui.sash.customColor` | `#7f8794` | Gerät | Gilt, wenn bei „Farbe der Trennbalken“ „Eigene Farbe“ gewählt ist. |
 | Dicke der Trennbalken | `ui.sash.width` | 2 px | Gerät | Sichtbare Dicke der Linie. Die Fläche zum Greifen bleibt gleich groß. *(Bereich 1–8 px)* |
 
-#### Terminal
+#### Layout
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Vorschau folgt Editor | `ui.coupling.previewFollowsEditor` | An | Gerät | Die Vorschau zeigt automatisch die Datei, die im Editor aktiv ist. |
+| Explorer folgt aktiver Datei | `ui.coupling.explorerFollowsFile` | An | Gerät | Der Explorer klappt den Ordner der aktiven Datei auf und markiert sie. |
+| Letztes Layout wiederherstellen | `layout.restoreLast` | An | Gerät | Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage. |
+| Layout sperren | `layout.locked` | Aus | Gerät | Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss). |
+
+Das Layout wird 1,5 Sekunden nach der letzten Änderung gespeichert (fest eingestellt).
+
+#### Handy
+
+Dieser Abschnitt erscheint nur auf Handys; im Modus Expert immer.
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Zusätzlicher Abstand oben (iPhone) | `ui.topInsetExtra` | 0 px | Gerät | Pixel zwischen Statusleiste und Kopfzeile. Hilft, wenn iOS seinen Unschärfe-Effekt noch über die Kopfzeile legt. *(Bereich 0–80 px)* |
+| Handy-Ansicht | `ui.mobileLayout` | Automatisch (Gerätetyp) | Gerät | Ein Panel im Vollbild mit Navigation unten (die ersten 5 Einträge der Bereichsleiste und „Mehr“). „Automatisch“: bei Geräten vom Typ Handy. *Auswahl: Automatisch (Gerätetyp) / Immer / Nie.* |
+| Belegung der Zusatz-Tastenleiste | `terminal.extraKeysOrder` | (leer) | Gerät | Reihenfolge der Tasten (Beschriftung je Zeile); mit „-“ davor ausgeblendet. Leer = Standard. Bequemer unter „Leisten bearbeiten“ (weiter unten) per Ziehen. |
+| Zusatz-Tastenleiste | `terminal.extraKeys` | Automatisch | Gerät | Leiste mit Esc, Tab, Umschalt+Tab, Strg+C, Pfeilen, Enter und Bild unter dem Terminal. „Automatisch“ zeigt sie auf Handys und Touch-Geräten. *Auswahl: Automatisch / Immer / Nie.* |
+
+**Außerdem in dieser Gruppe:** Unter den Einstellungen folgen **Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** – Reihenfolge, Sichtbarkeit und Untermenüs der Bereichsleiste, die Zusatz-Tastenleiste unter dem Terminal und die Statusanzeigen der Kopfzeile, sortiert per Ziehen oder mit den Pfeilen – und **Themes bearbeiten**: ein mitgeliefertes Theme mit **Duplizieren** kopieren und dann Farben, Schriften (Oberfläche, Editor, Terminal), Zeilenhöhe, **Dichte** und **Eckenradius** anpassen; Themes lassen sich auch exportieren und importieren – und **Layout-Vorlagen**: Vorlagen anwenden, **Aktuelles Layout speichern …**, umbenennen, überschreiben, löschen, mit dem Stern **Als Standard setzen** (getrennt für Desktop und Handy), exportieren und importieren. Mehr dazu in [Oberfläche](03-interface.md). In Basic ist davon nur **Leisten bearbeiten** zu sehen.
+
+### Terminal
+
+#### Darstellung
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
@@ -118,41 +161,6 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Cursorform | `terminal.cursorStyle` | Block | Gerät | Form des Cursors im Terminal. *Auswahl: Block / Unterstrich / Strich.* |
 | Cursor blinkt | `terminal.cursorBlink` | An | Gerät | – |
 
-#### Editor und Vorschau
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Zeilenumbruch | `editor.lineWrap` | Aus | Gerät | Lange Zeilen im Editor umbrechen. Für Markdown gilt „Zeilenumbruch in Markdown“. |
-| Zeilenumbruch in Markdown | `editor.lineWrapMarkdown` | An | Gerät | – |
-| Markdown-Vorschau neben dem Editor | `editor.markdownPreview` | Aus | Gerät | Startwert; im Editor jederzeit umschaltbar. |
-
-#### Handy
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Zusätzlicher Abstand oben (iPhone) | `ui.topInsetExtra` | 0 px | Gerät | Pixel zwischen Statusleiste und Kopfzeile. Hilft, wenn iOS seinen Unschärfe-Effekt noch über die Kopfzeile legt. *(Bereich 0–80 px)* |
-| Handy-Ansicht | `ui.mobileLayout` | Automatisch (Gerätetyp) | Gerät | Ein Panel im Vollbild mit Navigation unten (die ersten 5 Einträge der Bereichsleiste und „Mehr“). „Automatisch“: bei Geräten vom Typ Handy. *Auswahl: Automatisch (Gerätetyp) / Immer / Nie.* |
-| Belegung der Zusatz-Tastenleiste | `terminal.extraKeysOrder` | (leer) | Gerät | Reihenfolge der Tasten (Beschriftung je Zeile); mit „-“ davor ausgeblendet. Leer = Standard. Bequemer unter „Leisten bearbeiten“ (weiter unten) per Ziehen. |
-| Zusatz-Tastenleiste | `terminal.extraKeys` | Automatisch | Gerät | Leiste mit Esc, Tab, Umschalt+Tab, Strg+C, Pfeilen, Enter und Bild unter dem Terminal. „Automatisch“ zeigt sie auf Handys und Touch-Geräten. *Auswahl: Automatisch / Immer / Nie.* |
-
-**Außerdem in dieser Gruppe:** Unter den Einstellungen folgen **Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** – Reihenfolge, Sichtbarkeit und Untermenüs der Bereichsleiste, die Zusatz-Tastenleiste unter dem Terminal und die Statusanzeigen der Kopfzeile, sortiert per Ziehen oder mit den Pfeilen – und **Themes bearbeiten**: ein mitgeliefertes Theme mit **Duplizieren** kopieren und dann Farben, Schriften (Oberfläche, Editor, Terminal), Zeilenhöhe, **Dichte** und **Eckenradius** anpassen; Themes lassen sich auch exportieren und importieren.
-
-### Layout
-
-#### Verhalten
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Vorschau folgt Editor | `ui.coupling.previewFollowsEditor` | An | Gerät | Die Vorschau zeigt automatisch die Datei, die im Editor aktiv ist. |
-| Explorer folgt aktiver Datei | `ui.coupling.explorerFollowsFile` | An | Gerät | Der Explorer klappt den Ordner der aktiven Datei auf und markiert sie. |
-| Letztes Layout wiederherstellen | `layout.restoreLast` | An | Gerät | Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage. |
-| Layout sperren | `layout.locked` | Aus | Gerät | Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss). |
-| Verzögerung beim Speichern des Layouts | `layout.saveDelayMs` | 1.500 ms | Gerät | Wartezeit nach einer Änderung, bevor das Layout gespeichert wird. *(Bereich 300–30.000 ms)* |
-
-**Außerdem in dieser Gruppe:** Darunter: **Layout-Vorlagen** – Vorlagen anwenden, **Aktuelles Layout speichern …**, umbenennen, überschreiben, löschen, mit dem Stern **Als Standard setzen** (getrennt für Desktop und Handy), exportieren und importieren. Mehr dazu in [Oberfläche](03-interface.md).
-
-### Terminal
-
 #### Bedienung
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
@@ -161,8 +169,9 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Kopieren bei Markierung | `terminal.copyOnSelect` | Aus | Gerät | Markierter Text wird sofort in die Zwischenablage kopiert. |
 | Strg+V fügt ein | `terminal.ctrlVPaste` | An | Gerät | Aus: Strg+V geht an das Programm im Terminal (dann Strg+Umschalt+V zum Einfügen). |
 | Leeres Terminal verbindet sich selbst | `terminal.autoAttach` | In der Handy-Ansicht | Gerät | Ein neu geöffnetes, leeres Terminal-Panel hängt sich an die zuletzt auf diesem Gerät benutzte Sitzung, wenn sie noch läuft. Nach „Trennen“ bleibt die Auswahl stehen. *Auswahl: In der Handy-Ansicht / Immer / Nie.* |
-| Längste Wartezeit beim Neuverbinden | `terminal.reconnectMaxSeconds` | 30 s | Gerät | Nach einem Verbindungsabbruch wird mit wachsendem Abstand bis zu dieser Zeit neu verbunden. *(Bereich 2–300 s)* |
 | Umbenennen auch in Claude | `terminal.renameInClaude` | An | global | Benennst du eine Claude-Sitzung um (Rechtsklick auf den Reiter oder unter Sitzungen), bekommt auch die Unterhaltung in Claude den Namen (erscheint in /resume). Ist Claudes Eingabezeile leer, per /rename (dann auch sofort in Claudes Anzeige), sonst direkt im Sitzungsverlauf. |
+
+Nach einem Verbindungsabbruch verbindet sich das Terminal mit wachsendem Abstand neu, höchstens alle 30 Sekunden (fest eingestellt).
 
 #### Shell und tmux
 
@@ -218,7 +227,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 
 **Außerdem in dieser Gruppe:** Am Ende der Gruppe steht **Freigaben (Auto-Modus)**: Zeilen, die AgentDeck in die Claude-Profile schreibt, damit die Sicherheitsprüfung des Auto-Modus genannte Server, Domains und Abläufe durchlässt. Speichern verlangt dein AgentDeck-Passwort. Siehe [KI-Sitzungen](04-ai-sessions.md).
 
-### Dateien & Explorer
+### Dateien, Editor & Vorschau
 
 #### Explorer
 
@@ -228,12 +237,33 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Ausgeblendete Namen | `files.hiddenPatterns` | `node_modules`, `.git`, `.obsidian`, `.venv`, `.deck-anhaenge`, `.deck-papierkorb` | global | Dateien und Ordner mit diesen Namen blendet der Explorer aus (Platzhalter \* und ? erlaubt). Im Explorer lassen sie sich einblenden. |
 | Ausgeblendete anzeigen | `files.showHidden` | Aus | Gerät | Zeigt auch Einträge, die auf ein Ausblende-Muster passen (abgeschwächt). |
 | Größter Upload | `files.uploadMaxMB` | 50 MB | global | Größere Dateien werden beim Hochladen abgelehnt. *(Bereich 1–2.048 MB)* |
-| Live-Aktualisierung bis | `files.watchMaxEntries` | 2.000 Einträge | global | Ordner mit mehr Einträgen werden nicht überwacht (dann nur „Aktualisieren“). *(Bereich 50–50.000 Einträge)* |
 | Höchstens angezeigte Einträge pro Ordner | `files.listMaxEntries` | 5.000 | global | Sehr große Ordner werden abgeschnitten (mit Hinweis). *(Bereich 100–100.000)* |
 | git-Stand aktualisieren alle | `files.gitRefreshSeconds` | 30 s | Gerät | Branch und Änderungen der Projekte werden in diesem Abstand neu gelesen, solange der Explorer sichtbar ist. 0 = nur bei Änderungen. *(Bereich 0–3.600 s)* |
 | Kontextmenü | `files.contextMenu` | 29 Einträge | Gerät | Einträge und Reihenfolge des Kontextmenüs im Explorer (Aktions-IDs, „-“ = Trennlinie). Unpassende Einträge werden je Datei automatisch ausgelassen. |
 | Langdruck für das Kontextmenü | `files.longPressMs` | 500 ms | Gerät | Wie lange man am Handy auf einen Eintrag drücken muss. *(Bereich 250–2.000 ms)* |
 | Suche: höchstens Treffer | `files.searchMaxResults` | 500 | Gerät | Die Suche (rg) bricht nach so vielen Trefferzeilen ab; je Datei höchstens 50. *(Bereich 50–10.000)* |
+
+Ordner mit mehr als 2.000 Einträgen werden nicht live überwacht (dann nur „Aktualisieren“; fest eingestellt).
+
+#### Editor
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Zeilenumbruch | `editor.lineWrap` | Aus | Gerät | Lange Zeilen im Editor umbrechen. Für Markdown gilt „Zeilenumbruch in Markdown“. |
+| Zeilenumbruch in Markdown | `editor.lineWrapMarkdown` | An | Gerät | – |
+| Von außen geänderte Dateien neu laden | `editor.autoReload` | An | Gerät | Ohne eigene ungespeicherte Änderungen wird die Datei automatisch neu geladen, sonst erscheint ein Hinweis. |
+| Markdown-Vorschau neben dem Editor | `editor.markdownPreview` | Aus | Gerät | Startwert; im Editor jederzeit umschaltbar. |
+
+#### Vorschau
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Größte Textdatei | `preview.maxMB` | 2 MB | global | Größere Dateien zeigen Vorschau und Editor nur mit Hinweis (auf Wunsch trotzdem öffnen). *(Bereich 0,1–20 MB)* |
+| Größtes Bild in der Vorschau | `preview.imageMaxMB` | 20 MB | global | – *(Bereich 1–200 MB)* |
+| Tiefe eingebetteter Notizen | `preview.embedDepth` | 2 | global | Wie tief ![[Notiz]]-Einbettungen ineinander aufgelöst werden. *(Bereich 0–5)* |
+| Skripte in HTML-Ansichten | `preview.htmlScripts` | An | Gerät | HTML-Dateien laufen abgeschottet (eigene Herkunft, kein Zugriff auf AgentDeck oder die Anmeldung). Aus: nur Darstellung, keine Skripte. |
+
+Die Farben für Code in der Vorschau stellst du unter **Darstellung & Layout → Farben und Theme** ein.
 
 #### Papierkorb
 
@@ -251,24 +281,9 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 
 **Außerdem in dieser Gruppe:** Nach „Windows-Laufwerksbuchstaben“ folgt **Netzlaufwerke**: Befehle zum Verbinden unter Windows und das Samba-Passwort. Siehe [Netzlaufwerke und SSH](09-network-drives-and-ssh.md).
 
-### Editor & Vorschau
+### Projekte & Wiki
 
-#### Vorschau
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Größte Textdatei | `preview.maxMB` | 2 MB | global | Größere Dateien zeigen Vorschau und Editor nur mit Hinweis (auf Wunsch trotzdem öffnen). *(Bereich 0,1–20 MB)* |
-| Größtes Bild in der Vorschau | `preview.imageMaxMB` | 20 MB | global | – *(Bereich 1–200 MB)* |
-| Tiefe eingebetteter Notizen | `preview.embedDepth` | 2 | global | Wie tief ![[Notiz]]-Einbettungen ineinander aufgelöst werden. *(Bereich 0–5)* |
-| Skripte in HTML-Ansichten | `preview.htmlScripts` | An | Gerät | HTML-Dateien laufen abgeschottet (eigene Herkunft, kein Zugriff auf AgentDeck oder die Anmeldung). Aus: nur Darstellung, keine Skripte. |
-
-#### Editor
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Von außen geänderte Dateien neu laden | `editor.autoReload` | An | Gerät | Ohne eigene ungespeicherte Änderungen wird die Datei automatisch neu geladen, sonst erscheint ein Hinweis. |
-
-### Projekte
+#### Projekte
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
@@ -278,7 +293,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Regeldatei standardmäßig anlegen | `projects.rulesByDefault` | An | global | Im Dialog „Neues Projekt“ ist „Regeldatei anlegen“ vorausgewählt. |
 | Projektliste aktualisieren alle | `projects.refreshSeconds` | 30 s | Gerät | Branch, Änderungen und letzte Änderung werden in diesem Abstand neu gelesen, solange das Panel sichtbar ist. 0 = nur von Hand. *(Bereich 0–3.600 s)* |
 
-### Wiki
+#### Wiki
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
@@ -294,7 +309,6 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
 | Abfrageintervall des Workers | `gpu.pollSeconds` | 10 s | global | So oft fragt der GPU-Worker auf dem Windows-PC nach neuen Aufträgen und meldet sich (Herzschlag). Der Worker übernimmt den Wert beim nächsten Herzschlag. *(Bereich 3–300 s)* |
-| Worker gilt als offline nach | `gpu.offlineSeconds` | 45 s | global | Ohne Herzschlag in dieser Zeit zeigt AgentDeck den Worker als offline. Sollte deutlich über dem Abfrageintervall liegen. *(Bereich 15–3.600 s)* |
 | Erlaubte Netze für den Worker | `gpu.workerNetworks` | (leer) | global | IPv4-Netze (z. B. 192.168.1.0/24), aus denen der Worker die Worker-Schnittstelle erreichen darf. Leer = LAN- und VPN-Netze aus /etc/agentdeck/config.json. Zugriffe über den Proxy zählen mit der echten Adresse (trustProxy). |
 | Beendete Aufträge in der Liste | `gpu.keepFinished` | 30 | global | So viele beendete Aufträge (fertig, Fehler, abgebrochen, abgelehnt) zeigt das GPU-Panel, die neuesten zuerst. Ältere bleiben gespeichert, bis man sie entfernt. *(Bereich 0–500)* |
 | Render-Gerät für Blender (Cycles) | `gpu.blenderDevice` | Automatisch (beste erkannte Grafikkarte) | global | Wird als --cycles-device übergeben, wenn der Auftrag selbst keins nennt. „Automatisch“ nimmt die schnellste Grafikkarte, die Blender auf dem PC des Workers findet (die Liste steht im GPU-Panel): OPTIX vor CUDA (NVIDIA; OPTIX ab GTX 900, am schnellsten mit RTX), HIP (AMD), oneAPI (Intel Arc), Metal (Mac). Ohne Grafikkarte oder mit einem Worker vor 0.14 gilt die Einstellung in Blender. Sind mehrere Karten desselben Verfahrens eingebaut, rendert Blender mit allen. *Auswahl: Automatisch (beste erkannte Grafikkarte) / wie in Blender eingestellt / HIP (AMD) / OPTIX (NVIDIA) / CUDA (NVIDIA) / oneAPI (Intel) / Metal (Mac) / CPU.* |
@@ -302,6 +316,8 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Vor Blender den Grafikspeicher von ComfyUI freigeben | `gpu.freeComfyBeforeBlender` | An | global | Läuft ComfyUI, bittet der Worker es vor jedem Blender-Auftrag, Modelle aus dem Grafikspeicher zu entladen (/free). ComfyUI lädt sie beim nächsten eigenen Auftrag wieder. |
 | Blender-Aufträge automatisch freigeben | `gpu.autoApprove.blender` | Aus | Projekt | Achtung: Blender-Aufträge können Python-Skripte auf dem Windows-PC ausführen. Nur für einzelne, vertrauenswürdige Projekte einschalten (Projekt-Einstellungen). Standard: aus, jeder Auftrag wartet auf Freigabe. |
 | ComfyUI-Aufträge automatisch freigeben | `gpu.autoApprove.comfy` | Aus | Projekt | Achtung: Aufträge laufen dann ohne Blick auf den Workflow. Nur für einzelne Projekte einschalten (Projekt-Einstellungen). Standard: aus. |
+
+Ohne Herzschlag zeigt AgentDeck den Worker nach etwa dem 4,5-fachen Abfrageintervall als offline, frühestens nach 15 Sekunden (beim Standard von 10 s also nach 45 s). Diese Gruppe gibt es nur im Modus Expert.
 
 ### Benachrichtigungen
 
@@ -316,7 +332,19 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 
 **Außerdem in dieser Gruppe:** Darunter: **Push auf diesem Gerät** – Push einrichten, testen und abschalten. Siehe [Benachrichtigungen](12-notifications.md).
 
-### Firewall
+### System, Updates & Firewall
+
+Oben in der Gruppe stehen **AgentDeck-Updates** (Zweig, Version, Jetzt prüfen), **Neustart der VM** und **Systempakete (apt)**. Siehe [Updates und System](13-updates-and-system.md).
+
+#### Fehler melden
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Ziel für Fehlermeldungen (GitHub-Repo) | `bugs.repo` | `Ice-Cue/AgentDeck` | global | Wohin „Fehler melden“ führt, als besitzer/repo. AgentDeck öffnet dort die GitHub-Seite für ein neues Issue, vorausgefüllt; abgeschickt wird auf GitHub. Das Repo braucht die Issue-Formulare fehler.yml und idee.yml (wie im AgentDeck-Repo), sonst erscheint ein leeres Formular. Standard ist das AgentDeck-Repo selbst. |
+
+#### Firewall
+
+Diesen Abschnitt gibt es nur, wenn die Firewall installiert ist (`install.sh --with-firewall`), und nur im Modus Expert. Bis auf „Laufende Server als Popup anzeigen“ erscheinen die Einstellungen nur, wenn „Ports von Test-Servern automatisch öffnen“ an ist.
 
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
@@ -329,23 +357,13 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Laufende Server als Popup anzeigen | `firewall.serverPopup` | An | Gerät | Solange ein Server im Portbereich läuft, zeigt ein Fenster unten rechts Port, Programm, Zustand, Link und „Beenden“. Schließen blendet es aus, bis ein weiterer Server startet. |
 | Meldung beim Öffnen und Schließen | `firewall.notify` | An | Gerät | Zeigt eine kurze Meldung mit Port und Programm, wenn AgentDeck einen Port öffnet oder schließt. |
 
-**Außerdem in dieser Gruppe:** Darunter: **Zustand** der Firewall und **Server von AgentDeck** mit Port, Programm, Zustand, Link und **Beenden**. Siehe [Sicherheit und Zugang](15-security-and-access.md).
-
-### System & Updates
-
-#### Fehler melden
-
-| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
-|---|---|---|---|---|
-| Ziel für Fehlermeldungen (GitHub-Repo) | `bugs.repo` | `Ice-Cue/AgentDeck` | global | Wohin „Fehler melden“ führt, als besitzer/repo. AgentDeck öffnet dort die GitHub-Seite für ein neues Issue, vorausgefüllt; abgeschickt wird auf GitHub. Das Repo braucht die Issue-Formulare fehler.yml und idee.yml (wie im AgentDeck-Repo), sonst erscheint ein leeres Formular. Standard ist das AgentDeck-Repo selbst. |
-
-**Außerdem in dieser Gruppe:** Darunter: **AgentDeck-Updates** (Zweig, Version, Jetzt prüfen), **Neustart der VM** und **Systempakete (apt)**. Siehe [Updates und System](13-updates-and-system.md).
+**Außerdem im Abschnitt Firewall:** Darunter: **Zustand** der Firewall und **Server von AgentDeck** mit Port, Programm, Zustand, Link und **Beenden**. Siehe [Sicherheit und Zugang](15-security-and-access.md).
 
 ### Tastenkürzel
 
-**In dieser Gruppe:** Diese Gruppe hat keine Einstellungen aus dem Schema, nur den Kürzel-Editor: Aktion suchen, **+ Kürzel** anklicken und die Tasten drücken; **Kürzel entfernen**, **Auf Standard zurücksetzen** oder **Alle auf Standard**. Mit **Nur belegte anzeigen** blendest du Aktionen ohne Kürzel aus. Konflikte werden oben aufgelistet. Kürzel gelten für dieses Gerät.
+**In dieser Gruppe:** Diese Gruppe gibt es nur im Modus Expert. Sie hat keine Einstellungen aus dem Schema, nur den Kürzel-Editor: Aktion suchen, **+ Kürzel** anklicken und die Tasten drücken; **Kürzel entfernen**, **Auf Standard zurücksetzen** oder **Alle auf Standard**. Mit **Nur belegte anzeigen** blendest du Aktionen ohne Kürzel aus. Konflikte werden oben aufgelistet. Kürzel gelten für dieses Gerät.
 
-### Konto & Geräte
+### Konto, Geräte & Sicherung
 
 #### Anmeldung
 
@@ -353,8 +371,4 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 |---|---|---|---|---|
 | Gültigkeit einer Anmeldung | `auth.sessionHours` | 12 h | global | Nach dieser Zeit muss man sich neu anmelden. Gilt für neue Anmeldungen. Mit „unbegrenzt“ bleiben Geräte angemeldet, bis man sich abmeldet oder sie unter „Geräte“ abmeldet: Browser lassen eine Anmeldung höchstens 400 Tage gelten, AgentDeck verlängert sie darum bei jeder Nutzung (höchstens einmal am Tag). Achtung: Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff auf Terminals und Dateien. *(Bereich 0,25–720 h, oder unbegrenzt = 0)* |
 
-**Außerdem in dieser Gruppe:** Vor der Einstellung steht **Konto** mit **Passwort ändern** und **Geräte abmelden**, danach die Liste **Geräte**. Siehe [Sicherheit und Zugang](15-security-and-access.md).
-
-### Sichern & JSON
-
-**In dieser Gruppe:** Diese Gruppe hat keine Einstellungen aus dem Schema, sondern **Export / Import** und **JSON (alle Einstellungen als Text)** – beschrieben [oben](#export-import-und-json).
+**Außerdem in dieser Gruppe:** Vor der Einstellung steht **Konto** mit **Passwort ändern** und **Geräte abmelden**, danach die Liste **Geräte**, **Desktop-App**, **Export / Import** und **JSON (alle Einstellungen als Text)** (nur im Modus Expert). Siehe [Sicherheit und Zugang](15-security-and-access.md); Export, Import und JSON sind [oben](#export-import-und-json) beschrieben.

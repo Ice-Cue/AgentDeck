@@ -26,7 +26,7 @@ So öffnest du es:
 Das Fenster zeigt:
 
 - **Läuft** – die laufende Version und den Zweig.
-- **Zweig** – welcher Zweig geprüft wird (ändern unter **Einstellungen → System & Updates**).
+- **Zweig** – welcher Zweig geprüft wird (ändern unter **Einstellungen → System, Updates & Firewall**).
 - **Auf GitHub** – die neueste Version dort und ihr Datum.
 - **Geprüft** – wann zuletzt nachgesehen wurde (automatisch alle 6 Stunden).
 - Bei einer neuen Version die Liste der Neuerungen je Version.
@@ -36,7 +36,7 @@ Knöpfe: **Jetzt prüfen** sieht sofort nach, **Jetzt einspielen** startet das U
 
 ## Ein Update einspielen
 
-1. Klicke auf **Jetzt einspielen** (im Hinweis unten, im Fenster **Updates** oder unter **Einstellungen → System & Updates**).
+1. Klicke auf **Jetzt einspielen** (im Hinweis unten, im Fenster **Updates** oder unter **Einstellungen → System, Updates & Firewall**).
 2. Bestätige die Rückfrage mit **Einspielen**. Sie nennt Version und Zweig und sagt, was passiert:
    - **VM-Installation:** AgentDeck lädt den signierten Stand von GitHub, richtet ihn ein und startet neu – meist in unter einer Minute, mit neuer Claude- oder Codex-Version einige Minuten länger. **Laufende Terminal-Sitzungen bleiben erhalten.**
    - **Docker:** Der Docker-Host holt den signierten Stand, baut den Container neu und startet ihn (je nach Rechner 5–15 Minuten). **Laufende Terminal-Sitzungen enden dabei.**
@@ -52,7 +52,7 @@ Nach einem Update weist AgentDeck in anderen offenen Browsern mit „AgentDeck w
 
 ## Update-Zweig und Version wählen
 
-Unter **Einstellungen → System & Updates → AgentDeck-Updates** legst du fest, was geprüft und eingespielt wird.
+Unter **Einstellungen → System, Updates & Firewall → AgentDeck-Updates** legst du fest, was geprüft und eingespielt wird.
 
 **Zweig wechseln:**
 
@@ -79,7 +79,7 @@ In der Docker-Variante übernimmt ein Helfer auf dem Docker-Host das Update. Er 
 sudo ./host/install-host-helper.sh
 ```
 
-- Fehlt der Helfer, steht unter **Einstellungen → System & Updates** „Hier wird nicht über die Oberfläche aktualisiert (z. B. im Docker-Container: update.sh)“.
+- Fehlt der Helfer, steht unter **Einstellungen → System, Updates & Firewall** „Hier wird nicht über die Oberfläche aktualisiert (z. B. im Docker-Container: update.sh)“.
 - Ist der Helfer zu alt für die Wahl von Zweig und Version, sagt die Seite, was zu tun ist: im Ordner `docker/` einmal `./update.sh` und danach `sudo ./host/install-host-helper.sh` ausführen.
 
 ## Was ist neu?
@@ -88,7 +88,7 @@ Das Fenster **Was ist neu?** listet die Änderungen jeder Version, die neueste z
 
 ## Systempakete der VM (apt)
 
-Unter **Einstellungen → System & Updates → Systempakete (apt)** aktualisierst du das Betriebssystem der VM, ohne dich per SSH anzumelden.
+Unter **Einstellungen → System, Updates & Firewall → Systempakete (apt)** aktualisierst du das Betriebssystem der VM, ohne dich per SSH anzumelden.
 
 1. Die Seite zeigt, wie viele Updates verfügbar sind, davon wie viele Sicherheitsupdates, und von wann die Paketlisten stammen.
 2. Klicke auf **Paketlisten holen** (apt update), um die Listen aufzufrischen.
@@ -104,7 +104,7 @@ Dienste werden dabei nicht automatisch neu gestartet, Terminal-Sitzungen laufen 
 
 Verlangt ein Systemupdate einen Neustart, steht in der Kopfzeile **Neustart ausstehend**.
 
-1. Klicke auf **Neustart ausstehend** – es öffnet sich **Einstellungen → System & Updates**.
+1. Klicke auf **Neustart ausstehend** – es öffnet sich **Einstellungen → System, Updates & Firewall**.
 2. Unter **Neustart der VM** siehst du, welche Pakete den Neustart auslösen und wie viele Terminal-Sitzungen dabei enden.
 3. Klicke auf **VM jetzt neu starten …** und bestätige mit **Neu starten**.
 
@@ -132,7 +132,7 @@ Mit **Fehler melden** meldest du einen Fehler oder eine Idee als GitHub-Issue. A
 3. Unter **Technische Angaben (werden ins Formular übernommen)** wählst du, ob **Version, Browser, Gerät** und **Letzte Fehler im Browser** mitgehen. Die eigene Adresse, IP-Adressen und Benutzernamen in Pfaden werden dabei unkenntlich gemacht.
 4. **Auf GitHub öffnen** öffnet das Formular des Ziel-Repos vorausgefüllt in einem neuen Tab (Anmeldung bei GitHub nötig). Dort prüfst du alles, ziehst bei Bedarf **Bilder oder Videos** ins Textfeld und schickst die Meldung ab.
 
-Das Ziel stellst du unter **Einstellungen → System & Updates → Fehler melden** ein (`bugs.repo`, Standard `Ice-Cue/AgentDeck`). Ein anderes Repo braucht die Issue-Formulare `fehler.yml` und `idee.yml` aus `.github/ISSUE_TEMPLATE`, sonst erscheint ein leeres Formular.
+Das Ziel stellst du unter **Einstellungen → System, Updates & Firewall → Fehler melden** ein (`bugs.repo`, Standard `Ice-Cue/AgentDeck`). Ein anderes Repo braucht die Issue-Formulare `fehler.yml` und `idee.yml` aus `.github/ISSUE_TEMPLATE`, sonst erscheint ein leeres Formular.
 
 > **Hinweis:** Meldungen im AgentDeck-Repo sind öffentlich. Keine Passwörter, Schlüssel oder privaten Adressen eintragen, und Bilder vorher ansehen.
 
@@ -140,7 +140,7 @@ Das Ziel stellst du unter **Einstellungen → System & Updates → Fehler melden
 
 AgentDeck gibt es auf **Deutsch** und **Englisch**.
 
-1. Öffne **Einstellungen → Darstellung → Sprache**.
+1. Öffne **Einstellungen → Darstellung & Layout → Sprache**.
 2. Wähle oben bei **Änderungen gelten für**, ob die Sprache nur für **Dieses Gerät** oder für **Alle Geräte** gelten soll.
 3. Wähle **Deutsch** oder **English**. Die Seite lädt danach neu.
 
@@ -149,5 +149,5 @@ Global gesetzt gilt die Sprache auch für Meldungen des Servers ohne Gerät, etw
 ## Siehe auch
 
 - [Installation](02-installation.md) – Updates auf dem Server mit `sudo agentdeck-deploy` und Signaturprüfung
-- [Einstellungs-Referenz](14-settings-reference.md#system--updates)
+- [Einstellungs-Referenz](14-settings-reference.md#system-updates--firewall)
 - [Fehlerbehebung → Update hängt oder schlägt fehl](16-troubleshooting.md#update-hängt-oder-schlägt-fehl)

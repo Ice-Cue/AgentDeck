@@ -136,7 +136,7 @@ The magnifier in the wiki panel or the command **Search in wiki** opens the full
 3. Optional: turn on **Match case**, **Whole word** or **Regular expression**.
 4. Matches are grouped by file. A click opens the file in the editor at that line.
 
-The search stops after `files.searchMaxResults` matching lines (default 500, under **Settings → Files & explorer**).
+The search stops after `files.searchMaxResults` matching lines (default 500, under **Settings → Files, editor & preview**).
 
 ## Pre-session backup and git
 
@@ -206,11 +206,11 @@ With the Samba shares, the vault appears on Windows as a drive, usually `W:` (se
 
 > **Note:** Do not edit the wiki via Windows while an AI session is working in it. The editor in AgentDeck detects conflicts; Obsidian and other Windows programs do not. Watch for the **AI in wiki** notice in the header.
 
-The drive letter for "Copy Windows path" and clickable Windows paths in the terminal is adjustable: **Settings → Files & explorer**, section **Windows drive letters**, **Windows drive for the wiki** (`files.windowsDriveWiki`, default `W:`).
+The drive letter for "Copy Windows path" and clickable Windows paths in the terminal is adjustable: **Settings → Files, editor & preview**, section **Windows drive letters**, **Windows drive for the wiki** (`files.windowsDriveWiki`, default `W:`).
 
 ## Settings in the Wiki group
 
-**Settings → Wiki**
+**Settings → Projects & wiki → Wiki**
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|

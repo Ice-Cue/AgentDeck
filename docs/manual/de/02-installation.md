@@ -231,7 +231,7 @@ Es gibt einen Benutzer mit einem Passwort (mindestens 12 Zeichen).
   sudo agentdeck-admin set-password
   ```
   Das meldet alle Geräte ab.
-- **In der Oberfläche:** **Einstellungen → Konto & Geräte → Passwort ändern** (braucht das aktuelle Passwort; alle anderen Geräte werden abgemeldet, dieses bleibt angemeldet).
+- **In der Oberfläche:** **Einstellungen → Konto, Geräte & Sicherung → Passwort ändern** (braucht das aktuelle Passwort; alle anderen Geräte werden abgemeldet, dieses bleibt angemeldet).
 - **Docker:** `docker compose exec agentdeck agentdeck-admin set-password`
 
 Weitere nützliche Befehle:
@@ -261,7 +261,7 @@ Bei einer Neuinstallation legt AgentDeck beim ersten Start im leeren Vault-Ordne
 
 - Updates legen im Wiki **nie** etwas an und ändern dort nichts – auch nicht in einem leeren Vault-Ordner.
 - Liegt im Vault-Ordner schon etwas, wird nichts angelegt.
-- Abschalten kannst du die Vorlage unter **Einstellungen → Wiki → Leeres Wiki aus der Vorlage anlegen** (`wiki.createTemplate`, Standard an).
+- Abschalten kannst du die Vorlage unter **Einstellungen → Projekte & Wiki → Wiki → Leeres Wiki aus der Vorlage anlegen** (`wiki.createTemplate`, Standard an).
 - **Vorlage nachträglich:** Inhalt von `/opt/agentdeck/app/shared/defaults/wiki-vorlage/` (englisch: `wiki-vorlage-en/`) in den leeren Vault kopieren und `{{name}}` und `{{date}}` ersetzen.
 
 Mehr zum Wiki: [Wiki und Gedächtnis](10-wiki-and-memory.md).

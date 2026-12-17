@@ -56,7 +56,7 @@ The first time you open AgentDeck in a browser, it asks **"Which device is this?
 
 Alternatively, choose an existing device from the list below to take it over (e.g. after clearing your browser data).
 
-The assignment of a browser to a device is stored only in the browser. You can rename, reassign or delete devices later under **Settings → Account & devices → Devices**.
+The assignment of a browser to a device is stored only in the browser. You can rename, reassign or delete devices later under **Settings → Account, devices & backup → Devices**.
 
 ### Your first AI session in 5 steps
 
@@ -72,7 +72,7 @@ The assignment of a browser to a device is stored only in the browser. You can r
 
 The interface is available in English and German. On a fresh installation, the language you chose in the installer is the initial language.
 
-1. Open **Settings → Appearance** (gear icon in the activity bar, or Ctrl+,).
+1. Open **Settings → Appearance & layout** (gear icon in the activity bar, or Ctrl+,).
 2. At the top, under **Changes apply to**, choose **This device** or **All devices**.
 3. Under **Language**, choose **English** or **Deutsch** (setting `ui.language`).
 

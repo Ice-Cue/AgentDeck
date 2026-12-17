@@ -271,17 +271,17 @@ test("gleichzeitig in den Papierkorb: jede Löschung bleibt sichtbar", async () 
 test("Einstellungen von zwei Geräten: Änderungen werden zusammengeführt, nicht überschrieben", async () => {
   const put = (body: unknown) => app.inject({ method: "PUT", url: "/api/settings/global", headers: ui, payload: body });
   // beide gehen vom selben alten Stand aus, ändern aber verschiedene Schlüssel
-  const [a, b] = await Promise.all([put({ set: { "gpu.offlineSeconds": 90 }, unset: [] }), put({ set: { "auth.sessionHours": 24 }, unset: [] })]);
+  const [a, b] = await Promise.all([put({ set: { "gpu.pollSeconds": 20 }, unset: [] }), put({ set: { "auth.sessionHours": 24 }, unset: [] })]);
   assert.equal(a.statusCode, 200, a.body);
   assert.equal(b.statusCode, 200, b.body);
   const global = async () => ((await app.inject({ method: "GET", url: "/api/state", headers: ui })).json() as { settings: { global: Record<string, unknown> } }).settings.global;
   const state = await global();
-  assert.equal(state["gpu.offlineSeconds"], 90, JSON.stringify(state));
+  assert.equal(state["gpu.pollSeconds"], 20, JSON.stringify(state));
   assert.equal(state["auth.sessionHours"], 24, JSON.stringify(state));
   // Entfernen eines Schlüssels lässt die anderen stehen
-  await put({ set: {}, unset: ["gpu.offlineSeconds"] });
+  await put({ set: {}, unset: ["gpu.pollSeconds"] });
   const after = await global();
-  assert.equal(after["gpu.offlineSeconds"], undefined);
+  assert.equal(after["gpu.pollSeconds"], undefined);
   assert.equal(after["auth.sessionHours"], 24);
 });
 

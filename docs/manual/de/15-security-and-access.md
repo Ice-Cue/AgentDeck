@@ -21,7 +21,7 @@ Solange keins gesetzt ist, zeigt die Anmeldeseite genau diesen Befehl an.
 1. Öffne die Adresse von AgentDeck (über HTTPS, siehe unten).
 2. Gib das **Passwort** ein und klicke auf **Anmelden**.
 
-Eine Anmeldung gilt **12 Stunden**, danach meldest du dich neu an. Die Dauer stellst du unter **Einstellungen → Konto & Geräte → Anmeldung → Gültigkeit einer Anmeldung** ein (`auth.sessionHours`, 0,25–720 h; gilt für neue Anmeldungen). Mit dem Haken **unbegrenzt** daneben (gespeichert als `0`) bleiben Geräte angemeldet, bis man sie abmeldet: Weil Browser eine Anmeldung höchstens 400 Tage gelten lassen, verlängert AgentDeck sie bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff; einzelne Geräte meldest du unter **Geräte** ab.
+Eine Anmeldung gilt **12 Stunden**, danach meldest du dich neu an. Die Dauer stellst du unter **Einstellungen → Konto, Geräte & Sicherung → Anmeldung → Gültigkeit einer Anmeldung** ein (`auth.sessionHours`, 0,25–720 h; gilt für neue Anmeldungen). Mit dem Haken **unbegrenzt** daneben (gespeichert als `0`) bleiben Geräte angemeldet, bis man sie abmeldet: Weil Browser eine Anmeldung höchstens 400 Tage gelten lassen, verlängert AgentDeck sie bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff; einzelne Geräte meldest du unter **Geräte** ab.
 
 Nur für ein einzelnes Gerät geht es auch direkt beim Anmelden: Mit dem Haken **Angemeldet bleiben (unbegrenzt)** im Anmeldefenster bleibt nur dieses Gerät unbegrenzt angemeldet, alle anderen behalten die eingestellte Dauer. Das Gerät merkt sich den Haken für die nächste Anmeldung. Steht die Einstellung schon auf **unbegrenzt**, ist der Haken fest gesetzt.
 
@@ -35,7 +35,7 @@ Nur für ein einzelnes Gerät geht es auch direkt beim Anmelden: Mit dem Haken *
 
 ### Passwort ändern
 
-1. Öffne **Einstellungen → Konto & Geräte**.
+1. Öffne **Einstellungen → Konto, Geräte & Sicherung**.
 2. Unter **Passwort ändern**: **Aktuelles Passwort** eingeben, dann **Neues Passwort (mind. 12 Zeichen)** und **Neues Passwort wiederholen**.
 3. Klicke auf **Passwort ändern**.
 
@@ -53,7 +53,7 @@ Beim ersten Öffnen in einem Browser fragt AgentDeck **Welches Gerät ist das?**
 
 Die Zuordnung steht nur im Browser. Löschst du die Browserdaten, fragt AgentDeck erneut.
 
-Unter **Einstellungen → Konto & Geräte → Geräte** siehst du alle Geräte mit „zuletzt aktiv“. Je Gerät kannst du:
+Unter **Einstellungen → Konto, Geräte & Sicherung → Geräte** siehst du alle Geräte mit „zuletzt aktiv“. Je Gerät kannst du:
 
 - die Art zwischen **Desktop** und **Handy** umstellen,
 - **Umbenennen**,
@@ -66,7 +66,7 @@ Der eigene Browser ist mit „dieser Browser“ markiert und lässt sich nicht l
 
 Hast du dich z. B. an einem fremden Rechner angemeldet:
 
-1. Öffne **Einstellungen → Konto & Geräte**.
+1. Öffne **Einstellungen → Konto, Geräte & Sicherung**.
 2. Klicke unter **Geräte abmelden** auf **Alle anderen Geräte abmelden** und bestätige.
 
 Alle anderen Browser und Handys müssen sich danach neu anmelden. Dieses Gerät bleibt angemeldet; laufende Terminal-Sitzungen laufen weiter. Auf dem Server geht dasselbe mit `agentdeck-admin logout-all` (meldet alle ab).
@@ -116,7 +116,7 @@ agentdeck-firewall off        # bis zum nächsten Laden ausschalten
 
 Startest du in einem Terminal oder einer KI-Sitzung einen Server (z. B. `npm run dev -- --host` oder `python3 -m http.server 8000`), öffnet AgentDeck dessen Port automatisch für LAN und WireGuard – nie ins Internet. Endet der Server, wird der Port nach kurzer Wartezeit wieder geschlossen.
 
-**Einstellen:** **Einstellungen → Firewall**
+**Einstellen:** **Einstellungen → System, Updates & Firewall → Firewall** (nur im Modus Expert und nur bei installierter Firewall)
 
 | Einstellung | Schlüssel | Standard |
 |---|---|---|
@@ -155,5 +155,5 @@ Der Name **„AgentDeck“** und das Logo fallen nicht unter die Lizenz: Veränd
 
 ## Siehe auch
 
-- [Einstellungs-Referenz → Konto & Geräte](14-settings-reference.md#konto--geräte) und [→ Firewall](14-settings-reference.md#firewall)
+- [Einstellungs-Referenz → Konto, Geräte & Sicherung](14-settings-reference.md#konto-geräte--sicherung) und [→ Firewall](14-settings-reference.md#firewall)
 - [Fehlerbehebung → Anmeldung klappt nicht](16-troubleshooting.md#anmeldung-klappt-nicht)

@@ -231,7 +231,7 @@ There is one user with one password (at least 12 characters).
   sudo agentdeck-admin set-password
   ```
   This signs out all devices.
-- **In the interface:** **Settings → Account & devices → Change password** (requires the current password; all other devices are signed out, this one stays signed in).
+- **In the interface:** **Settings → Account, devices & backup → Change password** (requires the current password; all other devices are signed out, this one stays signed in).
 - **Docker:** `docker compose exec agentdeck agentdeck-admin set-password`
 
 Other useful commands:
@@ -261,7 +261,7 @@ On a new installation, AgentDeck creates a ready-made wiki in the empty vault fo
 
 - Updates **never** create or change anything in the wiki – not even in an empty vault folder.
 - If the vault folder already contains anything, nothing is created.
-- You can turn the template off under **Settings → Wiki → Create empty wiki from template** (`wiki.createTemplate`, default on).
+- You can turn the template off under **Settings → Projects & wiki → Wiki → Create empty wiki from template** (`wiki.createTemplate`, default on).
 - **Adding the template later:** copy the content of `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/` (German: `wiki-vorlage/`) into the empty vault and replace `{{name}}` and `{{date}}`.
 
 More about the wiki: [Wiki and memory](10-wiki-and-memory.md).

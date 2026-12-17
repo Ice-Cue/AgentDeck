@@ -40,46 +40,69 @@ export interface SettingDef {
   restartRequired?: boolean;
   // Zahl: Haken „unbegrenzt“ neben dem Feld; gesetzt = dieser Wert (außerhalb von min/max), Feld gesperrt
   unlimited?: { value: number; label: string };
+  // Im Modus „Basic“ sichtbar (alles ohne diese Marke erscheint nur im Modus „Expert“)
+  basic?: true;
+  // Nur zeigen, wenn eine andere Einstellung einen bestimmten Wert hat (gilt in beiden Modi)
+  showIf?: SettingCondition;
+  // Nur auf Handys zeigen (im Modus „Expert“ immer)
+  onlyOn?: "mobile";
+  // Nur zeigen, wenn die Firewall installiert ist (install.sh --with-firewall)
+  needs?: "firewall";
+  // Nicht im Formular (wird anderswo geschaltet, z. B. die Glocke in der Kopfzeile)
+  hidden?: true;
+}
+
+export interface SettingCondition {
+  key: string;
+  equals?: string | number | boolean;
+  notEquals?: string | number | boolean;
 }
 
 export const SETTING_GROUPS: { id: string; label: string }[] = [
-  { id: "darstellung", label: "Darstellung" },
-  { id: "layout", label: "Layout" },
+  { id: "darstellung", label: "Darstellung & Layout" },
   { id: "terminal", label: "Terminal" },
   { id: "ki", label: "KI-Sitzungen" },
-  { id: "dateien", label: "Dateien & Explorer" },
-  { id: "editor", label: "Editor & Vorschau" },
-  { id: "projekte", label: "Projekte" },
-  { id: "wiki", label: "Wiki" },
+  { id: "dateien", label: "Dateien, Editor & Vorschau" },
+  { id: "projekte", label: "Projekte & Wiki" },
   { id: "gpu", label: "GPU-Aufträge" },
   { id: "benachrichtigungen", label: "Benachrichtigungen" },
-  { id: "firewall", label: "Firewall" },
-  { id: "system", label: "System & Updates" },
+  { id: "system", label: "System, Updates & Firewall" },
   { id: "tastenkuerzel", label: "Tastenkürzel" },
-  { id: "konto", label: "Konto & Geräte" },
-  { id: "daten", label: "Sichern & JSON" },
+  { id: "konto", label: "Konto, Geräte & Sicherung" },
 ];
 
-// Reihenfolge der Zwischenüberschriften in „Darstellung“
+// Frühere Gruppen (vor 0.3.6-beta.12) → heutige Gruppe, z. B. für openSettingsTab("firewall")
+export const SETTING_GROUP_ALIASES: Record<string, string> = {
+  layout: "darstellung",
+  editor: "dateien",
+  wiki: "projekte",
+  firewall: "system",
+  daten: "konto",
+};
+
+// Reihenfolge der Zwischenüberschriften innerhalb einer Gruppe
 export const SETTING_SECTIONS = [
   "Sprache",
   "Farben und Theme",
   "Bereichsleiste",
   "Trennbalken",
-  "Terminal",
-  "Editor und Vorschau",
+  "Layout",
   "Handy",
-  "Verhalten",
+  "Darstellung",
   "Bedienung",
   "Shell und tmux",
   "Sitzungen",
   "Gedächtnis und Regeln",
   "Anhänge (Bilder, PDFs, Archive)",
   "Explorer",
+  "Editor",
+  "Vorschau",
   "Papierkorb",
   "Windows-Laufwerksbuchstaben",
-  "Vorschau",
-  "Editor",
+  "Projekte",
+  "Wiki",
+  "Fehler melden",
+  "Firewall",
   "Anmeldung",
 ];
 
@@ -89,6 +112,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "de",
     group: "darstellung",
+    basic: true,
     section: "Sprache",
     label: "Sprache",
     description: "Sprache der Oberfläche. Global gesetzt gilt sie auch für Meldungen des Servers ohne Gerät (z. B. Benachrichtigungen). Nach dem Wechsel lädt die Seite neu.",
@@ -99,10 +123,28 @@ export const SETTINGS: SettingDef[] = [
     ],
   },
   {
+    key: "ui.mode",
+    type: "select",
+    default: "basic",
+    group: "darstellung",
+    basic: true,
+    // eigener Schalter oben links im Einstellungs-Panel und Befehl in der Palette
+    hidden: true,
+    section: "Modus",
+    label: "Basic oder Expert",
+    description: "„Basic“ zeigt nur die wichtigsten Einstellungen, Bereiche und Einträge der Bereichsleiste. „Expert“ zeigt alles. Gilt je Gerät.",
+    scope: "device",
+    options: [
+      { value: "basic", label: "Basic" },
+      { value: "expert", label: "Expert" },
+    ],
+  },
+  {
     key: "ui.colorMode",
     type: "select",
     default: "dark",
     group: "darstellung",
+    basic: true,
     section: "Farben und Theme",
     label: "Hell- oder Dunkelmodus",
     description: "„System“ folgt der Einstellung des Betriebssystems und wechselt automatisch mit.",
@@ -118,6 +160,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "dark",
     group: "darstellung",
+    basic: true,
     section: "Farben und Theme",
     label: "Theme im Dunkelmodus",
     description: "Farben, Schriften und Abstände im Dunkelmodus. Eigene Themes unter „Darstellung“.",
@@ -129,6 +172,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "light",
     group: "darstellung",
+    basic: true,
     section: "Farben und Theme",
     label: "Theme im Hellmodus",
     description: "Farben, Schriften und Abstände im Hellmodus.",
@@ -140,6 +184,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "left",
     group: "darstellung",
+    basic: true,
     section: "Bereichsleiste",
     label: "Position der Bereichsleiste",
     description: "Wo die Leiste mit den Bereichen und Layouts sitzt.",
@@ -156,6 +201,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "icons",
     group: "darstellung",
+    basic: true,
     section: "Bereichsleiste",
     label: "Beschriftung der Bereichsleiste",
     description: "Nur Symbole oder Symbol mit Text.",
@@ -185,6 +231,7 @@ export const SETTINGS: SettingDef[] = [
     type: "color",
     default: "#7f8794",
     group: "darstellung",
+    showIf: { key: "ui.sash.color", equals: "eigene" },
     section: "Trennbalken",
     label: "Eigene Farbe der Trennbalken",
     description: "Gilt, wenn bei „Farbe der Trennbalken“ „Eigene Farbe“ gewählt ist.",
@@ -208,6 +255,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 0,
     group: "darstellung",
+    onlyOn: "mobile",
     section: "Handy",
     label: "Zusätzlicher Abstand oben (iPhone)",
     description: "Pixel zwischen Statusleiste und Kopfzeile. Hilft, wenn iOS seinen Unschärfe-Effekt noch über die Kopfzeile legt.",
@@ -222,6 +270,8 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "auto",
     group: "darstellung",
+    basic: true,
+    onlyOn: "mobile",
     section: "Handy",
     label: "Handy-Ansicht",
     description: "Ein Panel im Vollbild mit Navigation unten (die ersten 5 Einträge der Bereichsleiste und „Mehr“). „Automatisch“: bei Geräten vom Typ Handy.",
@@ -236,8 +286,8 @@ export const SETTINGS: SettingDef[] = [
     key: "ui.coupling.previewFollowsEditor",
     type: "bool",
     default: true,
-    group: "layout",
-    section: "Verhalten",
+    group: "darstellung",
+    section: "Layout",
     label: "Vorschau folgt Editor",
     description: "Die Vorschau zeigt automatisch die Datei, die im Editor aktiv ist.",
     scope: "device",
@@ -246,8 +296,8 @@ export const SETTINGS: SettingDef[] = [
     key: "ui.coupling.explorerFollowsFile",
     type: "bool",
     default: true,
-    group: "layout",
-    section: "Verhalten",
+    group: "darstellung",
+    section: "Layout",
     label: "Explorer folgt aktiver Datei",
     description: "Der Explorer klappt den Ordner der aktiven Datei auf und markiert sie.",
     scope: "device",
@@ -256,8 +306,8 @@ export const SETTINGS: SettingDef[] = [
     key: "layout.restoreLast",
     type: "bool",
     default: true,
-    group: "layout",
-    section: "Verhalten",
+    group: "darstellung",
+    section: "Layout",
     label: "Letztes Layout wiederherstellen",
     description: "Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage.",
     scope: "device",
@@ -266,32 +316,18 @@ export const SETTINGS: SettingDef[] = [
     key: "layout.locked",
     type: "bool",
     default: false,
-    group: "layout",
-    section: "Verhalten",
+    group: "darstellung",
+    section: "Layout",
     label: "Layout sperren",
     description: "Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss).",
     scope: "device",
   },
   {
-    key: "layout.saveDelayMs",
-    type: "number",
-    default: 1500,
-    group: "layout",
-    section: "Verhalten",
-    label: "Verzögerung beim Speichern des Layouts",
-    description: "Wartezeit nach einer Änderung, bevor das Layout gespeichert wird.",
-    scope: "device",
-    min: 300,
-    max: 30000,
-    step: 100,
-    unit: "ms",
-  },
-  {
     key: "terminal.fontFamily",
     type: "text",
     default: "",
-    group: "darstellung",
-    section: "Terminal",
+    group: "terminal",
+    section: "Darstellung",
     label: "Schrift",
     description: "Schriftliste für Terminals, z. B. \"JetBrains Mono\", monospace. Leer = Schrift aus dem Theme.",
     scope: "device",
@@ -300,8 +336,9 @@ export const SETTINGS: SettingDef[] = [
     key: "terminal.fontSize",
     type: "number",
     default: 0,
-    group: "darstellung",
-    section: "Terminal",
+    group: "terminal",
+    basic: true,
+    section: "Darstellung",
     label: "Schriftgröße",
     description: "0 = Größe aus dem Theme. Gilt nur für dieses Gerät, z. B. am Handy kleiner als am PC.",
     scope: "device",
@@ -313,8 +350,8 @@ export const SETTINGS: SettingDef[] = [
     key: "terminal.lineHeight",
     type: "number",
     default: 0,
-    group: "darstellung",
-    section: "Terminal",
+    group: "terminal",
+    section: "Darstellung",
     label: "Zeilenhöhe",
     description: "0 = Zeilenhöhe aus dem Theme, sonst 1 bis 2 (z. B. 1.2). Unter 1 geht im Terminal nicht; für kleinere Schrift am Handy die Schriftgröße verringern.",
     scope: "device",
@@ -326,8 +363,9 @@ export const SETTINGS: SettingDef[] = [
     key: "terminal.cursorStyle",
     type: "select",
     default: "block",
-    group: "darstellung",
-    section: "Terminal",
+    group: "terminal",
+    basic: true,
+    section: "Darstellung",
     label: "Cursorform",
     description: "Form des Cursors im Terminal.",
     scope: "device",
@@ -341,8 +379,8 @@ export const SETTINGS: SettingDef[] = [
     key: "terminal.cursorBlink",
     type: "bool",
     default: true,
-    group: "darstellung",
-    section: "Terminal",
+    group: "terminal",
+    section: "Darstellung",
     label: "Cursor blinkt",
     description: "",
     scope: "device",
@@ -366,6 +404,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: false,
     group: "terminal",
+    basic: true,
     section: "Bedienung",
     label: "Kopieren bei Markierung",
     description: "Markierter Text wird sofort in die Zwischenablage kopiert.",
@@ -376,6 +415,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "terminal",
+    basic: true,
     section: "Bedienung",
     label: "Strg+V fügt ein",
     description: "Aus: Strg+V geht an das Programm im Terminal (dann Strg+Umschalt+V zum Einfügen).",
@@ -386,6 +426,7 @@ export const SETTINGS: SettingDef[] = [
     type: "list",
     default: [],
     group: "darstellung",
+    onlyOn: "mobile",
     section: "Handy",
     label: "Belegung der Zusatz-Tastenleiste",
     description: "Reihenfolge der Tasten (Beschriftung je Zeile); mit „-“ davor ausgeblendet. Leer = Standard. Bequemer unter „Leisten bearbeiten“ (weiter unten) per Ziehen.",
@@ -396,6 +437,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "mobile",
     group: "terminal",
+    basic: true,
     section: "Bedienung",
     label: "Leeres Terminal verbindet sich selbst",
     description: "Ein neu geöffnetes, leeres Terminal-Panel hängt sich an die zuletzt auf diesem Gerät benutzte Sitzung, wenn sie noch läuft. Nach „Trennen“ bleibt die Auswahl stehen.",
@@ -411,6 +453,8 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "auto",
     group: "darstellung",
+    basic: true,
+    onlyOn: "mobile",
     section: "Handy",
     label: "Zusatz-Tastenleiste",
     description: "Leiste mit Esc, Tab, Umschalt+Tab, Strg+C, Pfeilen, Enter und Bild unter dem Terminal. „Automatisch“ zeigt sie auf Handys und Touch-Geräten.",
@@ -420,19 +464,6 @@ export const SETTINGS: SettingDef[] = [
       { value: "always", label: "Immer" },
       { value: "never", label: "Nie" },
     ],
-  },
-  {
-    key: "terminal.reconnectMaxSeconds",
-    type: "number",
-    default: 30,
-    group: "terminal",
-    section: "Bedienung",
-    label: "Längste Wartezeit beim Neuverbinden",
-    description: "Nach einem Verbindungsabbruch wird mit wachsendem Abstand bis zu dieser Zeit neu verbunden.",
-    scope: "device",
-    min: 2,
-    max: 300,
-    unit: "s",
   },
   {
     key: "terminal.shell",
@@ -525,6 +556,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "ki",
+    basic: true,
     section: "Sitzungen",
     label: "Warnung bei offenen git-Änderungen",
     description: "Vor einer KI-Sitzung in einem git-Projekt anzeigen, wenn es nicht eingecheckte Änderungen gibt (es wird nichts automatisch committet).",
@@ -551,6 +583,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "vault",
     group: "ki",
+    basic: true,
     section: "Sitzungen",
     label: "Startordner für KI-Sitzungen",
     description: "Wo neue KI-Sitzungen standardmäßig starten. Ein Standard-Ordner im Profil hat Vorrang; im Dialog lässt sich der Ordner jederzeit ändern.",
@@ -579,6 +612,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "ki",
+    basic: true,
     section: "Gedächtnis und Regeln",
     label: "Gemeinsames Gedächtnis aller KI-Werkzeuge",
     description:
@@ -590,6 +624,7 @@ export const SETTINGS: SettingDef[] = [
     type: "path",
     default: "",
     group: "ki",
+    showIf: { key: "ai.sharedMemory", equals: true },
     section: "Gedächtnis und Regeln",
     label: "Ordner des gemeinsamen Gedächtnisses",
     description:
@@ -623,6 +658,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "benachrichtigungen",
+    basic: true,
     label: "Benachrichtigen, wenn eine KI fertig ist oder wartet",
     description:
       "Claude Code, Codex und pi melden sich über Hooks, die AgentDeck in die Profile einträgt (beim nächsten Start einer Sitzung). Antigravity erkennt AgentDeck an der Stille im Terminal. Die Meldung erscheint als Popup in AgentDeck und als Push auf Geräten, auf denen Push eingerichtet ist und AgentDeck gerade nicht offen ist. Wer die Sitzung gerade vor sich hat und dort tippt, bekommt keine Meldung.",
@@ -633,6 +669,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: false,
     group: "benachrichtigungen",
+    hidden: true,
     label: "Benachrichtigungen stummschalten",
     description: "Schaltet alle Meldungen „fertig“ und „wartet“ vorübergehend ab (Popup und Push auf allen Geräten), ohne die Hooks auszutragen. Schalter auch oben rechts neben dem Schloss (Glocke).",
     scope: "global",
@@ -642,6 +679,8 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "benachrichtigungen",
+    basic: true,
+    showIf: { key: "notify.enabled", equals: true },
     label: "Bei „fertig“",
     description: "Meldung, wenn die KI eine Antwort abgeschlossen hat.",
     scope: "global",
@@ -651,6 +690,8 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "benachrichtigungen",
+    basic: true,
+    showIf: { key: "notify.enabled", equals: true },
     label: "Bei „wartet auf dich“",
     description: "Meldung, wenn die KI eine Freigabe, Auswahl oder Antwort von dir braucht.",
     scope: "global",
@@ -660,6 +701,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 20,
     group: "benachrichtigungen",
+    showIf: { key: "notify.enabled", equals: true },
     label: "Stille-Erkennung (Antigravity)",
     description: "Antigravity hat keinen Hook: AgentDeck meldet „wartet“, wenn die Sitzung nach deiner letzten Eingabe noch gearbeitet hat und dann so lange still ist.",
     scope: "global",
@@ -673,6 +715,8 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "benachrichtigungen",
+    basic: true,
+    showIf: { key: "notify.enabled", equals: true },
     label: "Popup in AgentDeck (dieses Gerät)",
     description: "Meldung unten rechts mit Knopf „Zur Sitzung“. Ist die Seite im Hintergrund und kein Push eingerichtet, zeigt der Browser eine Systemmeldung (nach Erlaubnis).",
     scope: "device",
@@ -693,6 +737,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "off",
     group: "ki",
+    basic: true,
     section: "Kontingente",
     label: "Profil wechseln, wenn ein Kontingent knapp wird",
     description:
@@ -709,6 +754,8 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 90,
     group: "ki",
+    basic: true,
+    showIf: { key: "ai.autoSwitch", notEquals: "off" },
     section: "Kontingente",
     label: "Schwelle für kurze Fenster (5 Stunden, Tag)",
     description: "Ab diesem Verbrauch eines kurzen Kontingentfensters wird das Profil gewechselt.",
@@ -723,6 +770,8 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 90,
     group: "ki",
+    basic: true,
+    showIf: { key: "ai.autoSwitch", notEquals: "off" },
     section: "Kontingente",
     label: "Schwelle für lange Fenster (Woche, Monat)",
     description:
@@ -738,6 +787,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "ki",
+    basic: true,
     section: "Gedächtnis und Regeln",
     label: "Wiki-Erinnerung nach Commits (Claude Code)",
     description:
@@ -769,6 +819,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 20,
     group: "ki",
+    basic: true,
     section: "Anhänge (Bilder, PDFs, Archive)",
     label: "Größtes Bild",
     description: "Größere Bilder werden abgelehnt.",
@@ -838,6 +889,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: false,
     group: "dateien",
+    basic: true,
     section: "Explorer",
     label: "Ausgeblendete anzeigen",
     description: "Zeigt auch Einträge, die auf ein Ausblende-Muster passen (abgeschwächt).",
@@ -848,6 +900,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 50,
     group: "dateien",
+    basic: true,
     section: "Explorer",
     label: "Größter Upload",
     description: "Größere Dateien werden beim Hochladen abgelehnt.",
@@ -855,20 +908,6 @@ export const SETTINGS: SettingDef[] = [
     min: 1,
     max: 2048,
     unit: "MB",
-  },
-  {
-    key: "files.watchMaxEntries",
-    type: "number",
-    default: 2000,
-    group: "dateien",
-    section: "Explorer",
-    label: "Live-Aktualisierung bis",
-    description: "Ordner mit mehr Einträgen werden nicht überwacht (dann nur „Aktualisieren“).",
-    scope: "global",
-    min: 50,
-    max: 50000,
-    step: 50,
-    unit: "Einträge",
   },
   {
     key: "files.listMaxEntries",
@@ -901,6 +940,7 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: false,
     group: "projekte",
+    section: "Projekte",
     label: "Nicht in die Gesamtstatistik",
     description: "Dieses Projekt zählt in der Statistik aller Projekte nicht mit (z. B. Tests, Kopien, fremde Projekte). Wird im Datenordner von AgentDeck gespeichert, nicht im Projekt.",
     scope: "project",
@@ -910,6 +950,7 @@ export const SETTINGS: SettingDef[] = [
     type: "text",
     default: "_archiv",
     group: "projekte",
+    section: "Projekte",
     label: "Archiv-Ordner",
     description: "Unterordner im Projektordner, in den „Archivieren“ ein Projekt verschiebt. Gibt es schon einen Ordner mit anderer Groß-/Kleinschreibung (z. B. _Archiv), wird dieser benutzt.",
     scope: "global",
@@ -919,6 +960,7 @@ export const SETTINGS: SettingDef[] = [
     type: "select",
     default: "CLAUDE.md",
     group: "projekte",
+    section: "Projekte",
     label: "Name der Regeldatei",
     description: "Dateiname der optionalen Regeldatei für neue Projekte (Vorlage: shared/defaults/project-rules.md).",
     scope: "global",
@@ -932,6 +974,8 @@ export const SETTINGS: SettingDef[] = [
     type: "bool",
     default: true,
     group: "projekte",
+    basic: true,
+    section: "Projekte",
     label: "Regeldatei standardmäßig anlegen",
     description: "Im Dialog „Neues Projekt“ ist „Regeldatei anlegen“ vorausgewählt.",
     scope: "global",
@@ -941,6 +985,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 30,
     group: "projekte",
+    section: "Projekte",
     label: "Projektliste aktualisieren alle",
     description: "Branch, Änderungen und letzte Änderung werden in diesem Abstand neu gelesen, solange das Panel sichtbar ist. 0 = nur von Hand.",
     scope: "device",
@@ -1026,7 +1071,7 @@ export const SETTINGS: SettingDef[] = [
     key: "preview.maxMB",
     type: "number",
     default: 2,
-    group: "editor",
+    group: "dateien",
     section: "Vorschau",
     label: "Größte Textdatei",
     description: "Größere Dateien zeigen Vorschau und Editor nur mit Hinweis (auf Wunsch trotzdem öffnen).",
@@ -1040,7 +1085,7 @@ export const SETTINGS: SettingDef[] = [
     key: "preview.imageMaxMB",
     type: "number",
     default: 20,
-    group: "editor",
+    group: "dateien",
     section: "Vorschau",
     label: "Größtes Bild in der Vorschau",
     description: "",
@@ -1053,7 +1098,7 @@ export const SETTINGS: SettingDef[] = [
     key: "preview.embedDepth",
     type: "number",
     default: 2,
-    group: "editor",
+    group: "dateien",
     section: "Vorschau",
     label: "Tiefe eingebetteter Notizen",
     description: "Wie tief ![[Notiz]]-Einbettungen ineinander aufgelöst werden.",
@@ -1065,7 +1110,7 @@ export const SETTINGS: SettingDef[] = [
     key: "preview.htmlScripts",
     type: "bool",
     default: true,
-    group: "editor",
+    group: "dateien",
     section: "Vorschau",
     label: "Skripte in HTML-Ansichten",
     description: "HTML-Dateien laufen abgeschottet (eigene Herkunft, kein Zugriff auf AgentDeck oder die Anmeldung). Aus: nur Darstellung, keine Skripte.",
@@ -1092,8 +1137,9 @@ export const SETTINGS: SettingDef[] = [
     key: "editor.lineWrap",
     type: "bool",
     default: false,
-    group: "darstellung",
-    section: "Editor und Vorschau",
+    group: "dateien",
+    basic: true,
+    section: "Editor",
     label: "Zeilenumbruch",
     description: "Lange Zeilen im Editor umbrechen. Für Markdown gilt „Zeilenumbruch in Markdown“.",
     scope: "device",
@@ -1102,8 +1148,8 @@ export const SETTINGS: SettingDef[] = [
     key: "editor.lineWrapMarkdown",
     type: "bool",
     default: true,
-    group: "darstellung",
-    section: "Editor und Vorschau",
+    group: "dateien",
+    section: "Editor",
     label: "Zeilenumbruch in Markdown",
     description: "",
     scope: "device",
@@ -1112,7 +1158,8 @@ export const SETTINGS: SettingDef[] = [
     key: "editor.autoReload",
     type: "bool",
     default: true,
-    group: "editor",
+    group: "dateien",
+    basic: true,
     section: "Editor",
     label: "Von außen geänderte Dateien neu laden",
     description: "Ohne eigene ungespeicherte Änderungen wird die Datei automatisch neu geladen, sonst erscheint ein Hinweis.",
@@ -1122,8 +1169,9 @@ export const SETTINGS: SettingDef[] = [
     key: "editor.markdownPreview",
     type: "bool",
     default: false,
-    group: "darstellung",
-    section: "Editor und Vorschau",
+    group: "dateien",
+    basic: true,
+    section: "Editor",
     label: "Markdown-Vorschau neben dem Editor",
     description: "Startwert; im Editor jederzeit umschaltbar.",
     scope: "device",
@@ -1143,6 +1191,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 30,
     group: "dateien",
+    basic: true,
     section: "Papierkorb",
     label: "Papierkorb aufbewahren",
     description: "Ältere Einträge im Papierkorb löscht der tägliche Aufräum-Timer endgültig. 0 = nie automatisch löschen.",
@@ -1155,7 +1204,8 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.createTemplate",
     type: "bool",
     default: true,
-    group: "wiki",
+    group: "projekte",
+    section: "Wiki",
     label: "Leeres Wiki aus der Vorlage anlegen",
     description:
       "Nur bei einer Neuinstallation: Ist der Vault-Ordner beim ersten Start leer, legt AgentDeck einmalig ein fertiges Wiki an (Schema CLAUDE.md, index.md, log.md, Todo.md, sessions.md, Ordner, Hooks, gemeinsames Gedächtnis, git). Updates legen im Wiki nie etwas an, ein vorhandenes Wiki wird nie verändert.",
@@ -1165,7 +1215,9 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.backupBeforeSession",
     type: "bool",
     default: true,
-    group: "wiki",
+    group: "projekte",
+    basic: true,
+    section: "Wiki",
     label: "Vorab-Sicherung vor Sitzungen mit Wiki-Zugriff",
     description:
       "Vor jeder KI-Sitzung im Wiki oder mit „Wiki einbinden“ werden ungesicherte Änderungen im Vault angezeigt und als Commit „Manuelle Änderung – <Datum>“ gesichert. Danach zeigt das Wiki-Panel genau die Änderungen der Sitzung.",
@@ -1175,7 +1227,8 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.autoFiles",
     type: "list",
     default: ["sessions.md"],
-    group: "wiki",
+    group: "projekte",
+    section: "Wiki",
     label: "Automatisch gepflegte Dateien",
     description:
       "Dateien im Wiki, die Werkzeuge selbst schreiben (z. B. sessions.md per Hook). Ihre Änderungen werden vor einer Sitzung still mitgesichert („Automatisch aktualisiert – …“) und lösen keine Rückfrage aus. Pfade relativ zum Wiki, eine Zeile je Datei.",
@@ -1185,7 +1238,8 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.recentCount",
     type: "number",
     default: 25,
-    group: "wiki",
+    group: "projekte",
+    section: "Wiki",
     label: "Zuletzt geänderte Notizen",
     description: "So viele Notizen zeigt das Wiki-Panel unter „Zuletzt geändert“.",
     scope: "device",
@@ -1196,7 +1250,8 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.historyCount",
     type: "number",
     default: 50,
-    group: "wiki",
+    group: "projekte",
+    section: "Wiki",
     label: "Einträge im Verlauf",
     description: "So viele Commits zeigt der Verlauf im Wiki-Panel.",
     scope: "device",
@@ -1207,7 +1262,9 @@ export const SETTINGS: SettingDef[] = [
     key: "wiki.quickLinks",
     type: "list",
     default: ["index.md", "log.md", "Todo.md", "sessions.md", "CLAUDE.md"],
-    group: "wiki",
+    group: "projekte",
+    basic: true,
+    section: "Wiki",
     label: "Schnellzugriff",
     description: "Dateien im Vault (Pfad relativ zum Vault), die das Wiki-Panel oben als Knöpfe zeigt.",
     scope: "global",
@@ -1235,18 +1292,6 @@ export const SETTINGS: SettingDef[] = [
     scope: "global",
     min: 3,
     max: 300,
-    unit: "s",
-  },
-  {
-    key: "gpu.offlineSeconds",
-    type: "number",
-    default: 45,
-    group: "gpu",
-    label: "Worker gilt als offline nach",
-    description: "Ohne Herzschlag in dieser Zeit zeigt AgentDeck den Worker als offline. Sollte deutlich über dem Abfrageintervall liegen.",
-    scope: "global",
-    min: 15,
-    max: 3600,
     unit: "s",
   },
   {
@@ -1332,6 +1377,7 @@ export const SETTINGS: SettingDef[] = [
     type: "number",
     default: 12,
     group: "konto",
+    basic: true,
     section: "Anmeldung",
     label: "Gültigkeit einer Anmeldung",
     description:
@@ -1347,7 +1393,9 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.autoOpen",
     type: "bool",
     default: true,
-    group: "firewall",
+    group: "system",
+    needs: "firewall",
+    section: "Firewall",
     label: "Ports von Test-Servern automatisch öffnen",
     description:
       "Startet ein Programm von AgentDeck (Terminal, KI-Sitzung) einen Server, öffnet die Firewall der VM dessen Port für LAN und WireGuard; endet der Server, wird der Port wieder geschlossen. Braucht install.sh --with-firewall. Der Server muss auf allen Adressen lauschen (z. B. --host 0.0.0.0), nicht nur auf 127.0.0.1.",
@@ -1357,7 +1405,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.portMin",
     type: "number",
     default: 3000,
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Kleinster Port",
     description: "Nur Ports in diesem Bereich werden automatisch geöffnet. Liegt vor der VM eine weitere Firewall (z. B. Proxmox), muss sie diesen Bereich aus LAN und WireGuard durchlassen.",
     scope: "global",
@@ -1369,7 +1420,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.portMax",
     type: "number",
     default: 9999,
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Größter Port",
     description: "Ab 32768 vergibt Linux zufällige Ports (z. B. interne Ports der KI-Programme); die sollten außerhalb des Bereichs bleiben.",
     scope: "global",
@@ -1381,7 +1435,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.excludePorts",
     type: "list",
     default: [],
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Nie automatisch öffnen",
     description: "Ports oder Bereiche, je Zeile einer (z. B. 5432 oder 6000-6100). Der Port von AgentDeck, SSH und SMB sind ohnehin ausgenommen.",
     scope: "global",
@@ -1390,7 +1447,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.alwaysOpen",
     type: "list",
     default: [],
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Immer offen",
     description: "Diese Ports sind für LAN und WireGuard offen, auch wenn gerade kein Server darauf läuft (je Zeile ein Port oder Bereich, ab 1024).",
     scope: "global",
@@ -1399,7 +1459,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.closeDelay",
     type: "number",
     default: 20,
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Schließen nach",
     description: "So lange bleibt ein Port nach dem Ende des Servers noch offen, damit ein Neustart (z. B. nach einer Code-Änderung) ohne Lücke durchgeht.",
     scope: "global",
@@ -1412,7 +1475,9 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.serverPopup",
     type: "bool",
     default: true,
-    group: "firewall",
+    group: "system",
+    needs: "firewall",
+    section: "Firewall",
     label: "Laufende Server als Popup anzeigen",
     description:
       "Solange ein Server im Portbereich läuft, zeigt ein Fenster unten rechts Port, Programm, Zustand, Link und „Beenden“. Schließen blendet es aus, bis ein weiterer Server startet.",
@@ -1422,7 +1487,10 @@ export const SETTINGS: SettingDef[] = [
     key: "firewall.notify",
     type: "bool",
     default: true,
-    group: "firewall",
+    group: "system",
+    showIf: { key: "firewall.autoOpen", equals: true },
+    needs: "firewall",
+    section: "Firewall",
     label: "Meldung beim Öffnen und Schließen",
     description: "Zeigt eine kurze Meldung mit Port und Programm, wenn AgentDeck einen Port öffnet oder schließt.",
     scope: "device",
@@ -1430,6 +1498,26 @@ export const SETTINGS: SettingDef[] = [
 ];
 
 export const SETTINGS_BY_KEY: ReadonlyMap<string, SettingDef> = new Map(SETTINGS.map((s) => [s.key, s]));
+
+// Früher vorhandene Einstellungen: stehen sie noch in einer Datei, werden sie still übergangen (keine Warnung)
+export const REMOVED_SETTINGS: ReadonlySet<string> = new Set([
+  "layout.saveDelayMs",
+  "files.watchMaxEntries",
+  "terminal.reconnectMaxSeconds",
+  "gpu.offlineSeconds",
+]);
+
+// Feste Werte anstelle der entfernten Einstellungen
+export const FIXED = {
+  layoutSaveDelayMs: 1500,
+  watchMaxEntries: 2000,
+  reconnectMaxSeconds: 30,
+} as const;
+
+// Worker gilt als offline nach rund viereinhalb Abfrage-Abständen (bei 10 s: 45 s)
+export function gpuOfflineSeconds(pollSeconds: number): number {
+  return Math.max(15, Math.round(pollSeconds * 4.5));
+}
 
 export type SettingValue = SettingDef["default"];
 export type SettingValues = Record<string, SettingValue>;
@@ -1493,6 +1581,7 @@ export function sanitizeSettings(
   }
   for (const [key, value] of Object.entries(raw)) {
     const def = SETTINGS_BY_KEY.get(key);
+    if (!def && REMOVED_SETTINGS.has(key)) continue;
     if (!def) {
       warnings.push(t("{label}: unbekannte Einstellung „{key}\" wird ignoriert", { label, key }));
       continue;
@@ -1527,4 +1616,32 @@ export function resolveSetting(
     if (v !== undefined && levelAllowed(def, level)) return { value: v, origin: level };
   }
   return { value: def.default, origin: "standard" };
+}
+
+// Sichtbarkeit einer Einstellung im Formular. values = wirksame Werte (zum Prüfen von showIf).
+export interface SettingViewContext {
+  expert: boolean;
+  mobile: boolean;
+  firewall: boolean;
+  value: (key: string) => SettingValue | undefined;
+}
+
+export function conditionMet(c: SettingCondition | undefined, value: (key: string) => SettingValue | undefined): boolean {
+  if (!c) return true;
+  const v = value(c.key);
+  if (c.equals !== undefined && v !== c.equals) return false;
+  if (c.notEquals !== undefined && v === c.notEquals) return false;
+  return true;
+}
+
+// Alles außer dem Modus: Bedingung, Gerätetyp, Firewall, versteckt
+export function settingApplies(def: SettingDef, ctx: SettingViewContext): boolean {
+  if (def.hidden) return false;
+  if (def.needs === "firewall" && !ctx.firewall) return false;
+  if (def.onlyOn === "mobile" && !ctx.mobile && !ctx.expert) return false;
+  return conditionMet(def.showIf, ctx.value);
+}
+
+export function settingVisible(def: SettingDef, ctx: SettingViewContext): boolean {
+  return (ctx.expert || def.basic === true) && settingApplies(def, ctx);
 }

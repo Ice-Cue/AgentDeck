@@ -136,7 +136,7 @@ Die Lupe im Wiki-Panel oder der Befehl **Im Wiki suchen** öffnet die Volltextsu
 3. Optional: **Groß/klein**, **Ganzes Wort** oder **Regulärer Ausdruck** einschalten.
 4. Treffer sind nach Datei gruppiert. Ein Klick öffnet die Datei im Editor an der Zeile.
 
-Die Suche bricht nach `files.searchMaxResults` Trefferzeilen ab (Standard 500, unter **Einstellungen → Dateien & Explorer**).
+Die Suche bricht nach `files.searchMaxResults` Trefferzeilen ab (Standard 500, unter **Einstellungen → Dateien, Editor & Vorschau**).
 
 ## Vorab-Sicherung und git
 
@@ -206,11 +206,11 @@ Mit den Samba-Freigaben erscheint der Vault unter Windows als Laufwerk, übliche
 
 > **Hinweis:** Bearbeite das Wiki nicht über Windows, solange eine KI-Sitzung darin arbeitet. Der Editor in AgentDeck erkennt Konflikte, Obsidian und andere Windows-Programme nicht. Achte auf den Hinweis **KI im Wiki** in der Kopfzeile.
 
-Der Laufwerksbuchstabe für „Windows-Pfad kopieren“ und anklickbare Windows-Pfade im Terminal ist einstellbar: **Einstellungen → Dateien & Explorer**, Abschnitt **Windows-Laufwerksbuchstaben**, **Windows-Laufwerk für das Wiki** (`files.windowsDriveWiki`, Standard `W:`).
+Der Laufwerksbuchstabe für „Windows-Pfad kopieren“ und anklickbare Windows-Pfade im Terminal ist einstellbar: **Einstellungen → Dateien, Editor & Vorschau**, Abschnitt **Windows-Laufwerksbuchstaben**, **Windows-Laufwerk für das Wiki** (`files.windowsDriveWiki`, Standard `W:`).
 
 ## Einstellungen der Gruppe Wiki
 
-**Einstellungen → Wiki**
+**Einstellungen → Projekte & Wiki → Wiki**
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|

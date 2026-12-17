@@ -1,17 +1,16 @@
 // Bereichsleiste und Kopfzeile: Reihenfolge (Ziehen oder Pfeile), Sichtbarkeit, Untermenüs.
-import { ArrowDown, ArrowUp, FolderPlus, GripVertical, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, FolderPlus, GripVertical, RotateCcw, Trash2 } from "lucide-react";
 import { type DragEvent, useMemo, useState } from "react";
-import type { ActivityItem } from "../../../../shared/src/docs.ts";
+import { ActivityBar, type ActivityItem } from "../../../../shared/src/docs.ts";
+import defaults from "../../../../shared/defaults/ui.json";
 import { t } from "../../../../shared/src/i18n.ts";
-import { SETTINGS_BY_KEY } from "../../../../shared/src/settings.ts";
 import { itemInfo } from "../../layout/ActivityBar.tsx";
 import { displayOrder, dropOn, itemKey, moveSibling, newGroupId, removeGroup, setGroup } from "../../layout/activityGroups.ts";
 import { STATUS_LABELS } from "../../layout/HeaderBar.tsx";
-import { effectiveActivityBar, effectiveHeader, saveDeviceDoc, updateSettings, useAppState, useSetting } from "../../state/store.ts";
+import { activityItemExpert, effectiveActivityBar, effectiveHeader, saveDeviceDoc, updateSettings, useAppState, useExpert, useSetting } from "../../state/store.ts";
 import { orderedKeys } from "../../terminal/ExtraKeys.tsx";
-import { promptDialog } from "../../ui/dialogs.tsx";
+import { confirmDialog, promptDialog } from "../../ui/dialogs.tsx";
 import { GROUP_ICONS, iconFor } from "../../ui/icons.ts";
-import { SettingRow } from "./SettingsForm.tsx";
 
 const END = "__ende";
 
@@ -86,6 +85,18 @@ export function BarsEditor() {
     saveBar([...items, { kind: "group", ref: newGroupId(items), visible: true, label: name.trim(), icon: "folder" }]);
   };
 
+  // Standardleiste (mit Untermenüs) wiederherstellen; ersetzt die eigene Leiste dieses Geräts
+  const resetBar = async () => {
+    const ok = await confirmDialog({
+      title: t("Standardleiste wiederherstellen?"),
+      text: t("Die Bereichsleiste dieses Geräts wird durch die mitgelieferte ersetzt (mit den Untermenüs Arbeiten, KI, Server und Layouts). Eigene Untermenüs und die Reihenfolge gehen verloren."),
+      confirmLabel: t("Wiederherstellen"),
+      danger: true,
+    });
+    if (ok) saveBar(ActivityBar.parse(defaults.activityBar).items);
+  };
+  const expert = useExpert();
+
   const dragged = bar.drag ? items.find((i) => itemKey(i) === bar.drag) : undefined;
   const hovered = bar.over ? items.find((i) => itemKey(i) === bar.over) : undefined;
   const intoGroup = hovered?.kind === "group" && dragged?.kind !== "group";
@@ -93,14 +104,15 @@ export function BarsEditor() {
   return (
     <div className="stack">
       <h3>{t("Bereichsleiste")}</h3>
-      <SettingRow def={SETTINGS_BY_KEY.get("ui.activityBar.position")!} editLevel="device" />
-      <SettingRow def={SETTINGS_BY_KEY.get("ui.activityBar.labels")!} editLevel="device" />
       <div className="row wrap">
         <p className="muted small grow">
-          {t("Zeilen ziehen: auf einen Eintrag = davor einsortieren, auf ein Untermenü = hinein. Auch direkt in der Leiste per Ziehen änderbar.")}
+          {t("Zeilen ziehen: auf einen Eintrag = davor einsortieren, auf ein Untermenü = hinein. Einträge mit „Expert“ erscheinen nur im Modus Expert.")}
         </p>
         <button className="ghost" onClick={() => void addGroup()}>
           <FolderPlus size={15} /> {t("Untermenü anlegen")}
+        </button>
+        <button className="ghost" onClick={() => void resetBar()}>
+          <RotateCcw size={15} /> {t("Standardleiste wiederherstellen")}
         </button>
       </div>
       <ul className="order-list">
@@ -108,6 +120,8 @@ export function BarsEditor() {
           const key = itemKey(item);
           const isGroup = item.kind === "group";
           const { label, icon: Icon } = isGroup ? { label: item.label || t("Untermenü"), icon: iconFor(item.icon ?? "folder") } : itemInfo(item, layoutName);
+          // in Basic: Eintrag erscheint erst im Modus Expert
+          const expertOnly = !expert && !isGroup && activityItemExpert(item) && !(item.kind === "panel" && item.ref === "settings");
           const siblings = items.filter((i) => (i.group ?? null) === (item.group ?? null));
           const pos = siblings.indexOf(item);
           const cls = [
@@ -137,7 +151,10 @@ export function BarsEditor() {
                     onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                   />
                 ) : (
-                  <span>{label}</span>
+                  <span>
+                    {label}
+                    {expertOnly && <span className="badge" title={t("Erscheint nur im Modus Expert")}>{t("Expert")}</span>}
+                  </span>
                 )}
               </label>
               {isGroup ? (

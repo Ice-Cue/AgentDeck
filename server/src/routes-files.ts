@@ -9,7 +9,7 @@ import { basename, dirname, extname, join, relative } from "node:path";
 import { Readable } from "node:stream";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { type FileContent, type FileListResponse, type GalleryImage, type GalleryImagesResponse, SaveFileRequest, type SaveFileResponse } from "../../shared/src/api.ts";
-import { resolveSetting } from "../../shared/src/settings.ts";
+import { FIXED, resolveSetting } from "../../shared/src/settings.ts";
 import type { SearchResponse } from "../../shared/src/wiki.ts";
 import { detectImage } from "./ai/attachments.ts";
 import type { ConfigStore } from "./config-store.ts";
@@ -128,7 +128,7 @@ export function registerFileRoutes(
         () => true,
         () => false,
       );
-      return { root: r.root.id, path: r.rel, ...res, watchable: r.root.target.kind === "local" && res.total <= setting<number>("files.watchMaxEntries"), git };
+      return { root: r.root.id, path: r.rel, ...res, watchable: r.root.target.kind === "local" && res.total <= FIXED.watchMaxEntries, git };
     } catch (err) {
       return fail(reply, err);
     }

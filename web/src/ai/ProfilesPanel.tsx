@@ -4,7 +4,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { type Profile, Provider } from "../../../shared/src/docs.ts";
 import type { ServerEvent } from "../../../shared/src/api.ts";
 import { api, type InstallJob, type ProfileView, type ProviderView } from "../api.ts";
-import { toast, useAppState } from "../state/store.ts";
+import { toast, useAppState, useExpert } from "../state/store.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { slugify, uniqueId } from "../ui/files.ts";
 import { openTerminalSession } from "../layout/workbench.ts";
@@ -322,6 +322,7 @@ export function ProfilesPanel() {
 }
 
 function ProfileForm({ initial, providers, profiles, root, onDone }: { initial: Profile | null; providers: ProviderView[]; profiles: ProfileView[]; root: string; onDone: () => Promise<void> }) {
+  const expert = useExpert();
   const layouts = useAppState((s) => s.bundle?.layouts);
   const firstProvider = providers.find((p) => p.enabled) ?? providers[0];
   const [p, setP] = useState<Profile>(
@@ -430,37 +431,41 @@ function ProfileForm({ initial, providers, profiles, root, onDone }: { initial: 
           <span className="muted tiny">{t("Liegt als Datei mit Rechten 600 auf dem Server und wird nie wieder angezeigt. Eine zusätzliche Verschlüsselung mit einem Schlüssel auf demselben Server brächte kaum Schutz.")}</span>
         </label>
       )}
-      <label>
-        {t("Config-Ordner")}
-        <input
-          value={dirTouched ? p.configDir : autoDir}
-          onChange={(e) => {
-            setDirTouched(true);
-            setP({ ...p, configDir: e.target.value });
-          }}
-          disabled={!!initial}
-        />
-        <span className="muted tiny">{provider?.configDirEnv ? t("Wird als {variable} übergeben.", { variable: provider.configDirEnv }) : t("Dieser Anbieter kennt keine Config-Variable.")}</span>
-      </label>
-      <label>
-        {t("Standard-Arbeitsordner")} <span className="muted tiny">{t("(leer = Projektordner)")}</span>
-        <input value={p.defaultCwd ?? ""} onChange={(e) => setP({ ...p, defaultCwd: e.target.value })} placeholder="/home/deck/projekte" />
-      </label>
       <label className="switch">
         <input type="checkbox" checked={p.includeWiki} onChange={(e) => setP({ ...p, includeWiki: e.target.checked })} />
         <span>{t("Wiki standardmäßig einbinden")}</span>
       </label>
-      <label>
-        {t("Layout-Vorlage beim Start einer Sitzung")}
-        <select value={p.layoutTemplate ?? ""} onChange={(e) => setP({ ...p, layoutTemplate: e.target.value || undefined })}>
-          <option value="">{t("– aktuelles Layout behalten –")}</option>
-          {(layouts ?? []).map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* in Basic zugeklappt: Ordner und Layout-Vorlage braucht man selten */}
+      <details className="profile-advanced" open={expert || undefined}>
+        <summary>{t("Erweitert")}</summary>
+        <label>
+          {t("Config-Ordner")}
+          <input
+            value={dirTouched ? p.configDir : autoDir}
+            onChange={(e) => {
+              setDirTouched(true);
+              setP({ ...p, configDir: e.target.value });
+            }}
+            disabled={!!initial}
+          />
+          <span className="muted tiny">{provider?.configDirEnv ? t("Wird als {variable} übergeben.", { variable: provider.configDirEnv }) : t("Dieser Anbieter kennt keine Config-Variable.")}</span>
+        </label>
+        <label>
+          {t("Standard-Arbeitsordner")} <span className="muted tiny">{t("(leer = Projektordner)")}</span>
+          <input value={p.defaultCwd ?? ""} onChange={(e) => setP({ ...p, defaultCwd: e.target.value })} placeholder="/home/deck/projekte" />
+        </label>
+        <label>
+          {t("Layout-Vorlage beim Start einer Sitzung")}
+          <select value={p.layoutTemplate ?? ""} onChange={(e) => setP({ ...p, layoutTemplate: e.target.value || undefined })}>
+            <option value="">{t("– aktuelles Layout behalten –")}</option>
+            {(layouts ?? []).map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </details>
       <div className="row end">
         <button type="button" className="ghost" onClick={() => void onDone()}>
           {t("Abbrechen")}

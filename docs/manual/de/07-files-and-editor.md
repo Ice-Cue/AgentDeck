@@ -23,7 +23,7 @@ Wiki und Projekte sind immer da und hervorgehoben. Neben jedem Stammordner steht
 
 So fügst du einen weiteren Stammordner hinzu:
 
-1. Öffne **Einstellungen → Dateien & Explorer**.
+1. Öffne **Einstellungen → Dateien, Editor & Vorschau**.
 2. Trage unter **Weitere Stammordner** (`files.extraRoots`, Standard: leer) einen absoluten Pfad ein, eine Zeile je Ordner.
 3. Der Ordner muss unter dem Home-Ordner des App-Benutzers liegen (z. B. `/home/deck/…`). Andere Pfade werden nicht angezeigt.
 
@@ -46,14 +46,14 @@ Oben im Explorer findest du drei Knöpfe:
 
 Aufgeklappte Ordner werden live überwacht: Ändert eine KI-Sitzung eine Datei, siehst du das sofort. Bei sehr großen Ordnern steht **Großer Ordner: keine Live-Aktualisierung.**; dort hilft **Neu laden**.
 
-> **Tipp:** Ist **Explorer folgt aktiver Datei** an (**Einstellungen → Layout**, `ui.coupling.explorerFollowsFile`, Standard: an), klappt der Explorer automatisch bis zur Datei auf, die du gerade im Editor bearbeitest.
+> **Tipp:** Ist **Explorer folgt aktiver Datei** an (**Einstellungen → Darstellung & Layout → Layout**, `ui.coupling.explorerFollowsFile`, Standard: an), klappt der Explorer automatisch bis zur Datei auf, die du gerade im Editor bearbeitest.
 
 ### Ausgeblendete Dateien
 
 Manche Namen blendet der Explorer standardmäßig aus, damit der Baum übersichtlich bleibt: `node_modules`, `.git`, `.obsidian`, `.venv`, `.deck-anhaenge` und `.deck-papierkorb`.
 
 - Mit dem **Auge** oben im Explorer zeigst du sie trotzdem an (abgeschwächt). Das merkt sich AgentDeck pro Gerät (`files.showHidden`, Standard: aus).
-- Die Liste änderst du unter **Einstellungen → Dateien & Explorer → Ausgeblendete Namen** (`files.hiddenPatterns`). Platzhalter `*` und `?` sind erlaubt.
+- Die Liste änderst du unter **Einstellungen → Dateien, Editor & Vorschau → Ausgeblendete Namen** (`files.hiddenPatterns`). Platzhalter `*` und `?` sind erlaubt.
 
 ### git-Markierungen
 
@@ -63,7 +63,7 @@ Liegt ein Ordner in einem git-Projekt, zeigt der Explorer daneben ein kleines K�
 - die Zahl der **nicht eingecheckten Änderungen**,
 - **↑** Commits, die noch nicht hochgeladen sind, und **↓** neuere Commits auf dem Server.
 
-Den git-Stand liest AgentDeck regelmäßig neu, solange der Explorer sichtbar ist. Den Abstand stellst du unter **Einstellungen → Dateien & Explorer → git-Stand aktualisieren alle** ein (`files.gitRefreshSeconds`, Standard: 30 s, 0 = nur bei Änderungen).
+Den git-Stand liest AgentDeck regelmäßig neu, solange der Explorer sichtbar ist. Den Abstand stellst du unter **Einstellungen → Dateien, Editor & Vorschau → git-Stand aktualisieren alle** ein (`files.gitRefreshSeconds`, Standard: 30 s, 0 = nur bei Änderungen).
 
 ### Kontextmenü
 
@@ -89,7 +89,7 @@ Mit **Rechtsklick** auf einen Eintrag öffnest du das Kontextmenü, am Handy dur
 | **Änderungen (git) anzeigen** | Änderungsansicht für Dateien in git-Projekten |
 | **Neu laden** | Ordnerinhalt neu lesen |
 
-Welche Einträge in welcher Reihenfolge erscheinen, legst du unter **Einstellungen → Dateien & Explorer → Kontextmenü** fest (`files.contextMenu`, Liste von Aktions-IDs wie `file.rename`, `-` steht für eine Trennlinie).
+Welche Einträge in welcher Reihenfolge erscheinen, legst du unter **Einstellungen → Dateien, Editor & Vorschau → Kontextmenü** fest (`files.contextMenu`, Liste von Aktions-IDs wie `file.rename`, `-` steht für eine Trennlinie).
 
 ### Hochladen per Ziehen
 
@@ -135,7 +135,7 @@ So gehst du vor:
 3. Neben dem Eintrag auf **Wiederherstellen** klicken. Er kommt an seinen ursprünglichen Platz zurück; fehlende Elternordner werden wieder angelegt.
 4. Ist der Name dort inzwischen vergeben, wird er z. B. als `notizen (wiederhergestellt).md` zurückgelegt; eine Meldung nennt den neuen Namen.
 
-Einstellungen dazu unter **Einstellungen → Dateien & Explorer → Papierkorb**:
+Einstellungen dazu unter **Einstellungen → Dateien, Editor & Vorschau → Papierkorb**:
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
@@ -149,7 +149,7 @@ Einstellungen dazu unter **Einstellungen → Dateien & Explorer → Papierkorb**
 - **Pfad kopieren** legt den vollständigen Pfad auf dem Server in die Zwischenablage, z. B. `/home/deck/projekte/Mein-Projekt/README.md`.
 - **Windows-Pfad kopieren** macht daraus den Pfad auf deinem Netzlaufwerk, z. B. `P:\Mein-Projekt\README.md`. Das funktioniert für **Wiki** und **Projekte**.
 
-Die Laufwerksbuchstaben stellst du unter **Einstellungen → Dateien & Explorer → Windows-Laufwerksbuchstaben** ein:
+Die Laufwerksbuchstaben stellst du unter **Einstellungen → Dateien, Editor & Vorschau → Windows-Laufwerksbuchstaben** ein:
 
 | Einstellung | Schlüssel | Standard |
 |---|---|---|
@@ -166,7 +166,7 @@ Der Editor öffnet Textdateien in Tabs. Er erkennt die Sprache automatisch und f
 - **Tabs schließen:** mit dem **×** am Tab oder per Mittelklick. Hat ein Tab ungespeicherte Änderungen, fragt AgentDeck: **Speichern** oder **Verwerfen**.
 - Ein **●** im Tab zeigt ungespeicherte Änderungen, ein **!** zeigt, dass die Datei von außen geändert wurde.
 - **Suchen und Ersetzen:** Strg+F.
-- **Zeilenumbruch** schaltest du mit dem Knopf oben um. Startwerte: **Einstellungen → Darstellung → Zeilenumbruch** (`editor.lineWrap`, Standard: aus) und **Zeilenumbruch in Markdown** (`editor.lineWrapMarkdown`, Standard: an).
+- **Zeilenumbruch** schaltest du mit dem Knopf oben um. Startwerte: **Einstellungen → Dateien, Editor & Vorschau → Editor → Zeilenumbruch** (`editor.lineWrap`, Standard: aus) und **Zeilenumbruch in Markdown** (`editor.lineWrapMarkdown`, Standard: an).
 - In Markdown-Dateien schlägt `[[` passende Notizen vor.
 - Eine `.editorconfig` im Projekt wird beachtet (Einrückung, Zeilenenden, Leerzeichen am Zeilenende, Zeilenumbruch am Dateiende).
 - Läuft eine KI-Sitzung im Ordner der Datei, siehst du oben **KI arbeitet hier: …** als Warnung.
@@ -186,7 +186,7 @@ Beim Speichern prüft AgentDeck, ob die Datei auf der Platte noch der Stand ist,
 
 Oft ändert eine KI-Sitzung dieselbe Datei, während du sie offen hast. Der Editor geht so damit um:
 
-**Du hast keine eigenen Änderungen:** Die Datei wird automatisch neu geladen (Einstellung **Von außen geänderte Dateien neu laden**, `editor.autoReload`, Standard: an, unter **Einstellungen → Editor & Vorschau**).
+**Du hast keine eigenen Änderungen:** Die Datei wird automatisch neu geladen (Einstellung **Von außen geänderte Dateien neu laden**, `editor.autoReload`, Standard: an, unter **Einstellungen → Dateien, Editor & Vorschau → Editor**).
 
 **Du hast eigene, ungespeicherte Änderungen:** Oben erscheint ein Hinweis **Die Datei wurde außerhalb geändert und du hast eigene Änderungen.** mit drei Knöpfen:
 
@@ -208,7 +208,7 @@ Wurde die Datei gelöscht oder verschoben, steht dort **Die Datei wurde gelösch
 
 Die **Vorschau** zeigt Dateien fertig dargestellt an. Oben findest du **Zurück** (zur vorher angezeigten Datei), den Ketten-Knopf **Dem Editor folgen**, **Im Editor öffnen** und **Neu laden**. Ändert sich die Datei, lädt die Vorschau von selbst neu.
 
-Folgt die Vorschau dem Editor, zeigt sie immer die Datei, die du gerade bearbeitest. Startwert: **Vorschau folgt Editor** (**Einstellungen → Layout**, `ui.coupling.previewFollowsEditor`, Standard: an).
+Folgt die Vorschau dem Editor, zeigt sie immer die Datei, die du gerade bearbeitest. Startwert: **Vorschau folgt Editor** (**Einstellungen → Darstellung & Layout → Layout**, `ui.coupling.previewFollowsEditor`, Standard: an).
 
 ### Markdown
 
@@ -223,7 +223,7 @@ Rohes HTML in Markdown-Notizen wird nicht ausgeführt.
 
 ### Code und Text
 
-Andere Textdateien zeigt die Vorschau mit Zeilennummern und Farben. Das Farbschema stellst du unter **Einstellungen → Darstellung → Farben für Code in der Vorschau** ein (`preview.codeTheme`, Standard: **Automatisch**, folgt Hell/Dunkel).
+Andere Textdateien zeigt die Vorschau mit Zeilennummern und Farben. Das Farbschema stellst du unter **Einstellungen → Darstellung & Layout → Farben und Theme → Farben für Code in der Vorschau** ein (`preview.codeTheme`, Standard: **Automatisch**, folgt Hell/Dunkel).
 
 ### HTML
 
@@ -298,9 +298,10 @@ Im Projekte-Panel öffnet ein Klick auf **… geändert** dieselbe Ansicht für 
 
 ## Einstellungen im Überblick
 
-Alle Einstellungen dieses Kapitels mit Beschreibung findest du auch in der [Einstellungs-Referenz](14-settings-reference.md). Weitere Explorer-Einstellungen unter **Einstellungen → Dateien & Explorer**:
+Alle Einstellungen dieses Kapitels mit Beschreibung findest du auch in der [Einstellungs-Referenz](14-settings-reference.md). Weitere Explorer-Einstellungen unter **Einstellungen → Dateien, Editor & Vorschau**:
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
-| **Live-Aktualisierung bis** | `files.watchMaxEntries` | 2000 Einträge | größere Ordner werden nicht live überwacht |
 | **Höchstens angezeigte Einträge pro Ordner** | `files.listMaxEntries` | 5000 | sehr große Ordner werden mit Hinweis abgeschnitten |
+
+Ordner mit mehr als 2000 Einträgen werden nicht live überwacht; dort hilft **Aktualisieren** (fest eingestellt).

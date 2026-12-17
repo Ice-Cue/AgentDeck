@@ -56,7 +56,7 @@ Beim ersten Öffnen in einem Browser fragt AgentDeck **„Welches Gerät ist das
 
 Alternativ wählst du darunter ein vorhandenes Gerät aus der Liste und übernimmst es (z. B. nach dem Löschen der Browserdaten).
 
-Welcher Browser zu welchem Gerät gehört, steht nur im Browser. Umbenennen, neu zuordnen oder löschen kannst du Geräte später unter **Einstellungen → Konto & Geräte → Geräte**.
+Welcher Browser zu welchem Gerät gehört, steht nur im Browser. Umbenennen, neu zuordnen oder löschen kannst du Geräte später unter **Einstellungen → Konto, Geräte & Sicherung → Geräte**.
 
 ### Deine erste KI-Sitzung in 5 Schritten
 
@@ -72,7 +72,7 @@ Welcher Browser zu welchem Gerät gehört, steht nur im Browser. Umbenennen, neu
 
 Die Oberfläche gibt es auf Deutsch und Englisch. Bei einer Neuinstallation ist die im Installer gewählte Sprache die Startsprache.
 
-1. Öffne **Einstellungen → Darstellung** (Zahnrad in der Bereichsleiste, oder Strg+,).
+1. Öffne **Einstellungen → Darstellung & Layout** (Zahnrad in der Bereichsleiste, oder Strg+,).
 2. Wähle oben bei **Änderungen gelten für** entweder **Dieses Gerät** oder **Alle Geräte**.
 3. Wähle unter **Sprache** **Deutsch** oder **English** (Einstellung `ui.language`).
 

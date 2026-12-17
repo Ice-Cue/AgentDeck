@@ -12,117 +12,166 @@
       },
       {
         "kind": "panel",
-        "ref": "terminal",
-        "visible": true
-      },
-      {
-        "kind": "panel",
-        "ref": "explorer",
-        "visible": true
-      },
-      {
-        "kind": "panel",
-        "ref": "editor",
-        "visible": true
-      },
-      {
-        "kind": "panel",
-        "ref": "preview",
-        "visible": true
-      },
-      {
-        "kind": "panel",
-        "ref": "wiki",
-        "visible": true
-      },
-      {
-        "kind": "panel",
-        "ref": "projects",
-        "visible": true
-      },
-      {
-        "kind": "panel",
         "ref": "sessions",
         "visible": true
       },
       {
-        "kind": "panel",
-        "ref": "search",
-        "visible": true
+        "kind": "group",
+        "ref": "g-arbeiten",
+        "visible": true,
+        "label": "Arbeiten",
+        "icon": "folder"
       },
       {
         "kind": "panel",
-        "ref": "gpu",
-        "visible": true
+        "ref": "projects",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "wiki",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "explorer",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "editor",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "preview",
+        "visible": true,
+        "group": "g-arbeiten"
       },
       {
         "kind": "panel",
         "ref": "gallery",
-        "visible": false
-      },
-      {
-        "kind": "panel",
-        "ref": "diff",
-        "visible": false
+        "visible": true,
+        "group": "g-arbeiten"
       },
       {
         "kind": "panel",
         "ref": "attachments",
-        "visible": false
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "diff",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "panel",
+        "ref": "terminal",
+        "visible": true,
+        "group": "g-arbeiten"
+      },
+      {
+        "kind": "group",
+        "ref": "g-ki",
+        "visible": true,
+        "label": "KI",
+        "icon": "bot"
       },
       {
         "kind": "panel",
         "ref": "profiles",
-        "visible": true
+        "visible": true,
+        "group": "g-ki"
       },
       {
         "kind": "panel",
         "ref": "usage",
-        "visible": true
+        "visible": true,
+        "group": "g-ki"
       },
       {
         "kind": "action",
         "ref": "ai.sharedRules",
-        "visible": true
+        "visible": true,
+        "group": "g-ki"
       },
       {
-        "kind": "panel",
-        "ref": "ssh-keys",
-        "visible": false
+        "kind": "group",
+        "ref": "g-server",
+        "visible": true,
+        "label": "Server",
+        "icon": "server"
       },
       {
         "kind": "panel",
         "ref": "hosts",
-        "visible": false
+        "visible": true,
+        "group": "g-server"
+      },
+      {
+        "kind": "panel",
+        "ref": "ssh-keys",
+        "visible": true,
+        "group": "g-server"
+      },
+      {
+        "kind": "panel",
+        "ref": "gpu",
+        "visible": true,
+        "group": "g-server"
+      },
+      {
+        "kind": "group",
+        "ref": "g-layouts",
+        "visible": true,
+        "label": "Layouts",
+        "icon": "layout"
       },
       {
         "kind": "layout",
         "ref": "nur-ki",
-        "visible": true
+        "visible": true,
+        "group": "g-layouts"
       },
       {
         "kind": "layout",
         "ref": "ki-editor",
-        "visible": true
+        "visible": true,
+        "group": "g-layouts"
       },
       {
         "kind": "layout",
         "ref": "arbeitsbereich",
-        "visible": true
+        "visible": true,
+        "group": "g-layouts"
       },
       {
         "kind": "layout",
         "ref": "review",
-        "visible": false
+        "visible": true,
+        "group": "g-layouts"
       },
       {
         "kind": "layout",
         "ref": "gpu",
-        "visible": false
+        "visible": true,
+        "group": "g-layouts"
       },
       {
         "kind": "action",
         "ref": "palette.open",
+        "visible": true,
+        "group": "g-layouts"
+      },
+      {
+        "kind": "panel",
+        "ref": "search",
         "visible": true
       },
       {

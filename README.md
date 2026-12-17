@@ -233,7 +233,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
   - Links are clickable.
 - **Mouse and history:** By default the tmux mouse is on. The mouse wheel then scrolls through the session history (up to 50 000 lines, adjustable). Text selected with the mouse stays selected and is copied with Ctrl+C (see above). With Shift you select in the browser terminal itself. The tmux mouse can be turned off under *Settings → Terminal*.
 - **Keyboard shortcuts:** In the terminal, Ctrl+letter, Alt+key, Tab and Esc go to the shell. Global shortcuts only take effect there with Ctrl+Shift, Ctrl+Alt or a function key.
-- **Settings:** Font, size, line height (empty or 0 = from the theme), cursor shape and blinking under *Settings → Appearance → Terminal*; scrollback, copy on select, Ctrl+V, shell, start folder, history and mouse in tmux under *Settings → Terminal*.
+- **Settings:** Font, size, line height (empty or 0 = from the theme), cursor shape and blinking under *Settings → Terminal → Appearance*; scrollback, copy on select, Ctrl+V, shell, start folder, history and mouse in tmux under *Settings → Terminal*.
 - **On the server:**
   ```bash
   systemctl --user -M deck@ status agentdeck-tmux        # state of the tmux service
@@ -308,7 +308,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
 ## Files: explorer, preview, editor
 
 - **Root folders:**
-  - **Wiki** (vault) and **Projects** are always there and highlighted. You add more folders under *Settings → Files & explorer*; they must be under `/home/deck/`.
+  - **Wiki** (vault) and **Projects** are always there and highlighted. You add more folders under *Settings → Files, editor & preview*; they must be under `/home/deck/`.
   - Every path is resolved on the server (realpath) and must stay inside the root folder.
   - Symlinks that lead outside are visible (italic) but cannot be opened.
   - The root folder shows the **target** ("local" or the SSH host). Folders on SSH hosts ("SSH hosts" panel, "Folders" field) go via SFTP.
@@ -330,7 +330,7 @@ Every terminal session is a **tmux session on the server**. The browser terminal
   - Right-click, long press on the phone.
   - Entries: editor, preview, start AI here, open shell here, new file/new folder, rename, trash, copy path or Windows path (drives W:/P: adjustable), download, upload, insert image into the active session, gallery, git changes.
   - Order and selection: setting "Context menu".
-- **Trash:** Deleting moves to `<root folder>/.deck-papierkorb/<date>/…`. The daily timer `agentdeck-cleanup` deletes entries older than 30 days (*Settings → Files & explorer → Trash*, 0 = never). Manually: `agentdeck-admin cleanup-trash`.
+- **Trash:** Deleting moves to `<root folder>/.deck-papierkorb/<date>/…`. The daily timer `agentdeck-cleanup` deletes entries older than 30 days (*Settings → Files, editor & preview → Trash*, 0 = never). Manually: `agentdeck-admin cleanup-trash`.
 - **Preview:**
   - Markdown with Obsidian syntax:
     - wikilinks with alias and heading; unresolvable ones are red.
@@ -374,7 +374,7 @@ On a **new installation**, AgentDeck creates the complete skeleton once at the f
 > - Only a completely new data folder (without database and password yet) counts as a new installation; then `install.sh` or the Docker start script creates the marker file `wiki-vorlage.neu`. On an update (`agentdeck-deploy`, `install.sh`, Docker `update.sh`) it is missing, and AgentDeck creates nothing – not even in an empty vault folder.
 > - If there is already anything in the vault, nothing happens either.
 > - Afterwards it is never checked again, even if the folder appears empty later (e.g. data disk not mounted).
-> - The template can be turned off under *Settings → Wiki* ("Create empty wiki from template").
+> - The template can be turned off under *Settings → Projects & wiki → Wiki* ("Create empty wiki from template").
 >
 > If you already use AgentDeck and want the template afterwards: copy the content of `shared/defaults/wiki-vorlage-en/` (on the VM `/opt/agentdeck/app/shared/defaults/wiki-vorlage-en/`; German: `wiki-vorlage/`) into the empty vault yourself and replace `{{name}}`/`{{date}}`.
 
@@ -499,7 +499,7 @@ The worker only starts `blender.exe` and the ComfyUI server of the Comfy Desktop
 
 ## Desktop app for Windows
 
-`desktop/` contains **AgentDeck Desktop**, a small app for Windows and Linux (Tauri 2; WebView2 or WebKitGTK) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`) and directly in AgentDeck under **Settings → Account & devices → Desktop app**; there the app also shows its version and AgentDeck points out a newer one (from app 0.2.2). Build and details: [desktop/README.md](desktop/README.md).
+`desktop/` contains **AgentDeck Desktop**, a small app for Windows and Linux (Tauri 2; WebView2 or WebKitGTK) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`) and directly in AgentDeck under **Settings → Account, devices & backup → Desktop app**; there the app also shows its version and AgentDeck points out a newer one (from app 0.2.2). Build and details: [desktop/README.md](desktop/README.md).
 
 ## Network drives on Windows (Samba)
 
@@ -542,14 +542,14 @@ Everything that can be customized is data (JSON) and is validated against a sche
   - **Double-clicking a tab** maximizes it, a second double-click restores it. The same works with Ctrl+Shift+Enter.
   - The buttons on the right of the group: collapse, maximize, detach into a separate window (pop-out).
   - The last state is remembered automatically.
-- **Templates:** Via the layout icon at the top or *Settings → Layout → Layout templates*. Bundled are "AI only", "AI + editor", "Workspace", "Review", "GPU" and "Phone". You save your own template via "Save current layout". Templates can be renamed, deleted, set as default (star), exported and imported. The shortcuts Ctrl+Shift+1 to 5 switch between the bundled templates.
-- **Activity bar:** You change order and submenus under *Settings → Appearance → Edit bars* (by dragging there; deliberately not in the bar itself, so nothing slips out of place by accident). Position (left, right, top, bottom), labels and visibility of the entries are under *Settings → Appearance* (activity bar, "Edit bars"), as are the status indicators of the header.
+- **Templates:** Via the layout icon at the top or *Settings → Appearance & layout → Layout templates*. Bundled are "AI only", "AI + editor", "Workspace", "Review", "GPU" and "Phone". You save your own template via "Save current layout". Templates can be renamed, deleted, set as default (star), exported and imported. The shortcuts Ctrl+Shift+1 to 5 switch between the bundled templates.
+- **Activity bar:** You change order and submenus under *Settings → Appearance & layout → Edit bars* (by dragging there; deliberately not in the bar itself, so nothing slips out of place by accident). Position (left, right, top, bottom), labels and visibility of the entries are under *Settings → Appearance & layout* (activity bar, "Edit bars"), as are the status indicators of the header.
 - **Command palette:** Ctrl+Shift+P or F1. It gives access to all actions, panels and layout templates. In Firefox, Ctrl+Shift+P opens a private window; use F1 there.
 - **Keyboard shortcuts:** *Settings → Keyboard shortcuts*: click "+ Shortcut" and press the keys. Conflicts and shortcuts used by the browser or the terminal itself are marked. With the terminal focused, Ctrl+letter, Alt+key, Tab and Esc go to the shell; global shortcuts need Ctrl+Shift, Ctrl+Alt or a function key there. Ctrl+Alt with digits or letters that produce a character with AltGr (e.g. @, €, µ, ²) are not assigned on German keyboards.
-- **Light/dark:** The sun/moon icon at the top switches between dark, light and "like the system". Which theme applies in which mode is set under *Settings → Appearance*.
-- **Themes:** *Settings → Appearance → Edit themes*: duplicate a bundled theme and then adjust it. Colors, fonts and font sizes (separately for interface, editor and terminal), line height, density and corner radius are adjustable. Themes can be exported and imported.
+- **Light/dark:** The sun/moon icon at the top switches between dark, light and "like the system". Which theme applies in which mode is set under *Settings → Appearance & layout*.
+- **Themes:** *Settings → Appearance & layout → Edit themes*: duplicate a bundled theme and then adjust it. Colors, fonts and font sizes (separately for interface, editor and terminal), line height, density and corner radius are adjustable. Themes can be exported and imported.
 - **Settings:** The tabs are generated from the schema. There is a search, changed values are marked, and you can reset individually or per group. The order of precedence is project > device > all devices > default; where a value comes from is shown next to its name. Under "JSON" all values can be edited directly; they are validated on saving.
-- **Export/import:** *Settings → Backup & JSON* writes a file with all settings, templates, themes, devices and shortcuts. Passwords and keys are never included. An import replaces everything and executes nothing.
+- **Export/import:** *Settings → Account, devices & backup* writes a file with all settings, templates, themes, devices and shortcuts. Passwords and keys are never included. An import replaces everything and executes nothing.
 
 ## Extending: new setting, new panel
 
@@ -591,7 +591,7 @@ The Proxmox firewall can stay active in addition.
 
 ### Opening ports of test servers automatically
 
-If a program started from AgentDeck (terminal, AI session, i.e. user `deck`) starts a server, the firewall opens its port for LAN and WireGuard; when the server ends, the port is closed again after a short delay. This is configured under **Settings → Firewall** (`firewall.autoOpen`, port range `firewall.portMin`/`portMax`, default 3000–9999, exceptions, "Always open", delay, messages). There you can also see which servers are currently running, whether their port is open, and a link to open them.
+If a program started from AgentDeck (terminal, AI session, i.e. user `deck`) starts a server, the firewall opens its port for LAN and WireGuard; when the server ends, the port is closed again after a short delay. This is configured under **Settings → System, updates & firewall → Firewall** (`firewall.autoOpen`, port range `firewall.portMin`/`portMax`, default 3000–9999, exceptions, "Always open", delay, messages). There you can also see which servers are currently running, whether their port is open, and a link to open them.
 
 - **Flow:** Every 3 s AgentDeck reads `/proc/net/tcp(6)` (only sockets of `deck`) and puts the desired port list into `/var/lib/agentdeck/requests/firewall-ports.req`. The path unit `agentdeck-firewall-ports.path` starts the root helper `agentdeck-firewall-ports`, which **only** fills the nftables set `devports` and writes the result to `/var/lib/agentdeck-helper/firewall-ports.status` (folder owned by root, read-only for `deck`). Allowed are TCP ports from 1024, at most 64, never the ports of the fixed rules (SSH, SMB, AgentDeck, `FIREWALL_EXTRA_PORTS`).
 - **Popup:** As long as a server in the port range is running (even local only), a window at the bottom right shows port, program, state, link and "Stop" (`firewall.serverPopup`, per device). Closing hides it until another server starts. This also works without the firewall in the VM.
@@ -602,7 +602,7 @@ If a program started from AgentDeck (terminal, AI session, i.e. user `deck`) sta
 
 ## Administration on the server
 
-The interface password can also be changed under **Settings → Account & devices** (with the current password; all other devices are signed out, this one stays signed in). There is also "Sign out all other devices".
+The interface password can also be changed under **Settings → Account, devices & backup** (with the current password; all other devices are signed out, this one stays signed in). There is also "Sign out all other devices".
 
 ```bash
 agentdeck-admin set-password     # change password (signs out all devices)

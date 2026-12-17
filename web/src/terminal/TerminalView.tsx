@@ -8,6 +8,7 @@ import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SelInfo, SelPoint, TermServerMsg } from "../../../shared/src/api.ts";
+import { FIXED } from "../../../shared/src/settings.ts";
 import { getSetting, getState, toast, useAppState } from "../state/store.ts";
 import { currentBase, currentTokens } from "../theme/theme.ts";
 import { changeTerminalFont } from "./fontSize.ts";
@@ -289,7 +290,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
           setState({ kind: "beendet", message: t("Abgemeldet") });
           return;
         }
-        const max = getSetting<number>("terminal.reconnectMaxSeconds") * 1000;
+        const max = FIXED.reconnectMaxSeconds * 1000;
         const delay = Math.min(max, 1000 * 2 ** retry++);
         let left = Math.round(delay / 1000);
         setState({ kind: "getrennt", retryIn: left });

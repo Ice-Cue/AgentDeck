@@ -25,13 +25,15 @@ import {
   toggleNotifyMute,
   toggleMaximize,
 } from "../layout/workbench.ts";
-import { getSetting, getState, setState, toast, updateSettings } from "../state/store.ts";
+import { getSetting, getState, isExpert, setState, setUiMode, toast, updateSettings } from "../state/store.ts";
 
 export interface Action {
   id: string;
   title: string;
   category: string;
   run: () => void | Promise<void>;
+  // nur im Modus „Expert“ in der Befehlspalette (Tastenkürzel gelten immer)
+  expert?: boolean;
 }
 
 // Aktionen, die ein Eingabefeld brauchen, öffnen einen Dialog in der Oberfläche.
@@ -49,6 +51,16 @@ const STATIC: Action[] = [
     title: t("Bereichsleiste ein-/ausblenden"),
     category: t("Ansicht"),
     run: () => setState((s) => ({ activityBarVisible: !s.activityBarVisible })),
+  },
+  {
+    id: "ui.toggleMode",
+    title: t("Basic/Expert umschalten"),
+    category: t("Ansicht"),
+    run: () => {
+      const next = isExpert() ? "basic" : "expert";
+      setUiMode(next);
+      toast(next === "expert" ? t("Modus Expert: alle Einstellungen und Bereiche sichtbar") : t("Modus Basic: nur die wichtigsten Einstellungen und Bereiche"));
+    },
   },
   {
     id: "theme.toggle",
@@ -152,12 +164,14 @@ export function allActions(): Action[] {
       title: t("{panel} öffnen", { panel: t(p.title) }),
       category: t("Panels"),
       run: () => openPanel(p.id),
+      expert: p.expert === true,
     })),
     ...PANELS.filter((p) => p.multiple).map((p) => ({
       id: `panel.new.${p.id}`,
       title: t("Neues Panel: {panel}", { panel: t(p.title) }),
       category: t("Panels"),
       run: () => openPanel(p.id, undefined, { newInstance: true }),
+      expert: p.expert === true,
     })),
     ...layouts.map((l) => ({
       id: `layout.apply.${l.id}`,

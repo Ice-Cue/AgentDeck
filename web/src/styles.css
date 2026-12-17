@@ -729,6 +729,30 @@ button.danger {
 .settings-nav input {
   margin-bottom: 6px;
 }
+/* Schalter Basic | Expert oben in der linken Spalte */
+.mode-switch {
+  margin-bottom: 8px;
+}
+.mode-switch .segmented {
+  display: flex;
+}
+.mode-switch .segmented button {
+  flex: 1;
+}
+.expert-hint {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-border);
+}
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--c-accent);
+  font-weight: 400;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .nav-item {
   background: transparent;
   border: 0;

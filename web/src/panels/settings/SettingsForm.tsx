@@ -122,7 +122,7 @@ export function Control({ def, value, onChange }: { def: SettingDef; value: Sett
   }
 }
 
-export function SettingRow({ def, editLevel }: { def: SettingDef; editLevel: EditLevel }) {
+export function SettingRow({ def, editLevel, expertBadge }: { def: SettingDef; editLevel: EditLevel; expertBadge?: boolean }) {
   const settings = useAppState((s) => s.bundle?.settings);
   const layers = { global: settings?.global ?? {}, device: settings?.device ?? {} };
   const resolved = resolveSetting(def.key, layers);
@@ -136,6 +136,7 @@ export function SettingRow({ def, editLevel }: { def: SettingDef; editLevel: Edi
           {t(def.label)}
           {resolved.origin !== "standard" && <span className="badge">{originLabel(resolved.origin)}</span>}
           {def.restartRequired && <span className="badge warn">{t("Neustart nötig")}</span>}
+          {expertBadge && <span className="badge">{t("Expert")}</span>}
         </div>
         <div className="muted small">{t(def.description)}</div>
         <div className="muted tiny">

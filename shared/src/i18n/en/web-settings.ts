@@ -336,4 +336,25 @@ export const webSettings: Record<string, string> = {
   "nicht": "not",
   "Systemfehler 1219": "System error 1219",
   "Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen": "Credential Manager → Windows Credentials",
+  // Basic/Expert (SettingsPanel.tsx, BarsEditor.tsx)
+  "Basic zeigt nur die wichtigsten Einstellungen und Bereiche, Expert alles. Gilt für dieses Gerät.": "Basic shows only the most important settings and panels, Expert shows everything. Applies to this device.",
+  "Basic": "Basic",
+  "Expert": "Expert",
+  "Weitere Bereiche gibt es im Modus Expert.": "More sections are available in Expert mode.",
+  "Expert einschalten": "Switch to Expert",
+  "Eine weitere Einstellung gibt es im Modus Expert.": "One more setting is available in Expert mode.",
+  "{n} weitere Einstellungen gibt es im Modus Expert.": "{n} more settings are available in Expert mode.",
+  "Davon ist eine geändert.": "One of them has been changed.",
+  "Davon sind {n} geändert.": "{n} of them have been changed.",
+  "Standardleiste wiederherstellen?": "Restore the default activity bar?",
+  "Die Bereichsleiste dieses Geräts wird durch die mitgelieferte ersetzt (mit den Untermenüs Arbeiten, KI, Server und Layouts). Eigene Untermenüs und die Reihenfolge gehen verloren.": "This device's activity bar is replaced by the built-in one (with the submenus Work, AI, Server and Layouts). Your own submenus and order are lost.",
+  "Standardleiste wiederherstellen": "Restore default activity bar",
+  "Zeilen ziehen: auf einen Eintrag = davor einsortieren, auf ein Untermenü = hinein. Einträge mit „Expert“ erscheinen nur im Modus Expert.": "Drag rows: onto an entry = insert before it, onto a submenu = into it. Entries marked “Expert” only appear in Expert mode.",
+  "Erscheint nur im Modus Expert": "Only shown in Expert mode",
+  // ProfilesPanel.tsx
+  "Erweitert": "Advanced",
+  // actions.ts
+  "Basic/Expert umschalten": "Toggle Basic/Expert",
+  "Modus Expert: alle Einstellungen und Bereiche sichtbar": "Expert mode: all settings and panels visible",
+  "Modus Basic: nur die wichtigsten Einstellungen und Bereiche": "Basic mode: only the most important settings and panels",
 };

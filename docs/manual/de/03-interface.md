@@ -16,20 +16,22 @@ Layout, Bereichsleiste, Tastenkürzel und Geräte-Einstellungen werden **pro Ger
 
 ## Bereichsleiste
 
-Die Bereichsleiste bringt dich mit einem Klick zu Panels, Aktionen und Layout-Vorlagen. Standardmäßig enthält sie unter anderem:
+Die Bereichsleiste bringt dich mit einem Klick zu Panels, Aktionen und Layout-Vorlagen. Zusammengehörige Einträge liegen in **Untermenüs**: Ein Klick auf das Symbol klappt eine Liste auf. Standardmäßig enthält die Leiste:
 
 - **Neue KI-Sitzung …** (Roboter-Symbol),
-- die Panels Terminal, Explorer, Editor, Vorschau, Wiki, Projekte, Sitzungen, Suche, GPU-Aufträge, Profile und Kontingente,
-- **Gemeinsame Regeln bearbeiten**,
-- die Layouts „Nur KI“, „KI + Editor“ und „Arbeitsbereich“,
-- die **Befehlspalette** und die **Einstellungen**,
+- **Sitzungen**,
+- **Arbeiten** (Untermenü): Projekte, Wiki, Explorer, Editor, Vorschau, Galerie, Anhänge, Änderungen und Terminal,
+- **KI** (Untermenü): Profile, Kontingente und **Gemeinsame Regeln bearbeiten**,
+- **Server** (Untermenü): SSH-Hosts, SSH-Schlüssel und GPU-Aufträge,
+- **Layouts** (Untermenü): die Layout-Vorlagen und die **Befehlspalette**,
+- die **Einstellungen**,
 - **Über AgentDeck** (mit Punkt, wenn ein Update verfügbar ist).
 
-Ein Klick auf einen Panel-Eintrag öffnet das Panel oder holt es nach vorn.
+Ein Klick auf einen Panel-Eintrag öffnet das Panel oder holt es nach vorn. Im Modus **Basic** fehlen einige Einträge (siehe [Basic und Expert](#basic-und-expert)). Hast du die Leiste schon vor dem Update selbst angepasst, bleibt deine Anordnung erhalten; die Standardleiste holst du bei Bedarf mit **Standardleiste wiederherstellen** (siehe unten).
 
 ### Bereichsleiste anpassen
 
-1. Öffne **Einstellungen → Darstellung**.
+1. Öffne **Einstellungen → Darstellung & Layout**.
 2. Unter **Bereichsleiste** wählst du:
    - **Position der Bereichsleiste** (`ui.activityBar.position`): **Links** (Standard), **Rechts**, **Oben** oder **Unten**.
    - **Beschriftung der Bereichsleiste** (`ui.activityBar.labels`): **Nur Symbole** (Standard) oder **Symbol und Text**.
@@ -37,8 +39,34 @@ Ein Klick auf einen Panel-Eintrag öffnet das Panel oder holt es nach vorn.
    - Zeilen ziehen zum Sortieren: auf einen Eintrag = davor einsortieren, auf ein Untermenü = hinein.
    - Haken setzen oder entfernen, um Einträge ein- oder auszublenden.
    - **Untermenü anlegen** fasst mehrere Einträge unter einem Symbol zusammen.
+   - Einträge mit dem Zeichen **Expert** erscheinen nur im Modus Expert.
+   - **Standardleiste wiederherstellen** ersetzt die Leiste dieses Geräts durch die mitgelieferte (mit den Untermenüs Arbeiten, KI, Server und Layouts). Eigene Untermenüs und die Reihenfolge gehen dabei verloren.
 
 In der Leiste selbst lässt sich die Reihenfolge absichtlich nicht ändern, damit nichts versehentlich verrutscht. Strg+Alt+B blendet die Bereichsleiste ein und aus.
+
+## Basic und Expert
+
+AgentDeck kennt zwei Modi, die je Gerät gelten (`ui.mode`):
+
+- **Basic** zeigt nur die wichtigsten Einstellungen, Bereiche und Einträge der Bereichsleiste.
+- **Expert** zeigt alles.
+
+Umschalten:
+
+1. Öffne die **Einstellungen**. Ganz oben in der linken Spalte sitzt der Schalter **Basic | Expert**.
+2. Klick auf den gewünschten Modus. Alternativ wählst du in der Befehlspalette **Basic/Expert umschalten**.
+
+Was Basic ausblendet:
+
+- die Panels **GPU-Aufträge**, **SSH-Schlüssel**, **SSH-Hosts**, **Änderungen** und **Anhänge**,
+- die Layout-Einträge und die **Befehlspalette** in der Bereichsleiste (die Layout-Vorlagen erreichst du weiter über das Symbol in der Kopfzeile),
+- in den Einstellungen die Gruppen **GPU-Aufträge** und **Tastenkürzel**, den Abschnitt **Firewall** und alle selten gebrauchten Einstellungen. Unten in jeder Gruppe steht, wie viele weitere Einstellungen es im Modus Expert gibt, mit einem Link zum Umschalten. Die Suche findet trotzdem alle Einstellungen und markiert solche aus Expert.
+
+Am Handy zeigt die Navigationsleiste unten in Basic genau 5 Einträge.
+
+Neue Installationen und neue Geräte starten in **Basic**. Geräte, die es vor dem Update auf 0.3.6 schon gab, wurden einmalig auf **Expert** gestellt – bei ihnen ändert sich also nichts, bis du umschaltest.
+
+> **Tipp:** Auch im Dialog eines Profils sind seltene Angaben zusammengefasst: **Config-Ordner**, **Standard-Arbeitsordner** und **Layout-Vorlage** liegen unter **Erweitert**, das in Basic zugeklappt ist.
 
 ## Panels und Bereiche
 
@@ -70,7 +98,7 @@ Weitere Bedienung:
    - in der **Mitte** oder auf der Tab-Zeile ablegen, um es als weiteren Tab hinzuzufügen.
 3. Maustaste loslassen. Die Größe der Bereiche änderst du, indem du die Grenzen dazwischen ziehst.
 
-Der aktuelle Zustand wird automatisch gespeichert und beim nächsten Öffnen auf diesem Gerät wiederhergestellt (**Einstellungen → Layout → Letztes Layout wiederherstellen**, `layout.restoreLast`, Standard an).
+Der aktuelle Zustand wird automatisch gespeichert und beim nächsten Öffnen auf diesem Gerät wiederhergestellt (**Einstellungen → Darstellung & Layout → Layout → Letztes Layout wiederherstellen**, `layout.restoreLast`, Standard an).
 
 ### Layout sperren
 
@@ -82,9 +110,9 @@ Das **Schloss** oben rechts neben der Suche (oder **Layout sperren / entsperren*
 - Tabs öffnest, schließt und verschiebst du weiter wie gewohnt: Ziehen in die Tab-Leiste oder die Mitte eines anderen Bereichs geht, am Rand ablegen (teilen) nicht, ebenso wenig einen ganzen Bereich an der leeren Fläche der Tab-Leiste ziehen. Ein Bereich ohne Tab bleibt stehen und zeigt **Öffnen …**.
 - Maximieren (Doppelklick auf den Tab) geht weiter, es ist nur vorübergehend.
 
-Die Sperre gilt für dieses Gerät und bleibt nach dem Neuladen bestehen (**Einstellungen → Layout → Layout sperren**, `layout.locked`, Standard aus). Ist sie an, ist das Schloss farbig hervorgehoben.
+Die Sperre gilt für dieses Gerät und bleibt nach dem Neuladen bestehen (**Einstellungen → Darstellung & Layout → Layout → Layout sperren**, `layout.locked`, Standard aus). Ist sie an, ist das Schloss farbig hervorgehoben.
 
-> **Tipp:** **Vorschau folgt Editor** (`ui.coupling.previewFollowsEditor`) und **Explorer folgt aktiver Datei** (`ui.coupling.explorerFollowsFile`) unter **Einstellungen → Layout** koppeln diese Panels. Beide sind standardmäßig an.
+> **Tipp:** **Vorschau folgt Editor** (`ui.coupling.previewFollowsEditor`) und **Explorer folgt aktiver Datei** (`ui.coupling.explorerFollowsFile`) unter **Einstellungen → Darstellung & Layout → Layout** koppeln diese Panels. Beide sind standardmäßig an.
 
 ## Layout-Vorlagen
 
@@ -111,7 +139,7 @@ Eine Layout-Vorlage speichert eine komplette Anordnung von Panels. Mitgeliefert 
 2. Klick in der Kopfzeile auf das Symbol **Layout-Vorlagen** und wähle **Aktuelles Layout speichern …**.
 3. Gib einen **Name der Vorlage** ein und speichere.
 
-Unter **Einstellungen → Layout → Layout-Vorlagen** kannst du:
+Unter **Einstellungen → Darstellung & Layout → Layout-Vorlagen** (nur im Modus Expert) kannst du:
 
 - eine Vorlage **Anwenden**,
 - **Als Standard setzen** (Stern) – die Standardvorlage wird beim ersten Start und bei **Layout zurücksetzen** geladen; es gibt je eine für Desktop-Geräte und für Handys,
@@ -154,7 +182,7 @@ Standard-Kürzel:
 
 ### Kürzel ändern
 
-1. Öffne **Einstellungen → Tastenkürzel**.
+1. Öffne **Einstellungen → Tastenkürzel** (nur im Modus Expert).
 2. Such die Aktion, klick auf **+ Kürzel** und drück die Tasten (Esc bricht ab).
 3. Mit **Kürzel entfernen** löschst du ein Kürzel; **Auf Standard zurücksetzen** bzw. **Alle auf Standard** stellt die Vorgaben wieder her.
 
@@ -172,19 +200,19 @@ Die Kopfzeile zeigt den Namen des Geräts und Statusanzeigen:
 | **KI aktiv: n** | Zahl der laufenden KI-Sitzungen. **KI im Wiki** erscheint, wenn eine KI-Sitzung im Wiki arbeitet – ein Klick zeigt ihre Änderungen. |
 | **GPU-Worker** | GPU online, GPU arbeitet oder GPU offline. |
 | **Freigaben: n** | GPU-Aufträge, die auf Freigabe warten (Klick öffnet das GPU-Panel). |
-| **Neustart ausstehend** | Ein Systemupdate verlangt einen Neustart der VM (Klick öffnet **Einstellungen → System & Updates**). |
+| **Neustart ausstehend** | Ein Systemupdate verlangt einen Neustart der VM (Klick öffnet **Einstellungen → System, Updates & Firewall**). |
 
 Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Glocke** (Benachrichtigungen stummschalten, siehe [Benachrichtigungen](12-notifications.md)), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
 
-Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen → Darstellung → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** im Abschnitt **Kopfzeile**.
+Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen → Darstellung & Layout → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** im Abschnitt **Kopfzeile**.
 
 ## Handy und PWA
 
 ### Handy-Ansicht
 
-Auf Geräten der Art **Handy** schaltet AgentDeck in die Handy-Ansicht: Ein Panel füllt den Bildschirm, unten liegt eine Navigationsleiste. Sie zeigt die **ersten 5 Einträge der Bereichsleiste** und **Mehr**, das alle übrigen Einträge und **Über AgentDeck** auflistet.
+Auf Geräten der Art **Handy** schaltet AgentDeck in die Handy-Ansicht: Ein Panel füllt den Bildschirm, unten liegt eine Navigationsleiste. Sie zeigt die **ersten 5 Einträge der Bereichsleiste** und **Mehr**, das alle übrigen Einträge und **Über AgentDeck** auflistet. Ein Untermenü (z. B. **Arbeiten**) öffnet unten eine Liste seiner Einträge. Mit der Standardleiste sind es im Modus Basic genau 5 Einträge, sodass **Mehr** nur noch **Über AgentDeck** enthält.
 
-Einstellungen unter **Einstellungen → Darstellung → Handy**:
+Einstellungen unter **Einstellungen → Darstellung & Layout → Handy** (der Abschnitt erscheint nur auf Handys, im Modus Expert immer):
 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
@@ -204,7 +232,7 @@ Unter dem Terminal liegt eine Reihe von Tasten, die einer Bildschirmtastatur feh
 - die **Büroklammer**, um ein Bild, PDF oder Archiv anzuhängen (Galerie, Kamera oder Dateien),
 - **Text**, um den Inhalt des Terminals als Text anzuzeigen, damit du ihn markieren und kopieren kannst.
 
-Tasten sortieren oder ausblenden: **Einstellungen → Darstellung → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)**, Abschnitt **Zusatz-Tastenleiste (Terminal)** – ziehen zum Sortieren, Haken zum Ein- und Ausblenden.
+Tasten sortieren oder ausblenden: **Einstellungen → Darstellung & Layout → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)**, Abschnitt **Zusatz-Tastenleiste (Terminal)** – ziehen zum Sortieren, Haken zum Ein- und Ausblenden.
 
 ### Als App installieren (PWA)
 
@@ -222,19 +250,19 @@ Dafür braucht es ein Zertifikat, dem das Gerät vertraut (siehe [Installation](
 - Klick in der Kopfzeile auf das Sonnen-/Mond-Symbol. Es wechselt der Reihe nach zwischen **Dunkel**, **Hell** und **Wie das System**.
 - Oder nimm Strg+Alt+T (Hell/Dunkel umschalten) bzw. den Eintrag **Hell/Dunkel wie das System** in der Befehlspalette.
 
-Die Einstellung heißt **Hell- oder Dunkelmodus** (`ui.colorMode`, Standard **Dunkel**) unter **Einstellungen → Darstellung → Farben und Theme**. **System** folgt dem Betriebssystem und wechselt automatisch mit.
+Die Einstellung heißt **Hell- oder Dunkelmodus** (`ui.colorMode`, Standard **Dunkel**) unter **Einstellungen → Darstellung & Layout → Farben und Theme**. **System** folgt dem Betriebssystem und wechselt automatisch mit.
 
 ### Trennbalken zwischen den Bereichen
 
-Die Balken zwischen den Bereichen (zum Ziehen der Größe) sind standardmäßig dezent grau und werden beim Darüberfahren oder Ziehen in der Akzentfarbe angezeigt. Unter **Einstellungen → Darstellung → Trennbalken** stellst du die Farbe ein (**Dezent grau**, **Akzentfarbe des Themes** oder **Eigene Farbe**, `ui.sash.color` / `ui.sash.customColor`) und die Dicke (`ui.sash.width`, 1–8 px, Standard 2 px). Die Fläche zum Greifen bleibt gleich groß.
+Die Balken zwischen den Bereichen (zum Ziehen der Größe) sind standardmäßig dezent grau und werden beim Darüberfahren oder Ziehen in der Akzentfarbe angezeigt. Unter **Einstellungen → Darstellung & Layout → Trennbalken** stellst du die Farbe ein (**Dezent grau**, **Akzentfarbe des Themes** oder **Eigene Farbe**, `ui.sash.color` / `ui.sash.customColor`) und die Dicke (`ui.sash.width`, 1–8 px, Standard 2 px). Die Fläche zum Greifen bleibt gleich groß.
 
 ### Themes wählen und bearbeiten
 
-Unter **Einstellungen → Darstellung → Farben und Theme** legst du fest, welches Theme in welchem Modus gilt: **Theme im Dunkelmodus** (`ui.theme.dark`) und **Theme im Hellmodus** (`ui.theme.light`). Mitgeliefert sind **Dunkel** und **Hell**.
+Unter **Einstellungen → Darstellung & Layout → Farben und Theme** legst du fest, welches Theme in welchem Modus gilt: **Theme im Dunkelmodus** (`ui.theme.dark`) und **Theme im Hellmodus** (`ui.theme.light`). Mitgeliefert sind **Dunkel** und **Hell**.
 
 So legst du ein eigenes Theme an:
 
-1. Öffne **Einstellungen → Darstellung** und scroll zu **Themes bearbeiten**.
+1. Öffne **Einstellungen → Darstellung & Layout** und scroll zu **Themes bearbeiten**.
 2. Klick bei einem mitgelieferten Theme auf **Duplizieren**.
 3. Klick auf **Bearbeiten** und passe an:
    - **Farben** (Hintergrund, Fläche, Rahmen, Text, Akzent, Warnung, Fehler, Auswahl …),
@@ -246,12 +274,13 @@ Themes lassen sich exportieren und importieren (**Export**, **Importieren …**)
 
 ## Sprache
 
-Die Oberfläche gibt es auf Deutsch und Englisch. Du stellst sie unter **Einstellungen → Darstellung → Sprache** (`ui.language`) für **Dieses Gerät** oder **Alle Geräte** um; die Seite lädt danach neu. Details: [Erste Schritte](01-getting-started.md#sprache-umstellen).
+Die Oberfläche gibt es auf Deutsch und Englisch. Du stellst sie unter **Einstellungen → Darstellung & Layout → Sprache** (`ui.language`) für **Dieses Gerät** oder **Alle Geräte** um; die Seite lädt danach neu. Details: [Erste Schritte](01-getting-started.md#sprache-umstellen).
 
 ## Einstellungen im Überblick
 
-Das Panel **Einstellungen** (Zahnrad, Strg+,) öffnet sich als Fenster über der Arbeitsfläche in voller Höhe (schließen mit X oder Esc, als Tab mit **Als Tab ins Layout** bzw. Strg+Alt+F) und ist in Reiter gegliedert: Darstellung, Layout, Terminal, KI-Sitzungen, Dateien & Explorer, Editor & Vorschau, Projekte, Wiki, GPU-Aufträge, Benachrichtigungen, Firewall, System & Updates, Tastenkürzel, Konto & Geräte und Sichern & JSON.
+Das Panel **Einstellungen** (Zahnrad, Strg+,) öffnet sich als Fenster über der Arbeitsfläche in voller Höhe (schließen mit X oder Esc, als Tab mit **Als Tab ins Layout** bzw. Strg+Alt+F) und ist in Reiter gegliedert: Darstellung & Layout, Terminal, KI-Sitzungen, Dateien, Editor & Vorschau, Projekte & Wiki, GPU-Aufträge, Benachrichtigungen, System, Updates & Firewall, Tastenkürzel sowie Konto, Geräte & Sicherung.
 
+- **Basic | Expert** ganz oben links schaltet zwischen den beiden Modi um (siehe [Basic und Expert](#basic-und-expert)). In Basic fehlen die Reiter GPU-Aufträge und Tastenkürzel.
 - **Einstellungen suchen …** findet eine Einstellung über ihren Namen.
 - **Änderungen gelten für** legt fest, ob du den Wert für **Dieses Gerät** oder **Alle Geräte** änderst.
 - **Gruppe zurücksetzen** setzt die Werte des aktuellen Reiters zurück.

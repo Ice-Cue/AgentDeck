@@ -7,10 +7,21 @@ This chapter lists every AgentDeck setting: how the settings page is organized, 
 ## Opening the settings
 
 1. Click **Settings** in the activity bar – or open the command palette (Ctrl+Shift+P or F1) and choose the **Settings** panel. Settings open as a window over the workspace at full height; close it with X or Esc. To put them into an area as a tab, use the area's plus button (**Open in this area**).
-2. The groups are listed on the left (e.g. **Appearance**, **AI sessions**, **System & updates**). A click shows the group's settings, ordered by subheadings, followed by the group's embedded views (e.g. themes or devices).
+2. The groups are listed on the left (e.g. **Appearance & layout**, **AI sessions**, **System, updates & firewall**). A click shows the group's settings, ordered by subheadings, followed by the group's embedded views (e.g. themes or devices).
 3. Each row shows name, description, the key (e.g. `ui.language`) and which levels it applies to: “applies to all devices”, “global or per device” or “global, per device or per project”.
 
 Changed values are highlighted; a badge next to the name tells you where the value comes from (**All devices** or **This device**).
+
+## Basic and Expert
+
+At the very top of the left column sits the **Basic | Expert** switch (`ui.mode`, per device). You can also switch via the command palette with **Toggle Basic/Expert**.
+
+- **Basic** shows only the most important settings. The **GPU jobs** and **Keyboard shortcuts** groups and the **Firewall** section are hidden. At the bottom of each group you see how many more settings there are (“N more settings are available in Expert mode”), with a link to switch. The activity bar and panels get leaner too (see [Interface](03-interface.md#basic-and-expert)).
+- **Expert** shows everything.
+- Search still finds all settings in Basic; those from Expert are marked **Expert**.
+- New installations and new devices start in **Basic**. Devices that already existed before the update to 0.3.6 were switched to **Expert** once.
+
+Regardless of the mode, some settings only appear when they currently have an effect: the custom divider color only with “Custom color”, the thresholds for profile switching only when switching is on, the notification details only when notifications are on, the firewall details only with “Open ports of test servers automatically”, and the memory folder only when shared memory is on. The **Phone** section only appears on phones (always in Expert). The tables below list all settings, including those only visible in Expert.
 
 ## Levels: this device, all devices, project
 
@@ -50,7 +61,7 @@ The **Search settings …** field at the top left searches names, descriptions a
 
 ## Export, import and JSON
 
-The **Backup & JSON** group has two views.
+Two views sit at the end of the **Account, devices & backup** group.
 
 **Export / import** – one file with all settings, layout templates, themes, devices including layout, activity bar and keyboard shortcuts, e.g. for a backup or moving to a new system. Passwords, API keys and SSH keys are never included.
 
@@ -72,9 +83,9 @@ The **Backup & JSON** group has two views.
 
 The **Default** column shows the value that applies as long as nothing is set. For numbers, the allowed range is at the end of the description.
 
-[Appearance](#appearance) · [Layout](#layout) · [Terminal](#terminal-1) · [AI sessions](#ai-sessions) · [Files & explorer](#files--explorer) · [Editor & preview](#editor--preview) · [Projects](#projects) · [Wiki](#wiki) · [GPU jobs](#gpu-jobs) · [Notifications](#notifications) · [Firewall](#firewall) · [System & updates](#system--updates) · [Keyboard shortcuts](#keyboard-shortcuts) · [Account & devices](#account--devices) · [Backup & JSON](#backup--json)
+[Appearance & layout](#appearance--layout) · [Terminal](#terminal) · [AI sessions](#ai-sessions) · [Files, editor & preview](#files-editor--preview) · [Projects & wiki](#projects--wiki) · [GPU jobs](#gpu-jobs) · [Notifications](#notifications) · [System, updates & firewall](#system-updates--firewall) · [Keyboard shortcuts](#keyboard-shortcuts) · [Account, devices & backup](#account-devices--backup)
 
-### Appearance
+### Appearance & layout
 
 #### Language
 
@@ -83,6 +94,12 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Language | `ui.language` | Deutsch | device | Language of the interface. Set globally, it also applies to server messages without a device (e.g. notifications). The page reloads after switching. *Choices: Deutsch / English.* |
 
 > **Note:** On a fresh installation, setup asks for the language and sets it as the global start language; without an entry, German applies. More in [Updates and system](13-updates-and-system.md#language).
+
+#### Mode
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Basic or Expert | `ui.mode` | Basic | device | “Basic” shows only the most important settings, panels and activity bar entries. “Expert” shows everything. Applies per device. Not shown in the list but as a switch at the top left of the settings (see [Basic and Expert](#basic-and-expert)). *Choices: Basic / Expert.* |
 
 #### Colors and theme
 
@@ -108,7 +125,33 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Custom divider color | `ui.sash.customColor` | `#7f8794` | device | Applies when “Custom color” is chosen under “Divider color”. |
 | Divider thickness | `ui.sash.width` | 2 px | device | Visible thickness of the line. The area you grab stays the same size. *(range 1–8 px)* |
 
-#### Terminal
+#### Layout
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Preview follows editor | `ui.coupling.previewFollowsEditor` | On | device | The preview automatically shows the file that is active in the editor. |
+| Explorer follows active file | `ui.coupling.explorerFollowsFile` | On | device | The explorer expands the folder of the active file and highlights it. |
+| Restore last layout | `layout.restoreLast` | On | device | On opening, load the last used state of this device instead of the default template. |
+| Lock layout | `layout.locked` | Off | device | Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock). |
+
+The layout is saved 1.5 seconds after the last change (fixed value).
+
+#### Phone
+
+This section only appears on phones; in Expert mode always.
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Extra top spacing (iPhone) | `ui.topInsetExtra` | 0 px | device | Pixels between the status bar and the header. Helps when iOS still lays its blur effect over the header. *(range 0–80 px)* |
+| Phone view | `ui.mobileLayout` | Automatic (device type) | device | One panel in full screen with navigation at the bottom (the first 5 activity bar entries and “More”). “Automatic”: on devices of type phone. *Choices: Automatic (device type) / Always / Never.* |
+| Extra keys layout | `terminal.extraKeysOrder` | (empty) | device | Order of the keys (one label per line); hidden with a leading “-”. Empty = default. Easier under “Edit bars” (further down) by dragging. |
+| Extra keys | `terminal.extraKeys` | Automatic | device | Bar with Esc, Tab, Shift+Tab, Ctrl+C, arrows, Enter and image below the terminal. “Automatic” shows it on phones and touch devices. *Choices: Automatic / Always / Never.* |
+
+**Also in this group:** Below the settings you find **Edit bars (activity bar, extra keys, header)** – order, visibility and submenus of the activity bar, the extra keys below the terminal and the status indicators in the header, sorted by dragging or with the arrows – and **Edit themes**: copy a built-in theme with **Duplicate**, then adjust colors, fonts (interface, editor, terminal), line height, **Density** and **Corner radius**; themes can also be exported and imported – and **Layout templates**: apply templates, **Save current layout …**, rename, overwrite, delete, use the star to **Set as default** (separately for desktop and phone), export and import. More in [Interface](03-interface.md). In Basic, only **Edit bars** is shown.
+
+### Terminal
+
+#### Appearance
 
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
@@ -118,41 +161,6 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Cursor shape | `terminal.cursorStyle` | Block | device | Shape of the cursor in the terminal. *Choices: Block / Underline / Bar.* |
 | Cursor blinks | `terminal.cursorBlink` | On | device | – |
 
-#### Editor and preview
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Line wrap | `editor.lineWrap` | Off | device | Wrap long lines in the editor. For Markdown, “Line wrap in Markdown” applies. |
-| Line wrap in Markdown | `editor.lineWrapMarkdown` | On | device | – |
-| Markdown preview next to the editor | `editor.markdownPreview` | Off | device | Initial value; can be toggled in the editor at any time. |
-
-#### Phone
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Extra top spacing (iPhone) | `ui.topInsetExtra` | 0 px | device | Pixels between the status bar and the header. Helps when iOS still lays its blur effect over the header. *(range 0–80 px)* |
-| Phone view | `ui.mobileLayout` | Automatic (device type) | device | One panel in full screen with navigation at the bottom (the first 5 activity bar entries and “More”). “Automatic”: on devices of type phone. *Choices: Automatic (device type) / Always / Never.* |
-| Extra keys layout | `terminal.extraKeysOrder` | (empty) | device | Order of the keys (one label per line); hidden with a leading “-”. Empty = default. Easier under “Edit bars” (further down) by dragging. |
-| Extra keys | `terminal.extraKeys` | Automatic | device | Bar with Esc, Tab, Shift+Tab, Ctrl+C, arrows, Enter and image below the terminal. “Automatic” shows it on phones and touch devices. *Choices: Automatic / Always / Never.* |
-
-**Also in this group:** Below the settings you find **Edit bars (activity bar, extra keys, header)** – order, visibility and submenus of the activity bar, the extra keys below the terminal and the status indicators in the header, sorted by dragging or with the arrows – and **Edit themes**: copy a built-in theme with **Duplicate**, then adjust colors, fonts (interface, editor, terminal), line height, **Density** and **Corner radius**; themes can also be exported and imported.
-
-### Layout
-
-#### Behavior
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Preview follows editor | `ui.coupling.previewFollowsEditor` | On | device | The preview automatically shows the file that is active in the editor. |
-| Explorer follows active file | `ui.coupling.explorerFollowsFile` | On | device | The explorer expands the folder of the active file and highlights it. |
-| Restore last layout | `layout.restoreLast` | On | device | On opening, load the last used state of this device instead of the default template. |
-| Lock layout | `layout.locked` | Off | device | Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock). |
-| Layout save delay | `layout.saveDelayMs` | 1,500 ms | device | Waiting time after a change before the layout is saved. *(range 300–30,000 ms)* |
-
-**Also in this group:** Below: **Layout templates** – apply templates, **Save current layout …**, rename, overwrite, delete, use the star to **Set as default** (separately for desktop and phone), export and import. More in [Interface](03-interface.md).
-
-### Terminal
-
 #### Controls
 
 | Setting | Key | Default | Level | Description |
@@ -161,8 +169,9 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Copy on select | `terminal.copyOnSelect` | Off | device | Selected text is copied to the clipboard immediately. |
 | Ctrl+V pastes | `terminal.ctrlVPaste` | On | device | Off: Ctrl+V goes to the program in the terminal (then Ctrl+Shift+V to paste). |
 | Empty terminal connects by itself | `terminal.autoAttach` | In phone view | device | A newly opened, empty terminal panel attaches to the session last used on this device if it is still running. After “Detach” the selection stays. *Choices: In phone view / Always / Never.* |
-| Longest wait when reconnecting | `terminal.reconnectMaxSeconds` | 30 s | device | After a connection loss, reconnecting happens at growing intervals up to this time. *(range 2–300 s)* |
 | Also rename in Claude | `terminal.renameInClaude` | On | global | When you rename a Claude session (right-click on the tab or under Sessions), the conversation in Claude gets the name too (shows up in /resume). If Claude's input line is empty, via /rename (then also immediately in Claude's display), otherwise directly in the session history. |
+
+After a connection loss the terminal reconnects at growing intervals, at most every 30 seconds (fixed value).
 
 #### Shell and tmux
 
@@ -218,7 +227,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 
 **Also in this group:** At the end of the group is **Approvals (auto mode)**: lines that AgentDeck writes into the Claude profiles so that the auto mode safety check lets the servers, domains and workflows named there through. Saving requires your AgentDeck password. See [AI sessions](04-ai-sessions.md).
 
-### Files & explorer
+### Files, editor & preview
 
 #### Explorer
 
@@ -228,12 +237,33 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Hidden names | `files.hiddenPatterns` | `node_modules`, `.git`, `.obsidian`, `.venv`, `.deck-anhaenge`, `.deck-papierkorb` | global | Files and folders with these names are hidden by the explorer (wildcards \* and ? allowed). They can be shown in the explorer. |
 | Show hidden items | `files.showHidden` | Off | device | Also shows entries that match a hide pattern (dimmed). |
 | Largest upload | `files.uploadMaxMB` | 50 MB | global | Larger files are rejected on upload. *(range 1–2,048 MB)* |
-| Live updates up to | `files.watchMaxEntries` | 2,000 entries | global | Folders with more entries are not watched (then only “Refresh”). *(range 50–50,000 entries)* |
 | Maximum entries shown per folder | `files.listMaxEntries` | 5,000 | global | Very large folders are truncated (with a notice). *(range 100–100,000)* |
 | Refresh git status every | `files.gitRefreshSeconds` | 30 s | device | Branch and changes of the projects are re-read at this interval while the explorer is visible. 0 = only on changes. *(range 0–3,600 s)* |
 | Context menu | `files.contextMenu` | 29 entries | device | Entries and order of the explorer context menu (action IDs, “-” = separator). Entries that don't fit are left out automatically per file. |
 | Long press for the context menu | `files.longPressMs` | 500 ms | device | How long you have to press an entry on the phone. *(range 250–2,000 ms)* |
 | Search: maximum results | `files.searchMaxResults` | 500 | device | The search (rg) stops after this many matching lines; at most 50 per file. *(range 50–10,000)* |
+
+Folders with more than 2,000 entries are not watched live (then only “Refresh”; fixed value).
+
+#### Editor
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Line wrap | `editor.lineWrap` | Off | device | Wrap long lines in the editor. For Markdown, “Line wrap in Markdown” applies. |
+| Line wrap in Markdown | `editor.lineWrapMarkdown` | On | device | – |
+| Reload files changed externally | `editor.autoReload` | On | device | Without unsaved changes of your own, the file is reloaded automatically; otherwise a notice appears. |
+| Markdown preview next to the editor | `editor.markdownPreview` | Off | device | Initial value; can be toggled in the editor at any time. |
+
+#### Preview
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Largest text file | `preview.maxMB` | 2 MB | global | Preview and editor show larger files only with a notice (can still be opened on request). *(range 0.1–20 MB)* |
+| Largest image in the preview | `preview.imageMaxMB` | 20 MB | global | – *(range 1–200 MB)* |
+| Depth of embedded notes | `preview.embedDepth` | 2 | global | How deeply nested ![[note]] embeds are resolved. *(range 0–5)* |
+| Scripts in HTML views | `preview.htmlScripts` | On | device | HTML files run isolated (own origin, no access to AgentDeck or the sign-in). Off: display only, no scripts. |
+
+You set the code colors in the preview under **Appearance & layout → Colors and theme**.
 
 #### Trash
 
@@ -251,24 +281,9 @@ The **Default** column shows the value that applies as long as nothing is set. F
 
 **Also in this group:** After “Windows drive letters” comes **Network drives**: commands for connecting on Windows and the Samba password. See [Network drives and SSH](09-network-drives-and-ssh.md).
 
-### Editor & preview
+### Projects & wiki
 
-#### Preview
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Largest text file | `preview.maxMB` | 2 MB | global | Preview and editor show larger files only with a notice (can still be opened on request). *(range 0.1–20 MB)* |
-| Largest image in the preview | `preview.imageMaxMB` | 20 MB | global | – *(range 1–200 MB)* |
-| Depth of embedded notes | `preview.embedDepth` | 2 | global | How deeply nested ![[note]] embeds are resolved. *(range 0–5)* |
-| Scripts in HTML views | `preview.htmlScripts` | On | device | HTML files run isolated (own origin, no access to AgentDeck or the sign-in). Off: display only, no scripts. |
-
-#### Editor
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Reload files changed externally | `editor.autoReload` | On | device | Without unsaved changes of your own, the file is reloaded automatically; otherwise a notice appears. |
-
-### Projects
+#### Projects
 
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
@@ -278,7 +293,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Create rules file by default | `projects.rulesByDefault` | On | global | In the “New project” dialog, “Create rules file” is preselected. |
 | Refresh project list every | `projects.refreshSeconds` | 30 s | device | Branch, changes and last modification are re-read at this interval while the panel is visible. 0 = manually only. *(range 0–3,600 s)* |
 
-### Wiki
+#### Wiki
 
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
@@ -294,7 +309,6 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
 | Worker polling interval | `gpu.pollSeconds` | 10 s | global | How often the GPU worker on the Windows PC asks for new jobs and checks in (heartbeat). The worker picks up the value with the next heartbeat. *(range 3–300 s)* |
-| Worker counts as offline after | `gpu.offlineSeconds` | 45 s | global | Without a heartbeat within this time, AgentDeck shows the worker as offline. Should be well above the polling interval. *(range 15–3,600 s)* |
 | Allowed networks for the worker | `gpu.workerNetworks` | (empty) | global | IPv4 networks (e.g. 192.168.1.0/24) from which the worker may reach the worker interface. Empty = LAN and VPN networks from /etc/agentdeck/config.json. Requests via the proxy count with the real address (trustProxy). |
 | Finished jobs in the list | `gpu.keepFinished` | 30 | global | This many finished jobs (done, error, cancelled, rejected) are shown by the GPU panel, newest first. Older ones stay stored until removed. *(range 0–500)* |
 | Render device for Blender (Cycles) | `gpu.blenderDevice` | Automatic (best detected graphics card) | global | Passed as --cycles-device if the job doesn't name one itself. “Automatic” takes the fastest graphics card Blender finds on the worker's PC (the list is shown in the GPU panel): OPTIX before CUDA (NVIDIA; OPTIX from GTX 900, fastest with RTX), HIP (AMD), oneAPI (Intel Arc), Metal (Mac). Without a graphics card or with a worker older than 0.14, the setting in Blender applies. If several cards of the same kind are installed, Blender renders with all of them. *Choices: Automatic (best detected graphics card) / as set in Blender / HIP (AMD) / OPTIX (NVIDIA) / CUDA (NVIDIA) / oneAPI (Intel) / Metal (Mac) / CPU.* |
@@ -302,6 +316,8 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Free ComfyUI's graphics memory before Blender | `gpu.freeComfyBeforeBlender` | On | global | If ComfyUI is running, the worker asks it before every Blender job to unload models from graphics memory (/free). ComfyUI reloads them with its next own job. |
 | Approve Blender jobs automatically | `gpu.autoApprove.blender` | Off | project | Caution: Blender jobs can run Python scripts on the Windows PC. Only enable for individual, trusted projects (project settings). Default: off, every job waits for approval. |
 | Approve ComfyUI jobs automatically | `gpu.autoApprove.comfy` | Off | project | Caution: jobs then run without anyone looking at the workflow. Only enable for individual projects (project settings). Default: off. |
+
+Without a heartbeat, AgentDeck shows the worker as offline after about 4.5 times the polling interval, at the earliest after 15 seconds (so after 45 s at the default of 10 s). This group only exists in Expert mode.
 
 ### Notifications
 
@@ -316,7 +332,19 @@ The **Default** column shows the value that applies as long as nothing is set. F
 
 **Also in this group:** Below: **Push on this device** – set up, test and turn off push. See [Notifications](12-notifications.md).
 
-### Firewall
+### System, updates & firewall
+
+At the top of the group are **AgentDeck updates** (branch, version, check now), **VM restart** and **System packages (apt)**. See [Updates and system](13-updates-and-system.md).
+
+#### Report a bug
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Target for bug reports (GitHub repo) | `bugs.repo` | `Ice-Cue/AgentDeck` | global | Where “Report bug” leads, as owner/repo. AgentDeck opens the GitHub page for a new issue there, pre-filled; it is submitted on GitHub. The repo needs the issue forms fehler.yml and idee.yml (as in the AgentDeck repo), otherwise an empty form appears. Default is the AgentDeck repo itself. |
+
+#### Firewall
+
+This section only exists if the firewall is installed (`install.sh --with-firewall`), and only in Expert mode. Except for “Show running servers as a popup”, the settings only appear when “Open ports of test servers automatically” is on.
 
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
@@ -329,23 +357,13 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Show running servers as a popup | `firewall.serverPopup` | On | device | While a server is running in the port range, a window at the bottom right shows port, program, state, link and “Stop”. Closing hides it until another server starts. |
 | Notify on opening and closing | `firewall.notify` | On | device | Shows a short notification with port and program when AgentDeck opens or closes a port. |
 
-**Also in this group:** Below: the firewall **Status** and **Servers from AgentDeck** with port, program, state, link and **Stop**. See [Security and access](15-security-and-access.md).
-
-### System & updates
-
-#### Report a bug
-
-| Setting | Key | Default | Level | Description |
-|---|---|---|---|---|
-| Target for bug reports (GitHub repo) | `bugs.repo` | `Ice-Cue/AgentDeck` | global | Where “Report bug” leads, as owner/repo. AgentDeck opens the GitHub page for a new issue there, pre-filled; it is submitted on GitHub. The repo needs the issue forms fehler.yml and idee.yml (as in the AgentDeck repo), otherwise an empty form appears. Default is the AgentDeck repo itself. |
-
-**Also in this group:** Below: **AgentDeck updates** (branch, version, check now), **VM restart** and **System packages (apt)**. See [Updates and system](13-updates-and-system.md).
+**Also in the Firewall section:** Below: the firewall **Status** and **Servers from AgentDeck** with port, program, state, link and **Stop**. See [Security and access](15-security-and-access.md).
 
 ### Keyboard shortcuts
 
-**In this group:** This group has no schema settings, only the shortcut editor: search for an action, click **+ Shortcut** and press the keys; **Remove shortcut**, **Reset to default** or **Reset all to default**. **Show assigned only** hides actions without a shortcut. Conflicts are listed at the top. Shortcuts apply to this device.
+**In this group:** This group only exists in Expert mode. It has no schema settings, only the shortcut editor: search for an action, click **+ Shortcut** and press the keys; **Remove shortcut**, **Reset to default** or **Reset all to default**. **Show assigned only** hides actions without a shortcut. Conflicts are listed at the top. Shortcuts apply to this device.
 
-### Account & devices
+### Account, devices & backup
 
 #### Sign-in
 
@@ -353,8 +371,4 @@ The **Default** column shows the value that applies as long as nothing is set. F
 |---|---|---|---|---|
 | Sign-in validity | `auth.sessionHours` | 12 h | global | After this time you have to sign in again. Applies to new sign-ins. With “unlimited” devices stay signed in until you sign out or sign them out under “Devices”: browsers keep a sign-in for at most 400 days, so AgentDeck extends it whenever the device is used (at most once a day). Caution: anyone who gets hold of an unlocked device then has lasting access to terminals and files. *(range 0.25–720 h, or unlimited = 0)* |
 
-**Also in this group:** Before the setting comes **Account** with **Change password** and **Sign out devices**, followed by the **Devices** list. See [Security and access](15-security-and-access.md).
-
-### Backup & JSON
-
-**In this group:** This group has no schema settings, but **Export / import** and **JSON (all settings as text)** – described [above](#export-import-and-json).
+**Also in this group:** Before the setting comes **Account** with **Change password** and **Sign out devices**, followed by the **Devices** list, **Desktop app**, **Export / import** and **JSON (all settings as text)** (Expert mode only). See [Security and access](15-security-and-access.md); export, import and JSON are described [above](#export-import-and-json).

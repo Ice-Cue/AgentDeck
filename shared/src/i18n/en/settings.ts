@@ -4,6 +4,16 @@
 // (PANELS in panels.ts, GPU_STATUS_LABEL/GPU_KIND_LABEL in gpu.ts, AUTOMODE_SNIPPETS[].label in automode.ts).
 export const settings: Record<string, string> = {
   // ── Einstellungs-Schema: Gruppen ──
+  "Darstellung & Layout": "Appearance & layout",
+  "Dateien, Editor & Vorschau": "Files, editor & preview",
+  "Projekte & Wiki": "Projects & wiki",
+  "System, Updates & Firewall": "System, updates & firewall",
+  "Konto, Geräte & Sicherung": "Account, devices & backup",
+  "Basic oder Expert": "Basic or Expert",
+  "„Basic“ zeigt nur die wichtigsten Einstellungen, Bereiche und Einträge der Bereichsleiste. „Expert“ zeigt alles. Gilt je Gerät.": "“Basic” shows only the most important settings, panels and activity bar entries. “Expert” shows everything. Applies per device.",
+  // Untermenüs der mitgelieferten Bereichsleiste (shared/defaults/ui.json)
+  "Arbeiten": "Work",
+  "Layouts": "Layouts",
   "Darstellung": "Appearance",
   "Layout": "Layout",
   "Terminal": "Terminal",

@@ -32,7 +32,7 @@ On the right there are buttons for **Info**, **Show in explorer**, **Open shell 
 
 **Right-click** a project row (long-press on the phone) to open the context menu with all actions: **Info …**, **Statistics …**, **Exclude from overall statistics** or **Count in overall statistics**, **Show in explorer**, **Open shell in project**, **AI session in project …**, **Show changes (git)**, **Upload to GitHub …**, **Rename …**, **Project settings …** and **Archive …**.
 
-The panel re-reads branch, changes and last modification regularly while it is visible: **Settings → Projects → Refresh project list every** (`projects.refreshSeconds`, default: 30 s, 0 = manually only).
+The panel re-reads branch, changes and last modification regularly while it is visible: **Settings → Projects & wiki → Refresh project list every** (`projects.refreshSeconds`, default: 30 s, 0 = manually only).
 
 > **Tip:** The project actions **Project info …**, **Project statistics …** and **Upload to GitHub …** are also available in the explorer: right-click a folder directly inside the **Projects** root folder.
 
@@ -68,7 +68,7 @@ The dialog offers these templates and add-ons:
 | **Blender project** | folders `blender/`, `skripte/`, `renders/`; renders and backup files (`*.blend1`) are ignored. The rules file gets a section on rendering via the GPU worker. |
 | **ComfyUI project** | folders `workflows/`, `eingabe/`, `ausgabe/`; results are ignored. The rules file gets a section on generating images via the GPU worker. |
 
-Related settings under **Settings → Projects**:
+Related settings under **Settings → Projects & wiki**:
 
 | Setting | Key | Default | Effect |
 |---|---|---|---|
@@ -140,7 +140,7 @@ If sessions are still running in the project, AgentDeck refuses to archive it; e
 1. At the bottom of the panel, expand **Archive (…)**.
 2. Click **Restore** next to the project.
 
-The archive folder is called `_archiv` by default: **Settings → Projects → Archive folder** (`projects.archiveFolder`). If a folder with different capitalization already exists (e.g. `_Archiv`), that one is used. Archived names stay taken: you can only create a new project with the same name once the old one has been restored or renamed in the archive.
+The archive folder is called `_archiv` by default: **Settings → Projects & wiki → Archive folder** (`projects.archiveFolder`). If a folder with different capitalization already exists (e.g. `_Archiv`), that one is used. Archived names stay taken: you can only create a new project with the same name once the old one has been restored or renamed in the archive.
 
 ## Project settings
 
@@ -175,4 +175,4 @@ The **×** hides the window until another server starts.
 
 > **Tip:** If it says **local only**, the server only listens on `127.0.0.1` and can't be reached from your computer. Start it with `--host 0.0.0.0` (or `HOST=0.0.0.0`).
 
-Turn the window off under **Settings → Firewall → Show running servers as a popup** (`firewall.serverPopup`, default: on, per device). Having the VM's firewall open the ports of such servers automatically requires installing with `--with-firewall`; the other firewall settings are described in the [settings reference](14-settings-reference.md).
+Turn the window off under **Settings → System, updates & firewall → Firewall → Show running servers as a popup** (Expert mode only; `firewall.serverPopup`, default: on, per device). Having the VM's firewall open the ports of such servers automatically requires installing with `--with-firewall`; the other firewall settings are described in the [settings reference](14-settings-reference.md).
