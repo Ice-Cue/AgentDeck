@@ -627,6 +627,8 @@ export function dockFloating(group: DockviewGroupPanel): void {
       else p.api.moveTo({ position: "right" });
     }
   }
+  // bei gesperrtem Layout (closeEmptyGroups aus) bliebe das leere schwebende Fenster sonst stehen
+  if (group.panels.length === 0 && dock.groups.includes(group)) dock.removeGroup(group);
   active?.api.setActive();
 }
 

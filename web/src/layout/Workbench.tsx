@@ -25,6 +25,7 @@ import {
   flattenGroups,
   flushSave,
   isCollapsed,
+  isLayoutLocked,
   isMobileMode,
   openPanel,
   openTerminalSession,
@@ -260,6 +261,13 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
     setDockApi(e.api);
     restoreLayout();
     setMobileMode(mobile);
+    // gesperrt: Tabs lassen sich weiter in andere Bereiche ziehen (Tab-Leiste oder Mitte), aber nicht an den Rand
+    // eines Bereichs oder der Arbeitsfläche, denn dabei entstünde ein neuer Bereich
+    e.api.onWillShowOverlay((ev) => {
+      if (!isLayoutLocked()) return;
+      const intoArea = ev.kind === "tab" || ev.kind === "header_space" || (ev.kind === "content" && ev.position === "center");
+      if (!intoArea || ev.edge) ev.preventDefault();
+    });
     e.api.onDidLayoutChange(() => {
       // am Handy entstehen durch Vorlagen u. Ä. evtl. weitere Gruppen: zusammenlegen
       if (mobile && e.api.groups.length > 1) queueMicrotask(flattenGroups);
@@ -291,7 +299,7 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
       popoutUrl="/popout.html"
       nonce={(doc: Document) => cspNonce(doc)}
       onReady={onReady}
-      disableDnd={mobile || locked}
+      disableDnd={mobile}
       // gesperrt: Raster fest (dockview sperrt die Trennbalken) und leer gewordene Bereiche bleiben stehen,
       // z. B. wenn der einzige Tab als Fenster geholt wird
       locked={locked}

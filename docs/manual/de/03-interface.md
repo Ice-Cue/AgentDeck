@@ -77,9 +77,9 @@ Der aktuelle Zustand wird automatisch gespeichert und beim nächsten Öffnen auf
 Das **Schloss** oben rechts neben der Suche (oder **Layout sperren / entsperren** in der Befehlspalette) sperrt die Arbeitsfläche:
 
 - Die Grenzen zwischen den Bereichen lassen sich nicht mehr ziehen, die Größe bleibt fest.
-- Bereiche lassen sich nicht schließen, einklappen, in ein eigenes Browserfenster lösen oder per Ziehen der Tabs umbauen. Die Knöpfe dafür verschwinden.
+- Bereiche lassen sich nicht schließen, einklappen, in ein eigenes Browserfenster lösen oder durch Teilen umbauen. Die Knöpfe dafür verschwinden.
 - **Als Fenster in voller Höhe** geht weiter und holt nur den aktiven Tab; sein Bereich bleibt stehen (notfalls leer), bis das X des Fensters den Tab zurücklegt.
-- Tabs öffnest und schließt du weiter wie gewohnt; ein Bereich ohne Tab bleibt stehen und zeigt **Öffnen …**.
+- Tabs öffnest, schließt und verschiebst du weiter wie gewohnt: Ziehen in die Tab-Leiste oder die Mitte eines anderen Bereichs geht, am Rand ablegen (teilen) nicht. Ein Bereich ohne Tab bleibt stehen und zeigt **Öffnen …**.
 - Maximieren (Doppelklick auf den Tab) geht weiter, es ist nur vorübergehend.
 
 Die Sperre gilt für dieses Gerät und bleibt nach dem Neuladen bestehen (**Einstellungen → Layout → Layout sperren**, `layout.locked`, Standard aus). Ist sie an, ist das Schloss farbig hervorgehoben.
