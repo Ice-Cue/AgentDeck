@@ -146,6 +146,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Preview follows editor | `ui.coupling.previewFollowsEditor` | On | device | The preview automatically shows the file that is active in the editor. |
 | Explorer follows active file | `ui.coupling.explorerFollowsFile` | On | device | The explorer expands the folder of the active file and highlights it. |
 | Restore last layout | `layout.restoreLast` | On | device | On opening, load the last used state of this device instead of the default template. |
+| Lock layout | `layout.locked` | Off | device | Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock). |
 | Layout save delay | `layout.saveDelayMs` | 1,500 ms | device | Waiting time after a change before the layout is saved. *(range 300–30,000 ms)* |
 
 **Also in this group:** Below: **Layout templates** – apply templates, **Save current layout …**, rename, overwrite, delete, use the star to **Set as default** (separately for desktop and phone), export and import. More in [Interface](03-interface.md).

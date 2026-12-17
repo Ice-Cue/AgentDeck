@@ -263,6 +263,16 @@ export const SETTINGS: SettingDef[] = [
     scope: "device",
   },
   {
+    key: "layout.locked",
+    type: "bool",
+    default: false,
+    group: "layout",
+    section: "Verhalten",
+    label: "Layout sperren",
+    description: "Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss).",
+    scope: "device",
+  },
+  {
     key: "layout.saveDelayMs",
     type: "number",
     default: 1500,

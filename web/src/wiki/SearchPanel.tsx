@@ -8,6 +8,7 @@ import { useRoots } from "../files/fileApi.ts";
 import { openInEditor } from "../files/open.ts";
 import { wikiApi } from "./wikiApi.ts";
 import { t, tn } from "../../../shared/src/i18n.ts";
+import { panelWindow } from "../panels/panel-window.ts";
 
 type Params = { root?: string; path?: string; q?: string };
 
@@ -23,7 +24,9 @@ function Highlight({ m }: { m: SearchMatch }) {
   return <>{parts}</>;
 }
 
-export function SearchPanel({ api: panel, params }: IDockviewPanelProps<Params>) {
+// Im Fenster über der Arbeitsfläche (PanelWindow) gibt es keine dockview-API (panel ist dann undefined).
+export function SearchPanel({ api: panel, params: given }: IDockviewPanelProps<Params>) {
+  const params: Params = given ?? {};
   const { roots } = useRoots();
   const [root, setRoot] = useState(params.root ?? "wiki");
   const [path, setPath] = useState(params.path ?? "");
@@ -42,7 +45,8 @@ export function SearchPanel({ api: panel, params }: IDockviewPanelProps<Params>)
     input.current?.focus();
   }, []);
   useEffect(() => {
-    panel.updateParameters({ root, path, q });
+    if (panel) panel.updateParameters({ root, path, q });
+    else panelWindow.remember("search", { root, path, q });
   }, [panel, root, path, q]);
 
   const run = async (e?: FormEvent) => {
@@ -54,7 +58,7 @@ export function SearchPanel({ api: panel, params }: IDockviewPanelProps<Params>)
       const r = await wikiApi.search({ root, path: path.trim().replace(/^\/+|\/+$/g, ""), q, regex, caseSensitive, word, glob });
       setRes(r);
       setCollapsed(new Set());
-      panel.setTitle(t("Suche · {begriff}", { begriff: q.length > 20 ? `${q.slice(0, 20)}…` : q }));
+      panel?.setTitle(t("Suche · {begriff}", { begriff: q.length > 20 ? `${q.slice(0, 20)}…` : q }));
     } catch (err) {
       setRes(null);
       setError((err as Error).message);
@@ -68,6 +72,12 @@ export function SearchPanel({ api: panel, params }: IDockviewPanelProps<Params>)
     if (params.q) void run();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // im Fenster: Fenster schließen, damit der Editor dahinter zu sehen ist (die Suche bleibt gemerkt)
+  const openHit = (file: string, line: number) => {
+    if (!panel) panelWindow.close();
+    void openInEditor({ root, path: file }, { line });
+  };
 
   const toggle = (p: string) =>
     setCollapsed((s) => {
@@ -127,7 +137,7 @@ export function SearchPanel({ api: panel, params }: IDockviewPanelProps<Params>)
           </button>
           {!collapsed.has(f.path) &&
             f.matches.map((m, i) => (
-              <button key={i} className="search-hit" onClick={() => openInEditor({ root, path: f.path }, { line: m.line })}>
+              <button key={i} className="search-hit" onClick={() => openHit(f.path, m.line)}>
                 <span className="search-line">{m.line}</span>
                 <span className="search-text">
                   <Highlight m={m} />

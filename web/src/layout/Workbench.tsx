@@ -13,7 +13,7 @@ import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard,
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
-import { keymapOverrides, toast, useAppState } from "../state/store.ts";
+import { keymapOverrides, toast, useAppState, useSetting } from "../state/store.ts";
 import { effectiveKeymap, formatShortcut } from "../keymap/keys.ts";
 import { inDesktopApp } from "../ui/desktop-env.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
@@ -134,12 +134,15 @@ function GroupAdd({ group }: IDockviewHeaderActionsProps) {
 function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeaderActionsProps) {
   const [maximized, setMaximized] = useState(() => containerApi.hasMaximizedGroup());
   const [collapsed, setCollapsed] = useState(() => isCollapsed(group.id));
+  // gesperrt: nichts, was die Größe ändert oder den Bereich aus dem Raster nimmt
+  const locked = useSetting<boolean>("layout.locked");
   useEffect(() => {
     const d = containerApi.onDidMaximizedGroupChange(() => setMaximized(containerApi.hasMaximizedGroup()));
     return () => d.dispose();
   }, [containerApi]);
   // am Handy kein Teilen, Maximieren oder Auslösen (nur eine Gruppe)
   const inGrid = api.location.type === "grid" && !isMobileMode();
+  const changeable = inGrid && !locked;
   const floating = api.location.type === "floating";
   const windowKey = useAppState((s) => effectiveKeymap(keymapOverrides(s.bundle))["layout.toggleWindow"]?.[0]);
   // aktiver Tab ist eine KI-Sitzung: Tastenkürzel ihres Werkzeugs (nicht in gelösten Fenstern, die Liste
@@ -158,7 +161,7 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
           <Keyboard size={15} />
         </button>
       )}
-      {inGrid && !maximized && (
+      {changeable && !maximized && (
         <button
           className="icon-btn"
           title={collapsed ? t("Ausklappen") : t("Einklappen")}
@@ -176,7 +179,7 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
         </button>
       )}
       {/* im schwebenden Fenster legt das X die Tabs zurück ins Layout, darum dort kein eigener Knopf */}
-      {inGrid && (
+      {changeable && (
         <button
           className="icon-btn"
           title={t("Als Fenster in voller Höhe") + (windowKey ? ` (${formatShortcut(windowKey)})` : "")}
@@ -187,12 +190,12 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
       )}
       {/* Pop-out braucht Zugriff auf die Seite des neuen Fensters; in der Desktop-App ist jedes Fenster
           abgeschottet, dort gibt es stattdessen den Fenstermodus */}
-      {inGrid && !inDesktopApp() && (
+      {changeable && !inDesktopApp() && (
         <button className="icon-btn" title={t("In eigenes Fenster lösen")} onClick={() => void popout(group)}>
           <ExternalLink size={15} />
         </button>
       )}
-      {!isMobileMode() && (
+      {!isMobileMode() && !(locked && api.location.type === "grid") && (
         <button
           className="icon-btn"
           title={floating ? t("Fenster schließen (Tabs zurück ins Layout)") + (windowKey ? ` (${formatShortcut(windowKey)})` : "") : api.location.type === "popout" ? t("Fenster samt Tabs schließen") : t("Bereich samt Tabs schließen")}
@@ -232,13 +235,14 @@ function openAreaMenu(el: HTMLElement, groupId: string | undefined): void {
 // Leerer Bereich (letzter Tab geschlossen) bzw. leere Arbeitsfläche: „+ Öffnen“ mit Auswahl
 function Watermark({ group }: IWatermarkPanelProps) {
   const groupId = group?.id;
+  const locked = useSetting<boolean>("layout.locked");
   const openMenu = (el: HTMLElement) => openAreaMenu(el, groupId);
   return (
     <div className="placeholder empty-area">
       <button className="empty-area-add" onClick={(e) => openMenu(e.currentTarget)} title={t("Auswählen, was hier geöffnet wird")}>
         <Plus size={22} /> {t("Öffnen …")}
       </button>
-      {groupId && !isMobileMode() ? (
+      {groupId && !isMobileMode() && !locked ? (
         <button className="ghost small" onClick={() => removeArea(groupId)} title={t("Diesen leeren Bereich entfernen")}>
           <X size={13} /> {t("Bereich schließen")}
         </button>
@@ -250,6 +254,7 @@ function Watermark({ group }: IWatermarkPanelProps) {
 }
 
 export function Workbench({ mobile = false }: { mobile?: boolean }) {
+  const locked = useSetting<boolean>("layout.locked");
   const onReady = (e: DockviewReadyEvent) => {
     setDockApi(e.api);
     restoreLayout();
@@ -285,8 +290,8 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
       popoutUrl="/popout.html"
       nonce={(doc: Document) => cspNonce(doc)}
       onReady={onReady}
-      disableDnd={mobile}
-      className={mobile ? "workbench mobile" : "workbench"}
+      disableDnd={mobile || locked}
+      className={`workbench${mobile ? " mobile" : ""}${locked ? " locked" : ""}`}
     />
   );
 }

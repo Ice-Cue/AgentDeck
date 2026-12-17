@@ -52,7 +52,7 @@ Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben sein
 | **Einklappen** / **Ausklappen** | Klappt den Bereich auf seine Tab-Zeile zusammen. |
 | **Maximieren** / **Wiederherstellen** | Vergrößert den Bereich auf den ganzen Arbeitsbereich. |
 | **Tastenkürzel** (Tastatur, nur bei KI-Sitzungen) | Zeigt die wichtigsten Tastenkürzel des KI-Werkzeugs im aktiven Tab (Claude Code, Codex, pi, Antigravity) und wie das Werkzeug selbst die vollständige Liste zeigt. Vom Browser meist zurückgehaltene Kürzel sind markiert. Die Listen stehen beim Anbieter in `providers.json` (`shortcuts`). |
-| **Als Fenster in voller Höhe** (Strg+Alt+F) | Holt das aktive Panel als schwebendes Fenster in voller Höhe über die Arbeitsfläche; Inhalt und Zustand bleiben erhalten (z. B. ein laufendes Terminal). Das X des Fensters (oder Strg+Alt+F) bringt es zurück in den Bereich, aus dem es kam; das X eines Tabs schließt den Tab. Einstellungen, Profile, SSH-Schlüssel, SSH-Hosts, Kontingente und GPU-Aufträge öffnen ohnehin als Fenster; dort legt **Als Tab ins Layout** sie als Tab in den aktiven Bereich (den Knopf gibt es nur, wenn das Fenster nicht schon aus einem Tab kam). Wurde so ein Fenster aus einem Tab geholt, kehrt es beim Schließen (X, Esc) als Tab dorthin zurück. Nicht am Handy. |
+| **Als Fenster in voller Höhe** (Strg+Alt+F) | Holt das aktive Panel als schwebendes Fenster in voller Höhe über die Arbeitsfläche; Inhalt und Zustand bleiben erhalten (z. B. ein laufendes Terminal). Das X des Fensters (oder Strg+Alt+F) bringt es zurück in den Bereich, aus dem es kam; das X eines Tabs schließt den Tab. Einstellungen, Profile, SSH-Schlüssel, SSH-Hosts, Kontingente, GPU-Aufträge und die Suche öffnen ohnehin als Fenster; dort legt **Als Tab ins Layout** sie als Tab in den aktiven Bereich (den Knopf gibt es nur, wenn das Fenster nicht schon aus einem Tab kam). Wurde so ein Fenster aus einem Tab geholt, kehrt es beim Schließen (X, Esc) als Tab dorthin zurück. Nicht am Handy. |
 | **In eigenes Fenster lösen** | Verschiebt den Bereich in ein eigenes Browserfenster (Pop-out). Passiert nichts, erlaube Popups für die Seite. Nicht in der Desktop-App: Dort sind Fenster voneinander abgeschottet, nimm stattdessen **Als Fenster in voller Höhe**. |
 | **Bereich samt Tabs schließen** | Schließt den Bereich. Hat ein Panel ungesicherte Änderungen, fragt AgentDeck vorher nach. |
 
@@ -71,6 +71,17 @@ Weitere Bedienung:
 3. Maustaste loslassen. Die Größe der Bereiche änderst du, indem du die Grenzen dazwischen ziehst.
 
 Der aktuelle Zustand wird automatisch gespeichert und beim nächsten Öffnen auf diesem Gerät wiederhergestellt (**Einstellungen → Layout → Letztes Layout wiederherstellen**, `layout.restoreLast`, Standard an).
+
+### Layout sperren
+
+Das **Schloss** oben rechts neben der Suche (oder **Layout sperren / entsperren** in der Befehlspalette) sperrt die Arbeitsfläche:
+
+- Die Grenzen zwischen den Bereichen lassen sich nicht mehr ziehen, die Größe bleibt fest.
+- Bereiche lassen sich nicht schließen, einklappen, als Fenster holen, lösen oder per Ziehen der Tabs umbauen. Die Knöpfe dafür verschwinden.
+- Tabs öffnest und schließt du weiter wie gewohnt; ein Bereich ohne Tab bleibt stehen und zeigt **Öffnen …**.
+- Maximieren (Doppelklick auf den Tab) geht weiter, es ist nur vorübergehend.
+
+Die Sperre gilt für dieses Gerät und bleibt nach dem Neuladen bestehen (**Einstellungen → Layout → Layout sperren**, `layout.locked`, Standard aus). Ist sie an, ist das Schloss farbig hervorgehoben.
 
 > **Tipp:** **Vorschau folgt Editor** (`ui.coupling.previewFollowsEditor`) und **Explorer folgt aktiver Datei** (`ui.coupling.explorerFollowsFile`) unter **Einstellungen → Layout** koppeln diese Panels. Beide sind standardmäßig an.
 
@@ -162,7 +173,7 @@ Die Kopfzeile zeigt den Namen des Geräts und Statusanzeigen:
 | **Freigaben: n** | GPU-Aufträge, die auf Freigabe warten (Klick öffnet das GPU-Panel). |
 | **Neustart ausstehend** | Ein Systemupdate verlangt einen Neustart der VM (Klick öffnet **Einstellungen → System & Updates**). |
 
-Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
+Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
 
 Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen → Darstellung → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** im Abschnitt **Kopfzeile**.
 

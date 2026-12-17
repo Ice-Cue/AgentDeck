@@ -102,6 +102,9 @@ export const settings: Record<string, string> = {
   "Letztes Layout wiederherstellen": "Restore last layout",
   "Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage.":
     "On opening, load the last used state of this device instead of the default template.",
+  "Layout sperren": "Lock layout",
+  "Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss).":
+    "Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock).",
   "Verzögerung beim Speichern des Layouts": "Layout save delay",
   "Wartezeit nach einer Änderung, bevor das Layout gespeichert wird.":
     "Waiting time after a change before the layout is saved.",

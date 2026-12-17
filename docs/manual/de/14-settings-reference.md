@@ -146,6 +146,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Vorschau folgt Editor | `ui.coupling.previewFollowsEditor` | An | Gerät | Die Vorschau zeigt automatisch die Datei, die im Editor aktiv ist. |
 | Explorer folgt aktiver Datei | `ui.coupling.explorerFollowsFile` | An | Gerät | Der Explorer klappt den Ordner der aktiven Datei auf und markiert sie. |
 | Letztes Layout wiederherstellen | `layout.restoreLast` | An | Gerät | Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage. |
+| Layout sperren | `layout.locked` | Aus | Gerät | Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss). |
 | Verzögerung beim Speichern des Layouts | `layout.saveDelayMs` | 1.500 ms | Gerät | Wartezeit nach einer Änderung, bevor das Layout gespeichert wird. *(Bereich 300–30.000 ms)* |
 
 **Außerdem in dieser Gruppe:** Darunter: **Layout-Vorlagen** – Vorlagen anwenden, **Aktuelles Layout speichern …**, umbenennen, überschreiben, löschen, mit dem Stern **Als Standard setzen** (getrennt für Desktop und Handy), exportieren und importieren. Mehr dazu in [Oberfläche](03-interface.md).

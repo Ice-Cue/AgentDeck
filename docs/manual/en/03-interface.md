@@ -52,7 +52,7 @@ Panels sit as **tabs** in **areas**. Each area has buttons on the right of its t
 | **Collapse** / **Expand** | Collapses the area to its tab row. |
 | **Maximize** / **Restore** | Enlarges the area to the full workspace. |
 | **Keyboard shortcuts** (keyboard, AI sessions only) | Shows the main keyboard shortcuts of the AI tool in the active tab (Claude Code, Codex, pi, Antigravity) and how the tool itself shows the full list. Shortcuts the browser usually keeps for itself are marked. The lists are stored with the provider in `providers.json` (`shortcuts`). |
-| **As a full-height window** (Ctrl+Alt+F) | Brings the active panel over the workspace as a floating full-height window; content and state are kept (e.g. a running terminal). The window's X (or Ctrl+Alt+F) puts it back into the area it came from; a tab's X closes the tab. Settings, profiles, SSH keys, SSH hosts, quotas and GPU jobs open as a window anyway; there **As a tab in the layout** puts them into the active area as a tab (the button only appears if the window did not come from a tab). If such a window was taken out of a tab, closing it (X, Esc) puts it back there as a tab. Not on the phone. |
+| **As a full-height window** (Ctrl+Alt+F) | Brings the active panel over the workspace as a floating full-height window; content and state are kept (e.g. a running terminal). The window's X (or Ctrl+Alt+F) puts it back into the area it came from; a tab's X closes the tab. Settings, profiles, SSH keys, SSH hosts, quotas, GPU jobs and search open as a window anyway; there **As a tab in the layout** puts them into the active area as a tab (the button only appears if the window did not come from a tab). If such a window was taken out of a tab, closing it (X, Esc) puts it back there as a tab. Not on the phone. |
 | **Detach into its own window** | Moves the area into a separate browser window (pop-out). If nothing happens, allow pop-ups for the site. Not in the desktop app: windows are isolated from each other there, use **As a full-height window** instead. |
 | **Close area with all tabs** | Closes the area. If a panel has unsaved changes, AgentDeck asks first. |
 
@@ -71,6 +71,17 @@ More controls:
 3. Release the mouse. You can resize areas by dragging the borders between them.
 
 The current state is saved automatically and restored the next time you open AgentDeck on this device (**Settings → Layout → Restore last layout**, `layout.restoreLast`, default on).
+
+### Locking the layout
+
+The **lock** at the top right next to search (or **Lock / unlock layout** in the command palette) locks the workspace:
+
+- The borders between areas can no longer be dragged; the size stays fixed.
+- Areas can't be closed, collapsed, turned into a window, detached or rearranged by dragging tabs. The buttons for this disappear.
+- You can still open and close tabs as usual; an area without a tab stays and shows **Open …**.
+- Maximizing (double-click on the tab) still works, since it is only temporary.
+
+The lock applies to this device and stays after reloading (**Settings → Layout → Lock layout**, `layout.locked`, default off). While it is on, the lock is highlighted in color.
 
 > **Tip:** **Preview follows editor** (`ui.coupling.previewFollowsEditor`) and **Explorer follows active file** (`ui.coupling.explorerFollowsFile`) under **Settings → Layout** couple these panels. Both are on by default.
 
@@ -162,7 +173,7 @@ The header shows the device name and status indicators:
 | **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
 | **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System & updates**). |
 
-On the right are buttons for **Search** (in wiki, projects and files), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
+On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
 
 You can sort or hide the status indicators under **Settings → Appearance → Edit bars (activity bar, extra keys, header)** in the **Header** section.
 

@@ -21,6 +21,7 @@ import {
   resetLayout,
   applyTemplateById,
   toggleCollapse,
+  toggleLayoutLock,
   toggleMaximize,
 } from "../layout/workbench.ts";
 import { getSetting, getState, setState, toast, updateSettings } from "../state/store.ts";
@@ -101,6 +102,7 @@ const STATIC: Action[] = [
   { id: "layout.toggleWindow", title: t("Fenstermodus: als Fenster / zurück ins Layout"), category: t("Layout"), run: () => toggleWindowMode() },
   { id: "layout.closePanel", title: t("Aktives Panel schließen"), category: t("Layout"), run: () => closeActivePanel() },
   { id: "layout.closeArea", title: t("Aktiven Bereich samt Tabs schließen"), category: t("Layout"), run: () => closeArea() },
+  { id: "layout.toggleLock", title: t("Layout sperren / entsperren"), category: t("Layout"), run: () => toggleLayoutLock() },
   { id: "layout.reset", title: t("Layout zurücksetzen"), category: t("Layout"), run: () => resetLayout() },
   { id: "layout.saveAs", title: t("Layout als Vorlage speichern …"), category: t("Layout"), run: () => ui.saveLayoutAs() },
   { id: "panel.focusNext", title: t("Nächstes Panel"), category: t("Layout"), run: () => focusNext() },

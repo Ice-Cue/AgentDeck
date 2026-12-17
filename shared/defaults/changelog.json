@@ -3,9 +3,13 @@
     "version": "0.3.6",
     "date": "2026-12-17",
     "items": [
+      "Neu: Layout sperren. Das Schloss oben rechts neben der Suche (oder „Layout sperren / entsperren“ in der Befehlspalette) hält die Größe aller Bereiche fest: Die Trennlinien lassen sich nicht mehr ziehen, und Bereiche lassen sich weder schließen noch einklappen, lösen oder per Ziehen umbauen. Tabs darin öffnest und schließt du weiter wie gewohnt. Die Sperre gilt pro Gerät und bleibt nach dem Neuladen bestehen.",
+      "Die Suche öffnet sich jetzt wie die Einstellungen als eigenes Fenster in voller Höhe über der Arbeitsfläche. Ein Klick auf einen Treffer schließt das Fenster und zeigt die Datei im Editor; beim nächsten Öffnen steht die letzte Suche wieder da. Wer die Suche als Tab will, legt sie mit „Als Tab ins Layout“ dorthin.",
       "AgentDeck Desktop gibt es jetzt auch für Linux (App 0.3.0, AppImage und .deb-Paket). Einstellungen → Konto & Geräte → Desktop-App zeigt die Downloads für Windows und Linux, die für das eigene System zuerst; der Hinweis auf eine neuere App verlinkt die passende Datei."
     ],
     "items_en": [
+      "New: lock layout. The lock at the top right next to search (or “Lock / unlock layout” in the command palette) keeps the size of all areas fixed: the dividers can no longer be dragged, and areas can't be closed, collapsed, detached or rearranged by dragging. Tabs inside them can still be opened and closed as usual. The lock applies per device and stays after reloading.",
+      "Search now opens like the settings as its own full-height window above the workspace. Clicking a match closes the window and shows the file in the editor; the next time you open it, your last search is still there. If you want search as a tab, put it there with “As a tab in the layout”.",
       "AgentDeck Desktop is now also available for Linux (app 0.3.0, AppImage and .deb package). Settings → Account & devices → Desktop app shows the downloads for Windows and Linux, those for your own system first; the notice about a newer app links the matching file."
     ]
   },

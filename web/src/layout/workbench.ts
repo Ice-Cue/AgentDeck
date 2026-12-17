@@ -5,7 +5,7 @@ import type { DockviewApi, DockviewGroupPanel, IDockviewPanel } from "dockview-r
 import { DockLayout, LayoutRecipe, type LayoutTemplate } from "../../../shared/src/docs.ts";
 import { type Lang, LANGS, t } from "../../../shared/src/i18n.ts";
 import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
-import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast } from "../state/store.ts";
+import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast, updateSettings } from "../state/store.ts";
 import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { panelWindow, WINDOW_PANELS } from "../panels/panel-window.ts";
@@ -15,6 +15,23 @@ let dock: DockviewApi | null = null;
 let restoring = false;
 let saveTimer: number | undefined;
 const collapsedSizes = new Map<string, { width: number; height: number }>();
+
+// Layout gesperrt (Schloss in der Kopfzeile): Bereiche behalten ihre Größe und lassen sich nicht schließen,
+// einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen.
+export function isLayoutLocked(): boolean {
+  return getSetting<boolean>("layout.locked") === true;
+}
+export function toggleLayoutLock(): void {
+  const on = !isLayoutLocked();
+  if (on && dock?.hasMaximizedGroup()) dock.exitMaximizedGroup();
+  void updateSettings("device", { "layout.locked": on });
+  toast(on ? t("Layout gesperrt") : t("Layout entsperrt"));
+}
+function blockedByLock(): boolean {
+  if (!isLayoutLocked()) return false;
+  toast(t("Layout ist gesperrt (Schloss oben rechts)"), "info");
+  return true;
+}
 
 export function setDockApi(api: DockviewApi | null): void {
   dock = api;
@@ -94,7 +111,7 @@ export function openPanel(type: string, params?: Record<string, unknown>, opts: 
   if (WINDOW_PANELS.has(type) && !opts.groupId) {
     const docked = dock.panels.find((p) => p.api.component === type);
     if (docked) return docked.api.setActive();
-    return panelWindow.open(type);
+    return panelWindow.open(type, undefined, params);
   }
   const meta = PANELS_BY_ID.get(type);
   if (!meta) return toast(t("Unbekannter Panel-Typ {typ}", { typ: type }), "error");
@@ -138,7 +155,7 @@ export function closePanelKeepArea(panel: { id: string } | undefined | null): vo
 
 // Leeren Bereich entfernen
 export function removeArea(groupId: string): void {
-  if (!dock) return;
+  if (!dock || blockedByLock()) return;
   const g = dock.groups.find((x) => x.id === groupId);
   if (g) dock.removeGroup(g);
 }
@@ -149,6 +166,8 @@ export function removeArea(groupId: string): void {
 export async function closeArea(group?: DockviewGroupPanel): Promise<void> {
   const g = group ?? dock?.activeGroup;
   if (!dock || !g) return;
+  // schwebende Fenster und Pop-outs gehören nicht zum festen Raster
+  if (g.api.location.type === "grid" && blockedByLock()) return;
   const unsaved = g.panels.filter((p) => hasUnsavedChanges(p.id));
   if (unsaved.length) {
     const ok = await confirmDialog({
@@ -434,7 +453,7 @@ export function toggleMaximize(panel?: IDockviewPanel): void {
 // Gruppe auf ihre Kopfzeile verkleinert und beim zweiten Aufruf wiederhergestellt.
 export function toggleCollapse(group?: DockviewGroupPanel): void {
   const g = group ?? activeGroup();
-  if (!g) return;
+  if (!g || blockedByLock()) return;
   const prev = collapsedSizes.get(g.id);
   if (prev) {
     g.api.setSize({ width: prev.width, height: prev.height });
@@ -481,7 +500,7 @@ function watchPopoutTheme(win: Window): void {
 
 export async function popout(group?: DockviewGroupPanel): Promise<void> {
   const g = group ?? activeGroup();
-  if (!g || !dock) return;
+  if (!g || !dock || blockedByLock()) return;
   if (inDesktopApp()) {
     toast(t("In der Desktop-App gibt es keine eigenen Browserfenster. Stattdessen: Als Fenster in voller Höhe (Strg+Alt+F)."), "info");
     return;
@@ -548,8 +567,9 @@ function originOf(group: DockviewGroupPanel): FloatOrigin {
 export function toggleWindowMode(panel?: IDockviewPanel): void {
   if (!dock) return;
   if (panelWindow.current() && !panel) {
+    const p = panelWindow.params();
     const closed = panelWindow.close({ keepClosed: true })!;
-    returnToTab(closed.type, closed.returnGroup);
+    returnToTab(closed.type, closed.returnGroup, p);
     return;
   }
   const p = panel ?? dock.activePanel;
@@ -558,12 +578,13 @@ export function toggleWindowMode(panel?: IDockviewPanel): void {
   if (p.group.api.location.type === "floating") return dockFloating(p.group);
   if (WINDOW_PANELS.has(type)) {
     const from = p.group.id;
+    const params = p.params as Record<string, unknown> | undefined;
     p.api.close();
-    panelWindow.open(type, from);
+    panelWindow.open(type, from, params);
     return;
   }
   if (mobile) return toast(t("Am Handy gibt es keine schwebenden Fenster."), "warn");
-  if (p.group.api.location.type !== "grid") return;
+  if (p.group.api.location.type !== "grid" || blockedByLock()) return;
   floatedFrom.set(p.id, originOf(p.group));
   const box = { width: dock.width, height: dock.height };
   const width = Math.min(1100, Math.max(320, box.width - 32));
@@ -606,11 +627,11 @@ export function dockFloating(group: DockviewGroupPanel): void {
 }
 
 // Fenster (z. B. Profile) als Tab zurück in den Bereich, aus dem es kam, sonst in den aktiven
-function returnToTab(type: string, groupId: string | null): void {
+function returnToTab(type: string, groupId: string | null, params?: Record<string, unknown>): void {
   if (!dock) return;
   const from = groupId ? dock.groups.find((g) => g.id === groupId && g.api.location.type === "grid") : undefined;
   const g = from ?? gridGroup();
-  openPanel(type, undefined, g ? { groupId: g.id } : {});
+  openPanel(type, params ?? panelWindow.lastParams(type), g ? { groupId: g.id } : {});
 }
 panelWindow.onReturn = returnToTab;
 

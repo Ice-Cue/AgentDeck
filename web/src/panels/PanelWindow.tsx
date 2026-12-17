@@ -1,5 +1,6 @@
 // Bereich als Fenster über der Arbeitsfläche: volle Höhe, etwa 1100 px breit, schließt mit X, Esc oder Klick daneben.
-// Für Panels ohne dockview-Angaben (Einstellungen, Profile, SSH, Kontingente, GPU-Aufträge).
+// Für Einstellungen, Profile, SSH, Kontingente, GPU-Aufträge und Suche. Statt der dockview-API bekommt das Panel nur
+// params (die Suche meldet Änderungen über panelWindow.remember).
 import type { IDockviewPanelProps } from "dockview-react";
 import { PanelTop, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
@@ -14,6 +15,7 @@ import "./panel-window.css";
 
 export function PanelWindow() {
   const type = useSyncExternalStore(panelWindow.subscribe, panelWindow.current);
+  const seq = useSyncExternalStore(panelWindow.subscribe, panelWindow.seq);
   const box = useRef<HTMLDivElement>(null);
   const bundle = useAppState((st) => st.bundle);
   const shortcut = useMemo(() => effectiveKeymap(keymapOverrides(bundle))["layout.toggleWindow"]?.[0], [bundle]);
@@ -58,7 +60,7 @@ export function PanelWindow() {
           </button>
         </div>
         <div className="panel-window-body">
-          <Component {...({} as IDockviewPanelProps)} />
+          <Component key={seq} {...({ params: panelWindow.params() ?? {} } as IDockviewPanelProps)} />
         </div>
       </div>
     </div>

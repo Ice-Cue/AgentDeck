@@ -3088,6 +3088,12 @@ button.ghost.danger:hover:not(:disabled) {
   background: var(--c-accent);
 }
 
+/* Layout gesperrt: Trennbalken lassen sich nicht ziehen und zeigen keinen Hover */
+.workbench.locked .dv-sash {
+  pointer-events: none;
+  cursor: default;
+}
+
 /* Tastenkürzel des KI-Werkzeugs (Knopf in der Bereichskopfzeile) */
 .shortcuts-popup {
   width: min(480px, calc(100vw - 8px));
