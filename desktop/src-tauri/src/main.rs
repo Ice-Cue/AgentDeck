@@ -244,19 +244,20 @@ fn main() {
     }
 
     let kiosk = args.kiosk;
-    let mut builder = tauri::Builder::default()
-        // zweiter Start: vorhandenes Fenster nach vorn holen statt ein zweites zu öffnen
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    if !kiosk {
+        // Zweiter Start: vorhandenes Fenster nach vorn holen statt ein zweites zu öffnen. Nicht im Kiosk:
+        // Der läuft oft auf einem eigenen Bildschirm (Textkonsole mit cage), während in der Desktop-Sitzung
+        // desselben Benutzers schon ein Fenster offen ist – er würde sich sonst sofort wieder beenden.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.unminimize();
                 let _ = w.show();
                 let _ = w.set_focus();
             }
-        }))
-        .plugin(tauri_plugin_opener::init());
-    // Fenstergröße und -position nur im normalen Fenster merken; im Kiosk würde das Plugin das Vollbild
-    // überschreiben bzw. den Vollbild-Zustand für den nächsten normalen Start speichern.
-    if !kiosk {
+        }));
+        // Fenstergröße und -position nur im normalen Fenster merken; im Kiosk würde das Plugin das Vollbild
+        // überschreiben bzw. den Vollbild-Zustand für den nächsten normalen Start speichern.
         builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
     }
     builder
