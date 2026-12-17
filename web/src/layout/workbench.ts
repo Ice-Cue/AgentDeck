@@ -689,3 +689,15 @@ export function loadLayoutJSON(data: unknown): boolean {
     return false;
   }
 }
+
+// Bereichsleiste dieses Geräts auf die mitgelieferte zurücksetzen (mit Rückfrage). Löscht die eigene Leiste,
+// damit später geänderte Standards automatisch gelten.
+export async function resetActivityBar(): Promise<void> {
+  const ok = await confirmDialog({
+    title: t("Standardleiste wiederherstellen?"),
+    text: t("Die Bereichsleiste dieses Geräts wird durch die mitgelieferte ersetzt (mit den Untermenüs Arbeiten, KI, Server und Layouts). Eigene Untermenüs und die Reihenfolge gehen verloren."),
+    confirmLabel: t("Wiederherstellen"),
+    danger: true,
+  });
+  if (ok && (await saveDeviceDoc("activity-bar", null))) toast(t("Bereichsleiste auf Standard zurückgesetzt"));
+}

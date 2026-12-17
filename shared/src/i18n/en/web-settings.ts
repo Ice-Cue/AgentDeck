@@ -351,6 +351,9 @@ export const webSettings: Record<string, string> = {
   "Standardleiste wiederherstellen": "Restore default activity bar",
   "Zeilen ziehen: auf einen Eintrag = davor einsortieren, auf ein Untermenü = hinein. Einträge mit „Expert“ erscheinen nur im Modus Expert.": "Drag rows: onto an entry = insert before it, onto a submenu = into it. Entries marked “Expert” only appear in Expert mode.",
   "Erscheint nur im Modus Expert": "Only shown in Expert mode",
+  "Setzt die Bereichsleiste dieses Geräts auf die mitgelieferte Leiste mit Untermenüs zurück.": "Resets this device's activity bar to the built-in bar with submenus.",
+  "Bereichsleiste auf Standard zurückgesetzt": "Activity bar reset to default",
+  "Bereichsleiste auf Standard zurücksetzen …": "Reset activity bar to default …",
   // ProfilesPanel.tsx
   "Erweitert": "Advanced",
   // actions.ts

@@ -17,6 +17,7 @@ import {
   focusPrevious,
   openPanel,
   popout,
+  resetActivityBar,
   toggleWindowMode,
   resetLayout,
   applyTemplateById,
@@ -51,6 +52,12 @@ const STATIC: Action[] = [
     title: t("Bereichsleiste ein-/ausblenden"),
     category: t("Ansicht"),
     run: () => setState((s) => ({ activityBarVisible: !s.activityBarVisible })),
+  },
+  {
+    id: "activityBar.reset",
+    title: t("Bereichsleiste auf Standard zurücksetzen …"),
+    category: t("Ansicht"),
+    run: () => void resetActivityBar(),
   },
   {
     id: "ui.toggleMode",

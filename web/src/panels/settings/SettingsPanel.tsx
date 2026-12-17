@@ -30,7 +30,8 @@ import { NetworkDrivesView } from "./NetworkDrivesView.tsx";
 import { type EditLevel, resetGroup, SettingRow } from "./SettingsForm.tsx";
 import { SystemView } from "./SystemView.tsx";
 import { ThemeEditor } from "./ThemeEditor.tsx";
-import { openPanel } from "../../layout/workbench.ts";
+import { RotateCcw } from "lucide-react";
+import { openPanel, resetActivityBar } from "../../layout/workbench.ts";
 import { useDevServers } from "../../firewall/useDevServers.tsx";
 import { setUiMode, settingLayers, useAppState, useExpert, useSetting } from "../../state/store.ts";
 
@@ -53,8 +54,21 @@ interface GroupView {
   basic?: true;
   needs?: "firewall";
 }
+// Knopf direkt unter Position und Beschriftung der Bereichsleiste
+function ResetBarButton() {
+  return (
+    <div className="row wrap">
+      <span className="muted small grow">{t("Setzt die Bereichsleiste dieses Geräts auf die mitgelieferte Leiste mit Untermenüs zurück.")}</span>
+      <button className="ghost" onClick={() => void resetActivityBar()}>
+        <RotateCcw size={15} /> {t("Standardleiste wiederherstellen")}
+      </button>
+    </div>
+  );
+}
+
 const GROUP_VIEWS: Record<string, GroupView[]> = {
   darstellung: [
+    { title: null, at: "Bereichsleiste", view: ResetBarButton, basic: true },
     { title: t("Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)"), at: "end", view: BarsEditor, basic: true },
     { title: t("Themes bearbeiten"), at: "end", view: ThemeEditor },
     { title: t("Layout-Vorlagen"), at: "end", view: LayoutManager },

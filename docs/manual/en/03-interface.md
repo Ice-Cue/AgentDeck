@@ -40,7 +40,7 @@ Clicking a panel entry opens the panel or brings it to the front. In **Basic** m
    - Tick or untick entries to show or hide them.
    - **Add submenu** groups several entries under one icon.
    - Entries marked **Expert** only appear in Expert mode.
-   - **Restore default activity bar** replaces this device's bar with the built-in one (with the submenus Work, AI, Server and Layouts). Your own submenus and order are lost.
+   - Back to the default bar: button **Restore default activity bar** further up under **Settings → Appearance & layout → Activity bar** (also in Basic), or **Reset activity bar to default …** in the command palette. It replaces this device's bar with the built-in one (with the submenus Work, AI, Server and Layouts); your own submenus and order are lost.
 
 The order is deliberately not changed in the bar itself, so nothing slips out of place by accident. Ctrl+Alt+B shows or hides the activity bar.
 

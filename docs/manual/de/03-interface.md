@@ -40,7 +40,7 @@ Ein Klick auf einen Panel-Eintrag öffnet das Panel oder holt es nach vorn. Im M
    - Haken setzen oder entfernen, um Einträge ein- oder auszublenden.
    - **Untermenü anlegen** fasst mehrere Einträge unter einem Symbol zusammen.
    - Einträge mit dem Zeichen **Expert** erscheinen nur im Modus Expert.
-   - **Standardleiste wiederherstellen** ersetzt die Leiste dieses Geräts durch die mitgelieferte (mit den Untermenüs Arbeiten, KI, Server und Layouts). Eigene Untermenüs und die Reihenfolge gehen dabei verloren.
+   - Zurück zur Standardleiste: Knopf **Standardleiste wiederherstellen** weiter oben unter **Einstellungen → Darstellung & Layout → Bereichsleiste** (auch in Basic) oder in der Befehlspalette **Bereichsleiste auf Standard zurücksetzen …**. Er ersetzt die Leiste dieses Geräts durch die mitgelieferte (mit den Untermenüs Arbeiten, KI, Server und Layouts); eigene Untermenüs und die Reihenfolge gehen dabei verloren.
 
 In der Leiste selbst lässt sich die Reihenfolge absichtlich nicht ändern, damit nichts versehentlich verrutscht. Strg+Alt+B blendet die Bereichsleiste ein und aus.
 
