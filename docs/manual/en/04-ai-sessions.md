@@ -137,7 +137,7 @@ The AI tools in the terminal read files via their path. AgentDeck therefore uplo
 - If you prefer copying right when you select: **Settings → Terminal → Controls → Copy on select** (`terminal.copyOnSelect`, default off, per device).
 - The right-click menu also offers **Copy link** (finds links across several lines), **Paste (Ctrl+Shift+V)**, **Select all** and **Show as text** (the whole history as text, handy on a phone).
 - Claude Code, Codex, pi and Antigravity run in AgentDeck in normal terminal mode instead of full screen. A selection can therefore reach beyond the visible area, and the history is kept in tmux.
-- When you scroll back through the history of a Claude session, AgentDeck shows a continuously updated copy of Claude's input box and status line at the bottom so both stay visible. It does not react to the mouse; as soon as you type, the view jumps to the end. While a question is open, Claude hides its status line itself, and so the copy is missing too.
+- When you scroll back through the history of a Claude session, AgentDeck shows a continuously updated copy of Claude's input box and status line at the bottom so both stay visible. It does not react to the mouse; as soon as you type, the view jumps to the end. If Claude is asking a question, the copy shows the question with its choices.
 
 More about the terminal, including selecting on a phone, is in [The interface](03-interface.md).
 

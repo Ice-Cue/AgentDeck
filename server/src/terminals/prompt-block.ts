@@ -1,7 +1,10 @@
 // Unterer Block von Claude Code im klassischen Modus: Eingabekasten (Trennlinie, Zeile mit „❯“, Trennlinie)
 // und alles darunter (Statuszeile, „auto mode on …“). Beim Hochscrollen im Verlauf zeigt AgentDeck diesen Block
 // als Kopie unten im Terminal (TerminalView), damit Eingabe und Statuszeile sichtbar bleiben.
-// lines: untere Zeilen des echten Bildschirms mit Farben (capture-pane -e). Rückgabe [] = kein Block erkannt.
+// Ohne Eingabekasten (Claude stellt gerade eine Frage, z. B. „Would you like to proceed?“) gilt der Bereich ab der
+// letzten Trennlinie, wenn er kurz genug ist: So bleibt auch die Frage beim Blättern sichtbar.
+// lines: der sichtbare Bildschirm mit Farben (capture-pane -e). Ist der Verlauf kurz, steht der Block mitten im
+// Bild und darunter ist alles leer. Rückgabe [] = kein Block erkannt.
 
 // eslint-disable-next-line no-control-regex
 const ESC = /\x1b\[[0-9;:?<=>]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]|\x1b[=>78]/g;
@@ -22,5 +25,7 @@ export function claudePromptBlock(lines: string[]): string[] {
     const inner = lines.slice(top + 1, bottom).map(plain);
     if (inner.length && /^\s*[❯>]/.test(inner[0]!)) return lines.slice(top, end);
   }
+  const last = borders[borders.length - 1];
+  if (last !== undefined && end - last > 1 && end - last <= MAX_BLOCK) return lines.slice(last, end);
   return [];
 }

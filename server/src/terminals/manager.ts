@@ -371,11 +371,9 @@ export class TerminalManager {
     const r = this.row(id);
     if (!r || r.ended_at !== null) throw new TerminalError(t("Sitzung läuft nicht."));
     const target = `=${r.tmux_name}:`;
-    const [mode, h] = (await this.tmux.run(["display", "-p", "-t", target, "#{pane_in_mode}\t#{pane_height}"])).trim().split("\t");
+    const mode = (await this.tmux.run(["display", "-p", "-t", target, "#{pane_in_mode}"])).trim();
     if (mode !== "1") return { inMode: false, lines: [] };
-    const height = Math.max(1, Number(h) || 1);
-    const n = Math.min(height, 30);
-    const raw = await this.tmux.run(["capture-pane", "-p", "-e", "-t", target, "-S", String(height - n), "-E", String(height - 1)]);
+    const raw = await this.tmux.run(["capture-pane", "-p", "-e", "-t", target]);
     return { inMode: true, lines: claudePromptBlock(raw.replace(/\n$/, "").split("\n")) };
   }
 
