@@ -179,7 +179,8 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
         </button>
       )}
       {/* im schwebenden Fenster legt das X die Tabs zurück ins Layout, darum dort kein eigener Knopf */}
-      {changeable && (
+      {/* auch gesperrt: holt nur den aktiven Tab, der Bereich bleibt dabei im Raster stehen */}
+      {inGrid && (
         <button
           className="icon-btn"
           title={t("Als Fenster in voller Höhe") + (windowKey ? ` (${formatShortcut(windowKey)})` : "")}
@@ -291,6 +292,10 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
       nonce={(doc: Document) => cspNonce(doc)}
       onReady={onReady}
       disableDnd={mobile || locked}
+      // gesperrt: Raster fest (dockview sperrt die Trennbalken) und leer gewordene Bereiche bleiben stehen,
+      // z. B. wenn der einzige Tab als Fenster geholt wird
+      locked={locked}
+      closeEmptyGroups={!locked}
       className={`workbench${mobile ? " mobile" : ""}${locked ? " locked" : ""}`}
     />
   );

@@ -584,11 +584,15 @@ export function toggleWindowMode(panel?: IDockviewPanel): void {
     return;
   }
   if (mobile) return toast(t("Am Handy gibt es keine schwebenden Fenster."), "warn");
-  if (p.group.api.location.type !== "grid" || blockedByLock()) return;
-  floatedFrom.set(p.id, originOf(p.group));
+  if (p.group.api.location.type !== "grid") return;
+  // gesperrt: nur der aktive Tab wird geholt und sein Bereich bleibt (leer) im Raster stehen, damit sich keine
+  // Größe ändert; das X des Fensters legt den Tab wieder dorthin zurück
+  const keepArea = isLayoutLocked();
+  floatedFrom.set(p.id, keepArea ? { group: p.group.id } : originOf(p.group));
   const box = { width: dock.width, height: dock.height };
   const width = Math.min(1100, Math.max(320, box.width - 32));
   const height = Math.max(200, box.height - 16);
+  // der leere Bereich bleibt über closeEmptyGroups=false stehen (Workbench.tsx, solange gesperrt)
   dock.addFloatingGroup(p, { position: { top: 8, left: Math.max(0, Math.round((box.width - width) / 2)) }, width, height });
   p.api.setActive();
 }

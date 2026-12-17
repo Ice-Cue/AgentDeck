@@ -77,7 +77,8 @@ The current state is saved automatically and restored the next time you open Age
 The **lock** at the top right next to search (or **Lock / unlock layout** in the command palette) locks the workspace:
 
 - The borders between areas can no longer be dragged; the size stays fixed.
-- Areas can't be closed, collapsed, turned into a window, detached or rearranged by dragging tabs. The buttons for this disappear.
+- Areas can't be closed, collapsed, detached into a browser window or rearranged by dragging tabs. The buttons for this disappear.
+- **As a full-height window** still works and takes only the active tab; its area stays in place (empty if need be) until the window's X puts the tab back.
 - You can still open and close tabs as usual; an area without a tab stays and shows **Open …**.
 - Maximizing (double-click on the tab) still works, since it is only temporary.
 

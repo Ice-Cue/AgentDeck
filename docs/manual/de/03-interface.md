@@ -77,7 +77,8 @@ Der aktuelle Zustand wird automatisch gespeichert und beim nächsten Öffnen auf
 Das **Schloss** oben rechts neben der Suche (oder **Layout sperren / entsperren** in der Befehlspalette) sperrt die Arbeitsfläche:
 
 - Die Grenzen zwischen den Bereichen lassen sich nicht mehr ziehen, die Größe bleibt fest.
-- Bereiche lassen sich nicht schließen, einklappen, als Fenster holen, lösen oder per Ziehen der Tabs umbauen. Die Knöpfe dafür verschwinden.
+- Bereiche lassen sich nicht schließen, einklappen, in ein eigenes Browserfenster lösen oder per Ziehen der Tabs umbauen. Die Knöpfe dafür verschwinden.
+- **Als Fenster in voller Höhe** geht weiter und holt nur den aktiven Tab; sein Bereich bleibt stehen (notfalls leer), bis das X des Fensters den Tab zurücklegt.
 - Tabs öffnest und schließt du weiter wie gewohnt; ein Bereich ohne Tab bleibt stehen und zeigt **Öffnen …**.
 - Maximieren (Doppelklick auf den Tab) geht weiter, es ist nur vorübergehend.
 
