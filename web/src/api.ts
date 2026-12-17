@@ -78,7 +78,8 @@ export interface ProbedModel {
 
 export const api = {
   session: () => request<SessionInfo>("GET", "/api/session"),
-  login: (password: string) => request<{ ok: true; expiresAt: number }>("POST", "/api/login", { password }),
+  login: (password: string, remember: boolean) =>
+    request<{ ok: true; expiresAt: number }>("POST", "/api/login", { password, remember }),
   logout: () => request<{ ok: true }>("POST", "/api/logout", {}),
   logoutAll: () => request<{ ok: true; sessions: number }>("POST", "/api/logout-all", {}),
   logoutOthers: () => request<{ ok: true; sessions: number }>("POST", "/api/logout-others", {}),

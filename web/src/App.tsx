@@ -60,7 +60,7 @@ export function App() {
       {!session ? (
         <div className="center muted">{error ?? t("Lade …")}</div>
       ) : !session.authenticated ? (
-        <Login passwordSet={session.passwordSet} onDone={refresh} />
+        <Login passwordSet={session.passwordSet} unlimited={session.sessionUnlimited === true} onDone={refresh} />
       ) : (
         <>
           <Shell onLoggedOut={refresh} />
@@ -127,8 +127,18 @@ function SashSync() {
   return null;
 }
 
-function Login({ passwordSet, onDone }: { passwordSet: boolean; onDone: () => Promise<void> }) {
+// Haken „Angemeldet bleiben“ merkt sich das Gerät für die nächste Anmeldung
+const REMEMBER_KEY = "agentdeck.login.remember";
+
+function Login({ passwordSet, unlimited, onDone }: { passwordSet: boolean; unlimited: boolean; onDone: () => Promise<void> }) {
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(() => {
+    try {
+      return localStorage.getItem(REMEMBER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -137,7 +147,12 @@ function Login({ passwordSet, onDone }: { passwordSet: boolean; onDone: () => Pr
     setBusy(true);
     setError(null);
     try {
-      await api.login(password);
+      await api.login(password, remember);
+      try {
+        localStorage.setItem(REMEMBER_KEY, remember ? "1" : "0");
+      } catch {
+        /* privater Modus: nur nicht merken */
+      }
       setPassword("");
       await onDone();
     } catch (err) {
@@ -167,6 +182,22 @@ function Login({ passwordSet, onDone }: { passwordSet: boolean; onDone: () => Pr
             onChange={(e) => setPassword(e.target.value)}
             disabled={busy}
           />
+        </label>
+        <label
+          className="switch"
+          title={
+            unlimited
+              ? t("In den Einstellungen ist die Anmeldedauer auf „unbegrenzt“ gestellt.")
+              : t("Dieses Gerät bleibt angemeldet, bis du dich abmeldest oder es unter „Geräte“ abmeldest. Nur auf eigenen Geräten verwenden.")
+          }
+        >
+          <input
+            type="checkbox"
+            checked={unlimited || remember}
+            disabled={busy || unlimited}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          <span>{t("Angemeldet bleiben (unbegrenzt)")}</span>
         </label>
         {error && <p className="error">{error}</p>}
         <button type="submit" disabled={busy || password.length === 0}>

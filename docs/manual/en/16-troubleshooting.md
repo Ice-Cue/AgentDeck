@@ -23,7 +23,7 @@ After 5 failed attempts your address is blocked for 15 minutes; after 20 failed 
 Signing in only works over **HTTPS**. Open AgentDeck via the reverse proxy's address with `https://`, not directly via `http://<VM-IP>:8420`. See [Security and access](15-security-and-access.md#https-and-reverse-proxy).
 
 **“Session expired” or suddenly signed out.**
-A sign-in is valid for 12 hours (`auth.sessionHours`), with the **unlimited** checkbox until you sign out. In addition, a password change, **Sign out all other devices** and `agentdeck-admin logout-all` sign out other devices. Just sign in again; running terminal sessions are kept.
+A sign-in is valid for 12 hours (`auth.sessionHours`), with the **unlimited** checkbox (or **Stay signed in** when signing in) until you sign out. In addition, a password change, **Sign out all other devices** and `agentdeck-admin logout-all` sign out other devices. Just sign in again; running terminal sessions are kept.
 
 **“Server not reachable.”**
 AgentDeck itself or the way to it cannot be reached. Check the service on the server:

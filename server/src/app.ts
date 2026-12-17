@@ -352,6 +352,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   app.get("/api/session", async (req): Promise<SessionInfo> => ({
     authenticated: req.session !== null,
     passwordSet: credentials.isSet(),
+    ...(req.session ? {} : { sessionUnlimited: resolveSetting("auth.sessionHours", { global: configStore.getGlobalSettings() }).value === 0 }),
     ...(req.session ? { expiresAt: req.session.expiresAt } : {}),
   }));
 
@@ -385,9 +386,11 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
 
       attempt.finish(true);
       const global = configStore.getGlobalSettings();
-      // 0 = unbegrenzt (Haken neben der Stundenzahl): Ablauf verschiebt sich bei Nutzung
+      // 0 = unbegrenzt (Haken neben der Stundenzahl) oder Haken „Angemeldet bleiben“ beim Anmelden:
+      // Ablauf verschiebt sich bei Nutzung
       const hours = resolveSetting("auth.sessionHours", { global }).value as number;
-      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours, hours === 0);
+      const unlimited = hours === 0 || parsed.data.remember === true;
+      const { token, expiresAt } = sessions.create(ip, req.headers["user-agent"], hours, unlimited);
       setSessionCookie(reply, token, expiresAt);
       req.log.info({ ip }, "Login erfolgreich");
       return { ok: true, expiresAt };

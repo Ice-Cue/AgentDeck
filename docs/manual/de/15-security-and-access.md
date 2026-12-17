@@ -23,6 +23,8 @@ Solange keins gesetzt ist, zeigt die Anmeldeseite genau diesen Befehl an.
 
 Eine Anmeldung gilt **12 Stunden**, danach meldest du dich neu an. Die Dauer stellst du unter **Einstellungen → Konto & Geräte → Anmeldung → Gültigkeit einer Anmeldung** ein (`auth.sessionHours`, 0,25–720 h; gilt für neue Anmeldungen). Mit dem Haken **unbegrenzt** daneben (gespeichert als `0`) bleiben Geräte angemeldet, bis man sie abmeldet: Weil Browser eine Anmeldung höchstens 400 Tage gelten lassen, verlängert AgentDeck sie bei jeder Nutzung (höchstens einmal am Tag). Nur ein Gerät, das über ein Jahr nicht benutzt wurde, muss sich neu anmelden. Wer ein entsperrtes Gerät in die Hand bekommt, hat dann dauerhaft Zugriff; einzelne Geräte meldest du unter **Geräte** ab.
 
+Nur für ein einzelnes Gerät geht es auch direkt beim Anmelden: Mit dem Haken **Angemeldet bleiben (unbegrenzt)** im Anmeldefenster bleibt nur dieses Gerät unbegrenzt angemeldet, alle anderen behalten die eingestellte Dauer. Das Gerät merkt sich den Haken für die nächste Anmeldung. Steht die Einstellung schon auf **unbegrenzt**, ist der Haken fest gesetzt.
+
 **Abmelden:** über den Knopf **Abmelden** in der Kopfzeile oder die Befehlspalette. Abmelden trennt auch offene Terminal-Verbindungen; die Sitzungen selbst laufen auf dem Server weiter.
 
 ### Schutz gegen Raten

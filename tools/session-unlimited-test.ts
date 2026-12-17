@@ -64,3 +64,10 @@ test("Einstellung: 0 heißt unbegrenzt, sonst gilt der Bereich", async () => {
   assert.notEqual(checkSettingValue(def, 721), null);
   assert.equal(SETTINGS.some((d) => d.key === "auth.sessionUnlimited"), false);
 });
+
+test("Anmeldung: Haken „Angemeldet bleiben“ ist optional und nur ein Wahrheitswert", async () => {
+  const { LoginRequest } = await import("../shared/src/api.ts");
+  assert.equal(LoginRequest.safeParse({ password: "x" }).success, true);
+  assert.equal(LoginRequest.safeParse({ password: "x", remember: true }).data?.remember, true);
+  assert.equal(LoginRequest.safeParse({ password: "x", remember: "ja" }).success, false);
+});

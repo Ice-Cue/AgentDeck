@@ -3,6 +3,8 @@ import { z } from "zod";
 
 export const LoginRequest = z.strictObject({
   password: z.string().min(1).max(1024),
+  // Haken „Angemeldet bleiben (unbegrenzt)“: nur diese Anmeldung läuft wie auth.sessionHours = 0
+  remember: z.boolean().optional(),
 });
 export type LoginRequest = z.infer<typeof LoginRequest>;
 
@@ -16,6 +18,7 @@ export interface SessionInfo {
   authenticated: boolean;
   passwordSet: boolean;
   expiresAt?: number;
+  sessionUnlimited?: boolean; // auth.sessionHours = 0: jede Anmeldung ist unbegrenzt (Haken im Anmeldefenster fest gesetzt)
 }
 
 // Hinweis auf neue Versionen (GET /api/update)

@@ -44,6 +44,10 @@ export const webUi: Record<string, string> = {
   "Passwort": "Password",
   "Prüfe …": "Checking …",
   "Anmelden": "Sign in",
+  "Angemeldet bleiben (unbegrenzt)": "Stay signed in (unlimited)",
+  "In den Einstellungen ist die Anmeldedauer auf „unbegrenzt“ gestellt.": "The sign-in duration is set to “unlimited” in the settings.",
+  "Dieses Gerät bleibt angemeldet, bis du dich abmeldest oder es unter „Geräte“ abmeldest. Nur auf eigenen Geräten verwenden.":
+    "This device stays signed in until you sign out or sign it out under “Devices”. Only use on your own devices.",
   "Firewall: Port {ports} für LAN/VPN geöffnet": "Firewall: port {ports} opened for LAN/VPN",
   "Firewall: Port {ports} wieder geschlossen": "Firewall: port {ports} closed again",
   "Lade Einstellungen …": "Loading settings …",
