@@ -19,7 +19,6 @@ You need at least one profile first, see [Profiles and providers](05-profiles-an
 - [Resume a conversation](#resume-a-conversation)
 - [Attach files](#attach-files)
 - [Select and copy text](#select-and-copy-text)
-- [Fixed bar: input, context and quotas](#fixed-bar-input-context-and-quotas)
 - [“Done” and “waiting” notices](#done-and-waiting-notices)
 - [Memory and rules](#memory-and-rules)
 - [Approvals in auto mode (Claude Code)](#approvals-in-auto-mode-claude-code)
@@ -138,17 +137,9 @@ The AI tools in the terminal read files via their path. AgentDeck therefore uplo
 - If you prefer copying right when you select: **Settings → Terminal → Controls → Copy on select** (`terminal.copyOnSelect`, default off, per device).
 - The right-click menu also offers **Copy link** (finds links across several lines), **Paste (Ctrl+Shift+V)**, **Select all** and **Show as text** (the whole history as text, handy on a phone).
 - Claude Code, Codex, pi and Antigravity run in AgentDeck in normal terminal mode instead of full screen. A selection can therefore reach beyond the visible area, and the history is kept in tmux.
+- When you scroll back through the history of a Claude session, AgentDeck shows a continuously updated copy of Claude's input box and status line at the bottom so both stay visible. It does not react to the mouse; as soon as you type, the view jumps to the end. While a question is open, Claude hides its status line itself, and so the copy is missing too.
 
 More about the terminal, including selecting on a phone, is in [The interface](03-interface.md).
-
-## Fixed bar: input, context and quotas
-
-Claude Code draws its input line and its status line (context, usage) as the last lines of the terminal. When you scroll up in the history or Claude asks a question, they are out of sight. That is why every AI session has a **fixed bar** below the terminal that always stays in place:
-
-- **Input field:** **Enter** sends the text to the AI, **Shift+Enter** adds a new line. Multi-line text arrives as one paste, not line by line. **Arrow up/down** recalls earlier input when the field is empty, **Esc** in an empty field goes to the AI (e.g. to cancel an answer), Enter in an empty field just sends Enter (e.g. to confirm a choice). Images can be pasted with Ctrl+V or dragged in. Sending leaves scroll mode and jumps to the end of the history. Typing directly into the terminal still works as before.
-- **Session status** (right): model, used **context** and the **5h** and **7d** quotas as small bars (yellow from 70 %, red from 90 %). Hovering shows the reset times. The values are reported by Claude's status line, so they appear after the first answer and only for Claude sessions (requires **Settings → AI sessions → Quotas → Track Claude quotas (status line)**, default on).
-
-Bar and input field can be switched off per device under **Settings → Terminal → Controls** (`terminal.sessionBar`, `terminal.sessionBarInput`). On the phone the bar only shows the status; there you type into the terminal via the on-screen keyboard.
 
 ## “Done” and “waiting” notices
 

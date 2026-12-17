@@ -117,6 +117,15 @@ export function registerTerminalRoutes(
     }
   });
 
+  // Claudes Eingabekasten und Statuszeile, solange im Verlauf geblättert wird (Kopie unten im Terminal)
+  app.get<{ Params: { id: string } }>("/api/terminals/:id/prompt-mirror", async (req, reply) => {
+    try {
+      return await terminals.promptMirror(req.params.id);
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   app.post<{ Params: { id: string } }>("/api/terminals/:id/end", async (req, reply) => {
     try {
       await terminals.end(req.params.id);

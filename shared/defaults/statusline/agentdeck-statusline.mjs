@@ -5,7 +5,7 @@
 // gibt es eine kurze eigene Zeile aus.
 // Aufruf: node agentdeck-statusline.mjs <Profil-Ordner>
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const dir = process.argv[2] || process.env.CLAUDE_CONFIG_DIR || "";
@@ -22,11 +22,12 @@ try {
   data = null;
 }
 
-// Datei atomar schreiben; Fehler dürfen die Statuszeile nie stören
-function writeJson(file, value) {
+// Kontingente merken (nur wenn Claude Code sie liefert; Fehler dürfen die Statuszeile nie stören)
+if (dir && data && data.rate_limits && typeof data.rate_limits === "object") {
+  const file = join(dir, "agentdeck-usage.json");
   const tmp = `${file}.${process.pid}.tmp`;
   try {
-    writeFileSync(tmp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+    writeFileSync(tmp, `${JSON.stringify({ updatedAt: Date.now(), rate_limits: data.rate_limits })}\n`, { mode: 0o600 });
     renameSync(tmp, file);
   } catch {
     /* egal */
@@ -36,32 +37,6 @@ function writeJson(file, value) {
     } catch {
       /* egal */
     }
-  }
-}
-
-// Kontingente merken (nur wenn Claude Code sie liefert)
-if (dir && data && data.rate_limits && typeof data.rate_limits === "object") {
-  writeJson(join(dir, "agentdeck-usage.json"), { updatedAt: Date.now(), rate_limits: data.rate_limits });
-}
-
-// Stand dieser Sitzung für die feste Leiste unter dem Terminal (Modell, Kontext, Kontingente).
-// AGENTDECK_SESSION setzt AgentDeck in jeder Sitzung.
-const session = process.env.AGENTDECK_SESSION ?? "";
-if (dir && data && /^[\w-]{1,80}$/.test(session)) {
-  const cw = data.context_window && typeof data.context_window === "object" ? data.context_window : {};
-  try {
-    mkdirSync(join(dir, "agentdeck-status"), { recursive: true, mode: 0o700 });
-    writeJson(join(dir, "agentdeck-status", `${session}.json`), {
-      updatedAt: Date.now(),
-      model: typeof data.model?.display_name === "string" ? data.model.display_name : null,
-      context: {
-        used_percentage: typeof cw.used_percentage === "number" ? cw.used_percentage : null,
-        context_window_size: typeof cw.context_window_size === "number" ? cw.context_window_size : null,
-      },
-      rate_limits: data.rate_limits && typeof data.rate_limits === "object" ? data.rate_limits : null,
-    });
-  } catch {
-    /* egal */
   }
 }
 

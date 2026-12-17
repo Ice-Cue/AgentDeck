@@ -402,11 +402,4 @@ export const webAiTerminal: Record<string, string> = {
   "Tastenkürzel von {anbieter}": "Keyboard shortcuts of {anbieter}",
   "Für diesen Anbieter sind keine Tastenkürzel hinterlegt.": "No keyboard shortcuts are stored for this provider.",
   "Markierte Kürzel hält der Browser meist zurück; sie kommen dann nicht im Terminal an.": "The browser usually keeps marked shortcuts for itself; they then do not reach the terminal.",
-  // feste Leiste unter KI-Sitzungen (SessionBar)
-  "Kontingent {fenster}: {n} % verbraucht": "Quota {fenster}: {n} % used",
-  "Nachricht an die KI … (Enter senden, Umschalt+Enter neue Zeile)": "Message to the AI … (Enter sends, Shift+Enter new line)",
-  "Nachricht an die KI": "Message to the AI",
-  "Senden (Enter)": "Send (Enter)",
-  "Kontext: {n} % von {groesse} Tokens belegt": "Context: {n} % of {groesse} tokens used",
-  "Kontext: {n} % belegt": "Context: {n} % used",
 };

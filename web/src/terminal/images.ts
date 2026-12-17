@@ -8,9 +8,7 @@ import { toast } from "../state/store.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { t, tn } from "../../../shared/src/i18n.ts";
 
-// focus: false = Tastatur nicht ins Terminal holen (z. B. Eingabefeld der festen Leiste behält sie)
-export type WriteOptions = { focus?: boolean };
-type Writer = (text: string, opts?: WriteOptions) => boolean;
+type Writer = (text: string) => boolean;
 const writers = new Map<string, Writer[]>();
 let lastActive: string | undefined;
 
@@ -29,8 +27,8 @@ export function lastActiveSession(): string | undefined {
 }
 
 // Schreibt Text in ein offenes Terminal dieser Sitzung (wie getippt, ohne Enter).
-export function writeToSession(sessionId: string, text: string, opts?: WriteOptions): boolean {
-  for (const w of writers.get(sessionId) ?? []) if (w(text, opts)) return true;
+export function writeToSession(sessionId: string, text: string): boolean {
+  for (const w of writers.get(sessionId) ?? []) if (w(text)) return true;
   return false;
 }
 

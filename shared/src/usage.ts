@@ -7,15 +7,6 @@ export interface UsageWindow {
   minutes: number | null; // Länge des Fensters (300 = 5 Stunden, 10080 = Woche, ~43200 = Monat); null = unbekannt
 }
 
-// Stand einer laufenden KI-Sitzung für die feste Leiste unter dem Terminal (aus der Claude-Statuszeile)
-export interface SessionStatus {
-  updatedAt: number;
-  model: string | null;
-  contextPercent: number | null; // belegter Kontext 0–100
-  contextSize: number | null; // Größe des Kontextfensters in Tokens
-  windows: UsageWindow[]; // Kontingente (5h, 7d …)
-}
-
 // Eigener Modell-Server eines pi-Profils (z. B. Basalt oder llama.cpp)
 export interface UsageServer {
   name: string;
