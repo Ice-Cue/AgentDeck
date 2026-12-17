@@ -1,8 +1,10 @@
 // AgentDeck Desktop: zeigt eine AgentDeck-Instanz in einem eigenen Fenster (ohne Adressleiste und Tabs).
 // Shows an AgentDeck instance in its own window (no address bar, no tabs). Texte: Deutsch und Englisch.
+// Läuft unter Windows (WebView2) und Linux (WebKitGTK).
 // Beim ersten Start (oder mit --setup) fragt eine kleine lokale Seite nach der Adresse; sie wird in
-// %APPDATA%\de.ice-cue.agentdeck-desktop\config.json gespeichert. Die Anmeldung bleibt im WebView2-Profil
-// der App erhalten. Fenstergröße und -position merkt sich das Window-State-Plugin.
+// config.json im Konfigurationsordner der App gespeichert (Windows: %APPDATA%\de.ice-cue.agentdeck-desktop,
+// Linux: ~/.config/de.ice-cue.agentdeck-desktop). Die Anmeldung bleibt im Browser-Profil der App erhalten.
+// Fenstergröße und -position merkt sich das Window-State-Plugin.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{fs, path::PathBuf};
@@ -60,7 +62,7 @@ fn parse_url(input: &str, lang: &str) -> Result<Url, String> {
 
 // Bleibt diese Adresse in der App? Ja für die eigene AgentDeck-Adresse (gleicher Ursprung, auch Popout-
 // Fenster), die lokale Einrichtungsseite und interne Adressen (about:, blob:, data:). Alles andere – externe
-// Links, Test-Server auf anderen Ports, mailto: – öffnet der Standardbrowser von Windows.
+// Links, Test-Server auf anderen Ports, mailto: – öffnet der Standardbrowser des Systems.
 fn stays_in_app(app: &AppHandle, url: &Url) -> bool {
     match url.scheme() {
         "about" | "blob" | "data" | "tauri" => return true,
@@ -96,6 +98,13 @@ fn set_url(app: AppHandle, url: String, lang: Option<String>) -> Result<(), Stri
 }
 
 fn main() {
+    // Linux: WebKitGTK zeigt mit dem DMA-BUF-Renderer unter Wayland und mit NVIDIA-Treibern oft nur ein
+    // leeres Fenster. Abschalten, außer der Nutzer hat die Variable selbst gesetzt.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+
     tauri::Builder::default()
         // zweiter Start: vorhandenes Fenster nach vorn holen statt ein zweites zu öffnen
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
@@ -118,15 +127,16 @@ fn main() {
                 },
                 _ => WebviewUrl::App("index.html".into()),
             };
-            // AgentDeck erkennt die App und ihre Version (Einstellungen → Konto & Geräte, Update-Hinweis).
-            // Nur eine Angabe für die Seite, kein Zugriff auf Tauri-Befehle.
+            // AgentDeck erkennt die App, ihre Version und das System (Einstellungen → Konto & Geräte,
+            // Update-Hinweis mit der passenden Datei). Nur Angaben für die Seite, kein Zugriff auf Tauri-Befehle.
             let version_script = format!(
-                "window.agentdeckDesktop = Object.freeze({{ version: {:?} }});",
-                app.package_info().version.to_string()
+                "window.agentdeckDesktop = Object.freeze({{ version: {:?}, platform: {:?} }});",
+                app.package_info().version.to_string(),
+                std::env::consts::OS
             );
             let nav_app = app.handle().clone();
             let win_app = app.handle().clone();
-            WebviewWindowBuilder::new(app, "main", target)
+            let builder = WebviewWindowBuilder::new(app, "main", target)
                 .title("AgentDeck")
                 .inner_size(1400.0, 900.0)
                 .min_inner_size(480.0, 360.0)
@@ -154,14 +164,15 @@ fn main() {
                     }
                 })
                 // Kein Zoomen: Strg+Mausrad, Strg+Plus/Minus und Touchpad-Pinch würden sonst die ganze
-                // Oberfläche skalieren und verschieben. --disable-pinch schaltet das Pinch-Zoomen in
-                // WebView2 ab; die übrigen Schalter sind Tauris Standardwerte, die beim Überschreiben
-                // erhalten bleiben müssen.
-                .zoom_hotkeys_enabled(false)
-                .additional_browser_args(
-                    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-pinch",
-                )
-                .build()?;
+                // Oberfläche skalieren und verschieben.
+                .zoom_hotkeys_enabled(false);
+            // Nur WebView2: --disable-pinch schaltet das Pinch-Zoomen ab; die übrigen Schalter sind Tauris
+            // Standardwerte, die beim Überschreiben erhalten bleiben müssen.
+            #[cfg(windows)]
+            let builder = builder.additional_browser_args(
+                "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-pinch",
+            );
+            builder.build()?;
             Ok(())
         })
         .run(tauri::generate_context!())

@@ -87,8 +87,10 @@ export interface SystemPackagesStatus {
 // AgentDeck Desktop: neuestes Release desktop-v<version> (server/src/desktop.ts)
 export interface DesktopRelease {
   version: string;
-  setupUrl: string; // Installer (NSIS)
-  portableUrl: string | null; // ohne Installation
+  setupUrl: string | null; // Windows-Installer (NSIS)
+  portableUrl: string | null; // Windows ohne Installation
+  appImageUrl: string | null; // Linux, ohne Installation
+  debUrl: string | null; // Linux, Paket für Debian/Ubuntu
   releaseUrl: string | null; // Release-Seite auf GitHub
   publishedAt: number | null;
 }

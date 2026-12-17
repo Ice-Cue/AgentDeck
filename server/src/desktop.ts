@@ -1,4 +1,4 @@
-// AgentDeck Desktop (Windows-App, Ordner desktop/): neuestes veröffentlichtes Release für die Einstellungen
+// AgentDeck Desktop (App für Windows und Linux, Ordner desktop/): neuestes veröffentlichtes Release für die Einstellungen
 // (Download, Update-Hinweis in der App). Quelle sind die GitHub-Releases mit Tag desktop-v<version> im
 // AgentDeck-Repo. Zwischengespeichert (6 h, nach einem Fehler 10 min), damit nicht jeder Aufruf GitHub fragt.
 import type { FastifyInstance } from "fastify";
@@ -36,11 +36,16 @@ export function pickDesktopRelease(list: unknown): DesktopRelease | null {
       return typeof url === "string" && url.startsWith(DOWNLOAD_PREFIX) ? url : null;
     };
     const setupUrl = asset(/_x64-setup\.exe$/i);
-    if (!setupUrl) continue;
+    const appImageUrl = asset(/_amd64\.AppImage$/i);
+    const debUrl = asset(/_amd64\.deb$/i);
+    // ohne Installationsdatei für irgendein System kein brauchbares Release
+    if (!setupUrl && !appImageUrl && !debUrl) continue;
     const rel: DesktopRelease = {
       version,
       setupUrl,
       portableUrl: asset(/portab(le|el)\.exe$/i),
+      appImageUrl,
+      debUrl,
       releaseUrl: typeof r.html_url === "string" && r.html_url.startsWith(`https://github.com/${DESKTOP_REPO}/`) ? r.html_url : null,
       publishedAt: r.published_at ? Date.parse(r.published_at) || null : null,
     };

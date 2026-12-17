@@ -3,6 +3,18 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.3.0
+
+- Neu: AgentDeck Desktop gibt es jetzt auch für Linux, als AppImage (ohne Installation) und als .deb-Paket für Debian und Ubuntu. Es läuft auf WebKitGTK 4.1, ab Ubuntu 22.04 bzw. Debian 12.
+- Die App meldet AgentDeck neben der Version auch das System. Unter Einstellungen → Konto & Geräte → Desktop-App stehen die Downloads für das eigene System oben, und der Update-Hinweis verlinkt die passende Datei.
+- Linux: Damit das Fenster unter Wayland und mit manchen Grafiktreibern nicht leer bleibt, schaltet die App den DMA-BUF-Renderer von WebKitGTK ab. Ein selbst gesetztes `WEBKIT_DISABLE_DMABUF_RENDERER` hat Vorrang.
+
+### English
+
+- New: AgentDeck Desktop is now also available for Linux, as an AppImage (no installation) and as a .deb package for Debian and Ubuntu. It runs on WebKitGTK 4.1, Ubuntu 22.04 or Debian 12 and later.
+- Besides its version, the app now also tells AgentDeck the system. Settings → Account & devices → Desktop app lists the downloads for your own system first, and the update notice links the matching file.
+- Linux: so that the window does not stay empty under Wayland and with some graphics drivers, the app turns off WebKitGTK's DMA-BUF renderer. A `WEBKIT_DISABLE_DMABUF_RENDERER` you set yourself takes precedence.
+
 ## 0.2.2
 
 - Die App meldet AgentDeck ihre Version. Unter Einstellungen → Konto & Geräte → Desktop-App (Windows) steht dann, welche Version du nutzt, und AgentDeck weist auf eine neuere hin (mit Download des Installers).

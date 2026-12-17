@@ -497,7 +497,7 @@ Der Worker startet nur `blender.exe` und den ComfyUI-Server der Comfy-Desktop-In
 
 ## Desktop-App für Windows
 
-`desktop/` enthält **AgentDeck Desktop**, eine kleine Windows-App (Tauri 2, WebView2), die AgentDeck in einem eigenen Fenster ohne Adressleiste und Tabs zeigt. Sie fragt beim ersten Start nach der Adresse, behält die Anmeldung und spricht Deutsch und Englisch. Downloads unter *Releases* (Tags `desktop-v*`) und direkt in AgentDeck unter **Einstellungen → Konto & Geräte → Desktop-App (Windows)**; dort zeigt die App auch ihre Version, und AgentDeck weist auf eine neuere hin (ab App 0.2.2). Bauen und Einzelheiten: [desktop/README.de.md](desktop/README.de.md).
+`desktop/` enthält **AgentDeck Desktop**, eine kleine App für Windows und Linux (Tauri 2; WebView2 bzw. WebKitGTK), die AgentDeck in einem eigenen Fenster ohne Adressleiste und Tabs zeigt. Sie fragt beim ersten Start nach der Adresse, behält die Anmeldung und spricht Deutsch und Englisch. Downloads unter *Releases* (Tags `desktop-v*`) und direkt in AgentDeck unter **Einstellungen → Konto & Geräte → Desktop-App**; dort zeigt die App auch ihre Version, und AgentDeck weist auf eine neuere hin (ab App 0.2.2). Bauen und Einzelheiten: [desktop/README.de.md](desktop/README.de.md).
 
 ## Netzlaufwerke unter Windows (Samba)
 
@@ -662,7 +662,7 @@ server/    Fastify-Server in TypeScript, läuft direkt mit Node 26 (ohne Build-S
 shared/    zod-Schemas und Typen für Server und Browser
 web/       React + Vite
 worker/    GPU-Worker für Windows (PowerShell 5.1): AgentDeck-Worker.ps1 (Worker, -Install, -Uninstall)
-desktop/   AgentDeck Desktop: Windows-App (Tauri 2), gebaut von .github/workflows/desktop.yml
+desktop/   AgentDeck Desktop: App für Windows und Linux (Tauri 2), gebaut von .github/workflows/desktop.yml
 tools/     Test-Instanz, Headless-UI-Tests, Modultests (z. B. node --test tools/gpu-test.ts)
 docker/    Docker-Variante: Dockerfile, compose, setup.sh, update.sh, Host-Helfer (siehe docker/README.de.md)
 docs/      Benutzerhandbuch auf Deutsch und Englisch

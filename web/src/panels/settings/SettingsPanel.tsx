@@ -52,7 +52,7 @@ const GROUP_VIEWS: Record<string, GroupView[]> = {
   konto: [
     { title: null, at: "start", view: AccountView },
     { title: t("Geräte"), at: "end", view: DevicesView },
-    { title: t("Desktop-App (Windows)"), at: "end", view: DesktopAppView },
+    { title: t("Desktop-App"), at: "end", view: DesktopAppView },
   ],
   daten: [
     { title: t("Export / Import"), at: "end", view: ImportExport },

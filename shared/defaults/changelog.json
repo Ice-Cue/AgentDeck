@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.3.6",
+    "date": "2026-12-17",
+    "items": [
+      "AgentDeck Desktop gibt es jetzt auch für Linux (App 0.3.0, AppImage und .deb-Paket). Einstellungen → Konto & Geräte → Desktop-App zeigt die Downloads für Windows und Linux, die für das eigene System zuerst; der Hinweis auf eine neuere App verlinkt die passende Datei."
+    ],
+    "items_en": [
+      "AgentDeck Desktop is now also available for Linux (app 0.3.0, AppImage and .deb package). Settings → Account & devices → Desktop app shows the downloads for Windows and Linux, those for your own system first; the notice about a newer app links the matching file."
+    ]
+  },
+  {
     "version": "0.3.5",
     "date": "2026-12-16",
     "items": [

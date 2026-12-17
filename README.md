@@ -499,7 +499,7 @@ The worker only starts `blender.exe` and the ComfyUI server of the Comfy Desktop
 
 ## Desktop app for Windows
 
-`desktop/` contains **AgentDeck Desktop**, a small Windows app (Tauri 2, WebView2) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`) and directly in AgentDeck under **Settings → Account & devices → Desktop app (Windows)**; there the app also shows its version and AgentDeck points out a newer one (from app 0.2.2). Build and details: [desktop/README.md](desktop/README.md).
+`desktop/` contains **AgentDeck Desktop**, a small app for Windows and Linux (Tauri 2; WebView2 or WebKitGTK) that shows AgentDeck in its own window without address bar and tabs. It asks for the address on first start, keeps the sign-in and speaks German and English. Downloads are under *Releases* (tags `desktop-v*`) and directly in AgentDeck under **Settings → Account & devices → Desktop app**; there the app also shows its version and AgentDeck points out a newer one (from app 0.2.2). Build and details: [desktop/README.md](desktop/README.md).
 
 ## Network drives on Windows (Samba)
 
@@ -664,7 +664,7 @@ server/    Fastify server in TypeScript, runs directly with Node 26 (without a b
 shared/    zod schemas and types for server and browser
 web/       React + Vite
 worker/    GPU worker for Windows (PowerShell 5.1): AgentDeck-Worker.ps1 (worker, -Install, -Uninstall)
-desktop/   AgentDeck Desktop: Windows app (Tauri 2), built by .github/workflows/desktop.yml
+desktop/   AgentDeck Desktop: app for Windows and Linux (Tauri 2), built by .github/workflows/desktop.yml
 tools/     test instance, headless UI tests, module tests (e.g. node --test tools/gpu-test.ts)
 docker/    Docker variant: Dockerfile, compose, setup.sh, update.sh, host helper (see docker/README.md)
 docs/      user manual in German and English
