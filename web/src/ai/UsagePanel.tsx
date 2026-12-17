@@ -19,7 +19,7 @@ function ago(ms: number | null): string {
   return tn(Math.round(h / 24), "vor 1 Tag", "vor {n} Tagen");
 }
 
-function resetText(ms: number | null): string {
+export function resetText(ms: number | null): string {
   if (!ms) return "";
   const left = ms - Date.now();
   const d = new Date(ms);

@@ -6,10 +6,10 @@
 //   Antigravity "agy usage" je Profil (eigenes Home = eigenes Google-Konto), 5 Minuten zwischengespeichert
 //   pi          eigene Modell-Server aus <Profil>/models.json: Basalt /metrics, sonst /health bzw. /models
 import { execFile } from "node:child_process";
-import { closeSync, existsSync, lstatSync, openSync, readdirSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { UsageEntry, UsageServer, UsageWindow } from "../../../shared/src/usage.ts";
+import type { SessionStatus, UsageEntry, UsageServer, UsageWindow } from "../../../shared/src/usage.ts";
 import { t, tn } from "../../../shared/src/i18n.ts";
 
 export interface UsageProfile {
@@ -65,18 +65,61 @@ export function claudeWindowMinutes(key: string): number | null {
   return null;
 }
 
+// rate_limits aus der Statuszeilen-Eingabe von Claude Code → Fenster
+export function claudeWindows(rateLimits: unknown): UsageWindow[] {
+  const windows: UsageWindow[] = [];
+  for (const [key, raw] of Object.entries(asObj(rateLimits))) {
+    const w = asObj(raw);
+    const pct = num(w.used_percentage);
+    if (pct === null) continue;
+    windows.push({ label: CLAUDE_LABELS[key] ?? key, usedPercent: clampPct(pct), resetsAt: toMs(w.resets_at), minutes: claudeWindowMinutes(key) });
+  }
+  return windows;
+}
+
+// Stand einer Sitzung aus <Profil>/agentdeck-status/<Sitzung>.json (geschrieben von der AgentDeck-Statuszeile).
+// Ältere Dateien als die Sitzung zählen nicht; Dateien beendeter Sitzungen räumt cleanSessionStatus auf.
+export function sessionStatus(configDir: string, sessionId: string, since: number): SessionStatus | null {
+  if (!/^[\w-]{1,80}$/.test(sessionId)) return null;
+  try {
+    const data = asObj(JSON.parse(readFileSync(join(configDir, "agentdeck-status", `${sessionId}.json`), "utf8")));
+    const updatedAt = num(data.updatedAt);
+    if (updatedAt === null || updatedAt < since) return null;
+    const ctx = asObj(data.context);
+    const pct = num(ctx.used_percentage);
+    return {
+      updatedAt,
+      model: typeof data.model === "string" ? data.model : null,
+      contextPercent: pct === null ? null : clampPct(pct),
+      contextSize: num(ctx.context_window_size),
+      windows: claudeWindows(data.rate_limits),
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Statusdateien von Sitzungen löschen, die nicht mehr laufen (keep: IDs laufender Sitzungen)
+export function cleanSessionStatus(configDir: string, keep: Set<string>): void {
+  const dir = join(configDir, "agentdeck-status");
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const f of names) {
+    const id = f.replace(/\.json$/, "");
+    if (f.endsWith(".json") && !keep.has(id)) rmSync(join(dir, f), { force: true });
+  }
+}
+
 export function claudeUsage(configDir: string): Pick<UsageEntry, "windows" | "updatedAt" | "note"> {
   const file = join(configDir, "agentdeck-usage.json");
   if (!existsSync(file)) return { windows: [], updatedAt: null, note: t("Noch keine Angabe: erscheint nach der nächsten Claude-Sitzung in AgentDeck.") };
   try {
     const data = asObj(JSON.parse(readFileSync(file, "utf8")));
-    const windows: UsageWindow[] = [];
-    for (const [key, raw] of Object.entries(asObj(data.rate_limits))) {
-      const w = asObj(raw);
-      const pct = num(w.used_percentage);
-      if (pct === null) continue;
-      windows.push({ label: CLAUDE_LABELS[key] ?? key, usedPercent: clampPct(pct), resetsAt: toMs(w.resets_at), minutes: claudeWindowMinutes(key) });
-    }
+    const windows = claudeWindows(data.rate_limits);
     return { windows, updatedAt: num(data.updatedAt), note: windows.length ? null : t("Claude Code meldet für dieses Konto keine Kontingente (z. B. API-Schlüssel statt Abo).") };
   } catch {
     return { windows: [], updatedAt: null, note: t("agentdeck-usage.json ist nicht lesbar.") };

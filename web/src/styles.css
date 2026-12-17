@@ -1204,6 +1204,60 @@ button.danger {
   line-height: var(--lh-editor);
 }
 
+/* Feste Leiste unter KI-Sitzungen: Eingabefeld und Stand (Modell, Kontext, Kontingente) */
+.session-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface);
+  flex-shrink: 0;
+}
+.session-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.session-input textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  min-height: 28px;
+  max-height: 140px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-y: auto;
+}
+.session-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.session-model {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.session-meter .usage-bar {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
+}
+
 .extra-keys {
   display: flex;
   gap: 4px;

@@ -29,7 +29,7 @@ import { CODEX_READS_ALSO, ensureInstructionFile, migrateSharedRules } from "./a
 import { codexInUse, commandInUse, shareSessions } from "./ai/shared-sessions.ts";
 import { ensureProfileHome } from "./ai/profile-home.ts";
 import { applyAgySettings } from "./ai/agy.ts";
-import { agyUsage, claudeUsage, codexUsage, collectUsage, rememberCodexUsage, seedCodexUsage } from "./ai/usage.ts";
+import { agyUsage, claudeUsage, cleanSessionStatus, codexUsage, collectUsage, rememberCodexUsage, seedCodexUsage, sessionStatus } from "./ai/usage.ts";
 import { AutoSwitch, type SwitchCandidate, SwitchError, type SwitchMode } from "./ai/auto-switch.ts";
 import type { AttentionHub } from "./notify/attention.ts";
 import { applyPiSettings, baseUrlsIn, ModelsFileError, normBaseUrl, probeModels, readModelsFile, writeModelsFile } from "./ai/pi.ts";
@@ -849,6 +849,25 @@ export function registerAiRoutes(
     } catch (err) {
       return fail(reply, err);
     }
+  });
+
+  // Stand einer laufenden KI-Sitzung für die feste Leiste unter dem Terminal (Modell, Kontext, Kontingente).
+  // Quelle ist die AgentDeck-Statuszeile von Claude (usage.claudeStatusline); andere Anbieter liefern null.
+  // Nebenbei: Statusdateien beendeter Sitzungen dieses Profils löschen (höchstens alle 10 Minuten je Profil).
+  const statusCleaned = new Map<string, number>();
+  app.get<{ Params: { id: string } }>("/api/ai/sessions/:id/status", async (req) => {
+    const r = terminals.getRow(req.params.id);
+    if (!r || r.kind !== "ai" || r.ended_at !== null || r.host || !r.profile_id) return { status: null };
+    const profile = ai.profile(r.profile_id);
+    if (!profile || profile.providerId !== "claude") return { status: null };
+    const dir = resolve(profile.configDir);
+    const now = Date.now();
+    if ((statusCleaned.get(dir) ?? 0) < now - 10 * 60_000) {
+      statusCleaned.set(dir, now);
+      const running = new Set(terminals.allRows().filter((x) => x.ended_at === null).map((x) => x.id));
+      cleanSessionStatus(dir, running);
+    }
+    return { status: sessionStatus(dir, r.id, r.created_at) };
   });
 
   // ---------- Profilwechsel bei knappem Kontingent ----------

@@ -143,6 +143,12 @@ export const settings: Record<string, string> = {
   "Leiste mit Esc, Tab, Umschalt+Tab, Strg+C, Pfeilen, Enter und Bild unter dem Terminal. „Automatisch“ zeigt sie auf Handys und Touch-Geräten.":
     "Bar with Esc, Tab, Shift+Tab, Ctrl+C, arrows, Enter and image below the terminal. “Automatic” shows it on phones and touch devices.",
   "Längste Wartezeit beim Neuverbinden": "Longest wait when reconnecting",
+  "Feste Leiste unter KI-Sitzungen": "Fixed bar below AI sessions",
+  "Zeigt unter dem Terminal einer KI-Sitzung Modell, belegten Kontext und die Kontingente (5 Stunden, 7 Tage). Sie bleibt sichtbar, auch wenn du im Verlauf hochscrollst oder Claude eine Frage stellt. Die Werte kommen aus der Statuszeile von Claude (siehe KI-Sitzungen → Kontingente).":
+    "Shows model, used context and the quotas (5 hours, 7 days) below the terminal of an AI session. It stays visible even when you scroll up in the history or Claude asks a question. The values come from Claude's status line (see AI sessions → Quotas).",
+  "Eingabefeld in der festen Leiste": "Input field in the fixed bar",
+  "Eigenes Eingabefeld in der Leiste: Enter schickt den Text an die KI, Umschalt+Enter macht eine neue Zeile, Pfeil hoch holt frühere Eingaben. Funktioniert auch, während du im Verlauf hochgescrollt bist. Am Handy entfällt es, dort tippst du über die Bildschirmtastatur direkt ins Terminal.":
+    "Own input field in the bar: Enter sends the text to the AI, Shift+Enter adds a new line, arrow up recalls earlier input. Also works while you are scrolled up in the history. Not shown on the phone, where you type into the terminal via the on-screen keyboard.",
   "Nach einem Verbindungsabbruch wird mit wachsendem Abstand bis zu dieser Zeit neu verbunden.":
     "After a connection loss, reconnecting happens at growing intervals up to this time.",
   "Shell": "Shell",

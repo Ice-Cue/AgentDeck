@@ -19,6 +19,7 @@ Voraussetzung ist mindestens ein Profil, siehe [Profile und Anbieter](05-profile
 - [Ein Gespräch fortsetzen](#ein-gespräch-fortsetzen)
 - [Dateien anhängen](#dateien-anhängen)
 - [Text markieren und kopieren](#text-markieren-und-kopieren)
+- [Feste Leiste: Eingabe, Kontext und Kontingente](#feste-leiste-eingabe-kontext-und-kontingente)
 - [Hinweise „fertig“ und „wartet“](#hinweise-fertig-und-wartet)
 - [Gedächtnis und Regeln](#gedächtnis-und-regeln)
 - [Freigaben im Auto-Modus (Claude Code)](#freigaben-im-auto-modus-claude-code)
@@ -139,6 +140,15 @@ Die KI-Werkzeuge im Terminal lesen Dateien über ihren Pfad. AgentDeck lädt dei
 - Claude Code, Codex, pi und Antigravity laufen in AgentDeck im normalen Terminalmodus statt im Vollbild. Dadurch reicht eine Markierung auch über den sichtbaren Bereich hinaus, und der Verlauf bleibt in tmux erhalten.
 
 Mehr zum Terminal, auch zum Markieren am Handy, steht in [Die Oberfläche](03-interface.md).
+
+## Feste Leiste: Eingabe, Kontext und Kontingente
+
+Claude Code zeichnet seine Eingabezeile und die Statuszeile (Kontext, Verbrauch) als letzte Zeilen des Terminals. Scrollst du im Verlauf hoch oder stellt Claude eine Frage, sind sie nicht zu sehen. Darum hat jede KI-Sitzung unter dem Terminal eine **feste Leiste**, die immer stehen bleibt:
+
+- **Eingabefeld:** **Enter** schickt den Text an die KI, **Umschalt+Enter** macht eine neue Zeile. Mehrzeiliger Text kommt als Einfügung an, nicht Zeile für Zeile. **Pfeil hoch/runter** holt bei leerem Feld frühere Eingaben zurück, **Esc** bei leerem Feld geht an die KI (z. B. Antwort abbrechen), Enter bei leerem Feld schickt nur Enter (z. B. eine Auswahl bestätigen). Bilder lassen sich mit Strg+V einfügen oder hineinziehen. Das Senden beendet den Blättermodus und springt ans Ende des Verlaufs. Direkt ins Terminal tippen geht weiter wie bisher.
+- **Stand der Sitzung** (rechts): Modell, belegter **Kontext** und die Kontingente **5h** und **7d** als kleine Balken (gelb ab 70 %, rot ab 90 %). Fährst du mit der Maus darüber, siehst du die Rücksetzzeiten. Die Werte meldet die Statuszeile von Claude, darum erscheinen sie nach der ersten Antwort und nur bei Claude-Sitzungen (Voraussetzung: **Einstellungen → KI-Sitzungen → Kontingente → Kontingente von Claude erfassen (Statuszeile)**, Standard an).
+
+Abschalten lassen sich Leiste und Eingabefeld je Gerät unter **Einstellungen → Terminal → Bedienung** (`terminal.sessionBar`, `terminal.sessionBarInput`). Am Handy zeigt die Leiste nur den Stand; dort tippst du über die Bildschirmtastatur direkt ins Terminal.
 
 ## Hinweise „fertig“ und „wartet“
 

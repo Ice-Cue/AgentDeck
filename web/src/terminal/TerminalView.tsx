@@ -314,13 +314,13 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       ws.send(encoder.encode(leavingCopyMode(data)));
     });
     // Andere Teile der Oberfläche (Bilder, Anhänge-Panel) schreiben über diese Funktion
-    const unregister = registerWriter(sessionId, (text) => {
+    const unregister = registerWriter(sessionId, (text, opts) => {
       if (ws?.readyState !== WebSocket.OPEN) return false;
       // wie Tastatureingaben: ^C aus der Zusatzleiste kopiert eine Markierung, sonst Abbruch
       if (text === "\x03") lastUserInput = Date.now();
       ws.send(encoder.encode(leavingCopyMode(text)));
       setTouchSel(false);
-      term.focus();
+      if (opts?.focus !== false) term.focus();
       return true;
     });
     term.textarea?.addEventListener("focus", () => setLastActiveSession(sessionId));

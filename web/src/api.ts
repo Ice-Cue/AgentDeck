@@ -5,7 +5,7 @@ import type { SettingValues } from "../../shared/src/settings.ts";
 import type { AllProjectsStats, NewProjectResponse, ProjectDetails, ProjectGitStatus, PublishResult, ProjectListResponse, ProjectSettingsResponse, ProjectStats } from "../../shared/src/projects.ts";
 import type { ComfyModels, GpuJob, GpuJobInputsResponse, GpuStateResponse, NewGpuJobRequest } from "../../shared/src/gpu.ts";
 import type { NewKeyRequest, SshHost, SshHostsResponse, SshKeysResponse, SshTestResult } from "../../shared/src/ssh.ts";
-import type { UsageResponse } from "../../shared/src/usage.ts";
+import type { SessionStatus, UsageResponse } from "../../shared/src/usage.ts";
 import { t } from "../../shared/src/i18n.ts";
 
 export class ApiRequestError extends Error {
@@ -141,6 +141,7 @@ export const api = {
   restartAi: (id: string) => request<NewAiSessionResponse>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/restart`, {}),
   // Gespräch mit anderem Profil desselben Anbieters fortsetzen (ohne profileId: bestes freies)
   switchAi: (id: string, profileId?: string) => request<NewAiSessionResponse>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/switch`, profileId ? { profileId } : {}),
+  sessionStatus: (id: string) => request<{ status: SessionStatus | null }>("GET", `/api/ai/sessions/${encodeURIComponent(id)}/status`),
   dismissSwitch: (id: string) => request<{ ok: true }>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/switch/dismiss`, {}),
   attachments: (id: string) =>
     request<{ folder: string; imageRefFormat: string; attachments: AttachmentInfo[] }>("GET", `/api/terminals/${encodeURIComponent(id)}/attachments`),

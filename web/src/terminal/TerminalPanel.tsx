@@ -9,6 +9,7 @@ import { newAiSession } from "../ai/NewAiSession.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { type AttachmentPreview, formatSize, uploadImages } from "./images.ts";
 import { ExtraKeys, useShowExtraKeys } from "./ExtraKeys.tsx";
+import { SessionBar } from "./SessionBar.tsx";
 import { type ConnState, TerminalView } from "./TerminalView.tsx";
 import { endReasonText, sessionLabel, useTerminals } from "./useTerminals.ts";
 import { cleanTerminalTitle } from "../../../shared/src/terminalTitle.ts";
@@ -155,6 +156,15 @@ export function TerminalPanel({ api: panel, params }: IDockviewPanelProps<Params
   }, [sessionId]);
   const fileInput = useRef<HTMLInputElement>(null);
   const showKeys = useShowExtraKeys();
+  // feste Leiste: Stand nur abfragen, solange das Panel zu sehen ist; Eingabefeld nicht am Handy
+  // (dort tippt man über die Bildschirmtastatur direkt ins Terminal)
+  const [visible, setVisible] = useState(panel.isVisible);
+  useEffect(() => {
+    setVisible(panel.isVisible);
+    const d = panel.onDidVisibilityChange((e) => setVisible(e.isVisible));
+    return () => d.dispose();
+  }, [panel]);
+  const barInput = useSetting<boolean>("terminal.sessionBarInput") && !mobile;
 
   const newShell = async () => {
     try {
@@ -313,6 +323,7 @@ export function TerminalPanel({ api: panel, params }: IDockviewPanelProps<Params
       ) : (
         <>
           <TerminalView key={sessionId} sessionId={sessionId} onState={setConn} onTitle={onTitle} onFocusTerminal={onFocusTerminal} />
+          {info?.kind === "ai" && <SessionBar sessionId={sessionId} visible={visible} showInput={barInput} />}
           {showKeys && <ExtraKeys sessionId={sessionId} />}
         </>
       )}
