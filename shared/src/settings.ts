@@ -629,6 +629,15 @@ export const SETTINGS: SettingDef[] = [
     scope: "global",
   },
   {
+    key: "notify.muted",
+    type: "bool",
+    default: false,
+    group: "benachrichtigungen",
+    label: "Benachrichtigungen stummschalten",
+    description: "Schaltet alle Meldungen „fertig“ und „wartet“ vorübergehend ab (Popup und Push auf allen Geräten), ohne die Hooks auszutragen. Schalter auch oben rechts neben dem Schloss (Glocke).",
+    scope: "global",
+  },
+  {
     key: "notify.onDone",
     type: "bool",
     default: true,

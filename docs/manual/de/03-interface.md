@@ -174,7 +174,7 @@ Die Kopfzeile zeigt den Namen des Geräts und Statusanzeigen:
 | **Freigaben: n** | GPU-Aufträge, die auf Freigabe warten (Klick öffnet das GPU-Panel). |
 | **Neustart ausstehend** | Ein Systemupdate verlangt einen Neustart der VM (Klick öffnet **Einstellungen → System & Updates**). |
 
-Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
+Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Glocke** (Benachrichtigungen stummschalten, siehe [Benachrichtigungen](12-notifications.md)), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
 
 Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen → Darstellung → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** im Abschnitt **Kopfzeile**.
 

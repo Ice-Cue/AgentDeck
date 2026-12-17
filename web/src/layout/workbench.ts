@@ -27,6 +27,12 @@ export function toggleLayoutLock(): void {
   void updateSettings("device", { "layout.locked": on });
   toast(on ? t("Layout gesperrt") : t("Layout entsperrt"));
 }
+// Benachrichtigungen stummschalten (Glocke in der Kopfzeile): gilt für alle Geräte, Hooks bleiben eingetragen.
+export function toggleNotifyMute(): void {
+  const on = getSetting<boolean>("notify.muted") !== true;
+  void updateSettings("global", { "notify.muted": on });
+  toast(on ? t("Benachrichtigungen stumm") : t("Benachrichtigungen an"));
+}
 function blockedByLock(): boolean {
   if (!isLayoutLocked()) return false;
   toast(t("Layout ist gesperrt (Schloss oben rechts)"), "info");

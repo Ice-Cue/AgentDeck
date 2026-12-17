@@ -1,6 +1,6 @@
 // Kopfzeile: Statusanzeigen (einzeln ein-/ausblendbar und sortierbar),
 // Layout-Wahl, Hell/Dunkel, Abmelden.
-import { Command, LayoutTemplate, Lock, LockOpen, LogOut, Monitor, Moon, Search, Sun } from "lucide-react";
+import { Bell, BellOff, Command, LayoutTemplate, Lock, LockOpen, LogOut, Monitor, Moon, Search, Sun } from "lucide-react";
 import { useState } from "react";
 import { HEADER_STATUS_IDS } from "../../../shared/src/docs.ts";
 import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
@@ -12,7 +12,7 @@ import { effectiveHeader, setState, updateSettings, useAppState, useSetting } fr
 import type { ColorMode } from "../theme/theme.ts";
 import { askSaveLayout } from "../panels/settings/LayoutManager.tsx";
 import { openSettingsTab } from "../panels/settings/SettingsPanel.tsx";
-import { applyTemplateById, resetLayout, toggleLayoutLock } from "./workbench.ts";
+import { applyTemplateById, resetLayout, toggleLayoutLock, toggleNotifyMute } from "./workbench.ts";
 
 export const STATUS_LABELS: Record<(typeof HEADER_STATUS_IDS)[number], string> = {
   verbindung: t("Verbindung"),
@@ -108,6 +108,7 @@ export function HeaderBar({ onLogout }: { onLogout: () => void }) {
   const items = effectiveHeader(bundle);
   const mode = useSetting<ColorMode>("ui.colorMode");
   const locked = useSetting<boolean>("layout.locked");
+  const muted = useSetting<boolean>("notify.muted");
   const [menu, setMenu] = useState(false);
   const ModeIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
 
@@ -127,6 +128,14 @@ export function HeaderBar({ onLogout }: { onLogout: () => void }) {
         onClick={() => toggleLayoutLock()}
       >
         {locked ? <Lock size={17} /> : <LockOpen size={17} />}
+      </button>
+      <button
+        className={`icon-btn ${muted ? "on" : ""}`}
+        title={muted ? t("Benachrichtigungen stumm (klicken zum Einschalten)") : t("Benachrichtigungen stummschalten")}
+        aria-pressed={muted}
+        onClick={() => toggleNotifyMute()}
+      >
+        {muted ? <BellOff size={17} /> : <Bell size={17} />}
       </button>
       <div className="menu-wrap">
         <button className="icon-btn" title={t("Layout-Vorlagen")} onClick={() => setMenu((m) => !m)}>

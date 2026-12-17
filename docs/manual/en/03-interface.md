@@ -174,7 +174,7 @@ The header shows the device name and status indicators:
 | **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
 | **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System & updates**). |
 
-On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
+On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), the **bell** (mute notifications, see [Notifications](12-notifications.md)), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
 
 You can sort or hide the status indicators under **Settings → Appearance → Edit bars (activity bar, extra keys, header)** in the **Header** section.
 

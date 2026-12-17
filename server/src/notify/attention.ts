@@ -156,7 +156,7 @@ export class AttentionHub {
   // ---------- Meldung ----------
   async notify(terminalId: string, kind: AttentionKind, text: string): Promise<void> {
     const s = this.deps.setting;
-    if (!s<boolean>("notify.enabled")) return;
+    if (!s<boolean>("notify.enabled") || s<boolean>("notify.muted")) return;
     if (kind === "done" && !s<boolean>("notify.onDone")) return;
     if (kind === "waiting" && !s<boolean>("notify.onWaiting")) return;
     const info = this.deps.describe(terminalId);

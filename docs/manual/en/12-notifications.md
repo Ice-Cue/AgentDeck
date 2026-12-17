@@ -31,6 +31,8 @@ If the browser tab is in the background and **no** push is set up on this device
 
 The popup can be turned off per device: **Settings → Notifications → Popup in AgentDeck (this device)** (`notify.popup`).
 
+**Mute:** The **bell** at the top right next to the lock (or **Mute / unmute notifications** in the command palette) turns off all notifications with one click, popup and push on all devices. While muted, the bell is crossed out and highlighted; another click turns notifications back on. The hooks stay in place, so running sessions report again right away (`notify.muted`).
+
 > **Note:** AgentDeck does not play a sound itself. Whether a push or system notification rings or vibrates is set in the notification settings of your device or browser.
 
 ## Setting up push on your phone or PC
@@ -80,6 +82,7 @@ Found under **Settings → Notifications**. All entries except the popup apply t
 | Setting | Key | Default | Effect |
 |---|---|---|---|
 | Notify when an AI is done or waiting | `notify.enabled` | On | Main switch for popup and push. |
+| Mute notifications | `notify.muted` | Off | Temporarily turns off popup and push without removing the hooks; also via the bell at the top right. |
 | On “done” | `notify.onDone` | On | Notify when the AI has finished a reply. |
 | On “waiting for you” | `notify.onWaiting` | On | Notify when the AI needs an approval, choice or answer from you. |
 | Silence detection (Antigravity) | `notify.silenceSeconds` | 20 s | How long an Antigravity session must be silent before “waiting” is reported (5–600 s). |

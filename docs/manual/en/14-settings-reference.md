@@ -308,6 +308,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Setting | Key | Default | Level | Description |
 |---|---|---|---|---|
 | Notify when an AI is done or waiting | `notify.enabled` | On | global | Claude Code, Codex and pi report via hooks that AgentDeck adds to the profiles (the next time a session starts). AgentDeck detects Antigravity by silence in the terminal. The notification appears as a popup in AgentDeck and as a push notification on devices where push is set up and AgentDeck is not currently open. Whoever has the session in front of them and is typing there gets no notification. |
+| Mute notifications | `notify.muted` | Off | global | Temporarily turns off all “done” and “waiting” notifications (popup and push on all devices) without removing the hooks. Also switchable at the top right next to the lock (bell). |
 | On “done” | `notify.onDone` | On | global | Notify when the AI has finished a reply. |
 | On “waiting for you” | `notify.onWaiting` | On | global | Notify when the AI needs an approval, choice or answer from you. |
 | Silence detection (Antigravity) | `notify.silenceSeconds` | 20 s | global | Antigravity has no hook: AgentDeck reports “waiting” when the session kept working after your last input and then stays silent for this long. *(range 5–600 s)* |

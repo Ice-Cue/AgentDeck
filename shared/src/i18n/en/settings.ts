@@ -103,6 +103,9 @@ export const settings: Record<string, string> = {
   "Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage.":
     "On opening, load the last used state of this device instead of the default template.",
   "Layout sperren": "Lock layout",
+  "Benachrichtigungen stummschalten": "Mute notifications",
+  "Schaltet alle Meldungen „fertig“ und „wartet“ vorübergehend ab (Popup und Push auf allen Geräten), ohne die Hooks auszutragen. Schalter auch oben rechts neben dem Schloss (Glocke).":
+    "Temporarily turns off all “done” and “waiting” notifications (popup and push on all devices) without removing the hooks. Also switchable at the top right next to the lock (bell).",
   "Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss).":
     "Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock).",
   "Verzögerung beim Speichern des Layouts": "Layout save delay",

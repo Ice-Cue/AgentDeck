@@ -308,6 +308,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
 |---|---|---|---|---|
 | Benachrichtigen, wenn eine KI fertig ist oder wartet | `notify.enabled` | An | global | Claude Code, Codex und pi melden sich über Hooks, die AgentDeck in die Profile einträgt (beim nächsten Start einer Sitzung). Antigravity erkennt AgentDeck an der Stille im Terminal. Die Meldung erscheint als Popup in AgentDeck und als Push auf Geräten, auf denen Push eingerichtet ist und AgentDeck gerade nicht offen ist. Wer die Sitzung gerade vor sich hat und dort tippt, bekommt keine Meldung. |
+| Benachrichtigungen stummschalten | `notify.muted` | Aus | global | Schaltet alle Meldungen „fertig“ und „wartet“ vorübergehend ab (Popup und Push auf allen Geräten), ohne die Hooks auszutragen. Schalter auch oben rechts neben dem Schloss (Glocke). |
 | Bei „fertig“ | `notify.onDone` | An | global | Meldung, wenn die KI eine Antwort abgeschlossen hat. |
 | Bei „wartet auf dich“ | `notify.onWaiting` | An | global | Meldung, wenn die KI eine Freigabe, Auswahl oder Antwort von dir braucht. |
 | Stille-Erkennung (Antigravity) | `notify.silenceSeconds` | 20 s | global | Antigravity hat keinen Hook: AgentDeck meldet „wartet“, wenn die Sitzung nach deiner letzten Eingabe noch gearbeitet hat und dann so lange still ist. *(Bereich 5–600 s)* |

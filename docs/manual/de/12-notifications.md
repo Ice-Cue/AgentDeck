@@ -31,6 +31,8 @@ Ist der Browser-Tab im Hintergrund und auf diesem Gerät **kein** Push eingerich
 
 Das Popup lässt sich je Gerät abschalten: **Einstellungen → Benachrichtigungen → Popup in AgentDeck (dieses Gerät)** (`notify.popup`).
 
+**Stummschalten:** Die **Glocke** oben rechts neben dem Schloss (oder **Benachrichtigungen stummschalten / einschalten** in der Befehlspalette) schaltet alle Meldungen mit einem Klick ab, Popup und Push auf allen Geräten. Ist sie an, ist die Glocke durchgestrichen und farbig hervorgehoben; ein weiterer Klick schaltet die Meldungen wieder ein. Die Hooks bleiben dabei eingetragen, laufende Sitzungen melden sich danach also sofort wieder (`notify.muted`).
+
 > **Hinweis:** AgentDeck spielt selbst keinen Ton ab. Ob eine Push- oder Systemmeldung klingelt oder vibriert, stellst du in den Benachrichtigungs-Einstellungen deines Geräts bzw. Browsers ein.
 
 ## Push aufs Handy oder an den PC einrichten
@@ -80,6 +82,7 @@ Zu finden unter **Einstellungen → Benachrichtigungen**. Alle Einträge außer 
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
 | Benachrichtigen, wenn eine KI fertig ist oder wartet | `notify.enabled` | An | Hauptschalter für Popup und Push. |
+| Benachrichtigungen stummschalten | `notify.muted` | Aus | Schaltet Popup und Push vorübergehend ab, ohne die Hooks auszutragen; auch per Glocke oben rechts. |
 | Bei „fertig“ | `notify.onDone` | An | Meldung, wenn die KI eine Antwort abgeschlossen hat. |
 | Bei „wartet auf dich“ | `notify.onWaiting` | An | Meldung, wenn die KI eine Freigabe, Auswahl oder Antwort von dir braucht. |
 | Stille-Erkennung (Antigravity) | `notify.silenceSeconds` | 20 s | So lange muss eine Antigravity-Sitzung still sein, bis „wartet“ gemeldet wird (5–600 s). |
