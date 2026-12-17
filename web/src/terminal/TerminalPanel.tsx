@@ -312,7 +312,7 @@ export function TerminalPanel({ api: panel, params }: IDockviewPanelProps<Params
         </div>
       ) : (
         <>
-          <TerminalView key={sessionId} sessionId={sessionId} onState={setConn} onTitle={onTitle} onFocusTerminal={onFocusTerminal} promptMirror={info?.kind === "ai"} />
+          <TerminalView key={sessionId} sessionId={sessionId} onState={setConn} onTitle={onTitle} onFocusTerminal={onFocusTerminal} />
           {showKeys && <ExtraKeys sessionId={sessionId} />}
         </>
       )}

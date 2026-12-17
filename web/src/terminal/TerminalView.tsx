@@ -19,7 +19,6 @@ import { openTerminalText } from "./TextSheet.tsx";
 import { showContextMenu } from "../files/ContextMenu.tsx";
 import { FILE_DRAG_TYPE, insertFileIntoSession, readFileDrag } from "../files/fileActions.ts";
 import { t, tn } from "../../../shared/src/i18n.ts";
-import { api } from "../api.ts";
 
 // Zelle im Terminal (Spalte c, Zeile r, ab 1)
 type Cell = { c: number; r: number };
@@ -32,52 +31,6 @@ interface Props {
   onState?: (s: ConnState) => void;
   onTitle?: (title: string) => void;
   onFocusTerminal?: (focus: () => void) => void;
-  // KI-Sitzung: beim Blättern im Verlauf Claudes Eingabekasten und Statuszeile unten festhalten
-  promptMirror?: boolean;
-}
-
-// Kopie von Claudes unterem Block (Eingabekasten, Statuszeile) unten über dem Terminal, solange im Verlauf
-// geblättert wird. Eigenes kleines xterm mit Schrift und Farben des Haupt-Terminals; nimmt keine Maus an,
-// damit Mausrad und Markieren weiter beim Terminal darunter ankommen.
-function PromptMirror({ lines, main }: { lines: string[]; main: Terminal }) {
-  const box = useRef<HTMLDivElement>(null);
-  const mirror = useRef<Terminal | null>(null);
-  const content = lines.join("\n");
-  useEffect(() => {
-    const o = main.options;
-    const x = new Terminal({
-      cols: main.cols,
-      rows: Math.max(1, lines.length),
-      disableStdin: true,
-      scrollback: 0,
-      cursorBlink: false,
-      allowProposedApi: true,
-      theme: o.theme,
-      fontFamily: o.fontFamily,
-      fontSize: o.fontSize,
-      lineHeight: o.lineHeight,
-      letterSpacing: o.letterSpacing,
-    });
-    x.loadAddon(new Unicode11Addon());
-    x.unicode.activeVersion = "11";
-    x.open(box.current!);
-    mirror.current = x;
-    return () => {
-      x.dispose();
-      mirror.current = null;
-    };
-    // nur einmal je Haupt-Terminal anlegen; Größe und Inhalt zieht der nächste Effekt nach
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [main]);
-  useEffect(() => {
-    const x = mirror.current;
-    if (!x) return;
-    const rows = content.split("\n");
-    if (x.cols !== main.cols || x.rows !== rows.length) x.resize(main.cols, rows.length);
-    x.reset();
-    x.write("\x1b[?25l" + rows.join("\r\n"));
-  }, [content, main]);
-  return <div ref={box} className="prompt-mirror" aria-hidden="true" />;
 }
 
 function applyAppearance(term: Terminal): void {
@@ -99,7 +52,7 @@ function applyAppearance(term: Terminal): void {
   term.options.scrollback = getSetting<number>("terminal.scrollback");
 }
 
-export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, promptMirror = false }: Props) {
+export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<ConnState>({ kind: "verbinde" });
   const [dropping, setDropping] = useState(false);
@@ -130,9 +83,6 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, pro
   const suppressMenuUntil = useRef(0);
   onTitleRef.current = onTitle;
   const settings = useAppState((s) => s.bundle?.settings);
-  const [mirror, setMirror] = useState<string[] | null>(null);
-  const mirrorOnRef = useRef(promptMirror);
-  mirrorOnRef.current = promptMirror;
 
   useEffect(() => {
     onState?.(state);
@@ -360,12 +310,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, pro
 
     term.onData((data) => {
       if (ws?.readyState !== WebSocket.OPEN) return;
-      if (!data.startsWith("\x1b[<") && !data.startsWith("\x1b[M")) {
-        setTouchSel(false);
-        // Bild auf blättert weiter zurück, alles andere (Tippen) beendet das Blättern
-        if (data === "\x1b[5~") kickMirror();
-        else if (!KEEPS_COPY_MODE.has(data) && !isTerminalReport(data)) setMirror(null);
-      }
+      if (!data.startsWith("\x1b[<") && !data.startsWith("\x1b[M")) setTouchSel(false);
       ws.send(encoder.encode(leavingCopyMode(data)));
     });
     // Andere Teile der Oberfläche (Bilder, Anhänge-Panel) schreiben über diese Funktion
@@ -402,37 +347,6 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, pro
       changeTerminalFont(e.deltaY < 0 ? 1 : -1);
     };
     el.addEventListener("wheel", onWheel, { passive: false, capture: true });
-
-    // Claudes Eingabekasten und Statuszeile beim Blättern unten festhalten: Nach dem Hochscrollen (Mausrad,
-    // Wischen am Handy, Bild auf) fragt das Terminal den unteren Block des echten Bildschirms ab, solange tmux im
-    // Markiermodus ist, und zeigt ihn als Kopie (PromptMirror). Zurück am Ende endet der Modus, die Kopie verschwindet.
-    let mirrorTimer: number | undefined;
-    let mirrorBusy = false;
-    const pollMirror = async () => {
-      mirrorTimer = undefined;
-      if (stopped || mirrorBusy) return;
-      mirrorBusy = true;
-      let again = false;
-      try {
-        const r = await api.promptMirror(sessionId);
-        if (stopped) return;
-        setMirror(r.inMode && r.lines.length ? r.lines : null);
-        again = r.inMode;
-      } catch {
-        if (!stopped) setMirror(null);
-      } finally {
-        mirrorBusy = false;
-      }
-      if (again && !stopped && mirrorOnRef.current) mirrorTimer = window.setTimeout(() => void pollMirror(), 700);
-    };
-    function kickMirror(): void {
-      if (!mirrorOnRef.current || mirrorTimer !== undefined || mirrorBusy) return;
-      mirrorTimer = window.setTimeout(() => void pollMirror(), 150);
-    }
-    const onScrollWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && e.deltaY < 0) kickMirror();
-    };
-    el.addEventListener("wheel", onScrollWheel, { passive: true, capture: true });
 
     // Wischen am Handy: Touch hat kein Mausrad. Den Verlauf hält tmux, xterm sieht nur den
     // Bildschirm. Darum wird Wischen in Mausrad-Ereignisse übersetzt, die xterm wie am PC an
@@ -666,8 +580,6 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, pro
       unregister();
       el.removeEventListener("paste", onPaste, true);
       el.removeEventListener("wheel", onWheel, true);
-      el.removeEventListener("wheel", onScrollWheel, true);
-      window.clearTimeout(mirrorTimer);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
@@ -834,7 +746,6 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal, pro
       }}
     >
       <div ref={host} className="terminal-xterm" />
-      {mirror && promptMirror && termRef.current && <PromptMirror lines={mirror} main={termRef.current} />}
       {handles &&
         (["a", "b"] as const).map((which) => {
           // Lage auf dem Bildschirm: oberste sichtbare Verlaufszeile ist hs - oy

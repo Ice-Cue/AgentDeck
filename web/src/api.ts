@@ -107,7 +107,6 @@ export const api = {
   terminals: () => request<{ terminals: TerminalInfo[]; serverUp: boolean }>("GET", "/api/terminals"),
   newShell: (opts: { cwd?: string; title?: string; host?: string; cols?: number; rows?: number } = {}) =>
     request<{ id: string }>("POST", "/api/terminals", { kind: "shell", ...opts }),
-  promptMirror: (id: string) => request<{ inMode: boolean; lines: string[] }>("GET", `/api/terminals/${encodeURIComponent(id)}/prompt-mirror`),
   endTerminal: (id: string) => request<{ ok: true }>("POST", `/api/terminals/${encodeURIComponent(id)}/end`, {}),
   restartTerminal: (id: string) => request<{ id: string }>("POST", `/api/terminals/${encodeURIComponent(id)}/restart`, {}),
   renameTerminal: (id: string, title: string) =>

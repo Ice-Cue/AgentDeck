@@ -7,7 +7,6 @@ import { homedir } from "node:os";
 import type { DatabaseSync } from "node:sqlite";
 import * as pty from "node-pty";
 import type { AutoSwitchState, SelInfo, SelPoint, TerminalInfo } from "../../../shared/src/api.ts";
-import { claudePromptBlock } from "./prompt-block.ts";
 import { t } from "../../../shared/src/i18n.ts";
 import { cleanTerminalTitle } from "../../../shared/src/terminalTitle.ts";
 import { Tmux, TmuxError } from "./tmux.ts";
@@ -362,19 +361,6 @@ export class TerminalManager {
       }
     }
     return false;
-  }
-
-  // Blättert jemand im Verlauf (tmux-Markiermodus), liefert dies Claudes unteren Block (Eingabekasten und
-  // Statuszeile) vom echten Bildschirm samt Farben; capture-pane ohne -M liest den Bildschirm des Programms,
-  // nicht die Ansicht des Markiermodus. Außerhalb des Modus oder ohne erkannten Block: lines leer.
-  async promptMirror(id: string): Promise<{ inMode: boolean; lines: string[] }> {
-    const r = this.row(id);
-    if (!r || r.ended_at !== null) throw new TerminalError(t("Sitzung läuft nicht."));
-    const target = `=${r.tmux_name}:`;
-    const mode = (await this.tmux.run(["display", "-p", "-t", target, "#{pane_in_mode}"])).trim();
-    if (mode !== "1") return { inMode: false, lines: [] };
-    const raw = await this.tmux.run(["capture-pane", "-p", "-e", "-t", target]);
-    return { inMode: true, lines: claudePromptBlock(raw.replace(/\n$/, "").split("\n")) };
   }
 
   // Text der Sitzung (zum Markieren am Handy); Zeilenende-Leerzeichen und leere Endzeilen weg

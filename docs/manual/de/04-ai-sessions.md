@@ -137,7 +137,6 @@ Die KI-Werkzeuge im Terminal lesen Dateien über ihren Pfad. AgentDeck lädt dei
 - Wer lieber sofort beim Markieren kopiert: **Einstellungen → Terminal → Bedienung → Kopieren bei Markierung** (`terminal.copyOnSelect`, Standard aus, je Gerät).
 - Rechtsklick bietet außerdem **Link kopieren** (findet Links auch über mehrere Zeilen), **Einfügen (Strg+Umschalt+V)**, **Alles auswählen** und **Als Text anzeigen** (der ganze Verlauf als Text, praktisch am Handy).
 - Claude Code, Codex, pi und Antigravity laufen in AgentDeck im normalen Terminalmodus statt im Vollbild. Dadurch reicht eine Markierung auch über den sichtbaren Bereich hinaus, und der Verlauf bleibt in tmux erhalten.
-- Blätterst du in einer Claude-Sitzung im Verlauf zurück, zeigt AgentDeck unten eine laufend aktualisierte Kopie von Claudes Eingabekasten und Statuszeile, damit beides sichtbar bleibt. Sie reagiert nicht auf die Maus; sobald du tippst, springt die Ansicht ans Ende. Stellt Claude gerade eine Frage, zeigt die Kopie die Frage samt Auswahl.
 
 Mehr zum Terminal, auch zum Markieren am Handy, steht in [Die Oberfläche](03-interface.md).
 
