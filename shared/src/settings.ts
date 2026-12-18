@@ -643,6 +643,17 @@ export const SETTINGS: SettingDef[] = [
     scope: "global",
   },
   {
+    key: "ai.claudeSkipAccountDialog",
+    type: "bool",
+    default: true,
+    group: "ki",
+    section: "Gedächtnis und Regeln",
+    label: "Gespräche anderer Claude-Konten ohne Rückfrage übernehmen",
+    description:
+      "Setzt ein Claude-Profil ein Gespräch fort, das mit einem anderen Konto begonnen wurde (Profilwechsel, /resume im gemeinsamen Verlauf), fragt Claude Code sonst „This session belongs to another account“. An = das Gespräch geht ohne diese Frage mit dem Konto des Profils weiter, wie bei „Copy to … and continue“ (Sitzungs-ID und Verlauf bleiben gleich). Gilt ab dem nächsten Start einer Sitzung.",
+    scope: "global",
+  },
+  {
     key: "ai.linkInstructionFiles",
     type: "bool",
     default: true,

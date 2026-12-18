@@ -107,7 +107,7 @@ Ist das eigene Konto knapp und kein anderes Profil frei, wird nicht gewechselt. 
 
 ## Besonderheiten je Anbieter
 
-- **Claude Code:** Kontingente kommen über die Statuszeile (siehe oben), die Gesprächs-ID über den Hook „fertig“. Fortgesetzt wird mit `claude --resume <id>`. Gemeinsamer Verlauf und `/resume` zeigen in jedem Profil alle Claude-Gespräche.
+- **Claude Code:** Kontingente kommen über die Statuszeile (siehe oben), die Gesprächs-ID über den Hook „fertig“. Fortgesetzt wird mit `claude --resume <id>`. Gemeinsamer Verlauf und `/resume` zeigen in jedem Profil alle Claude-Gespräche. Die Frage „This session belongs to another account“ beim Fortsetzen mit einem anderen Konto überspringt AgentDeck (Einstellung „Gespräche anderer Claude-Konten ohne Rückfrage übernehmen“, Standard an).
 - **Codex:** Durch den gemeinsamen Verlauf liegen die Gespräche aller Codex-Profile in einem Ordner. `/resume` zeigt sie in jedem Profil; fortgesetzt wird mit `codex resume <id>`. Weil die Verlaufsdateien dann zu verschiedenen Konten gehören, merkt AgentDeck das Kontingent nach jeder Antwort für das Profil, das sie geschrieben hat. Ein neu geteiltes Profil zeigt deshalb bis zur nächsten Antwort „Noch keine Angabe“.
 - **Antigravity:** Jedes Profil hat sein eigenes Google-Konto, darum lässt sich auch hier wechseln. Antigravity hat keine Hooks: „fertig“ erkennt AgentDeck an der Stille im Terminal, die Gesprächs-ID liest es aus dem Verlauf des Profils. Zeigt das Terminal eine offene Rückfrage, wird nicht automatisch gewechselt. Beim ersten Start mit einem neuen Konto fragt Antigravity einmal nach Nutzungsbedingungen und Ordner-Vertrauen; bestätige das, damit die Sitzung weiterläuft.
 - **pi:** kein Abo-Kontingent, kein Profilwechsel.

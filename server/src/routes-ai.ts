@@ -664,6 +664,9 @@ export function registerAiRoutes(
       // reichen über den sichtbaren Bereich hinaus. Im Vollbild fängt Claude Code die Maus ab und
       // kopiert nur, was gerade auf dem Bildschirm steht (wie bei Codex, siehe --no-alt-screen).
       env.CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1";
+      // Gespräch eines anderen Kontos (Profilwechsel, gemeinsamer Verlauf): ohne die Frage „This session belongs
+      // to another account“ mit dem Konto dieses Profils fortsetzen (geprüft mit Claude Code 2.1.352, interaktiv)
+      if (setting<boolean>("ai.claudeSkipAccountDialog")) env.CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG = "1";
       applyClaudeSettings(configDir);
       // Freigaben (Auto-Modus) aus Einstellungen → KI-Sitzungen → Freigaben; ohne Einrichtung bleibt die Datei unberührt
       const am = deps.autoMode.apply(profile.id, configDir);

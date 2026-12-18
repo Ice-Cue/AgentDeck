@@ -107,7 +107,7 @@ If your own account is low and no other profile is free, no switch happens. The 
 
 ## Provider specifics
 
-- **Claude Code:** quotas come via the status line (see above), the conversation ID via the “done” hook. The conversation is continued with `claude --resume <id>`. With shared history, `/resume` shows all Claude conversations in every profile.
+- **Claude Code:** quotas come via the status line (see above), the conversation ID via the “done” hook. The conversation is continued with `claude --resume <id>`. With shared history, `/resume` shows all Claude conversations in every profile. AgentDeck skips the question “This session belongs to another account” when continuing with another account (setting “Take over conversations of other Claude accounts without asking”, on by default).
 - **Codex:** thanks to the shared history, the conversations of all Codex profiles are in one folder. `/resume` shows them in every profile; the conversation is continued with `codex resume <id>`. Because the history files then belong to different accounts, AgentDeck records the quota after every reply for the profile that wrote it. A newly shared profile therefore shows “No data yet” until its next reply.
 - **Antigravity:** every profile has its own Google account, so switching works here too. Antigravity has no hooks: AgentDeck recognizes “done” by silence in the terminal and reads the conversation ID from the profile's history. If the terminal shows an open question, there is no automatic switch. On the first start with a new account, Antigravity asks once about the terms of use and folder trust; confirm this so the session can continue. In the **Quotas** panel, Antigravity bars have no threshold marker.
 - **pi:** no subscription quota, no profile switch.
