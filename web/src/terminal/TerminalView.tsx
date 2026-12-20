@@ -14,6 +14,7 @@ import { currentBase, currentTokens } from "../theme/theme.ts";
 import { changeTerminalFont } from "./fontSize.ts";
 import { registerWriter, setLastActiveSession, uploadImages } from "./images.ts";
 import { xtermTheme } from "./xtermTheme.ts";
+import { tidyCopiedText } from "./copyText.ts";
 import { registerFileLinks } from "./fileLinks.ts";
 import { openBugReport } from "../ui/BugReport.tsx";
 import { openTerminalText } from "./TextSheet.tsx";
@@ -180,7 +181,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       }
       try {
         const bytes = Uint8Array.from(atob(payload), (c) => c.charCodeAt(0));
-        const text = new TextDecoder().decode(bytes);
+        const text = tidyCopiedText(new TextDecoder().decode(bytes));
         if (text && pendingCopyRef.current) {
           pendingCopyRef.current(text);
           pendingCopyRef.current = null;
@@ -339,6 +340,14 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       void uploadImages(sessionId, files, "screenshot");
     };
     el.addEventListener("paste", onPaste, true);
+    // Kopieren über Browser-Menü oder Strg+Einfg: ebenfalls ohne Claude-Einrückung (xterm schriebe sie roh)
+    const onCopy = (e: ClipboardEvent) => {
+      if (!term.hasSelection() || !e.clipboardData) return;
+      e.clipboardData.setData("text/plain", tidyCopiedText(term.getSelection()));
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    el.addEventListener("copy", onCopy, true);
 
     // Strg+Mausrad: Schriftgröße des Terminals statt Zoom der ganzen Seite
     const onWheel = (e: WheelEvent) => {
@@ -494,7 +503,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
     term.onTitleChange((title) => onTitleRef.current?.(title));
     term.onSelectionChange(() => {
       if (getSetting<boolean>("terminal.copyOnSelect") && term.hasSelection()) {
-        void navigator.clipboard?.writeText(term.getSelection()).catch(() => {});
+        void navigator.clipboard?.writeText(tidyCopiedText(term.getSelection())).catch(() => {});
       }
     });
 
@@ -505,14 +514,14 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       if (e.type !== "keydown") return true;
       const key = e.key.toLowerCase();
       if (e.ctrlKey && e.shiftKey && !e.altKey && key === "c") {
-        if (term.hasSelection()) void navigator.clipboard?.writeText(term.getSelection());
+        if (term.hasSelection()) void navigator.clipboard?.writeText(tidyCopiedText(term.getSelection()));
         else copyTmuxRef.current();
         e.preventDefault();
         return false;
       }
       if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && key === "c") {
         if (term.hasSelection()) {
-          void navigator.clipboard?.writeText(term.getSelection());
+          void navigator.clipboard?.writeText(tidyCopiedText(term.getSelection()));
           term.clearSelection();
           toast("In die Zwischenablage kopiert", "ok");
           e.preventDefault();
@@ -580,6 +589,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       window.removeEventListener("focus", claimSize);
       unregister();
       el.removeEventListener("paste", onPaste, true);
+      el.removeEventListener("copy", onCopy, true);
       el.removeEventListener("wheel", onWheel, true);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
@@ -668,7 +678,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
 
   const copy = () => {
     const xt = termRef.current;
-    if (xt?.hasSelection()) void navigator.clipboard?.writeText(xt.getSelection());
+    if (xt?.hasSelection()) void navigator.clipboard?.writeText(tidyCopiedText(xt.getSelection()));
     else void copyTmuxSelection(); // Markierung in tmux
   };
   // Einfügen aus dem Menü braucht die Leseberechtigung des Browsers (Strg+V nicht).

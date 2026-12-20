@@ -3,6 +3,7 @@
 import { Copy, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "../state/store.ts";
+import { tidyCopiedText } from "./copyText.ts";
 import { t } from "../../../shared/src/i18n.ts";
 
 const EVENT = "agentdeck:terminal-text";
@@ -100,7 +101,7 @@ function TextSheet({ sessionId, onClose }: { sessionId: string; onClose: () => v
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               const sel = selection();
-              if (sel) void copy(sel, t("Markierung kopiert."));
+              if (sel) void copy(tidyCopiedText(sel), t("Markierung kopiert."));
               else toast(t("Erst Text markieren (lange drücken)."), "warn");
             }}
           >

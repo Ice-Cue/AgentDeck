@@ -1,11 +1,13 @@
 [
   {
     "version": "0.3.7",
-    "date": "2026-12-18",
+    "date": "2026-12-20",
     "items": [
+      "Kopieren aus dem Terminal ohne Einrückung: Markierter Text (z. B. eine Antwort von Claude Code) kommt ohne die Leerzeichen am Zeilenanfang und am Zeilenende in die Zwischenablage. Eingefügt in eine Mail steht nicht mehr vor jeder Zeile ein Abstand. Gilt für alle Kopierwege, auch „Als Text anzeigen“. Die Einrückung innerhalb des Textes (Listen, Code) bleibt erhalten.",
       "Beim Profilwechsel fragt Claude Code nicht mehr „This session belongs to another account“. Setzt ein Claude-Profil ein Gespräch fort, das mit einem anderen Konto begonnen wurde (automatischer Profilwechsel oder /resume), geht es direkt mit dem Konto dieses Profils weiter, wie bei „Copy to … and continue“. Abschaltbar unter Einstellungen → KI-Sitzungen → Gedächtnis und Regeln („Gespräche anderer Claude-Konten ohne Rückfrage übernehmen“)."
     ],
     "items_en": [
+      "Copying from the terminal without indentation: selected text (e.g. a Claude Code answer) goes to the clipboard without the spaces at the start and end of each line. Pasted into an email, lines no longer start with a gap. Applies to every way of copying, including “Show as text”. Indentation within the text (lists, code) is kept.",
       "When switching profiles, Claude Code no longer asks “This session belongs to another account”. When a Claude profile continues a conversation started with another account (automatic profile switch or /resume), it simply continues with that profile's account, like “Copy to … and continue”. Can be turned off under Settings → AI sessions → Memory and rules (“Take over conversations of other Claude accounts without asking”)."
     ]
   },
