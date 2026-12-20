@@ -17,6 +17,16 @@ test("mit Punkt am Anfang: erste Zeile bleibt, Rest rückt nach links", () => {
   assert.equal(tidyCopiedText("● Fertig.\n  Bitte prüfen."), "● Fertig.\nBitte prüfen.");
 });
 
+test("Zitat mit Strich ▎: Strich fällt weg, Liste bleibt", () => {
+  const sel = "Danke für die Daten!\n▎\n▎ Mir fällt auf, dass\n▎ Heißgasfühler fest sitzt.\n▎\n▎ Noch zwei Fragen:\n▎ - Erste?\n▎ - Zweite?";
+  assert.equal(tidyCopiedText(sel), "Danke für die Daten!\n\nMir fällt auf, dass\nHeißgasfühler fest sitzt.\n\nNoch zwei Fragen:\n- Erste?\n- Zweite?");
+  assert.equal(tidyCopiedText("  ▎ a\n  ▎   b"), "a\n  b");
+});
+
+test("Strich nur in einzelnen Zeilen (Tabelle, Code) bleibt stehen", () => {
+  assert.equal(tidyCopiedText("a\n│ b\nc"), "a\n│ b\nc");
+});
+
 test("eine Zeile, CRLF und Text ohne Einrückung", () => {
   assert.equal(tidyCopiedText("   hallo  "), "hallo");
   assert.equal(tidyCopiedText("  a\r\n  b"), "a\nb");
