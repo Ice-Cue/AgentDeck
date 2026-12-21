@@ -193,7 +193,13 @@ export interface SelInfo {
   oy: number;
   hs: number;
 }
-export type TermServerMsg = { type: "exit"; reason: string } | { type: "error"; message: string } | ({ type: "sel" } & SelInfo);
+// paused: Markiermodus von tmux ist an; tmux zeigt dann keine neue Ausgabe (Anzeige steht). present = Markierung da,
+// oy = Blätterposition. Kommt bei jeder Änderung.
+export type TermServerMsg =
+  | { type: "exit"; reason: string }
+  | { type: "error"; message: string }
+  | ({ type: "sel" } & SelInfo)
+  | { type: "paused"; mode: boolean; present: boolean; oy: number };
 
 // ---------- Dateien (Explorer, Vorschau, Editor) ----------
 export interface FileTargetInfo {

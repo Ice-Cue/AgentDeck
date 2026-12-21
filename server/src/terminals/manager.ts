@@ -483,6 +483,24 @@ export class TerminalManager {
     return { mode: mode === "1", present: present === "1", a, b, oy: num(oy), hs: num(hs) };
   }
 
+  // Stand des Markiermodus. Im Markiermodus zeigt tmux keine neue Ausgabe des Programms: Das Terminal wirkt
+  // eingefroren (z. B. Claude scheinbar noch bei der Arbeit), bis der Modus endet.
+  async copyModeState(id: string): Promise<{ mode: boolean; copy: boolean; present: boolean; oy: number } | null> {
+    const r = this.row(id);
+    if (!r || r.ended_at !== null) return null;
+    const f = await this.tmux.run(["display", "-p", "-t", `=${r.tmux_name}:`, "#{pane_in_mode}\t#{pane_mode}\t#{selection_present}\t#{scroll_position}"]);
+    const [mode, kind, present, oy] = f.trim().split("\t");
+    return { mode: mode === "1", copy: kind === "copy-mode", present: present === "1", oy: Math.max(0, Number(oy) || 0) };
+  }
+
+  // Markiermodus verlassen (Anzeige läuft wieder live)
+  async cancelCopyMode(id: string): Promise<void> {
+    const r = this.row(id);
+    if (!r || r.ended_at !== null) return;
+    const t = `=${r.tmux_name}:`;
+    await this.tmux.run(["if", "-F", "-t", t, "#{pane_in_mode}", `send -t ${t} -X cancel`]);
+  }
+
   // Dieser Client (tmux-Client mit der PID des node-pty-Prozesses) bestimmt ab jetzt die Fenstergröße der Sitzung,
   // alle anderen Clients der Sitzung werden dafür ignoriert. false = Client (noch) nicht gefunden.
   async claim(id: string, clientPid: number): Promise<boolean> {

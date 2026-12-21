@@ -1051,6 +1051,19 @@ button.link {
   min-height: 36px;
   padding: 0 14px;
 }
+/* Markiermodus: Hinweis oben rechts (dort zeigt tmux sonst nur klein „[0/3042]“), Eingabezeile unten bleibt frei */
+.terminal-paused-bar {
+  top: 10px;
+  bottom: auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  max-width: calc(100% - 20px);
+  border-color: var(--c-warn, #d29922);
+}
+.terminal-paused-bar small {
+  opacity: 0.8;
+}
 .context-menu {
   position: fixed;
   right: auto;

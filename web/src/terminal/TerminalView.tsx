@@ -70,6 +70,8 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
   const [touchSel, setTouchSelState] = useState(false);
   // Finger-Markierung laut tmux (feste Stellen im Verlauf, siehe SelInfo); daraus die Anfasser
   const [handles, setHandles] = useState<SelInfo | null>(null);
+  // Markiermodus von tmux aktiv: Die Anzeige steht, bis er endet (Hinweis mit „Weiter“). present = Markierung da
+  const [paused, setPaused] = useState<{ present: boolean } | null>(null);
   const setTouchSel = useCallback((on: boolean) => {
     setTouchSelState(on);
     if (!on) setHandles(null);
@@ -275,6 +277,10 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
             if (!info.mode) setTouchSel(false);
             return;
           }
+          if (msg.type === "paused") {
+            setPaused(msg.mode ? { present: msg.present } : null);
+            return;
+          }
           if (msg.type === "error") setState({ kind: "beendet", message: msg.message });
           if (msg.type === "exit") setState({ kind: "beendet", message: msg.reason });
         } catch {
@@ -283,6 +289,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       };
       sock.onclose = (ev) => {
         if (ws !== sock || stopped) return;
+        setPaused(null);
         if (ev.code === 4000 || ev.code === 4004) {
           setState((s) => (s.kind === "beendet" ? s : { kind: "beendet", message: t("Sitzung beendet") }));
           return;
@@ -817,6 +824,29 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
             }}
           >
             {t("Fertig")}
+          </button>
+        </div>
+      )}
+      {paused && !touchSel && (
+        <div className="terminal-touch-bar terminal-paused-bar" role="status">
+          <span>
+            <strong>{t("Anzeige angehalten (Markiermodus)")}</strong>
+            <br />
+            <small>
+              {paused.present
+                ? t("Neue Ausgabe erscheint erst danach. Strg+C kopiert die Markierung und macht weiter.")
+                : t("Neue Ausgabe erscheint erst danach.")}
+            </small>
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              cancelTmuxRef.current();
+              setPaused(null);
+              termRef.current?.focus();
+            }}
+          >
+            {t("Weiter")}
           </button>
         </div>
       )}

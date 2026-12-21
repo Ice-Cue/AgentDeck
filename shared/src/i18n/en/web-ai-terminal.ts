@@ -402,4 +402,8 @@ export const webAiTerminal: Record<string, string> = {
   "Tastenkürzel von {anbieter}": "Keyboard shortcuts of {anbieter}",
   "Für diesen Anbieter sind keine Tastenkürzel hinterlegt.": "No keyboard shortcuts are stored for this provider.",
   "Markierte Kürzel hält der Browser meist zurück; sie kommen dann nicht im Terminal an.": "The browser usually keeps marked shortcuts for itself; they then do not reach the terminal.",
+  "Anzeige angehalten (Markiermodus)": "Display paused (selection mode)",
+  "Neue Ausgabe erscheint erst danach. Strg+C kopiert die Markierung und macht weiter.": "New output only appears afterwards. Ctrl+C copies the selection and continues.",
+  "Neue Ausgabe erscheint erst danach.": "New output only appears afterwards.",
+  "Weiter": "Continue",
 };

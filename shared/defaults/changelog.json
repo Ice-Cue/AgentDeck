@@ -1,12 +1,14 @@
 [
   {
     "version": "0.3.7",
-    "date": "2026-12-20",
+    "date": "2026-12-22",
     "items": [
+      "Terminal friert nicht mehr unbemerkt ein: Wer im Terminal Text markiert, schaltet tmux in den Markiermodus, und solange zeigt das Terminal keine neue Ausgabe. Claude schien dann noch zu arbeiten, obwohl die Antwort längst fertig war; erst eine Taste brachte den aktuellen Stand. Jetzt endet der Markiermodus von selbst, sobald keine Markierung mehr da ist und die Ansicht ganz unten steht. Solange er noch läuft, zeigt das Terminal oben rechts „Anzeige angehalten (Markiermodus)“ mit dem Knopf „Weiter“.",
       "Kopieren aus dem Terminal ohne Einrückung: Markierter Text (z. B. eine Antwort von Claude Code) kommt ohne die Leerzeichen am Zeilenanfang und am Zeilenende in die Zwischenablage. Eingefügt in eine Mail steht nicht mehr vor jeder Zeile ein Abstand. Gilt für alle Kopierwege, auch „Als Text anzeigen“. Die Einrückung innerhalb des Textes (Listen, Code) bleibt erhalten. Auch der Zitat-Strich „▎“, den Claude Code vor zitierte Zeilen setzt, fällt beim Kopieren weg.",
       "Beim Profilwechsel fragt Claude Code nicht mehr „This session belongs to another account“. Setzt ein Claude-Profil ein Gespräch fort, das mit einem anderen Konto begonnen wurde (automatischer Profilwechsel oder /resume), geht es direkt mit dem Konto dieses Profils weiter, wie bei „Copy to … and continue“. Abschaltbar unter Einstellungen → KI-Sitzungen → Gedächtnis und Regeln („Gespräche anderer Claude-Konten ohne Rückfrage übernehmen“)."
     ],
     "items_en": [
+      "The terminal no longer freezes unnoticed: selecting text in the terminal puts tmux into selection mode, and while it lasts the terminal shows no new output. Claude then seemed to still be working although the answer was long finished; only a key press brought up the current state. Now selection mode ends by itself as soon as nothing is selected and the view is at the bottom. While it is still active, the terminal shows “Display paused (selection mode)” at the top right with a “Continue” button.",
       "Copying from the terminal without indentation: selected text (e.g. a Claude Code answer) goes to the clipboard without the spaces at the start and end of each line. Pasted into an email, lines no longer start with a gap. Applies to every way of copying, including “Show as text”. Indentation within the text (lists, code) is kept. The quote bar “▎” that Claude Code puts in front of quoted lines is removed as well.",
       "When switching profiles, Claude Code no longer asks “This session belongs to another account”. When a Claude profile continues a conversation started with another account (automatic profile switch or /resume), it simply continues with that profile's account, like “Copy to … and continue”. Can be turned off under Settings → AI sessions → Memory and rules (“Take over conversations of other Claude accounts without asking”)."
     ]

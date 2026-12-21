@@ -14,6 +14,8 @@ import type { SshHosts } from "./ssh/hosts.ts";
 import { remoteShellCommand } from "./ssh/remote.ts";
 
 const MAX_BUFFERED = 2 * 1024 * 1024;
+// So oft wird je offenem Terminal geprüft, ob tmux im Markiermodus steht (Anzeige angehalten)
+const MODE_POLL_MS = 1000;
 
 function clampSize(v: unknown, min: number, max: number, def: number): number {
   const n = Number(v);
@@ -213,6 +215,38 @@ export function registerTerminalRoutes(
           socket.close(4000, t("beendet", undefined, l));
         });
       });
+
+      // Markiermodus beobachten: Im Markiermodus zeigt tmux keine neue Ausgabe, das Terminal wirkt eingefroren.
+      // Ohne Markierung und ganz unten (z. B. nach einem Klick, der die Markierung aufhebt) wird er beim zweiten
+      // Blick in Folge beendet; sonst erfährt der Browser davon und zeigt einen Hinweis mit „Weiter“.
+      let pausedKey = "";
+      let idleSeen = false;
+      let pollBusy = false;
+      const pollMode = async () => {
+        if (pollBusy || socket.readyState !== socket.OPEN) return;
+        pollBusy = true;
+        try {
+          const st = await terminals.copyModeState(req.params.id);
+          if (!st) return;
+          const idle = st.mode && st.copy && !st.present && st.oy === 0;
+          if (idle && idleSeen) {
+            idleSeen = false;
+            await terminals.cancelCopyMode(req.params.id);
+            st.mode = false;
+          } else idleSeen = idle;
+          const key = st.mode ? `1:${st.present ? 1 : 0}:${st.oy}` : "0";
+          if (key !== pausedKey) {
+            pausedKey = key;
+            send({ type: "paused", mode: st.mode, present: st.present, oy: st.oy });
+          }
+        } catch {
+          /* Sitzung weg o. Ä. */
+        } finally {
+          pollBusy = false;
+        }
+      };
+      const modeTimer = setInterval(() => void pollMode(), MODE_POLL_MS);
+      socket.on("close", () => clearInterval(modeTimer));
 
       let lastMark = 0;
       let lastClaim = 0;
