@@ -950,6 +950,11 @@ button.link {
   .setting-row {
     flex-direction: column;
   }
+  /* untereinander: die Lesebreite (75ch) würde hier als Höhe gelten und jede Zeile aufblähen */
+  .setting-text {
+    flex: none;
+    max-width: 100%;
+  }
 }
 
 /* ---------- Terminal ---------- */
