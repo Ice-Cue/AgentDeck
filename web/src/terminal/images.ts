@@ -32,6 +32,20 @@ export function writeToSession(sessionId: string, text: string): boolean {
   return false;
 }
 
+// Einfügen wie aus der Zwischenablage (xterm klammert den Text, wenn das Programm das kennt;
+// mehrzeiliger Text wird so nicht Zeile für Zeile abgeschickt).
+const pasters = new Map<string, Writer[]>();
+
+export function registerPaster(sessionId: string, w: Writer): () => void {
+  pasters.set(sessionId, [...(pasters.get(sessionId) ?? []), w]);
+  return () => pasters.set(sessionId, (pasters.get(sessionId) ?? []).filter((x) => x !== w));
+}
+
+export function pasteToSession(sessionId: string, text: string): boolean {
+  for (const w of pasters.get(sessionId) ?? []) if (w(text)) return true;
+  return false;
+}
+
 export interface AttachmentPreview {
   sessionId: string;
   result: AttachmentUploadResponse;

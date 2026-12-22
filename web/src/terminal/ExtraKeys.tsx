@@ -5,6 +5,7 @@ import { useRef } from "react";
 import defaults from "../../../shared/defaults/ui.json";
 import { guessDeviceKind, useAppState, useSetting } from "../state/store.ts";
 import { uploadImages, writeToSession } from "./images.ts";
+import { pasteFromClipboard } from "./PasteSheet.tsx";
 import { openTerminalText } from "./TextSheet.tsx";
 import { t } from "../../../shared/src/i18n.ts";
 
@@ -12,7 +13,7 @@ interface KeyDef {
   label: string;
   title: string;
   send?: string; // Zeichenfolge wie getippt (Steuerzeichen als \u-Escapes)
-  action?: "image" | "text";
+  action?: "image" | "text" | "paste";
 }
 
 const KEYS = (defaults as { terminalKeys: KeyDef[] }).terminalKeys;
@@ -61,10 +62,11 @@ export function ExtraKeys({ sessionId }: { sessionId: string }) {
           onClick={() => {
             if (k.action === "image") fileInput.current?.click();
             else if (k.action === "text") openTerminalText(sessionId);
+            else if (k.action === "paste") void pasteFromClipboard(sessionId);
             else if (k.send) writeToSession(sessionId, k.send);
           }}
         >
-          {k.action === "image" ? <Paperclip size={16} /> : k.label}
+          {k.action === "image" ? <Paperclip size={16} /> : t(k.label)}
         </button>
       ))}
       <input

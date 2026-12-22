@@ -198,7 +198,7 @@ export function BarsEditor() {
             <GripVertical size={14} className="grip" />
             <label className="switch grow">
               <input type="checkbox" checked={k.visible} onChange={(e) => saveKeys(keyRows.map((x, j) => (j === i ? { ...x, visible: e.target.checked } : x)))} />
-              <span className="mono">{k.label}</span> <span className="muted small">{k.title}</span>
+              <span className="mono">{t(k.label)}</span> <span className="muted small">{t(k.title)}</span>
             </label>
             <button className="icon-btn" title={t("Nach oben")} disabled={i === 0} onClick={() => saveKeys(moveItem(keyRows, i, i - 1))}>
               <ArrowUp size={14} />

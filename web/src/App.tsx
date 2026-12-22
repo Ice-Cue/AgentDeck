@@ -15,6 +15,7 @@ import { LiveConnection } from "./live.ts";
 import { CommandPalette } from "./palette/CommandPalette.tsx";
 import { FilePopupHost } from "./files/FilePopup.tsx";
 import { PanelWindow } from "./panels/PanelWindow.tsx";
+import { PasteSheetHost } from "./terminal/PasteSheet.tsx";
 import { TerminalTextHost } from "./terminal/TextSheet.tsx";
 import { ApprovalPopupHost } from "./gpu/ApprovalPopup.tsx";
 import { DevServerPopupHost } from "./firewall/DevServerPopup.tsx";
@@ -290,6 +291,7 @@ function Shell({ onLoggedOut }: { onLoggedOut: () => Promise<void> }) {
       <FilePopupHost />
       <PanelWindow />
       <TerminalTextHost />
+      <PasteSheetHost />
       <div className="popup-stack">
         <AttentionPopupHost />
         <DevServerPopupHost />

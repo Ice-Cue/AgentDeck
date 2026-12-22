@@ -229,6 +229,7 @@ Below the terminal, a row of keys that an on-screen keyboard lacks:
 
 - **Esc**, **Tab**, **⇧Tab** (e.g. to switch the mode in Claude), **^C** (cancel),
 - the **arrow keys** and **⏎** (Enter),
+- **Paste** to insert text from the clipboard into the terminal (without Enter). If the browser does not allow reading the clipboard, a text field opens: long-press it, choose “Paste”, then **Paste into terminal**,
 - the **paperclip** to attach an image, PDF or archive (gallery, camera or files),
 - **Text** to show the terminal content as text, so you can select and copy it.
 

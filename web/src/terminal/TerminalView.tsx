@@ -12,7 +12,7 @@ import { FIXED } from "../../../shared/src/settings.ts";
 import { getSetting, getState, toast, useAppState } from "../state/store.ts";
 import { currentBase, currentTokens } from "../theme/theme.ts";
 import { changeTerminalFont } from "./fontSize.ts";
-import { registerWriter, setLastActiveSession, uploadImages } from "./images.ts";
+import { registerPaster, registerWriter, setLastActiveSession, uploadImages } from "./images.ts";
 import { xtermTheme } from "./xtermTheme.ts";
 import { tidyCopiedText } from "./copyText.ts";
 import { registerFileLinks } from "./fileLinks.ts";
@@ -332,6 +332,12 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       term.focus();
       return true;
     });
+    const unregisterPaster = registerPaster(sessionId, (text) => {
+      if (ws?.readyState !== WebSocket.OPEN) return false;
+      term.paste(text);
+      term.focus();
+      return true;
+    });
     term.textarea?.addEventListener("focus", () => setLastActiveSession(sessionId));
     setLastActiveSession(sessionId);
 
@@ -595,6 +601,7 @@ export function TerminalView({ sessionId, onState, onTitle, onFocusTerminal }: P
       el.removeEventListener("touchstart", claimSize, true);
       window.removeEventListener("focus", claimSize);
       unregister();
+      unregisterPaster();
       el.removeEventListener("paste", onPaste, true);
       el.removeEventListener("copy", onCopy, true);
       el.removeEventListener("wheel", onWheel, true);

@@ -229,6 +229,7 @@ Unter dem Terminal liegt eine Reihe von Tasten, die einer Bildschirmtastatur feh
 
 - **Esc**, **Tab**, **⇧Tab** (z. B. Modus in Claude wechseln), **^C** (abbrechen),
 - die **Pfeiltasten** und **⏎** (Eingabe),
+- **Einfügen**, um Text aus der Zwischenablage ins Terminal einzufügen (ohne Enter). Erlaubt der Browser das Lesen der Zwischenablage nicht, öffnet sich ein Textfeld: lange hineindrücken, „Einfügen“ wählen, dann **Ins Terminal einfügen**,
 - die **Büroklammer**, um ein Bild, PDF oder Archiv anzuhängen (Galerie, Kamera oder Dateien),
 - **Text**, um den Inhalt des Terminals als Text anzuzeigen, damit du ihn markieren und kopieren kannst.
 

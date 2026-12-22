@@ -312,6 +312,11 @@
       "send": "\r"
     },
     {
+      "label": "Einfügen",
+      "title": "Text aus der Zwischenablage einfügen",
+      "action": "paste"
+    },
+    {
       "label": "Bild",
       "title": "Bild oder Archiv anhängen (Galerie/Kamera/Dateien)",
       "action": "image"

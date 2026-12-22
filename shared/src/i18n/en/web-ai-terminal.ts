@@ -373,6 +373,14 @@ export const webAiTerminal: Record<string, string> = {
   "Fertig": "Done",
   "Datei hier ablegen (vom PC, aus dem Explorer oder der Galerie): Pfad wird ins Terminal eingefügt": "Drop a file here (from your computer, the explorer or the gallery): its path is inserted into the terminal",
 
+  // ── terminal/PasteSheet ──
+  "Einfügen": "Paste",
+  "Text aus der Zwischenablage einfügen": "Paste text from the clipboard",
+  "Text einfügen": "Paste text",
+  "Lange ins Feld drücken und „Einfügen“ wählen. Der Text kommt ohne Enter ins Terminal.": "Long-press the field and choose “Paste”. The text goes into the terminal without Enter.",
+  "Ins Terminal einfügen": "Paste into terminal",
+  "Terminal nicht verbunden. Der Text bleibt hier stehen, bitte gleich noch einmal versuchen.": "Terminal not connected. The text stays here, please try again in a moment.",
+
   // ── terminal/TextSheet ──
   "Kopieren nicht erlaubt. Bitte Text markieren und über das Menü des Handys kopieren.": "Copying not allowed. Please select the text and copy it via the phone's menu.",
   "Text der Sitzung": "Session text",
