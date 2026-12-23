@@ -32,6 +32,7 @@ import { UpdateChecker } from "./update.ts";
 import { registerFileRoutes } from "./routes-files.ts";
 import { registerSambaRoutes } from "./routes-samba.ts";
 import { registerSystemRoutes } from "./routes-system.ts";
+import { SystemLoadMeter } from "./system-load.ts";
 import { registerDesktopRoutes } from "./desktop.ts";
 import { registerFirewallRoutes } from "./routes-firewall.ts";
 import { FirewallPorts } from "./firewall/ports.ts";
@@ -480,6 +481,9 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
     warnings: loaded.warnings,
     rebootRequired: existsSync("/run/reboot-required"),
   }));
+
+  const loadMeter = new SystemLoadMeter(config.paths);
+  app.get("/api/system/load", async () => loadMeter.read());
 
   // Hinweis auf neue Versionen (Timer + root-Helfer, siehe server/src/update.ts)
   const updates = new UpdateChecker({ dataDir: config.paths.data, version: VERSION, revision: REVISION.revision });

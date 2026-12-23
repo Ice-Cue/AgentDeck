@@ -97,12 +97,24 @@ export const webUi: Record<string, string> = {
   "Neues Gerät anlegen": "Create new device",
   "oder ein vorhandenes Gerät übernehmen:": "or take over an existing device:",
 
+  // layout/SystemLoad.tsx
+  "AgentDeck-Daten": "AgentDeck data",
+  "CPU": "CPU",
+  "RAM": "RAM",
+  "HD": "Disk",
+  "Auslastung des Rechners, auf dem AgentDeck läuft": "Load of the machine AgentDeck is running on",
+  "CPU: {p} % ({n} Kerne)": "CPU: {p} % ({n} cores)",
+  "Arbeitsspeicher: {used} von {total} GB belegt": "Memory: {used} of {total} GB used",
+  "Festplatte ({orte}): {used} von {total} GB belegt ({p} %)": "Disk ({orte}): {used} of {total} GB used ({p} %)",
+  "Auslastung nicht verfügbar": "Load not available",
+
   // layout/HeaderBar.tsx
   "Verbindung": "Connection",
   "KI aktiv": "AI active",
   "GPU-Worker": "GPU worker",
   "Offene Freigaben": "Pending approvals",
   "Neustart ausstehend": "Restart pending",
+  "Systemauslastung (immer in der Mitte)": "System load (always in the centre)",
   "Verbinde …": "Connecting …",
   "Verbunden": "Connected",
   "Getrennt": "Disconnected",

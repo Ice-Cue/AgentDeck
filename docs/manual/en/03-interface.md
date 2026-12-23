@@ -201,6 +201,7 @@ The header shows the device name and status indicators:
 | **GPU worker** | GPU online, working or offline. |
 | **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
 | **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System, updates & firewall**). |
+| **CPU, RAM, Disk** | In the centre: load of the machine AgentDeck is running on, refreshed every 5 seconds. With several disks, the fullest one is shown; hover to see all of them with used and total space. High values turn yellow, very high ones red. On the phone it sits after the buttons (swipe the header sideways). |
 
 On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), the **bell** (mute notifications, see [Notifications](12-notifications.md)), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
 

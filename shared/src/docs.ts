@@ -98,7 +98,7 @@ export const ActivityBar = z.strictObject({
 export type ActivityBar = z.infer<typeof ActivityBar>;
 
 // ---------- Kopfzeile ----------
-export const HEADER_STATUS_IDS = ["verbindung", "ki-aktiv", "worker", "freigaben", "neustart"] as const;
+export const HEADER_STATUS_IDS = ["verbindung", "ki-aktiv", "worker", "freigaben", "neustart", "auslastung"] as const;
 export const HeaderBar = z.strictObject({
   items: z.array(z.strictObject({ id: z.enum(HEADER_STATUS_IDS), visible: z.boolean() })).max(20),
 });

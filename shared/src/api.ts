@@ -61,6 +61,21 @@ export interface SystemInfo {
   rebootRequired: boolean;
 }
 
+// Auslastung des Rechners (Kopfzeile), siehe server/src/system-load.ts; Größen in Byte
+export type DiskPlace = "system" | "daten" | "projekte" | "wiki";
+export interface SystemLoadDisk {
+  // Ordner, die auf diesem Datenträger liegen
+  places: DiskPlace[];
+  total: number;
+  used: number;
+  percent: number;
+}
+export interface SystemLoad {
+  cpu: { percent: number; cores: number };
+  memory: { total: number; used: number; percent: number };
+  disks: SystemLoadDisk[];
+}
+
 // Systempakete (apt) und Neustart der VM, siehe server/src/routes-system.ts
 export interface AptPackage {
   name: string;

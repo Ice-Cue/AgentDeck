@@ -202,6 +202,10 @@
       {
         "id": "neustart",
         "visible": true
+      },
+      {
+        "id": "auslastung",
+        "visible": true
       }
     ]
   },

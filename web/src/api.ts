@@ -1,5 +1,5 @@
 // Kleine Hilfen für die HTTP-API. Cookies schickt der Browser selbst mit.
-import type { ApiError, AttachmentUploadResponse, NewAiSessionResponse, DesktopReleaseInfo, SessionInfo, SystemInfo, SystemPackagesStatus, TerminalInfo, UpdateStatus } from "../../shared/src/api.ts";
+import type { ApiError, AttachmentUploadResponse, NewAiSessionResponse, DesktopReleaseInfo, SessionInfo, SystemInfo, SystemLoad, SystemPackagesStatus, TerminalInfo, UpdateStatus } from "../../shared/src/api.ts";
 import type { ActivityBar, Device, DockLayout, HeaderBar, Keymap, LayoutTemplate, Profile, Provider, Theme } from "../../shared/src/docs.ts";
 import type { SettingValues } from "../../shared/src/settings.ts";
 import type { AllProjectsStats, NewProjectResponse, ProjectDetails, ProjectGitStatus, PublishResult, ProjectListResponse, ProjectSettingsResponse, ProjectStats } from "../../shared/src/projects.ts";
@@ -86,6 +86,7 @@ export const api = {
   changePassword: (current: string, password: string) =>
     request<{ ok: true; sessions: number }>("POST", "/api/password", { current, password }),
   system: () => request<SystemInfo>("GET", "/api/system"),
+  systemLoad: () => request<SystemLoad>("GET", "/api/system/load"),
 
   state: (deviceId: string | null) =>
     request<StateBundle>("GET", `/api/state${deviceId ? `?device=${encodeURIComponent(deviceId)}` : ""}`),

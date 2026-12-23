@@ -12,6 +12,7 @@ import { effectiveHeader, setState, updateSettings, useAppState, useSetting } fr
 import type { ColorMode } from "../theme/theme.ts";
 import { askSaveLayout } from "../panels/settings/LayoutManager.tsx";
 import { openSettingsTab } from "../panels/settings/SettingsPanel.tsx";
+import { SystemLoad } from "./SystemLoad.tsx";
 import { applyTemplateById, resetLayout, toggleLayoutLock, toggleNotifyMute } from "./workbench.ts";
 
 export const STATUS_LABELS: Record<(typeof HEADER_STATUS_IDS)[number], string> = {
@@ -20,6 +21,7 @@ export const STATUS_LABELS: Record<(typeof HEADER_STATUS_IDS)[number], string> =
   worker: t("GPU-Worker"),
   freigaben: t("Offene Freigaben"),
   neustart: t("Neustart ausstehend"),
+  auslastung: t("Systemauslastung (immer in der Mitte)"),
 };
 
 const LIVE_TEXT = { verbinde: t("Verbinde …"), verbunden: t("Verbunden"), getrennt: t("Getrennt"), abgemeldet: t("Abgemeldet") } as const;
@@ -114,80 +116,84 @@ export function HeaderBar({ onLogout }: { onLogout: () => void }) {
 
   return (
     <header className="topbar">
-      <strong className="brand">AgentDeck</strong>
-      {bundle?.device && <span className="muted small">{bundle.device.name}</span>}
-      {items.filter((i) => i.visible).map((i) => <StatusItem key={i.id} id={i.id} />)}
-      <span className="spacer" />
-      <button className="icon-btn" title={t("Suche (in Wiki, Projekten und Dateien)")} onClick={() => openPanel("search")}>
-        <Search size={17} />
-      </button>
-      <button
-        className={`icon-btn ${locked ? "on" : ""}`}
-        title={locked ? t("Layout gesperrt: Größe fest, Bereiche nicht schließbar (klicken zum Entsperren)") : t("Layout sperren: Größe fest, Bereiche nicht schließbar")}
-        aria-pressed={locked}
-        onClick={() => toggleLayoutLock()}
-      >
-        {locked ? <Lock size={17} /> : <LockOpen size={17} />}
-      </button>
-      <button
-        className={`icon-btn ${muted ? "on" : ""}`}
-        title={muted ? t("Benachrichtigungen stumm (klicken zum Einschalten)") : t("Benachrichtigungen stummschalten")}
-        aria-pressed={muted}
-        onClick={() => toggleNotifyMute()}
-      >
-        {muted ? <BellOff size={17} /> : <Bell size={17} />}
-      </button>
-      <div className="menu-wrap">
-        <button className="icon-btn" title={t("Layout-Vorlagen")} onClick={() => setMenu((m) => !m)}>
-          <LayoutTemplate size={17} />
+      <div className="topbar-side">
+        <strong className="brand">AgentDeck</strong>
+        {bundle?.device && <span className="muted small">{bundle.device.name}</span>}
+        {items.filter((i) => i.visible).map((i) => <StatusItem key={i.id} id={i.id} />)}
+      </div>
+      {items.some((i) => i.id === "auslastung" && i.visible) && <SystemLoad />}
+      <div className="topbar-side end">
+        <button className="icon-btn" title={t("Suche (in Wiki, Projekten und Dateien)")} onClick={() => openPanel("search")}>
+          <Search size={17} />
         </button>
-        {menu && (
-          <div className="menu" onMouseLeave={() => setMenu(false)}>
-            {(bundle?.layouts ?? []).map((l) => (
+        <button
+          className={`icon-btn ${locked ? "on" : ""}`}
+          title={locked ? t("Layout gesperrt: Größe fest, Bereiche nicht schließbar (klicken zum Entsperren)") : t("Layout sperren: Größe fest, Bereiche nicht schließbar")}
+          aria-pressed={locked}
+          onClick={() => toggleLayoutLock()}
+        >
+          {locked ? <Lock size={17} /> : <LockOpen size={17} />}
+        </button>
+        <button
+          className={`icon-btn ${muted ? "on" : ""}`}
+          title={muted ? t("Benachrichtigungen stumm (klicken zum Einschalten)") : t("Benachrichtigungen stummschalten")}
+          aria-pressed={muted}
+          onClick={() => toggleNotifyMute()}
+        >
+          {muted ? <BellOff size={17} /> : <Bell size={17} />}
+        </button>
+        <div className="menu-wrap">
+          <button className="icon-btn" title={t("Layout-Vorlagen")} onClick={() => setMenu((m) => !m)}>
+            <LayoutTemplate size={17} />
+          </button>
+          {menu && (
+            <div className="menu" onMouseLeave={() => setMenu(false)}>
+              {(bundle?.layouts ?? []).map((l) => (
+                <button
+                  key={l.id}
+                  onClick={() => {
+                    setMenu(false);
+                    applyTemplateById(l.id);
+                  }}
+                >
+                  {l.name}
+                  {l.validity === "mobile" && <span className="muted tiny"> ({t("Handy")})</span>}
+                </button>
+              ))}
+              <hr />
               <button
-                key={l.id}
                 onClick={() => {
                   setMenu(false);
-                  applyTemplateById(l.id);
+                  void askSaveLayout();
                 }}
               >
-                {l.name}
-                {l.validity === "mobile" && <span className="muted tiny"> ({t("Handy")})</span>}
+                {t("Aktuelles Layout speichern …")}
               </button>
-            ))}
-            <hr />
-            <button
-              onClick={() => {
-                setMenu(false);
-                void askSaveLayout();
-              }}
-            >
-              {t("Aktuelles Layout speichern …")}
-            </button>
-            <button
-              onClick={() => {
-                setMenu(false);
-                resetLayout();
-              }}
-            >
-              {t("Layout zurücksetzen")}
-            </button>
-          </div>
-        )}
+              <button
+                onClick={() => {
+                  setMenu(false);
+                  resetLayout();
+                }}
+              >
+                {t("Layout zurücksetzen")}
+              </button>
+            </div>
+          )}
+        </div>
+        <button
+          className="icon-btn"
+          title={t("Darstellung: {modus} (klicken zum Wechseln)", { modus: MODE_TITLE[mode] })}
+          onClick={() => void updateSettings("device", { "ui.colorMode": MODE_NEXT[mode] })}
+        >
+          <ModeIcon size={17} />
+        </button>
+        <button className="icon-btn" title={t("Befehlspalette")} onClick={() => setState({ paletteOpen: true })}>
+          <Command size={17} />
+        </button>
+        <button className="icon-btn" title={t("Abmelden")} onClick={onLogout}>
+          <LogOut size={17} />
+        </button>
       </div>
-      <button
-        className="icon-btn"
-        title={t("Darstellung: {modus} (klicken zum Wechseln)", { modus: MODE_TITLE[mode] })}
-        onClick={() => void updateSettings("device", { "ui.colorMode": MODE_NEXT[mode] })}
-      >
-        <ModeIcon size={17} />
-      </button>
-      <button className="icon-btn" title={t("Befehlspalette")} onClick={() => setState({ paletteOpen: true })}>
-        <Command size={17} />
-      </button>
-      <button className="icon-btn" title={t("Abmelden")} onClick={onLogout}>
-        <LogOut size={17} />
-      </button>
     </header>
   );
 }

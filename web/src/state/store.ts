@@ -347,7 +347,10 @@ export function shownActivityBar(items: ActivityItem[], expert: boolean): Activi
 }
 
 export function effectiveHeader(b: StateBundle | null) {
-  return b?.deviceDocs?.header?.items ?? DEFAULT_HEADER.items;
+  const saved = b?.deviceDocs?.header?.items;
+  if (!saved) return DEFAULT_HEADER.items;
+  // Anzeigen, die nach dem Speichern dazugekommen sind (Update), mit ihrer Standard-Sichtbarkeit ergänzen
+  return [...saved, ...DEFAULT_HEADER.items.filter((d) => !saved.some((i) => i.id === d.id))];
 }
 
 export function keymapOverrides(b: StateBundle | null): Record<string, string[]> {

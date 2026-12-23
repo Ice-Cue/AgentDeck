@@ -385,6 +385,46 @@ button.danger {
   min-height: 40px;
   flex-wrap: wrap;
 }
+/* Beide Seiten gleich breit: Die Auslastung steht in der Mitte, solange Platz ist */
+.topbar-side {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex: 1 1 0;
+}
+.topbar-side.end {
+  justify-content: flex-end;
+}
+.topbar-side > * {
+  flex-shrink: 0;
+}
+.sysload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.86em;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+.sysload > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sysload b {
+  min-width: 3.1em;
+  color: var(--c-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sysload .warn,
+.sysload .warn b {
+  color: var(--c-warn);
+}
+.sysload .crit,
+.sysload .crit b {
+  color: var(--c-error);
+}
 .brand {
   font-size: 1.02em;
 }
@@ -2820,6 +2860,13 @@ button.ghost.danger:hover:not(:disabled) {
 }
 .shell.is-mobile .topbar > * {
   flex-shrink: 0;
+}
+.shell.is-mobile .topbar-side {
+  flex: none;
+}
+/* schmal: Knöpfe bleiben an ihrem Platz, die Auslastung folgt dahinter (Kopfzeile seitlich wischen) */
+.shell.is-mobile .sysload {
+  order: 1;
 }
 .workbench.mobile {
   --dv-tabs-and-actions-container-height: 40px;

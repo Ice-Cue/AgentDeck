@@ -1,8 +1,9 @@
 [
   {
     "version": "0.3.7",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "items": [
+      "Systemauslastung in der Kopfzeile: In der Mitte stehen jetzt CPU, Arbeitsspeicher und Festplatte des Rechners, auf dem AgentDeck läuft. Bei mehreren Festplatten zeigt die Kopfzeile die vollste, der Hinweis beim Darüberfahren alle. Hohe Werte werden gelb oder rot. Ausblenden unter Einstellungen → Darstellung & Layout → Leisten bearbeiten.",
       "Einstellungen am Handy: Zwischen den einzelnen Einstellungen klafft kein riesiger Abstand mehr, die Zeilen sind wieder nur so hoch wie ihr Inhalt.",
       "Text am Handy einfügen: Die Zusatztasten unter dem Terminal haben jetzt „Einfügen“. Erlaubt der Browser das Lesen der Zwischenablage nicht, öffnet sich ein Textfeld, in das sich der Text wie gewohnt einfügen lässt.",
       "Terminal friert nicht mehr unbemerkt ein: Wer im Terminal Text markiert, schaltet tmux in den Markiermodus, und solange zeigt das Terminal keine neue Ausgabe. Claude schien dann noch zu arbeiten, obwohl die Antwort längst fertig war; erst eine Taste brachte den aktuellen Stand. Jetzt endet der Markiermodus von selbst, sobald keine Markierung mehr da ist und die Ansicht ganz unten steht. Solange er noch läuft, zeigt das Terminal oben rechts „Anzeige angehalten (Markiermodus)“ mit dem Knopf „Weiter“.",
@@ -10,6 +11,7 @@
       "Beim Profilwechsel fragt Claude Code nicht mehr „This session belongs to another account“. Setzt ein Claude-Profil ein Gespräch fort, das mit einem anderen Konto begonnen wurde (automatischer Profilwechsel oder /resume), geht es direkt mit dem Konto dieses Profils weiter, wie bei „Copy to … and continue“. Abschaltbar unter Einstellungen → KI-Sitzungen → Gedächtnis und Regeln („Gespräche anderer Claude-Konten ohne Rückfrage übernehmen“)."
     ],
     "items_en": [
+      "System load in the header: the centre now shows CPU, memory and disk usage of the machine AgentDeck is running on. With several disks the header shows the fullest one, the tooltip lists all. High values turn yellow or red. Hide it under Settings → Appearance & layout → Edit bars.",
       "Settings on the phone: there is no longer a huge gap between the individual settings; rows are only as tall as their content again.",
       "Paste text on the phone: the extra keys below the terminal now include “Paste”. If the browser does not allow reading the clipboard, a text field opens where you can paste as usual.",
       "The terminal no longer freezes unnoticed: selecting text in the terminal puts tmux into selection mode, and while it lasts the terminal shows no new output. Claude then seemed to still be working although the answer was long finished; only a key press brought up the current state. Now selection mode ends by itself as soon as nothing is selected and the view is at the bottom. While it is still active, the terminal shows “Display paused (selection mode)” at the top right with a “Continue” button.",
