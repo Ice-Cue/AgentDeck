@@ -248,7 +248,7 @@ For **PNG files**, AgentDeck also reads the embedded info:
 
 ### Large and binary files
 
-Text files above **Largest text file** (`preview.maxMB`, default: 2 MB) are only shown after you click **Show anyway**. For binary files you see **Binary file – no text preview.**; use **Download** to get them onto your computer. Downloads have no size limit. In the desktop app a short message appears; the file is in your system's downloads folder.
+Text files above **Largest text file** (`preview.maxMB`, default: 2 MB) are only shown after you click **Show anyway**. For binary files you see **Binary file – no text preview.**; use **Download** to get them onto your computer. Downloads have no size limit. In the desktop app for Windows you choose the location in a "Save as" window and see the progress; on Linux the file goes to the downloads folder.
 
 > **Tip:** When you click a file path in the terminal, a small preview window opens (for a path with a line number such as `file.ts:42`, the editor opens directly at that line). From the preview window you can continue with **Show in explorer**, **Open in preview panel**, **Open in editor** or **Download**.
 

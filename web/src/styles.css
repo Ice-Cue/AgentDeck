@@ -2159,6 +2159,24 @@ button.pill {
   white-space: nowrap;
 }
 
+/* ---------- Fortschritt beim Speichern (Desktop-App) ---------- */
+.download-progress {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10000;
+  width: min(460px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.download-progress > .card {
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+  flex-wrap: nowrap;
+}
+
 /* ---------- Datei-Popup (Klick auf Pfade im Terminal) ---------- */
 .overlay:has(> .file-popup) {
   padding-top: 4vh;

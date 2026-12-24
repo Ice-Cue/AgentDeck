@@ -301,7 +301,7 @@ export const FILE_ACTIONS: FileAction[] = [
       const a = document.createElement("a");
       a.href = rawUrl(c.ref, true);
       a.download = baseName(c.ref.path);
-      document.body.append(a); // im Dokument, damit die Meldung der Desktop-App den Klick sieht
+      document.body.append(a); // im Dokument, damit die Desktop-App den Klick abfangen kann (ui/desktopDownload.ts)
       a.click();
       a.remove();
     },

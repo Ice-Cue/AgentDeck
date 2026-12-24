@@ -35,6 +35,8 @@ export const webUi: Record<string, string> = {
   "Speichern": "Save",
   "Fehler": "Error",
   "Herunterladen": "Download",
+  "Gespeichert: {name}": "Saved: {name}",
+  "Download abgebrochen: {name}": "Download cancelled: {name}",
   "Download gestartet: {name} – liegt gleich in deinem Download-Ordner.": "Download started: {name} – it will be in your downloads folder shortly.",
   "Lade …": "Loading …",
 

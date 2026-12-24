@@ -10,6 +10,7 @@ import { baseName, extOf, type FileRef, filesApi, formatBytes, formatTime, rawUr
 import { fileIndex, useAiWorkingOn, useWatchParent } from "../files/hooks.ts";
 import { notePreviewPanel, openInEditor } from "../files/open.ts";
 import { useSetting } from "../state/store.ts";
+import { inDesktopApp } from "../ui/desktop-env.ts";
 import { langForPath, tokenize } from "./highlight.ts";
 import { enhance, renderMarkdown } from "./markdown.ts";
 import { PngMetaView } from "./PngMeta.tsx";
@@ -116,6 +117,11 @@ export function PreviewPanel({ api: panel, params }: IDockviewPanelProps<Params>
         <button className="icon-btn" title={t("Im Editor öffnen")} disabled={!ref || content?.kind !== "text"} onClick={() => ref && openInEditor(ref)}>
           <FileCode size={15} />
         </button>
+        {ref && content && (
+          <a className="icon-btn" title={t("Herunterladen")} href={rawUrl(ref, true)} download={baseName(ref.path)}>
+            <Download size={15} />
+          </a>
+        )}
         <button className="icon-btn" title={t("Neu laden")} disabled={!ref} onClick={() => void load()}>
           <RefreshCw size={15} />
         </button>
@@ -175,6 +181,8 @@ export function PreviewContent({ fileRef, content, onNavigate, onForce }: { file
 function MediaView({ fileRef, content }: { fileRef: FileRef; content: FileContent }) {
   const [failed, setFailed] = useState(false);
   const src = `${rawUrl(fileRef)}&v=${content.mtime}`;
+  // Desktop-App: „Herunterladen“ im Player-Menü liefe ohne „Speichern unter“, der Knopf oben kann es
+  const controls = inDesktopApp() ? "nodownload" : undefined;
   if (failed) {
     return (
       <div className="pad stack">
@@ -193,9 +201,9 @@ function MediaView({ fileRef, content }: { fileRef: FileRef; content: FileConten
   return (
     <div className="preview-media">
       {content.mime?.startsWith("audio/") ? (
-        <audio src={src} controls preload="metadata" onError={() => setFailed(true)} />
+        <audio src={src} controls controlsList={controls} preload="metadata" onError={() => setFailed(true)} />
       ) : (
-        <video src={src} controls playsInline preload="metadata" onError={() => setFailed(true)} />
+        <video src={src} controls controlsList={controls} playsInline preload="metadata" onError={() => setFailed(true)} />
       )}
     </div>
   );

@@ -4,7 +4,7 @@
     "date": "2026-12-23",
     "items": [
       "Videos und Audio direkt in AgentDeck abspielen: Hat die KI ein Video gerendert, genügt ein Klick auf den Dateipfad im Terminal, und es läuft im Vorschau-Fenster, mit Spulen und Vollbild. Geht auch aus dem Explorer und im Vorschau-Panel, für MP4, WebM, MOV, MKV, MP3, WAV und weitere, ohne Größengrenze.",
-      "Herunterladen in der Desktop-App zeigt jetzt eine Meldung: Die Datei landete schon bisher im Download-Ordner, die App zeigte davon aber nichts an, und der Knopf wirkte wie kaputt.",
+      "Herunterladen in der Desktop-App fragt jetzt nach dem Speicherort („Speichern unter“) und zeigt den Fortschritt, mit Abbrechen. Bisher landete die Datei ohne jede Anzeige im Download-Ordner. Unter Linux bleibt es beim Download-Ordner, jetzt mit Meldung. Die Vorschau hat dafür einen Knopf „Herunterladen“.",
       "Systemauslastung in der Kopfzeile: In der Mitte stehen jetzt CPU, Arbeitsspeicher und Festplatte des Rechners, auf dem AgentDeck läuft. Bei mehreren Festplatten zeigt die Kopfzeile die vollste, der Hinweis beim Darüberfahren alle. Hohe Werte werden gelb oder rot. Ausblenden unter Einstellungen → Darstellung & Layout → Leisten bearbeiten.",
       "Einstellungen am Handy: Zwischen den einzelnen Einstellungen klafft kein riesiger Abstand mehr, die Zeilen sind wieder nur so hoch wie ihr Inhalt.",
       "Text am Handy einfügen: Die Zusatztasten unter dem Terminal haben jetzt „Einfügen“. Erlaubt der Browser das Lesen der Zwischenablage nicht, öffnet sich ein Textfeld, in das sich der Text wie gewohnt einfügen lässt.",
@@ -14,7 +14,7 @@
     ],
     "items_en": [
       "Play video and audio directly in AgentDeck: when the AI has rendered a video, click its file path in the terminal and it plays in the preview window, with seeking and full screen. Also works from the explorer and in the preview panel, for MP4, WebM, MOV, MKV, MP3, WAV and more, without a size limit.",
-      "Downloading in the desktop app now shows a message: the file already ended up in the downloads folder, but the app gave no sign of it and the button seemed broken.",
+      "Downloading in the desktop app now asks where to save the file (“Save as”) and shows the progress, with a cancel button. Until now the file ended up in the downloads folder without any sign. On Linux it still goes to the downloads folder, now with a message. The preview has a “Download” button for this.",
       "System load in the header: the centre now shows CPU, memory and disk usage of the machine AgentDeck is running on. With several disks the header shows the fullest one, the tooltip lists all. High values turn yellow or red. Hide it under Settings → Appearance & layout → Edit bars.",
       "Settings on the phone: there is no longer a huge gap between the individual settings; rows are only as tall as their content again.",
       "Paste text on the phone: the extra keys below the terminal now include “Paste”. If the browser does not allow reading the clipboard, a text field opens where you can paste as usual.",
