@@ -5,8 +5,10 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import "./styles.css";
 import { installStyleNonce } from "./ui/csp.ts";
+import { installDownloadNote } from "./ui/downloadNote.ts";
 
 installStyleNonce();
+installDownloadNote();
 
 // Bildschirmtastatur am Handy: Seite auf den sichtbaren Bereich verkleinern, damit die
 // Eingabezeile über der Tastatur bleibt (iOS kennt interactive-widget nicht)

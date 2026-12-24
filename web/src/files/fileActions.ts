@@ -301,7 +301,9 @@ export const FILE_ACTIONS: FileAction[] = [
       const a = document.createElement("a");
       a.href = rawUrl(c.ref, true);
       a.download = baseName(c.ref.path);
+      document.body.append(a); // im Dokument, damit die Meldung der Desktop-App den Klick sieht
       a.click();
+      a.remove();
     },
   },
   { id: "file.upload", title: t("Hochladen …"), icon: Upload, when: (c) => c.isDir && usable(c), run: (c) => void pickAndUpload(c.ref, () => c.reload(c.ref)) },

@@ -248,7 +248,7 @@ Bei **PNG-Dateien** liest AgentDeck zusätzlich die eingebetteten Infos aus:
 
 ### Große und binäre Dateien
 
-Textdateien über **Größte Textdatei** (`preview.maxMB`, Standard: 2 MB) zeigt die Vorschau erst nach Klick auf **Trotzdem anzeigen**. Bei Binärdateien steht **Binärdatei – keine Textvorschau.**; mit **Herunterladen** lädst du sie auf deinen Rechner.
+Textdateien über **Größte Textdatei** (`preview.maxMB`, Standard: 2 MB) zeigt die Vorschau erst nach Klick auf **Trotzdem anzeigen**. Bei Binärdateien steht **Binärdatei – keine Textvorschau.**; mit **Herunterladen** lädst du sie auf deinen Rechner. Für Downloads gibt es keine Größengrenze. In der Desktop-App erscheint dabei eine kurze Meldung; die Datei liegt im Download-Ordner deines Systems.
 
 > **Tipp:** Klickst du im Terminal auf einen Dateipfad, öffnet sich ein kleines Vorschau-Fenster (bei einem Pfad mit Zeilennummer wie `datei.ts:42` direkt der Editor an dieser Zeile). Vom Vorschau-Fenster geht es mit **Im Explorer zeigen**, **Im Vorschau-Panel öffnen**, **Im Editor öffnen** oder **Herunterladen** weiter.
 

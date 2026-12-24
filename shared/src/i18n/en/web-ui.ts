@@ -35,6 +35,7 @@ export const webUi: Record<string, string> = {
   "Speichern": "Save",
   "Fehler": "Error",
   "Herunterladen": "Download",
+  "Download gestartet: {name} – liegt gleich in deinem Download-Ordner.": "Download started: {name} – it will be in your downloads folder shortly.",
   "Lade …": "Loading …",
 
   // App.tsx
