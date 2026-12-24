@@ -35,7 +35,7 @@ import { lastActiveSession, writeToSession } from "../terminal/images.ts";
 import { terminalInfo } from "../terminal/useTerminals.ts";
 import { confirmDialog, promptDialog } from "../ui/dialogs.tsx";
 import type { MenuEntry } from "./ContextMenu.tsx";
-import { absPath, baseName, type FileRef, filesApi, isImage, joinPath, parentPath, rawUrl } from "./fileApi.ts";
+import { absPath, baseName, type FileRef, filesApi, isImage, isViewOnly, joinPath, parentPath, rawUrl } from "./fileApi.ts";
 import { openGallery, openGitDiff, openInEditor, openInPreview } from "./open.ts";
 import { pickAndUpload } from "./upload.ts";
 import { openTrash } from "./TrashDialog.tsx";
@@ -150,7 +150,7 @@ export const FILE_ACTIONS: FileAction[] = [
   { id: "file.projectInfo", title: t("Projekt-Infos …"), icon: Info, when: (c) => isProject(c) && usable(c), run: (c) => openProjectInfo(c.ref.path) },
   { id: "file.projectStats", title: t("Projekt-Statistik …"), icon: BarChart3, when: (c) => isProject(c) && usable(c), run: (c) => openProjectInfo(c.ref.path, "stats") },
   { id: "file.projectPublish", title: t("Zu GitHub hochladen …"), icon: CloudUpload, when: (c) => isProject(c) && usable(c), run: (c) => openPublish(c.ref.path) },
-  { id: "file.openEditor", title: t("Im Editor öffnen"), icon: FileCode, when: (c) => !c.isDir && usable(c) && !isImage(c.ref.path), run: (c) => openInEditor(c.ref) },
+  { id: "file.openEditor", title: t("Im Editor öffnen"), icon: FileCode, when: (c) => !c.isDir && usable(c) && !isViewOnly(c.ref.path), run: (c) => openInEditor(c.ref) },
   { id: "file.openPreview", title: t("In Vorschau öffnen"), icon: Eye, when: (c) => !c.isDir && usable(c), run: (c) => openInPreview(c.ref) },
   {
     id: "file.aiHere",

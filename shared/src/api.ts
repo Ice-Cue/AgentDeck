@@ -280,7 +280,7 @@ export interface GitInfo {
 export interface FileContent {
   root: string;
   path: string;
-  kind: "text" | "image" | "binary" | "too-large";
+  kind: "text" | "image" | "media" | "binary" | "too-large"; // media: Video oder Audio (siehe mime)
   size: number;
   mtime: number;
   hash: string; // sha256 des Inhalts (nur bei text), für die Versionsprüfung

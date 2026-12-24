@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { FileContent, FileListResponse, FileRoot, GalleryImagesResponse, GitInfo, SaveFileResponse, ServerEvent } from "../../../shared/src/api.ts";
 import { fmtDateTime } from "../../../shared/src/i18n.ts";
+import { mediaMime } from "../../../shared/src/media.ts";
 import { ApiRequestError } from "../api.ts";
 import { sendLive } from "../live.ts";
 
@@ -23,6 +24,10 @@ export const extOf = (p: string) => {
 };
 export const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico"]);
 export const isImage = (p: string) => IMAGE_EXTS.has(extOf(p));
+export const isMedia = (p: string) => !!mediaMime(extOf(p));
+export const isAudio = (p: string) => !!mediaMime(extOf(p))?.startsWith("audio/");
+// Nur zum Ansehen (Bild, Video, Audio): öffnet in der Vorschau statt im Editor
+export const isViewOnly = (p: string) => isImage(p) || isMedia(p);
 
 const q = (r: Partial<FileRef> & Record<string, string | undefined>) =>
   Object.entries(r)

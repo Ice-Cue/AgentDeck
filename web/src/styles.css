@@ -1508,6 +1508,27 @@ a.button:hover {
   height: auto;
   background: repeating-conic-gradient(var(--c-surface2) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
 }
+.preview-media {
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+.preview-media video {
+  max-width: 100%;
+  background: #000;
+}
+/* im Panel: Video samt Bedienleiste passt immer ganz hinein */
+.preview-body > .preview-media {
+  height: 100%;
+  box-sizing: border-box;
+  align-items: center;
+}
+.preview-body > .preview-media video {
+  max-height: 100%;
+}
+.preview-media audio {
+  width: min(600px, 100%);
+}
 .markdown-wrap {
   padding: 12px 20px 24px;
   max-width: 900px;
@@ -2001,6 +2022,9 @@ summary.callout-title {
 .tree-icon.k-rs {
   color: #d08770;
 }
+.tree-icon.k-media {
+  color: #e0569b;
+}
 .tree-icon.k-img {
   color: #b267e6;
 }
@@ -2159,6 +2183,9 @@ button.pill {
 .file-popup-body .preview-image img {
   max-height: calc(92vh - 140px);
   object-fit: contain;
+}
+.file-popup-body .preview-media video {
+  max-height: calc(92vh - 140px);
 }
 
 /* ---------- SSH-Panels ---------- */

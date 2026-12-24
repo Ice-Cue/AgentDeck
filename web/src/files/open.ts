@@ -1,6 +1,6 @@
 // Dateien in Editor, Vorschau, Änderungsansicht oder Galerie öffnen.
 import { dockApi, openPanel } from "../layout/workbench.ts";
-import { type FileRef, isImage } from "./fileApi.ts";
+import { type FileRef, isViewOnly } from "./fileApi.ts";
 
 let lastEditorPanel: string | undefined;
 let pendingReveal: FileRef | null = null;
@@ -36,7 +36,7 @@ function findPanel(component: string, preferred: string | undefined) {
 }
 
 export function openInEditor(ref: FileRef, opts: { line?: number } = {}): void {
-  if (isImage(ref.path)) return openInPreview(ref);
+  if (isViewOnly(ref.path)) return openInPreview(ref);
   const panel = findPanel("editor", lastEditorPanel);
   if (panel) {
     panel.api.setActive();

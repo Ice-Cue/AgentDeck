@@ -7,8 +7,9 @@ import { stat as fsStat } from "node:fs/promises";
 import { createHash, randomBytes } from "node:crypto";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { Readable } from "node:stream";
-import type { FastifyInstance, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { type FileContent, type FileListResponse, type GalleryImage, type GalleryImagesResponse, SaveFileRequest, type SaveFileResponse } from "../../shared/src/api.ts";
+import { mediaMime } from "../../shared/src/media.ts";
 import { FIXED, resolveSetting } from "../../shared/src/settings.ts";
 import type { SearchResponse } from "../../shared/src/wiki.ts";
 import { detectImage } from "./ai/attachments.ts";
@@ -16,8 +17,9 @@ import type { ConfigStore } from "./config-store.ts";
 import { editorConfigFor } from "./files/editorconfig.ts";
 import { gitInfoMany } from "./files/git.ts";
 import { readPngMeta } from "./files/pngmeta.ts";
+import { parseRange } from "./files/range.ts";
 import { FileAccessError, type FileRoots, globToRegExp, looksLikePrivateKey, type Resolved, validName } from "./files/roots.ts";
-import { TargetError } from "./files/target.ts";
+import { TargetError, type TargetStat } from "./files/target.ts";
 
 const MB = 1024 * 1024;
 const HARD_TEXT_LIMIT = 20 * MB;
@@ -49,6 +51,27 @@ function run(cmd: string, args: string[], cwd: string, maxBuffer = 4 * MB): Prom
       resolve({ ok: !err, code: err ? ((err as { code?: number }).code ?? null) : 0, out: String(stdout) }),
     );
   });
+}
+
+// Datei ausliefern, bei „Range“ nur den verlangten Teil (Spulen in Videos).
+// If-Range: hat sich die Datei seitdem geändert, kommt sie wieder ganz.
+function sendFile(req: FastifyRequest, reply: FastifyReply, r: Resolved, st: TargetStat): FastifyReply {
+  const modified = new Date(st.mtime).toUTCString();
+  const ifRange = req.headers["if-range"];
+  const range = ifRange && ifRange !== modified ? null : parseRange(req.headers.range, st.size);
+  reply.header("Accept-Ranges", "bytes");
+  reply.header("Last-Modified", modified);
+  if (range === "invalid") {
+    reply.removeHeader("Content-Disposition");
+    return reply.code(416).header("Content-Range", `bytes */${st.size}`).type("text/plain; charset=utf-8").send("");
+  }
+  if (range) {
+    reply.code(206).header("Content-Range", `bytes ${range.start}-${range.start + range.length - 1}/${st.size}`);
+    reply.header("Content-Length", String(range.length));
+    return reply.send(r.root.target.readStream(r.abs, range.length, range.start));
+  }
+  reply.header("Content-Length", String(st.size));
+  return reply.send(r.root.target.readStream(r.abs, st.size));
 }
 
 function sha256(buf: Buffer | string): string {
@@ -155,22 +178,21 @@ export function registerFileRoutes(
       const st = await ensureFile(r);
       await roots.assertReadable(r);
       const name = basename(r.abs);
-      let mime = IMAGE_EXT[extname(name).toLowerCase()];
-      if (mime && mime !== "image/svg+xml") {
+      const media = mediaMime(extname(name));
+      let mime = media ?? IMAGE_EXT[extname(name).toLowerCase()];
+      if (mime && !media && mime !== "image/svg+xml") {
         const head = await r.root.target.readHead(r.abs, 16);
         mime = detectImage(head)?.mime ?? (mime === "image/avif" || mime === "image/bmp" || mime === "image/x-icon" ? mime : undefined);
       }
       const download = req.query.download === "1" || !mime;
       reply.header("Content-Security-Policy", RAW_CSP);
-      reply.header("Content-Length", String(st.size));
       reply.header("Cache-Control", "private, no-cache");
-      reply.header("Last-Modified", new Date(st.mtime).toUTCString());
       reply.header(
         "Content-Disposition",
         `${download ? "attachment" : "inline"}; filename="${name.replace(/[^\x20-\x7e]|"/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`,
       );
       reply.type(download ? "application/octet-stream" : mime!);
-      return reply.send(r.root.target.readStream(r.abs, st.size));
+      return sendFile(req, reply, r, st);
     } catch (err) {
       return fail(reply, err);
     }
@@ -429,6 +451,9 @@ export function registerFileRoutes(
       const st = await ensureFile(r);
       await roots.assertReadable(r);
       const base = { root: r.root.id, path: r.rel, size: st.size, mtime: st.mtime };
+      // Video/Audio: ohne Größengrenze, der Browser holt sich nur die Teile, die er braucht
+      const media = mediaMime(extname(r.abs));
+      if (media) return { ...base, kind: "media", hash: "", mime: media };
       const mime = IMAGE_EXT[extname(r.abs).toLowerCase()];
       if (mime) {
         const limit = setting<number>("preview.imageMaxMB") * MB;
@@ -731,10 +756,6 @@ export function registerFileRoutes(
     ".woff2": "font/woff2",
     ".ttf": "font/ttf",
     ".otf": "font/otf",
-    ".mp4": "video/mp4",
-    ".webm": "video/webm",
-    ".mp3": "audio/mpeg",
-    ".wav": "audio/wav",
     ".wasm": "application/wasm",
     ...IMAGE_EXT,
   };
@@ -790,9 +811,8 @@ export function registerFileRoutes(
       await roots.assertReadable(r);
       reply.header("Content-Security-Policy", viewCsp(v.scripts));
       reply.header("Cache-Control", "no-store");
-      reply.header("Content-Length", String(st.size));
-      reply.type(VIEW_MIME[extname(r.abs).toLowerCase()] ?? "application/octet-stream");
-      return reply.send(r.root.target.readStream(r.abs, st.size));
+      reply.type(VIEW_MIME[extname(r.abs).toLowerCase()] ?? mediaMime(extname(r.abs)) ?? "application/octet-stream");
+      return sendFile(req, reply, r, st);
     } catch (err) {
       if (err instanceof FileAccessError) return reply.code(err.status).type("text/plain; charset=utf-8").send(err.message);
       return reply.code(404).type("text/plain; charset=utf-8").send(t("Nicht gefunden."));

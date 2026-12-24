@@ -45,7 +45,8 @@ export interface FileTarget {
   readdir(path: string): Promise<TargetEntry[]>; // Einträge ohne Symlink-Auflösung
   readHead(path: string, bytes: number): Promise<Buffer>;
   // maxBytes: höchstens so viele Bytes (passend zum angekündigten Content-Length, auch wenn die Datei wächst)
-  readStream(path: string, maxBytes?: number): Readable;
+  // start: erst ab diesem Byte (Teilbereiche beim Spulen in Videos)
+  readStream(path: string, maxBytes?: number, start?: number): Readable;
   // Schreibt den Datenstrom atomar nach path. Ohne overwrite schlägt es fehl,
   // wenn die Datei schon existiert (code EEXIST). maxBytes bricht zu große Uploads ab (code ETOOBIG).
   writeAtomic(path: string, data: Readable, opts: { overwrite: boolean; maxBytes: number }): Promise<number>;
@@ -114,8 +115,8 @@ export class LocalTarget implements FileTarget {
     }
   }
 
-  readStream(path: string, maxBytes?: number): Readable {
-    return createReadStream(path, maxBytes !== undefined ? { start: 0, end: Math.max(0, maxBytes - 1) } : {});
+  readStream(path: string, maxBytes?: number, start = 0): Readable {
+    return createReadStream(path, maxBytes !== undefined ? { start, end: Math.max(start, start + maxBytes - 1) } : { start });
   }
 
   async mkdir(path: string, opts: { recursive?: boolean } = {}): Promise<void> {

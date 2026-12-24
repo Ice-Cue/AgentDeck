@@ -81,6 +81,16 @@ for (const s of steps) {
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 202, y, button: "left", clickCount: 1 });
     await sleep(s.wait ?? 500);
   }
+  if (s.click) {
+    // Echter Mausklick auf die gemerkte Stelle (window.__x / window.__y); vorher kurz darüber stehen, damit xterm Links erkennt
+    const [x, y] = await evaluate("[window.__x, window.__y]");
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x - 3, y });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    await sleep(700);
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+    await sleep(s.wait ?? 500);
+  }
   if (s.wheel) {
     // [x, y, deltaY, modifiers]
     const [x, y, dy, mods] = s.wheel;

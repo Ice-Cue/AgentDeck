@@ -32,7 +32,7 @@ To add another root folder:
 ### Moving around the tree
 
 - **Click a folder** to expand or collapse it. Folders are only loaded when you expand them.
-- **Click a file** to open it in the editor; images open in the preview.
+- **Click a file** to open it in the editor; images, videos and audio open in the preview.
 - **Keyboard:** arrow up/down to select, right/left to expand and collapse, Enter to open, the context menu key or Shift+F10 for the context menu.
 - Hover over an entry to see its path, size and modification time.
 
@@ -228,6 +228,12 @@ Other text files are shown with line numbers and colors. Choose the color scheme
 ### HTML
 
 For HTML files you can switch between **View** (the rendered page) and **Source**. The page runs isolated: it has no access to AgentDeck or your sign-in. **Scripts in HTML views** (`preview.htmlScripts`, default: on) controls whether JavaScript may run in the page; off means display only.
+
+### Video and audio
+
+The preview plays videos (MP4, M4V, WebM, MOV, MKV, OGV) and audio (MP3, M4A, AAC, WAV, OGG, Opus, FLAC) directly, with seeking, volume and full screen. There is no size limit; only the parts currently needed are loaded. When the AI has rendered a video, just click its file path in the terminal.
+
+Whether a video plays depends on the browser and the codec; MP4 with H.264 is the safest choice. If the browser cannot play a file, you see a note with **Try again** and **Download**. When the file is rendered again, the player reloads it automatically.
 
 ### Images and PNG info
 

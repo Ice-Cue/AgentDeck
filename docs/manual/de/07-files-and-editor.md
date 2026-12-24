@@ -32,7 +32,7 @@ So fügst du einen weiteren Stammordner hinzu:
 ### Im Baum bewegen
 
 - **Klick auf einen Ordner** klappt ihn auf oder zu. Ordner werden erst beim Aufklappen geladen.
-- **Klick auf eine Datei** öffnet sie im Editor, Bilder in der Vorschau.
+- **Klick auf eine Datei** öffnet sie im Editor, Bilder, Videos und Audio in der Vorschau.
 - **Tastatur:** Pfeiltasten hoch/runter wählen, rechts/links klappen auf und zu, Enter öffnet, die Kontextmenü-Taste oder Umschalt+F10 öffnet das Kontextmenü.
 - Wenn du mit der Maus über einem Eintrag bleibst, siehst du Pfad, Größe und Änderungszeit.
 
@@ -228,6 +228,12 @@ Andere Textdateien zeigt die Vorschau mit Zeilennummern und Farben. Das Farbsche
 ### HTML
 
 HTML-Dateien kannst du umschalten zwischen **Ansicht** (die gerenderte Seite) und **Quelltext**. Die Seite läuft abgeschottet: Sie hat keinen Zugriff auf AgentDeck oder deine Anmeldung. Mit **Skripte in HTML-Ansichten** (`preview.htmlScripts`, Standard: an) legst du fest, ob JavaScript in der Seite laufen darf; aus heißt nur Darstellung.
+
+### Videos und Audio
+
+Videos (MP4, M4V, WebM, MOV, MKV, OGV) und Audio (MP3, M4A, AAC, WAV, OGG, Opus, FLAC) spielt die Vorschau direkt ab, mit Spulen, Lautstärke und Vollbild. Eine Größengrenze gibt es nicht, geladen werden nur die Teile, die gerade gebraucht werden. Hat die KI ein Video gerendert, genügt ein Klick auf den Dateipfad im Terminal.
+
+Ob ein Video läuft, hängt vom Browser und vom Codec ab; am sichersten ist MP4 mit H.264. Kann der Browser eine Datei nicht abspielen, erscheint ein Hinweis mit **Erneut versuchen** und **Herunterladen**. Wird die Datei neu gerendert, lädt der Player sie von selbst neu.
 
 ### Bilder und PNG-Infos
 

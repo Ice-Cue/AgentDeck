@@ -1,4 +1,4 @@
-// Dateipfade im Terminal anklickbar machen (z. B. erzeugte Bilder der KI).
+// Dateipfade im Terminal anklickbar machen (z. B. erzeugte Bilder und Videos der KI).
 // Erkannt werden absolute Pfade in einem Stammordner (auch mit Leerzeichen, z. B.
 // „/home/deck/projekte/ComfyUI Bilder/ausgabe/bild.png“) und relative Pfade mit
 // mindestens einem „/“ (relativ zum Startordner der Sitzung). Als Link gilt nur,
@@ -9,7 +9,7 @@
 import type { IBufferLine, ILink, Terminal } from "@xterm/xterm";
 import type { FileRoot } from "../../../shared/src/api.ts";
 import { getSetting } from "../state/store.ts";
-import { ensureRoots, type FileRef, filesApi, isImage, parentPath, refFromAbs, baseName } from "../files/fileApi.ts";
+import { ensureRoots, type FileRef, filesApi, isViewOnly, parentPath, refFromAbs, baseName } from "../files/fileApi.ts";
 import { openFilePopup } from "../files/FilePopup.tsx";
 import { openInEditor } from "../files/open.ts";
 import { terminalInfo } from "./useTerminals.ts";
@@ -38,11 +38,11 @@ function refFromWindows(path: string, roots: FileRoot[]): FileRef | null {
 
 // Gibt es die Datei? Ordnerlisten werden kurz zwischengespeichert.
 const dirCache = new Map<string, { at: number; names: Promise<Set<string> | null> }>();
-async function exists(ref: FileRef): Promise<boolean> {
+async function exists(ref: FileRef, maxAge = 15_000): Promise<boolean> {
   const dir: FileRef = { root: ref.root, path: parentPath(ref.path) };
   const key = `${dir.root}\0${dir.path}`;
   let c = dirCache.get(key);
-  if (!c || Date.now() - c.at > 15_000) {
+  if (!c || Date.now() - c.at > maxAge) {
     c = {
       at: Date.now(),
       names: filesApi.list(dir).then(
@@ -53,7 +53,9 @@ async function exists(ref: FileRef): Promise<boolean> {
     dirCache.set(key, c);
   }
   const names = await c.names;
-  return names === null || names.has(baseName(ref.path));
+  if (names === null || names.has(baseName(ref.path))) return true;
+  // Gerade erst erzeugt (z. B. fertig gerendertes Video)? Dann ist die gemerkte Liste zu alt.
+  return maxAge > 2_000 && Date.now() - c.at > 2_000 ? exists(ref, 2_000) : false;
 }
 
 function normalize(abs: string): string {
@@ -184,7 +186,7 @@ export function registerFileLinks(term: Terminal, sessionId: string): { dispose(
               decorations: { underline: true, pointerCursor: true },
               activate: (e) => {
                 e.preventDefault();
-                if (f.line && !isImage(f.ref.path)) openInEditor(f.ref, { line: f.line });
+                if (f.line && !isViewOnly(f.ref.path)) openInEditor(f.ref, { line: f.line });
                 else openFilePopup(f.ref);
               },
             });

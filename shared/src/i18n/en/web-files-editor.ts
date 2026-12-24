@@ -178,6 +178,9 @@ export const webFilesEditor: Record<string, string> = {
   "Eine Datei im Explorer wählen, oder die Vorschau dem Editor folgen lassen.": "Select a file in the explorer, or let the preview follow the editor.",
   "Binärdatei – keine Textvorschau.": "Binary file – no text preview.",
   "Trotzdem anzeigen": "Show anyway",
+  "Erneut versuchen": "Try again",
+  "Der Browser kann diese Datei nicht abspielen. Entweder ist sie noch nicht fertig geschrieben oder das Format wird nicht unterstützt (gut geht MP4 mit H.264).":
+    "The browser cannot play this file. Either it is still being written or the format is not supported (MP4 with H.264 works well).",
   "Ansicht": "View",
   "Quelltext": "Source",
   "Rückverweise": "Backlinks",

@@ -141,7 +141,7 @@ export function EditorPanel({ api: panel, params }: IDockviewPanelProps<Params>)
         const c = await filesApi.content(ref, force);
         d.size = c.size;
         d.mtime = c.mtime;
-        if (c.kind === "image") {
+        if (c.kind === "image" || c.kind === "media") {
           docs.current.delete(key);
           openInPreview(ref);
           setTabs((ts) => ts.filter((x) => !sameRef(x, ref)));

@@ -12,7 +12,9 @@ import {
   File,
   FileCode,
   FileImage,
+  FileMusic,
   FileText,
+  FileVideoCamera,
   Folder,
   FolderGit2,
   FolderOpen,
@@ -35,7 +37,10 @@ import {
   filesApi,
   formatBytes,
   formatTime,
+  isAudio,
   isImage,
+  isMedia,
+  isViewOnly,
   joinPath,
   onDirChanged,
   parentPath,
@@ -78,6 +83,7 @@ function iconFor(row: Row) {
   if (row.entry.outside || row.entry.broken) return Link2Off;
   if (row.isDir) return row.entry.git ? FolderGit2 : row.expanded ? FolderOpen : Folder;
   if (isImage(row.ref.path)) return FileImage;
+  if (isMedia(row.ref.path)) return isAudio(row.ref.path) ? FileMusic : FileVideoCamera;
   const ext = extOf(row.ref.path);
   if (ext === "md" || ext === "txt") return FileText;
   if (CODE_EXT.has(ext)) return FileCode;
@@ -101,6 +107,7 @@ function kindOf(row: Row): string {
   if (!row.entry) return "root";
   if (row.entry.outside || row.entry.broken) return "";
   if (row.isDir) return row.entry.git ? "git" : "dir";
+  if (isMedia(row.ref.path)) return "media";
   return KIND_BY_EXT[extOf(row.ref.path)] ?? "";
 }
 
@@ -373,7 +380,7 @@ export function ExplorerPanel({ api: panel, params }: IDockviewPanelProps<Params
     }
     if (row.entry?.outside) return toast(t("Dieser Verweis führt aus dem Stammordner hinaus und ist gesperrt."), "warn");
     if (row.entry?.broken) return toast(t("Das Ziel dieses Verweises existiert nicht."), "warn");
-    if (isImage(row.ref.path)) openInPreview(row.ref);
+    if (isViewOnly(row.ref.path)) openInPreview(row.ref);
     else openInEditor(row.ref);
   };
 

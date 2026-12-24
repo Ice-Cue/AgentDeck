@@ -259,11 +259,14 @@ export class SftpTarget implements FileTarget {
     }
   }
 
-  readStream(path: string, maxBytes?: number): Readable {
+  readStream(path: string, maxBytes?: number, start = 0): Readable {
     const out = new PassThrough();
     this.sftp().then(
       (s) => {
-        const src = s.createReadStream(path, maxBytes !== undefined ? { start: 0, end: Math.max(0, maxBytes - 1) } : {});
+        if (out.destroyed) return;
+        const src = s.createReadStream(path, maxBytes !== undefined ? { start, end: Math.max(start, start + maxBytes - 1) } : { start });
+        // Browser brechen beim Spulen laufend ab: dann auch die Datei auf dem Host schließen
+        out.on("close", () => src.destroy());
         src.on("error", (err: Error) => out.destroy(mapError(err, path)));
         src.pipe(out);
       },

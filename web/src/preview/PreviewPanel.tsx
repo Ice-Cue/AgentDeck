@@ -1,4 +1,4 @@
-// Panel "preview": Markdown (Obsidian), Code mit Zeilennummern, Bilder.
+// Panel "preview": Markdown (Obsidian), Code mit Zeilennummern, Bilder, Videos und Audio.
 // Folgt auf Wunsch dem Editor und lädt bei Änderungen von außen automatisch neu.
 import { latestOnly } from "../ui/latest.ts";
 import type { IDockviewPanelProps } from "dockview-react";
@@ -143,6 +143,8 @@ export function PreviewContent({ fileRef, content, onNavigate, onForce }: { file
       </div>
     );
   }
+  // key: neu gerenderte Datei (andere Änderungszeit) startet einen frischen Player
+  if (content.kind === "media") return <MediaView key={`${refKey(fileRef)}:${content.mtime}`} fileRef={fileRef} content={content} />;
   if (content.kind === "too-large" || content.kind === "binary") {
     return (
       <div className="pad stack">
@@ -167,6 +169,36 @@ export function PreviewContent({ fileRef, content, onNavigate, onForce }: { file
   if (extOf(fileRef.path) === "md") return <MarkdownView fileRef={fileRef} text={content.text ?? ""} onNavigate={onNavigate} />;
   if (isHtml(fileRef.path)) return <HtmlPreview fileRef={fileRef} content={content} />;
   return <CodeView text={content.text ?? ""} lang={langForPath(fileRef.path)} />;
+}
+
+// Video/Audio: Player des Browsers, der die Datei stückweise lädt (Spulen über Range)
+function MediaView({ fileRef, content }: { fileRef: FileRef; content: FileContent }) {
+  const [failed, setFailed] = useState(false);
+  const src = `${rawUrl(fileRef)}&v=${content.mtime}`;
+  if (failed) {
+    return (
+      <div className="pad stack">
+        <p className="muted">{t("Der Browser kann diese Datei nicht abspielen. Entweder ist sie noch nicht fertig geschrieben oder das Format wird nicht unterstützt (gut geht MP4 mit H.264).")}</p>
+        <div className="row">
+          <button className="ghost" onClick={() => setFailed(false)}>
+            {t("Erneut versuchen")}
+          </button>
+          <a className="button ghost" href={rawUrl(fileRef, true)} download={baseName(fileRef.path)}>
+            <Download size={15} /> {t("Herunterladen")}
+          </a>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="preview-media">
+      {content.mime?.startsWith("audio/") ? (
+        <audio src={src} controls preload="metadata" onError={() => setFailed(true)} />
+      ) : (
+        <video src={src} controls playsInline preload="metadata" onError={() => setFailed(true)} />
+      )}
+    </div>
+  );
 }
 
 // HTML: gerenderte Ansicht oder Quelltext
