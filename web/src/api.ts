@@ -209,6 +209,7 @@ export const api = {
   gpuSessionAuto: (sessionId: string, enabled: boolean) => request<{ ok: true; approved: number }>("POST", "/api/gpu/session-auto", { sessionId, enabled }),
   gpuClearFinished: () => request<{ ok: true; removed: number }>("POST", "/api/gpu/clear-finished", {}),
   gpuJobInputs: (id: string) => request<GpuJobInputsResponse>("GET", `/api/gpu/jobs/${encodeURIComponent(id)}/inputs`),
+  gpuPower: (action: "wake" | "shutdown" | "cancel") => request<{ ok: true }>("POST", `/api/gpu/power/${action}`, {}),
   gpuModels: () => request<{ models: ComfyModels | null; requested: boolean }>("GET", "/api/gpu/models"),
   gpuModelsRefresh: () => request<{ ok: true }>("POST", "/api/gpu/models/refresh", {}),
   gpuNewToken: (name: string) => request<{ id: string; token: string }>("POST", "/api/gpu/tokens", { name }),

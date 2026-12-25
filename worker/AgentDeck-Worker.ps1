@@ -138,7 +138,7 @@ function Get-InstanceKey([string]$Dir) {
 $InstanceKey = Get-InstanceKey $ConfigDir
 $script:Elevated = Test-Elevated
 
-$WorkerVersion = '0.15.0'
+$WorkerVersion = '0.16.0'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }
@@ -450,6 +450,49 @@ function Test-ComfyIdle {
     } catch { }
 }
 
+# MAC-Adresse der Netzwerkkarte, über die AgentDeck erreicht wird (für Wake on LAN); $null, wenn unklar (z. B. VPN)
+function Get-WorkerMac {
+    $udp = $null
+    try {
+        $udp = New-Object Net.Sockets.UdpClient([Net.Sockets.AddressFamily]::InterNetwork)
+        $udp.Connect(([Uri]$script:Config.url).Host, 9)   # sendet nichts, wählt nur die Route
+        $local = ([Net.IPEndPoint]$udp.Client.LocalEndPoint).Address.ToString()
+        foreach ($nic in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+            if (@($nic.GetIPProperties().UnicastAddresses | ForEach-Object { $_.Address.ToString() }) -notcontains $local) { continue }
+            $bytes = $nic.GetPhysicalAddress().GetAddressBytes()
+            if ($bytes.Length -eq 6) { return (($bytes | ForEach-Object { $_.ToString('x2') }) -join ':') }
+        }
+    } catch { } finally { if ($udp) { $udp.Close() } }
+    return $null
+}
+
+function Invoke-ShutdownExe([string]$Arguments) {
+    $p = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\shutdown.exe') -ArgumentList $Arguments -WindowStyle Hidden -Wait -PassThru
+    return $p.ExitCode
+}
+
+# Befehl aus dem GPU-Panel: PC mit Vorwarnzeit herunterfahren bzw. das wieder abbrechen. Läuft nur zwischen
+# zwei Aufträgen. AgentDeck wiederholt den Befehl bis zur Bestätigung; „läuft schon“ (1190) und „nichts
+# abzubrechen“ (1116) zählen deshalb als Erfolg.
+function Invoke-PowerCommand($Command) {
+    $problem = $null
+    try {
+        if ($Command.action -eq 'shutdown') {
+            $delay = [Math]::Min(600, [Math]::Max(30, [int]$Command.delaySeconds))
+            $text = (L 'AgentDeck fährt diesen PC in {0} Sekunden herunter. Bitte Arbeit speichern. Abbrechen: im GPU-Panel oder mit shutdown /a' 'AgentDeck will shut down this PC in {0} seconds. Please save your work. Cancel in the GPU panel or with shutdown /a') -f $delay
+            $code = Invoke-ShutdownExe ('/s /t {0} /c "{1}"' -f $delay, $text)
+            if ($code -notin 0, 1190) { $problem = (L 'Windows hat das Herunterfahren abgelehnt (Code {0}).' 'Windows refused to shut down (code {0}).') -f $code }
+            else { Write-WorkerLog ((L 'PC fährt in {0} s herunter (angefordert in AgentDeck).' 'PC shuts down in {0} s (requested in AgentDeck).') -f $delay) }
+        } elseif ($Command.action -eq 'abort') {
+            $code = Invoke-ShutdownExe '/a'
+            if ($code -notin 0, 1116) { $problem = (L 'Das Herunterfahren ließ sich nicht abbrechen (Code {0}).' 'Could not cancel the shutdown (code {0}).') -f $code }
+            else { Write-WorkerLog (L 'Herunterfahren abgebrochen.' 'Shutdown cancelled.') }
+        } else { $problem = (L 'Unbekannter Befehl: {0}' 'Unknown command: {0}') -f $Command.action }
+    } catch { $problem = $_.Exception.Message }
+    if ($problem) { Write-WorkerLog $problem }
+    Invoke-Deck '/api/worker/power' @{ id = [string]$Command.id; error = $problem } | Out-Null
+}
+
 function Send-Heartbeat {
     $comfy = Get-ComfyStatus
     $script:LastComfy = $comfy
@@ -464,6 +507,7 @@ function Send-Heartbeat {
         comfyAutostart = [bool]$comfy.autostart
         comfyByWorker  = [bool]$comfy.byWorker
         currentJob     = $script:CurrentJob
+        mac            = (Get-WorkerMac)
     }
     return Invoke-Deck '/api/worker/heartbeat' $body
 }
@@ -1274,6 +1318,7 @@ function Invoke-WorkerLoop($Sync) {
         try {
             $hb = Send-Heartbeat
             if ($hb.pollSeconds -ge 3) { $poll = [int]$hb.pollSeconds; $script:Poll = $poll }
+            if ($hb.power -and -not $NoClaim) { Invoke-PowerCommand $hb.power }
             # Modellliste von ComfyUI melden, wenn AgentDeck sie anfordert (beim Start, stündlich, auf Wunsch)
             if ($hb.models -and -not $NoClaim) { try { Send-ComfyModels } catch { Write-WorkerLog ((L 'Modellliste: ' 'Model list: ') + $_.Exception.Message) } }
             if ($Sync) {

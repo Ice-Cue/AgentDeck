@@ -317,6 +317,15 @@ You set the code colors in the preview under **Appearance & layout → Colors an
 | Approve Blender jobs automatically | `gpu.autoApprove.blender` | Off | project | Caution: Blender jobs can run Python scripts on the Windows PC. Only enable for individual, trusted projects (project settings). Default: off, every job waits for approval. |
 | Approve ComfyUI jobs automatically | `gpu.autoApprove.comfy` | Off | project | Caution: jobs then run without anyone looking at the workflow. Only enable for individual projects (project settings). Default: off. |
 
+#### Turning the PC on and off
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| MAC address of the PC | `gpu.wol.mac` | (empty) | global | Target for turning the PC on via Wake on LAN, e.g. 00:11:22:aa:bb:cc. Empty = the address last reported by the worker (0.16 or later); it is shown in the GPU panel. |
+| Broadcast address for Wake on LAN | `gpu.wol.broadcast` | (empty) | global | Where AgentDeck sends the wake signal, e.g. 192.168.1.255. Empty = all networks AgentDeck itself is connected to. AgentDeck and the PC must be in the same network. |
+| UDP port for Wake on LAN | `gpu.wol.port` | 9 | global | Common values are 9 and 7. *(range 1–65,535)* |
+| Warning time before shutdown | `gpu.shutdownDelaySeconds` | 60 s | global | How long Windows shows the warning before the PC shuts down. During this time you can cancel in the GPU panel or on the PC (shutdown /a). After that Windows closes all programs and unsaved work is lost. *(range 30–600 s)* |
+
 Without a heartbeat, AgentDeck shows the worker as offline after about 4.5 times the polling interval, at the earliest after 15 seconds (so after 45 s at the default of 10 s). This group only exists in Expert mode.
 
 ### Notifications

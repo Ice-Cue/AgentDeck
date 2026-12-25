@@ -54,6 +54,21 @@ The worker shows a small window with the connection status, Blender, ComfyUI, pr
 
 If a ComfyUI job arrives and no ComfyUI is reachable, the worker starts the ComfyUI server of your Comfy Desktop installation itself, without an interface and only on `127.0.0.1`. The first job then takes a little longer. After a few minutes without a job (default 10) it stops it again. If Comfy Desktop is already running, the worker uses its ComfyUI. The panel may then show **ComfyUI: off, starts on demand**. You can turn this off during setup or with `"comfyAutostart": false` in `config.json`.
 
+### Turning the PC on and off
+
+The GPU panel has two buttons next to the worker:
+
+- **Turn on PC** (worker offline): AgentDeck sends a Wake-on-LAN packet into its own network. From version 0.16 the worker reports the MAC address itself; you can also enter it under **Settings → GPU jobs**. The worker starts when you sign in to Windows; until then it stays **offline** even though the PC is already running.
+- **Shut down PC** (worker online, 0.16 or later): a running job is finished first and the worker takes no new ones. Windows then shows a warning and shuts down after the warning time (default 60 s). Until then use **Cancel shutdown** in the panel or `shutdown /a` on the PC. After that Windows closes all programs and unsaved work is lost.
+
+AI sessions can neither turn the PC on nor off.
+
+For turning on to work:
+
+- AgentDeck and the PC are in the same network (no VPN in between), the PC preferably connected by cable.
+- Wake on LAN is enabled in the BIOS/UEFI (“Resume by PCI-E” or similar) and the power-saving option “ErP” is off.
+- In Windows, “Wake on Magic Packet” is enabled for the network adapter (Device Manager → network adapter → Advanced).
+
 ### Updating or removing the worker
 
 - The worker never updates itself. If the panel reports an outdated worker, run the one-liner from step 6 again; your previous values are offered as suggestions.

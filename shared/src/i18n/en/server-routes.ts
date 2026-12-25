@@ -256,4 +256,5 @@ export const serverRoutes: Record<string, string> = {
   "wiederhergestellt": "restored",
   "Kein freier Name zum Wiederherstellen.": "No free name for restoring.",
   "Verschieben zwischen verschiedenen Rechnern ist nicht möglich.": "Moving between different computers is not possible.",
+  "Der Worker ist offline oder zu alt, um den PC herunterzufahren.": "The worker is offline or too old to shut down the PC.",
 };

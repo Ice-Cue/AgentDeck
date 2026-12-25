@@ -143,4 +143,9 @@ export const serverCore: Record<string, string> = {
   "ComfyUI-Projekt": "ComfyUI project",
   "Ordner für Workflows (JSON), Eingabebilder und Ergebnisse; Ergebnisse werden ignoriert.": "Folders for workflows (JSON), input images and results; results are ignored.",
   "GitHub nicht erreichbar: {fehler}": "GitHub not reachable: {fehler}",
+  "Die MAC-Adresse des PCs ist unbekannt. Trage sie unter Einstellungen → GPU-Aufträge ein oder starte den Worker einmal in aktueller Version.": "The PC's MAC address is unknown. Enter it under Settings → GPU jobs or start the current version of the worker once.",
+  "Das Startsignal ließ sich nicht senden: {fehler}": "Could not send the wake signal: {fehler}",
+  "Das Herunterfahren ist schon angefordert.": "The shutdown has already been requested.",
+  "Es ist kein Herunterfahren angefordert.": "No shutdown has been requested.",
+  "Der PC läuft noch: Das Herunterfahren wurde am PC abgebrochen oder von einem Programm verhindert.": "The PC is still running: the shutdown was cancelled on the PC or prevented by a program.",
 };

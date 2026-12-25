@@ -317,6 +317,15 @@ Die Farben für Code in der Vorschau stellst du unter **Darstellung & Layout →
 | Blender-Aufträge automatisch freigeben | `gpu.autoApprove.blender` | Aus | Projekt | Achtung: Blender-Aufträge können Python-Skripte auf dem Windows-PC ausführen. Nur für einzelne, vertrauenswürdige Projekte einschalten (Projekt-Einstellungen). Standard: aus, jeder Auftrag wartet auf Freigabe. |
 | ComfyUI-Aufträge automatisch freigeben | `gpu.autoApprove.comfy` | Aus | Projekt | Achtung: Aufträge laufen dann ohne Blick auf den Workflow. Nur für einzelne Projekte einschalten (Projekt-Einstellungen). Standard: aus. |
 
+#### PC ein- und ausschalten
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| MAC-Adresse des PCs | `gpu.wol.mac` | (leer) | global | Ziel für das Einschalten per Wake on LAN, z. B. 00:11:22:aa:bb:cc. Leer = die Adresse, die der Worker (ab 0.16) zuletzt gemeldet hat; sie steht im GPU-Panel. |
+| Broadcast-Adresse für Wake on LAN | `gpu.wol.broadcast` | (leer) | global | Dorthin schickt AgentDeck das Startsignal, z. B. 192.168.1.255. Leer = alle Netze, in denen AgentDeck selbst hängt. AgentDeck und der PC müssen im selben Netz sein. |
+| UDP-Port für Wake on LAN | `gpu.wol.port` | 9 | global | Üblich sind 9 und 7. *(Bereich 1–65.535)* |
+| Vorwarnzeit beim Herunterfahren | `gpu.shutdownDelaySeconds` | 60 s | global | So lange zeigt Windows die Warnung, bevor der PC herunterfährt. In dieser Zeit lässt es sich im GPU-Panel oder am PC (shutdown /a) abbrechen. Danach schließt Windows alle Programme, Ungespeichertes geht verloren. *(Bereich 30–600 s)* |
+
 Ohne Herzschlag zeigt AgentDeck den Worker nach etwa dem 4,5-fachen Abfrageintervall als offline, frühestens nach 15 Sekunden (beim Standard von 10 s also nach 45 s). Diese Gruppe gibt es nur im Modus Expert.
 
 ### Benachrichtigungen

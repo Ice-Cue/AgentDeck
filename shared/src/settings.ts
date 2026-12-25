@@ -33,6 +33,8 @@ export interface SettingDef {
   step?: number;
   unit?: string;
   options?: SettingOption[];
+  // Text: verlangte Form (leer ist immer erlaubt)
+  format?: "mac" | "ipv4";
   // Zwischenüberschrift innerhalb der Gruppe (z. B. in „Darstellung“)
   section?: string;
   // Optionen werden zur Laufzeit ergänzt (z. B. Liste der Themes)
@@ -104,6 +106,7 @@ export const SETTING_SECTIONS = [
   "Fehler melden",
   "Firewall",
   "Anmeldung",
+  "PC ein- und ausschalten",
 ];
 
 export const SETTINGS: SettingDef[] = [
@@ -1384,6 +1387,53 @@ export const SETTINGS: SettingDef[] = [
     scope: "project",
   },
   {
+    key: "gpu.wol.mac",
+    type: "text",
+    format: "mac",
+    default: "",
+    group: "gpu",
+    section: "PC ein- und ausschalten",
+    label: "MAC-Adresse des PCs",
+    description: "Ziel für das Einschalten per Wake on LAN, z. B. 00:11:22:aa:bb:cc. Leer = die Adresse, die der Worker (ab 0.16) zuletzt gemeldet hat; sie steht im GPU-Panel.",
+    scope: "global",
+  },
+  {
+    key: "gpu.wol.broadcast",
+    type: "text",
+    format: "ipv4",
+    default: "",
+    group: "gpu",
+    section: "PC ein- und ausschalten",
+    label: "Broadcast-Adresse für Wake on LAN",
+    description: "Dorthin schickt AgentDeck das Startsignal, z. B. 192.168.1.255. Leer = alle Netze, in denen AgentDeck selbst hängt. AgentDeck und der PC müssen im selben Netz sein.",
+    scope: "global",
+  },
+  {
+    key: "gpu.wol.port",
+    type: "number",
+    default: 9,
+    group: "gpu",
+    section: "PC ein- und ausschalten",
+    label: "UDP-Port für Wake on LAN",
+    description: "Üblich sind 9 und 7.",
+    scope: "global",
+    min: 1,
+    max: 65535,
+  },
+  {
+    key: "gpu.shutdownDelaySeconds",
+    type: "number",
+    default: 60,
+    group: "gpu",
+    section: "PC ein- und ausschalten",
+    label: "Vorwarnzeit beim Herunterfahren",
+    description: "So lange zeigt Windows die Warnung, bevor der PC herunterfährt. In dieser Zeit lässt es sich im GPU-Panel oder am PC (shutdown /a) abbrechen. Danach schließt Windows alle Programme, Ungespeichertes geht verloren.",
+    scope: "global",
+    min: 30,
+    max: 600,
+    unit: "s",
+  },
+  {
     key: "auth.sessionHours",
     type: "number",
     default: 12,
@@ -1535,6 +1585,10 @@ export type SettingValues = Record<string, SettingValue>;
 
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const SHORTCUT_RE = /^((Ctrl|Alt|Shift|Meta)\+)*[A-Za-z0-9]+$/;
+const TEXT_FORMATS = {
+  mac: /^[0-9a-fA-F]{2}([:-][0-9a-fA-F]{2}){5}$/,
+  ipv4: /^((25[0-5]|2[0-4]\d|1?\d?\d)(\.(?!$)|$)){4}$/,
+} as const;
 // leer = Vorgabe des Programms (z. B. Projektordner)
 const PATH_RE = /^(\/[A-Za-z0-9._\-/ ]*)?$/;
 
@@ -1551,6 +1605,8 @@ export function checkSettingValue(def: SettingDef, value: unknown, extraOptions:
       return null;
     }
     case "text":
+      if (def.format && typeof value === "string" && value !== "" && !TEXT_FORMATS[def.format].test(value))
+        return def.format === "mac" ? t("muss eine MAC-Adresse wie 00:11:22:aa:bb:cc sein") : t("muss eine IPv4-Adresse sein");
       return typeof value === "string" && value.length <= 500 ? null : t("muss Text sein (max. 500 Zeichen)");
     case "path":
       return typeof value === "string" && PATH_RE.test(value) && !value.includes("..")

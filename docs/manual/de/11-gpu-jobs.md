@@ -54,6 +54,21 @@ Der Worker zeigt ein kleines Fenster mit Verbindungsstatus, Blender, ComfyUI, Pr
 
 Kommt ein ComfyUI-Auftrag und ist kein ComfyUI erreichbar, startet der Worker den ComfyUI-Server deiner Comfy-Desktop-Installation selbst, ohne Oberfläche und nur auf `127.0.0.1`. Der erste Auftrag dauert dann etwas länger. Nach einigen Minuten ohne Auftrag (Standard 10) beendet er ihn wieder. Läuft Comfy Desktop schon, nutzt der Worker dessen ComfyUI. Im Panel steht dann ggf. **ComfyUI: aus, startet bei Bedarf**. Abschalten kannst du das bei der Einrichtung oder mit `"comfyAutostart": false` in `config.json`.
 
+### Den PC ein- und ausschalten
+
+Im GPU-Panel stehen beim Worker zwei Knöpfe:
+
+- **PC einschalten** (Worker offline): AgentDeck schickt ein Wake-on-LAN-Paket ins eigene Netz. Die MAC-Adresse meldet der Worker ab Version 0.16 selbst; du kannst sie auch unter **Einstellungen → GPU-Aufträge** eintragen. Der Worker startet mit der Anmeldung in Windows, bis dahin bleibt er **offline**, auch wenn der PC schon läuft.
+- **PC herunterfahren** (Worker online, ab 0.16): Ein laufender Auftrag wird erst fertig gerechnet, neue holt der Worker nicht mehr. Danach zeigt Windows eine Warnung und fährt nach der Vorwarnzeit (Standard 60 s) herunter. Bis dahin geht **Herunterfahren abbrechen** im Panel oder `shutdown /a` am PC. Danach schließt Windows alle Programme, Ungespeichertes geht verloren.
+
+KI-Sitzungen können den PC weder ein- noch ausschalten.
+
+Damit das Einschalten klappt:
+
+- AgentDeck und der PC hängen im selben Netz (kein VPN dazwischen), der PC am besten per Kabel.
+- Wake on LAN ist im BIOS/UEFI eingeschaltet („Resume by PCI-E“ oder ähnlich) und die Energiesparoption „ErP“ aus.
+- In Windows ist bei der Netzwerkkarte „Wake on Magic Packet“ an (Geräte-Manager → Netzwerkkarte → Erweitert).
+
 ### Worker aktualisieren oder entfernen
 
 - Der Worker aktualisiert sich nie selbst. Meldet das Panel einen veralteten Worker, führe den Einzeiler aus Schritt 6 erneut aus; deine bisherigen Werte werden als Vorschläge übernommen.

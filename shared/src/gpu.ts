@@ -151,7 +151,26 @@ export interface GpuTokenInfo {
   revokedAt: number | null;
 }
 
+// PC des Workers ein- und ausschalten (server/src/gpu/power.ts)
+export interface GpuPowerState {
+  mac: string | null; // Ziel für Wake on LAN, null = unbekannt oder ungültig
+  macSource: "setting" | "worker" | null;
+  wakeSentAt: number | null;
+  // requested: wartet auf den Worker · countdown: Windows zählt herunter · aborting: Abbruch ist unterwegs
+  shutdown: { phase: "requested" | "countdown" | "aborting"; endsAt: number | null } | null;
+  delaySeconds: number;
+  error: string | null; // warum das letzte Herunterfahren nicht geklappt hat
+}
+// Befehl an den Worker in der Antwort auf den Herzschlag
+export interface WorkerPowerCommand {
+  id: string;
+  action: "shutdown" | "abort";
+  delaySeconds: number;
+}
+export const WorkerPowerAck = z.strictObject({ id: z.string().max(40), error: z.string().max(1000).nullable().optional() });
+
 export interface GpuStateResponse {
+  power: GpuPowerState & { canShutdown: boolean }; // canShutdown: Worker online und neu genug
   jobs: GpuJob[];
   worker: GpuWorkerState;
   tokens: GpuTokenInfo[];
@@ -182,6 +201,7 @@ export const WorkerHeartbeat = z.strictObject({
   comfyAutostart: z.boolean().nullable().optional(),
   comfyByWorker: z.boolean().nullable().optional(),
   currentJob: z.string().max(40).nullable().optional(),
+  mac: z.string().max(40).nullable().optional(), // Netzwerkkarte Richtung AgentDeck, für Wake on LAN (ab Worker 0.16)
   modelsAt: z.number().nullable().optional(), // Zeitpunkt der zuletzt gemeldeten Modellliste
 });
 

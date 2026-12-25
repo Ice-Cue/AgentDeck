@@ -1,9 +1,9 @@
 // Panel "gpu": GPU-Worker (Status, Token, Einrichtung) und die gemeinsame Warteschlange
 // für Blender und ComfyUI. Neue Aufträge warten auf Freigabe; vor dem Freigeben sieht man
 // Parameter und Inhalte (Skript als Python, Workflow als JSON).
-import { ArrowDown, ArrowUp, Ban, Check, ChevronDown, ChevronRight, Cpu, Download, Eye, Images, KeyRound, Plus, RefreshCw, Trash2, X, Zap } from "lucide-react";
+import { ArrowDown, ArrowUp, Ban, Check, ChevronDown, ChevronRight, Cpu, Download, Eye, Images, KeyRound, Plus, Power, PowerOff, RefreshCw, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { GPU_KIND_LABEL, GPU_STATUS_LABEL, type GpuJob, type GpuJobInputsResponse, type GpuJobStatus } from "../../../shared/src/gpu.ts";
+import { GPU_KIND_LABEL, GPU_STATUS_LABEL, type GpuJob, type GpuJobInputsResponse, type GpuJobStatus, type GpuStateResponse } from "../../../shared/src/gpu.ts";
 import { api } from "../api.ts";
 import { highlightElement } from "../preview/highlight.ts";
 import { toast } from "../state/store.ts";
@@ -161,6 +161,7 @@ export function GpuPanel() {
         ) : (
           <p className="muted small">{t("Es hat sich noch kein Worker gemeldet. Einrichtung unten unter „Worker einrichten“.")}</p>
         )}
+        <PowerControls data={data} />
         {data.hint && <p className="notice warn small">{data.hint}</p>}
         {data.sessionAuto.length > 0 && <SessionAutoList ids={data.sessionAuto} onChange={() => void reload()} />}
       </div>
@@ -350,6 +351,69 @@ export function GpuPanel() {
 
       {review && <ReviewDialog job={review} onClose={() => setReview(null)} />}
     </div>
+  );
+}
+
+// PC des Workers ein- und ausschalten
+function PowerControls({ data }: { data: GpuStateResponse }) {
+  const { power: p, worker: w } = data;
+  const [busy, setBusy] = useState(false);
+  const act = async (action: "wake" | "shutdown" | "cancel") => {
+    setBusy(true);
+    await run(async () => {
+      if (action === "shutdown") {
+        const running = data.jobs.some((j) => j.status === "laeuft");
+        const ok = await confirmDialog({
+          title: t("PC „{name}“ herunterfahren?", { name: w.hostname ?? "PC" }),
+          text:
+            (running ? t("Der laufende Auftrag wird vorher fertig gerechnet.") + " " : "") +
+            t("Windows warnt {s} Sekunden vorher und schließt dann alle Programme. Ungespeichertes geht verloren.", { s: p.delaySeconds }),
+          confirmLabel: t("Herunterfahren"),
+          danger: true,
+        });
+        if (!ok) return;
+      }
+      await api.gpuPower(action);
+      if (action === "wake") toast(t("Startsignal gesendet."), "info");
+    });
+    setBusy(false);
+  };
+  const s = p.shutdown;
+  const running = data.jobs.some((j) => j.status === "laeuft");
+  const left = s?.endsAt ? Math.max(0, Math.ceil((s.endsAt - Date.now()) / 1000)) : 0;
+  let status: string | null = null;
+  if (s?.phase === "requested") status = running ? t("Fährt nach dem laufenden Auftrag herunter.") : t("Herunterfahren angefordert, wartet auf den Worker …");
+  else if (s?.phase === "countdown") status = left ? t("Fährt in {s} s herunter.", { s: left }) : t("Fährt herunter …");
+  else if (s?.phase === "aborting") status = t("Herunterfahren wird abgebrochen …");
+  else if (!w.online && p.wakeSentAt) status = t("Startsignal gesendet {zeit}. Der Worker meldet sich erst nach der Anmeldung in Windows.", { zeit: fmt(p.wakeSentAt) });
+  return (
+    <>
+      <div className="row wrap small">
+        {!w.online && (
+          <button
+            className="small"
+            disabled={busy || !p.mac}
+            onClick={() => void act("wake")}
+            title={p.mac ? t("Wake on LAN an {mac}", { mac: p.mac }) : t("MAC-Adresse unbekannt: unter Einstellungen → GPU-Aufträge eintragen")}
+          >
+            <Power size={14} /> {t("PC einschalten")}
+          </button>
+        )}
+        {w.online && !s && (
+          <button className="ghost small" disabled={busy || !p.canShutdown} onClick={() => void act("shutdown")} title={p.canShutdown ? "" : t("Braucht Worker 0.16: Einrichtungs-Einzeiler unten erneut ausführen")}>
+            <PowerOff size={14} /> {t("PC herunterfahren")}
+          </button>
+        )}
+        {s && s.phase !== "aborting" && (
+          <button className="small" disabled={busy} onClick={() => void act("cancel")}>
+            <X size={14} /> {t("Herunterfahren abbrechen")}
+          </button>
+        )}
+        {status && <span className="muted">{status}</span>}
+        {!status && p.mac && <span className="muted tiny mono">{p.mac}</span>}
+      </div>
+      {p.error && <p className="notice warn small">{p.error}</p>}
+    </>
   );
 }
 

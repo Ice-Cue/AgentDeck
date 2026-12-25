@@ -25,11 +25,13 @@ import {
   type WorkerJob,
   WorkerLog,
   WorkerModels,
+  WorkerPowerAck,
 } from "../../shared/src/gpu.ts";
 import { gpuOfflineSeconds, resolveSetting } from "../../shared/src/settings.ts";
 import type { Config } from "./config.ts";
 import { checksumsOf, resolveInput, verifyChecksums } from "./gpu/inputs.ts";
 import { blenderPlan, checkBlenderParams, comfyPlan, modelWarnings, parseWorkflow, resolveBlenderDevice, showArgs } from "./gpu/plan.ts";
+import { GpuPower } from "./gpu/power.ts";
 import { GpuError, type GpuQueue } from "./gpu/queue.ts";
 import { ProjectError, type ProjectStore } from "./projects/store.ts";
 
@@ -64,6 +66,8 @@ export function ipInNets(rawIp: string, nets: string[]): boolean {
 
 // Ältester Worker, der Blender und ComfyUI kann (bei Änderungen am Worker-Protokoll anheben)
 const MIN_WORKER_VERSION = "0.12.0";
+// Ab hier meldet der Worker seine MAC-Adresse und kann den PC herunterfahren
+const POWER_WORKER_VERSION = "0.16.0";
 const olderThan = (a: string, b: string): boolean => {
   const pa = a.split(".").map((x) => parseInt(x, 10) || 0);
   const pb = b.split(".").map((x) => parseInt(x, 10) || 0);
@@ -88,6 +92,13 @@ export function registerGpuRoutes(
     const own = setting<string[]>("gpu.workerNetworks").filter(Boolean);
     return own.length ? own : [...config.network.lanSubnets, ...config.network.vpnSubnets];
   };
+
+  const power = new GpuPower(join(config.paths.data, "worker-power.json"), () => gpu.notify(), {
+    mac: () => setting<string>("gpu.wol.mac"),
+    broadcast: () => setting<string>("gpu.wol.broadcast"),
+    port: () => setting<number>("gpu.wol.port"),
+    delaySeconds: () => setting<number>("gpu.shutdownDelaySeconds"),
+  });
 
   // ---------- Modellliste von ComfyUI (vom Worker gemeldet, auf der Platte gemerkt) ----------
   const modelsFile = join(config.paths.data, "comfy-models.json");
@@ -195,13 +206,15 @@ export function registerGpuRoutes(
       else if (!running && waitingKinds.has("comfy") && worker.comfyReachable === false && !worker.comfyAutostart) hint = t("ComfyUI ist auf dem PC nicht erreichbar. ComfyUI-Aufträge warten, bis es gestartet ist.");
       else if (!running && waitingKinds.has("blender") && !worker.blenderVersion) hint = t("Der Worker hat kein Blender gefunden. Blender-Aufträge warten (Pfad mit -Install einrichten).");
     }
-    return { jobs, worker, tokens: gpu.listTokens(), pending: gpu.pendingCount(), pollSeconds: setting<number>("gpu.pollSeconds"), hint, sessionAuto: [...sessionAuto] };
+    const canShutdown = worker.online && !!worker.workerVersion && !olderThan(worker.workerVersion, POWER_WORKER_VERSION);
+    return { power: { ...power.state(), canShutdown }, jobs, worker, tokens: gpu.listTokens(), pending: gpu.pendingCount(), pollSeconds: setting<number>("gpu.pollSeconds"), hint, sessionAuto: [...sessionAuto] };
   };
 
   // Online/Offline-Wechsel des Workers melden, auch wenn sich sonst nichts tut
   let wasOnline = false;
   const timer = setInterval(() => {
     const online = gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds"))).online;
+    if (!online) power.workerOffline();
     if (online !== wasOnline) {
       wasOnline = online;
       gpu.notify();
@@ -256,6 +269,23 @@ export function registerGpuRoutes(
     if (!job) return reply.code(404).send({ error: t("Auftrag nicht gefunden.") });
     return { job, worker: gpu.workerState(gpuOfflineSeconds(setting<number>("gpu.pollSeconds"))) };
   });
+
+  // PC des Workers ein- und ausschalten: nur in der Oberfläche (steht nicht in CLI_ROUTES)
+  const powerAction = (path: string, fn: () => Promise<void> | void) =>
+    app.post(path, { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (_req, reply) => {
+      try {
+        await fn();
+        return { ok: true };
+      } catch (err) {
+        return fail(reply, err);
+      }
+    });
+  powerAction("/api/gpu/power/wake", () => power.wake());
+  powerAction("/api/gpu/power/shutdown", () => {
+    if (!state().power.canShutdown) throw new GpuError(t("Der Worker ist offline oder zu alt, um den PC herunterzufahren."));
+    power.requestShutdown();
+  });
+  powerAction("/api/gpu/power/cancel", () => power.cancelShutdown());
 
   // Modelle und Knoten aus ComfyUI (zuletzt vom Worker gemeldet); refresh fordert eine neue Liste an
   app.get("/api/gpu/models", async () => ({ models, requested: modelsRequested }));
@@ -469,12 +499,22 @@ export function registerGpuRoutes(
     // Modellliste anfordern: auf Wunsch, wenn keine da ist oder sie älter als eine Stunde ist (nur wenn ComfyUI erreichbar)
     const stale = !models || Date.now() - models.reportedAt > 3600_000;
     const wantModels = hb.data.comfyReachable === true && (modelsRequested || stale);
-    return { ok: true, pollSeconds: setting<number>("gpu.pollSeconds"), cancel: r.cancel, models: wantModels, serverTime: Date.now() };
+    const command = power.heartbeat(hb.data.mac ?? null);
+    return { ok: true, pollSeconds: setting<number>("gpu.pollSeconds"), cancel: r.cancel, models: wantModels, power: command, serverTime: Date.now() };
+  });
+
+  app.post("/api/worker/power", workerLimit, async (req, reply) => {
+    if (!workerAuth(req, reply)) return reply;
+    const body = WorkerPowerAck.safeParse(req.body ?? {});
+    if (!body.success) return reply.code(400).send({ error: t("Ungültige Rückmeldung.") });
+    power.ack(body.data.id, body.data.error ?? null);
+    return { ok: true };
   });
 
   app.post("/api/worker/claim", workerLimit, async (req, reply) => {
     const tok = workerAuth(req, reply);
     if (!tok) return reply;
+    if (power.blocksJobs) return { job: null };
     const wanted = (req.body as { kinds?: unknown } | undefined)?.kinds;
     // Worker vor 0.12 melden keine Auftragsarten und können nur „ping“
     const kinds = Array.isArray(wanted) ? GPU_JOB_KINDS.filter((k) => wanted.includes(k)) : GPU_JOB_KINDS.filter((k) => k === "ping");
