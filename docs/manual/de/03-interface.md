@@ -213,6 +213,8 @@ Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen →
 
 Auf Geräten der Art **Handy** schaltet AgentDeck in die Handy-Ansicht: Ein Panel füllt den Bildschirm, unten liegt eine Navigationsleiste. Sie zeigt die **ersten 5 Einträge der Bereichsleiste** und **Mehr**, das alle übrigen Einträge und **Über AgentDeck** auflistet. Ein Untermenü (z. B. **Arbeiten**) öffnet unten eine Liste seiner Einträge. Mit der Standardleiste sind es im Modus Basic genau 5 Einträge, sodass **Mehr** nur noch **Über AgentDeck** enthält.
 
+Passen die offenen Tabs nicht mehr nebeneinander, steht statt der Tab-Leiste ein breiter Knopf mit dem aktiven Tab und der Anzahl der Tabs. Antippen öffnet eine Liste aller Tabs: Ein Eintrag wechselt zu diesem Tab, das **X** daneben schließt ihn. Ist der aktive Tab eine laufende Sitzung, steht unten zusätzlich **Sitzung umbenennen**.
+
 Einstellungen unter **Einstellungen → Darstellung & Layout → Handy** (der Abschnitt erscheint nur auf Handys, im Modus Expert immer):
 
 | Einstellung | Schlüssel | Standard | Wirkung |

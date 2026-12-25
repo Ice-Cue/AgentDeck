@@ -45,6 +45,7 @@ import { showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
 import { newAiSession } from "../ai/NewAiSession.tsx";
 import { iconFor } from "../ui/icons.ts";
 import { renameSession } from "../terminal/renameSession.ts";
+import { TabPicker } from "./TabPicker.tsx";
 import { showProviderShortcuts } from "../ai/ProviderShortcuts.tsx";
 
 const THEME: DockviewTheme = { name: "agentdeck", className: "dockview-theme-agentdeck" };
@@ -298,6 +299,7 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
       theme={THEME}
       components={PANEL_COMPONENTS}
       defaultTabComponent={Tab}
+      prefixHeaderActionsComponent={TabPicker}
       leftHeaderActionsComponent={GroupAdd}
       rightHeaderActionsComponent={GroupActions}
       watermarkComponent={Watermark}
@@ -305,6 +307,8 @@ export function Workbench({ mobile = false }: { mobile?: boolean }) {
       nonce={(doc: Document) => cspNonce(doc)}
       onReady={onReady}
       disableDnd={mobile}
+      // am Handy übernimmt TabPicker (alle Tabs statt nur der abgeschnittenen)
+      disableTabsOverflowList={mobile}
       // gesperrt: Raster fest (dockview sperrt die Trennbalken) und leer gewordene Bereiche bleiben stehen,
       // z. B. wenn der einzige Tab als Fenster geholt wird
       locked={locked}

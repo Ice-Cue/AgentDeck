@@ -9,7 +9,13 @@ export interface MenuItem {
   danger?: boolean;
   disabled?: boolean;
   hint?: string;
+  /** Farbpunkt statt des Symbols (Profilfarbe) */
+  color?: string;
+  /** gerade gewählter Eintrag: hervorgehoben und beim Öffnen fokussiert */
+  checked?: boolean;
   run: () => void;
+  /** zusätzlicher Knopf rechts in der Zeile (z. B. „Tab schließen“) */
+  action?: { label: string; icon: LucideIcon; run: () => void };
 }
 export type MenuEntry = MenuItem | "-";
 
@@ -18,6 +24,9 @@ interface MenuRequest {
   y: number;
   title?: string;
   items: MenuEntry[];
+  /** Knopf, der das Menü geöffnet hat: Ein Druck darauf schließt es nicht vorab, damit er selbst umschalten kann */
+  anchor?: HTMLElement;
+  className?: string;
 }
 
 let current: MenuRequest | null = null;
@@ -42,6 +51,10 @@ export function closeContextMenu(): void {
   set(null);
 }
 
+export function contextMenuAnchor(): HTMLElement | undefined {
+  return current?.anchor;
+}
+
 export function ContextMenuHost() {
   const m = useSyncExternalStore(
     (l) => {
@@ -58,13 +71,14 @@ export function ContextMenuHost() {
     if (!m || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     setPos({ x: Math.max(4, Math.min(m.x, window.innerWidth - r.width - 4)), y: Math.max(4, Math.min(m.y, window.innerHeight - r.height - 4)) });
-    ref.current.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+    (ref.current.querySelector<HTMLButtonElement>("button.checked") ?? ref.current.querySelector<HTMLButtonElement>("button:not(:disabled)"))?.focus();
   }, [m]);
 
   useEffect(() => {
     if (!m) return;
     const close = (e: Event) => {
       if (ref.current && e.target instanceof Node && ref.current.contains(e.target)) return;
+      if (e.type === "pointerdown" && e.target instanceof Node && m.anchor?.contains(e.target)) return;
       set(null);
     };
     const key = (e: KeyboardEvent) => {
@@ -90,28 +104,39 @@ export function ContextMenuHost() {
 
   if (!m) return null;
   return (
-    <div ref={ref} className="menu context-menu" role="menu" style={{ left: pos.x, top: pos.y }} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={ref} className={`menu context-menu ${m.className ?? ""}`} role="menu" style={{ left: pos.x, top: pos.y }} onContextMenu={(e) => e.preventDefault()}>
       {m.title && <div className="menu-title ellipsis">{m.title}</div>}
-      {m.items.map((it, i) =>
-        it === "-" ? (
-          <hr key={`sep-${i}`} />
-        ) : (
+      {m.items.map((it, i) => {
+        if (it === "-") return <hr key={`sep-${i}`} />;
+        const pick = (run: () => void) => {
+          set(null);
+          run();
+        };
+        const main = (
           <button
             key={it.id}
-            role="menuitem"
+            role={it.checked === undefined ? "menuitem" : "menuitemradio"}
+            aria-checked={it.checked}
             disabled={it.disabled}
-            className={it.danger ? "danger-text" : ""}
+            className={`${it.danger ? "danger-text" : ""} ${it.checked ? "checked" : ""}`.trim()}
             title={it.hint}
-            onClick={() => {
-              set(null);
-              it.run();
-            }}
+            onClick={() => pick(it.run)}
           >
-            {it.icon && <it.icon size={15} />}
+            {it.color ? <span className="color-dot" style={{ background: it.color }} /> : it.icon && <it.icon size={15} />}
             <span>{it.label}</span>
           </button>
-        ),
-      )}
+        );
+        const action = it.action;
+        if (!action) return main;
+        return (
+          <div key={it.id} className="menu-row" role="none">
+            {main}
+            <button className="menu-row-action" role="menuitem" title={action.label} aria-label={`${action.label}: ${it.label}`} onClick={() => pick(action.run)}>
+              <action.icon size={16} />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

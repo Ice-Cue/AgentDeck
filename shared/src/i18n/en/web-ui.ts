@@ -171,6 +171,8 @@ export const webUi: Record<string, string> = {
   "Doppelklick: maximieren / zurück · Rechtsklick: umbenennen": "Double-click: maximize / restore · Right-click: rename",
   "Doppelklick: maximieren / zurück": "Double-click: maximize / restore",
   "Name der Sitzung": "Session name",
+  "Tab wählen": "Choose tab",
+  "Tab schließen": "Close tab",
   "In diesem Bereich öffnen …": "Open in this area …",
   "Ausklappen": "Expand",
   "Einklappen": "Collapse",

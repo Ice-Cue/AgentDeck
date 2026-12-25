@@ -1,6 +1,6 @@
 {
   "name": "@agentdeck/shared",
-  "version": "0.3.7-beta.11",
+  "version": "0.3.7-beta.12",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",

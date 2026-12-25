@@ -213,6 +213,8 @@ You can sort or hide the status indicators under **Settings → Appearance & lay
 
 On devices of type **Phone**, AgentDeck switches to the phone view: one panel fills the screen, with a navigation bar at the bottom. It shows the **first 5 entries of the activity bar** and **More**, which lists all other entries and **About AgentDeck**. A submenu (e.g. **Work**) opens a list of its entries at the bottom. With the default bar there are exactly 5 entries in Basic mode, so **More** only contains **About AgentDeck**.
 
+When the open tabs no longer fit side by side, a wide button with the active tab and the number of tabs replaces the tab bar. Tapping it opens a list of all tabs: an entry switches to that tab, the **X** next to it closes it. If the active tab is a running session, **Rename session** appears at the bottom.
+
 Settings under **Settings → Appearance & layout → Phone** (the section only appears on phones, always in Expert mode):
 
 | Setting | Key | Default | Effect |

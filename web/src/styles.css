@@ -2916,6 +2916,111 @@ button.ghost.danger:hover:not(:disabled) {
 .workbench.mobile {
   --dv-tabs-and-actions-container-height: 40px;
 }
+/* Tabs passen nicht nebeneinander: Auswahlknopf statt Tab-Leiste (TabPicker). Die Tabs bleiben unsichtbar in
+   natürlicher Breite stehen, damit sich messen lässt, wann sie wieder passen. */
+.ad-tabs-collapsed {
+  position: relative;
+  overflow: hidden;
+}
+.ad-tabs-collapsed > :has(> .dv-tabs-container),
+.ad-tabs-collapsed > .dv-tabs-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* dockview blendet das X des aktiven Tabs ausdrücklich ein */
+.ad-tabs-collapsed .dv-tabs-container * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.ad-tabs-collapsed > .dv-pre-actions-container {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.ad-tabs-collapsed > .dv-void-container {
+  flex: 0 0 0;
+}
+.ad-tabs-collapsed > .dv-left-actions-container,
+.ad-tabs-collapsed > .dv-right-actions-container {
+  flex-shrink: 0;
+}
+.ad-tab-picker {
+  height: 100%;
+}
+.ad-tab-picker > button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-weight: 600;
+  text-align: left;
+}
+.ad-tab-picker .grow {
+  min-width: 0;
+}
+.ad-tab-picker svg,
+.ad-tab-picker .color-dot,
+.ad-tab-count {
+  flex-shrink: 0;
+}
+.ad-tab-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 11px;
+  background: var(--c-surface2);
+  color: var(--c-muted);
+  font-size: 0.85em;
+  text-align: center;
+}
+.tab-menu {
+  width: min(420px, calc(100vw - 8px));
+  max-height: 70vh;
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tab-menu > * {
+  flex-shrink: 0;
+}
+.tab-menu button {
+  min-height: 44px;
+}
+.tab-menu .color-dot {
+  flex-shrink: 0;
+  margin: 0 2.5px;
+}
+.menu-row {
+  display: flex;
+}
+.menu-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.menu-row > button:first-child > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu .menu-row-action {
+  width: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--c-muted);
+}
+.menu button.checked {
+  background: var(--c-surface2);
+  font-weight: 600;
+}
 .bottom-nav {
   display: flex;
   flex-shrink: 0;
