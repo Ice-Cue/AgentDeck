@@ -28,6 +28,7 @@ You need at least one profile first, see [Profiles and providers](05-profiles-an
 
 You can open the **New AI session** dialog in several ways:
 
+- the lightning button (**Quick start**) on the right of the tab bar: starts your favorite AI without a dialog; right-click to change the profile
 - **Ctrl+Alt+A** or **New AI session …** in the command palette
 - the **New AI session** button in the **Sessions** panel or in an empty terminal panel
 - in the explorer, right-click a folder: **Start AI here …** (the folder is then already filled in)
@@ -200,6 +201,7 @@ All under **Settings → AI sessions** unless stated otherwise.
 | Setting | Key | Default | Effect |
 |---|---|---|---|
 | Warn about uncommitted git changes | `ai.warnGitDirty` | on | notice when starting in a git project with uncommitted changes; can also be set per project |
+| Favorite AI for quick start | `ai.quickProfile` | not selected | profile the lightning button starts without a dialog |
 | Start folder for AI sessions | `ai.defaultCwd` | Wiki | wiki or project folder; the profile's default folder takes precedence |
 | Folder for profile configurations | `ai.profilesRoot` | empty = `~/.ai-profiles` | where the profiles' config folders are created |
 | Shared memory for all AI tools | `ai.sharedMemory` | on | one memory for all profiles and tools |

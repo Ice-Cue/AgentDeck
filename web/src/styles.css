@@ -2997,6 +2997,30 @@ button.ghost.danger:hover:not(:disabled) {
   flex-shrink: 0;
   margin: 0 2.5px;
 }
+/* Auswahl laufender Sitzungen und der Lieblings-KI: lange Namen kürzen statt das Menü zu verbreitern */
+.pick-menu {
+  width: max-content;
+  max-width: min(420px, calc(100vw - 8px));
+}
+.pick-menu > * {
+  flex-shrink: 0;
+}
+.pick-menu .menu-title {
+  max-width: none;
+}
+.pick-menu svg {
+  flex-shrink: 0;
+}
+.pick-menu .color-dot {
+  flex-shrink: 0;
+  margin: 0 2.5px;
+}
+.pick-menu button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .menu-row {
   display: flex;
 }

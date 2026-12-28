@@ -37,8 +37,8 @@ export interface SettingDef {
   format?: "mac" | "ipv4";
   // Zwischenüberschrift innerhalb der Gruppe (z. B. in „Darstellung“)
   section?: string;
-  // Optionen werden zur Laufzeit ergänzt (z. B. Liste der Themes)
-  optionsFrom?: "themes";
+  // Optionen werden zur Laufzeit ergänzt (Liste der Themes bzw. der KI-Profile)
+  optionsFrom?: "themes" | "profiles";
   restartRequired?: boolean;
   // Zahl: Haken „unbegrenzt“ neben dem Feld; gesetzt = dieser Wert (außerhalb von min/max), Feld gesperrt
   unlimited?: { value: number; label: string };
@@ -595,6 +595,20 @@ export const SETTINGS: SettingDef[] = [
       { value: "vault", label: "Wiki (Obsidian-Vault)" },
       { value: "projects", label: "Projektordner" },
     ],
+  },
+  {
+    key: "ai.quickProfile",
+    type: "select",
+    default: "",
+    group: "ki",
+    basic: true,
+    section: "Sitzungen",
+    label: "Lieblings-KI für den Schnellstart",
+    description:
+      "Dieses Profil startet der Blitz-Knopf rechts in der Tab-Leiste sofort, ohne Dialog, im Standard-Ordner des Profils bzw. im Startordner für KI-Sitzungen. Ein Rechtsklick auf den Knopf wechselt das Profil. Ohne Auswahl fragt der Knopf beim ersten Klick.",
+    scope: "device",
+    options: [{ value: "", label: "Nicht gewählt" }],
+    optionsFrom: "profiles",
   },
   {
     key: "ai.claudeChannel",

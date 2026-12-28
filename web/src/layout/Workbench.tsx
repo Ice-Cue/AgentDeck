@@ -9,14 +9,14 @@ import {
   type IWatermarkPanelProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Maximize2, Minimize2, Plus, SquareTerminal, X } from "lucide-react";
+import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Layers, ListTree, Maximize2, Minimize2, Plus, SquareTerminal, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
 import { keymapOverrides, toast, useAppState, useSetting } from "../state/store.ts";
 import { effectiveKeymap, formatShortcut } from "../keymap/keys.ts";
 import { inDesktopApp } from "../ui/desktop-env.ts";
-import { useTerminals } from "../terminal/useTerminals.ts";
+import { sessionLabel, useTerminals } from "../terminal/useTerminals.ts";
 import { cspNonce } from "../ui/csp.ts";
 import {
   closeArea,
@@ -34,15 +34,20 @@ import {
   restoreLayout,
   scheduleSave,
   setDockApi,
+  sessionPanel,
   setMobileMode,
+  showSessionInArea,
   toggleCollapse,
   toggleMaximize,
   toggleWindowMode,
 } from "./workbench.ts";
 import { t } from "../../../shared/src/i18n.ts";
+import type { TerminalInfo } from "../../../shared/src/api.ts";
 import { PANELS } from "../../../shared/src/panels.ts";
-import { showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
+import { closeContextMenu, contextMenuAnchor, showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
 import { newAiSession } from "../ai/NewAiSession.tsx";
+import { profileLabel, useProfiles } from "../ai/profileList.ts";
+import { chooseQuickProfile, quickStart } from "../ai/quickStart.ts";
 import { iconFor } from "../ui/icons.ts";
 import { renameSession } from "../terminal/renameSession.ts";
 import { TabPicker } from "./TabPicker.tsx";
@@ -133,7 +138,7 @@ function GroupAdd({ group }: IDockviewHeaderActionsProps) {
   );
 }
 
-function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeaderActionsProps) {
+function GroupActions({ api, containerApi, group, activePanel, panels }: IDockviewHeaderActionsProps) {
   const [maximized, setMaximized] = useState(() => containerApi.hasMaximizedGroup());
   const [collapsed, setCollapsed] = useState(() => isCollapsed(group.id));
   // gesperrt: nichts, was die Größe ändert oder den Bereich aus dem Raster nimmt
@@ -152,8 +157,18 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
   const { terminals } = useTerminals();
   const sessionId = activePanel?.api.component === "terminal" ? (activePanel.params as { sessionId?: string } | undefined)?.sessionId : undefined;
   const aiSession = sessionId ? terminals.find((x) => x.id === sessionId && x.kind === "ai" && x.providerId) : undefined;
+  // Laufende Sitzungen und Schnellstart: nur wo Terminals liegen (oder noch nichts), nicht in Explorer & Co.
+  const forSessions = api.location.type !== "popout" && (isMobileMode() || panels.length === 0 || panels.some((p) => p.api.component === "terminal"));
   return (
     <div className="ad-group-actions">
+      {forSessions && (
+        <>
+          <button className="icon-btn ad-sessions-btn" aria-haspopup="menu" title={t("Laufende Sitzung öffnen …")} onClick={(e) => openSessionsMenu(e.currentTarget, group.id, terminals)}>
+            <ListTree size={15} />
+          </button>
+          <QuickStartButton groupId={group.id} />
+        </>
+      )}
       {aiSession && api.location.type !== "popout" && (
         <button
           className="icon-btn ad-shortcuts-btn"
@@ -209,6 +224,52 @@ function GroupActions({ api, containerApi, group, activePanel }: IDockviewHeader
       )}
     </div>
   );
+}
+
+// Blitz: neue Sitzung mit der Lieblings-KI ohne Dialog; Rechtsklick (am Handy lange drücken) wechselt die Lieblings-KI
+function QuickStartButton({ groupId }: { groupId: string }) {
+  const favorite = useSetting<string>("ai.quickProfile");
+  const { profiles, providers } = useProfiles();
+  const profile = profiles.find((p) => p.id === favorite);
+  return (
+    <button
+      className="icon-btn ad-quick-btn"
+      title={profile ? t("{profil} sofort starten · Rechtsklick: andere KI wählen", { profil: profileLabel(profile, providers) }) : t("Schnellstart: Lieblings-KI wählen und starten")}
+      onClick={(e) => void quickStart(e.currentTarget, groupId)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        chooseQuickProfile(e.currentTarget);
+      }}
+    >
+      <Zap size={15} />
+    </button>
+  );
+}
+
+// Auswahl aller laufenden Sitzungen: zuerst die hier noch nicht geöffneten, darunter die offenen (Klick wechselt dorthin)
+function openSessionsMenu(el: HTMLElement, groupId: string, terminals: TerminalInfo[]): void {
+  if (contextMenuAnchor() === el) return closeContextMenu();
+  const running = terminals.filter((x) => x.endedAt === null).sort((a, b) => b.createdAt - a.createdAt);
+  if (!running.length) return toast(t("Keine laufende Sitzung."));
+  const closed = running.filter((x) => !sessionPanel(x.id));
+  const opened = running.filter((x) => sessionPanel(x.id));
+  const entry = (x: TerminalInfo): MenuEntry => ({
+    id: x.id,
+    label: sessionLabel(x),
+    icon: x.kind === "ai" ? Bot : SquareTerminal,
+    color: x.color ?? undefined,
+    hint: [x.profileName, x.cwd].filter(Boolean).join(" · "),
+    checked: sessionPanel(x.id)?.api.isVisible ?? false,
+    run: () => showSessionInArea(x.id, groupId),
+  });
+  const items: MenuEntry[] = closed.map(entry);
+  if (closed.length > 1) {
+    items.push({ id: "open-all", label: t("Alle {n} hier öffnen", { n: closed.length }), icon: Layers, run: () => closed.forEach((x) => showSessionInArea(x.id, groupId)) });
+  }
+  if (closed.length && opened.length) items.push("-");
+  items.push(...opened.map(entry));
+  const r = el.getBoundingClientRect();
+  showContextMenu({ x: r.left, y: r.bottom + 4, title: t("Laufende Sitzungen"), items, anchor: el, className: "pick-menu" });
 }
 
 // Panels, die man in einem leeren Bereich ohne weitere Angaben öffnen kann

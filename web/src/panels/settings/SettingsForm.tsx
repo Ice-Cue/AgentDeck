@@ -9,6 +9,7 @@ import {
   checkSettingValue,
 } from "../../../../shared/src/settings.ts";
 import { t } from "../../../../shared/src/i18n.ts";
+import { profileLabel, useProfiles } from "../../ai/profileList.ts";
 import { displayName } from "../../lang.ts";
 import { formatShortcut } from "../../keymap/keys.ts";
 import { settingLayers, toast, updateSettings, useAppState } from "../../state/store.ts";
@@ -23,15 +24,19 @@ export function levelFor(def: SettingDef, wanted: EditLevel): EditLevel {
   return levelAllowed(def, wanted) ? wanted : "global";
 }
 
-function useThemeOptions(def: SettingDef): { value: string; label: string }[] {
+function useOptions(def: SettingDef): { value: string; label: string }[] {
   const themes = useAppState((s) => s.bundle?.themes);
+  const { profiles, providers } = useProfiles({ enabled: def.optionsFrom === "profiles", fresh: true });
+  if (def.optionsFrom === "profiles") {
+    return [...(def.options ?? []).map((o) => ({ value: o.value, label: t(o.label) })), ...profiles.map((p) => ({ value: p.id, label: profileLabel(p, providers) }))];
+  }
   if (def.optionsFrom !== "themes") return def.options ?? [];
   const base = def.key === "ui.theme.light" ? "light" : def.key === "ui.theme.dark" ? "dark" : undefined;
   return (themes ?? []).filter((t) => !base || t.base === base).map((t) => ({ value: t.id, label: displayName(t.name) }));
 }
 
 export function Control({ def, value, onChange }: { def: SettingDef; value: SettingValue; onChange: (v: SettingValue) => void }) {
-  const options = useThemeOptions(def);
+  const options = useOptions(def);
   const [draft, setDraft] = useState(String(Array.isArray(value) ? value.join("\n") : value));
   useEffect(() => setDraft(String(Array.isArray(value) ? value.join("\n") : value)), [value]);
 

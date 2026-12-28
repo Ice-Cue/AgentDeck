@@ -30,6 +30,54 @@ export function newAiSession(opts: { wiki?: boolean; cwd?: string; nearPanelId?:
   return new Promise((resolve) => set({ wiki: opts.wiki ?? false, ...opts, resolve }));
 }
 
+export interface StartOptions {
+  profile: ProfileView;
+  provider: ProviderView | undefined;
+  wiki: boolean;
+  cwd: string;
+  includeWiki: boolean;
+  vaultPath: string;
+  nearPanelId?: string;
+  groupId?: string;
+  onStarted?: (id: string) => void;
+}
+
+// Startet die Sitzung und zeigt sie an (Dialog und Schnellstart); null = bei der Rückfrage zum Wiki abgebrochen
+export async function startAiSession(opts: StartOptions): Promise<string | null> {
+  const { profile, provider, cwd, includeWiki, vaultPath } = opts;
+  const wikiAccess = opts.wiki || cwd === vaultPath || (includeWiki && (!!provider?.addDirArg || !!provider?.contextArg));
+  if (wikiAccess) {
+    const st = await wikiApi.status().catch(() => null);
+    if (st?.git && st.backupEnabled && st.dirty.length > 0) {
+      const shown = st.dirty.slice(0, 12);
+      const ok = await confirmDialog({
+        title: t("Ungesicherte Änderungen im Wiki"),
+        text: (
+          <>
+            <p>{t("Vor der Sitzung werden diese Änderungen als Commit „Manuelle Änderung – Datum“ gesichert. So zeigt das Wiki-Panel danach nur, was die KI geändert hat.")}</p>
+            <ul className="plain-list small">
+              {shown.map((d) => (
+                <li key={d.path}>
+                  <code>{d.status}</code> {d.path}
+                </li>
+              ))}
+              {st.dirty.length > shown.length && <li>{t("… und {n} weitere", { n: st.dirty.length - shown.length })}</li>}
+            </ul>
+          </>
+        ),
+        confirmLabel: t("Sichern und starten"),
+      });
+      if (!ok) return null;
+    }
+  }
+  const r = await api.startAi({ profileId: profile.id, wiki: opts.wiki, ...(opts.wiki ? {} : { cwd, includeWiki }) });
+  for (const w of r.warnings) toast(w, "warn");
+  if (profile.layoutTemplate) applyTemplateById(profile.layoutTemplate);
+  if (opts.onStarted && !profile.layoutTemplate) opts.onStarted(r.id);
+  else openTerminalSession(r.id, opts.nearPanelId, opts.groupId);
+  return r.id;
+}
+
 export function NewAiSessionHost() {
   const req = useSyncExternalStore(
     (l) => {
@@ -83,37 +131,8 @@ function NewAiSessionDialog({ req }: { req: Request }) {
     if (!profile) return;
     setBusy(true);
     try {
-      const wikiAccess = req.wiki || cwd === vaultPath || (includeWiki && (!!provider?.addDirArg || !!provider?.contextArg));
-      if (wikiAccess) {
-        const st = await wikiApi.status().catch(() => null);
-        if (st?.git && st.backupEnabled && st.dirty.length > 0) {
-          const shown = st.dirty.slice(0, 12);
-          const ok = await confirmDialog({
-            title: t("Ungesicherte Änderungen im Wiki"),
-            text: (
-              <>
-                <p>{t("Vor der Sitzung werden diese Änderungen als Commit „Manuelle Änderung – Datum“ gesichert. So zeigt das Wiki-Panel danach nur, was die KI geändert hat.")}</p>
-                <ul className="plain-list small">
-                  {shown.map((d) => (
-                    <li key={d.path}>
-                      <code>{d.status}</code> {d.path}
-                    </li>
-                  ))}
-                  {st.dirty.length > shown.length && <li>{t("… und {n} weitere", { n: st.dirty.length - shown.length })}</li>}
-                </ul>
-              </>
-            ),
-            confirmLabel: t("Sichern und starten"),
-          });
-          if (!ok) return;
-        }
-      }
-      const r = await api.startAi({ profileId: profile.id, wiki: req.wiki, ...(req.wiki ? {} : { cwd, includeWiki }) });
-      for (const w of r.warnings) toast(w, "warn");
-      if (profile.layoutTemplate) applyTemplateById(profile.layoutTemplate);
-      if (req.onStarted && !profile.layoutTemplate) req.onStarted(r.id);
-      else openTerminalSession(r.id, req.nearPanelId, req.groupId);
-      close(r.id);
+      const id = await startAiSession({ profile, provider, wiki: req.wiki, cwd, includeWiki, vaultPath, nearPanelId: req.nearPanelId, groupId: req.groupId, onStarted: req.onStarted });
+      if (id) close(id);
     } catch (err) {
       toast((err as Error).message, "error");
     } finally {

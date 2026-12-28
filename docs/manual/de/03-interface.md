@@ -77,6 +77,8 @@ Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben sein
 | Knopf | Funktion |
 |---|---|
 | **In diesem Bereich öffnen …** | Öffnet ein Menü: neues Terminal, neue KI-Sitzung oder ein anderes Panel in diesem Bereich. |
+| **Laufende Sitzung öffnen …** (Liste, bei Terminals und in leeren Bereichen) | Zeigt alle laufenden Sitzungen, ohne das Panel **Sitzungen** zu öffnen. Oben stehen die hier noch nicht geöffneten: Ein Klick öffnet sie als Tab in diesem Bereich, **Alle … hier öffnen** holt alle auf einmal. Darunter stehen die bereits offenen, ein Klick wechselt zu ihrem Tab. |
+| **Schnellstart** (Blitz, bei Terminals und in leeren Bereichen) | Startet sofort, ohne Dialog, eine Sitzung mit deiner Lieblings-KI. Beim ersten Klick wählst du das Profil, ein Rechtsklick wechselt es später (auch unter **Einstellungen → KI-Sitzungen → Lieblings-KI für den Schnellstart**). |
 | **Einklappen** / **Ausklappen** | Klappt den Bereich auf seine Tab-Zeile zusammen. |
 | **Maximieren** / **Wiederherstellen** | Vergrößert den Bereich auf den ganzen Arbeitsbereich. |
 | **Tastenkürzel** (Tastatur, nur bei KI-Sitzungen) | Zeigt die wichtigsten Tastenkürzel des KI-Werkzeugs im aktiven Tab (Claude Code, Codex, pi, Antigravity) und wie das Werkzeug selbst die vollständige Liste zeigt. Vom Browser meist zurückgehaltene Kürzel sind markiert. Die Listen stehen beim Anbieter in `providers.json` (`shortcuts`). |

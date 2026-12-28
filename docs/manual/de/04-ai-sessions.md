@@ -28,6 +28,7 @@ Voraussetzung ist mindestens ein Profil, siehe [Profile und Anbieter](05-profile
 
 Den Dialog **Neue KI-Sitzung** erreichst du auf mehreren Wegen:
 
+- der Blitz-Knopf (**Schnellstart**) rechts in der Tab-Leiste: startet deine Lieblings-KI ohne Dialog; Rechtsklick wechselt das Profil
 - **Strg+Alt+A** oder in der Befehlspalette **Neue KI-Sitzung …**
 - im Panel **Sitzungen** oder in einem leeren Terminal-Panel der Knopf **Neue KI-Sitzung**
 - im Explorer per Rechtsklick auf einen Ordner: **KI hier starten …** (der Ordner ist dann schon eingetragen)
@@ -200,6 +201,7 @@ Alle unter **Einstellungen → KI-Sitzungen**, sofern nicht anders genannt.
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
 | Warnung bei offenen git-Änderungen | `ai.warnGitDirty` | an | Hinweis beim Start in einem git-Projekt mit offenen Änderungen; auch je Projekt einstellbar |
+| Lieblings-KI für den Schnellstart | `ai.quickProfile` | nicht gewählt | Profil, das der Blitz-Knopf ohne Dialog startet |
 | Startordner für KI-Sitzungen | `ai.defaultCwd` | Wiki | Wiki oder Projektordner; der Standard-Ordner im Profil hat Vorrang |
 | Ordner für Profil-Konfigurationen | `ai.profilesRoot` | leer = `~/.ai-profiles` | wo die Config-Ordner der Profile entstehen |
 | Gemeinsames Gedächtnis aller KI-Werkzeuge | `ai.sharedMemory` | an | ein Gedächtnis für alle Profile und Werkzeuge |

@@ -185,6 +185,10 @@ export const settings: Record<string, string> = {
   "Warnung bei offenen git-Änderungen": "Warn about uncommitted git changes",
   "Vor einer KI-Sitzung in einem git-Projekt anzeigen, wenn es nicht eingecheckte Änderungen gibt (es wird nichts automatisch committet).":
     "Before an AI session in a git project, show whether there are uncommitted changes (nothing is committed automatically).",
+  "Lieblings-KI für den Schnellstart": "Favorite AI for quick start",
+  "Dieses Profil startet der Blitz-Knopf rechts in der Tab-Leiste sofort, ohne Dialog, im Standard-Ordner des Profils bzw. im Startordner für KI-Sitzungen. Ein Rechtsklick auf den Knopf wechselt das Profil. Ohne Auswahl fragt der Knopf beim ersten Klick.":
+    "The lightning button on the right of the tab bar starts this profile right away, without a dialog, in the profile's default folder or the start folder for AI sessions. Right-click the button to change the profile. If nothing is selected, the button asks on the first click.",
+  "Nicht gewählt": "Not selected",
   "Startordner für KI-Sitzungen": "Start folder for AI sessions",
   "Wo neue KI-Sitzungen standardmäßig starten. Ein Standard-Ordner im Profil hat Vorrang; im Dialog lässt sich der Ordner jederzeit ändern.":
     "Where new AI sessions start by default. A default folder in the profile takes precedence; the folder can be changed in the dialog at any time.",

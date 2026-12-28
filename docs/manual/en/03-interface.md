@@ -77,6 +77,8 @@ Panels sit as **tabs** in **areas**. Each area has buttons on the right of its t
 | Button | Function |
 |---|---|
 | **Open in this area …** | Opens a menu: new terminal, new AI session or another panel in this area. |
+| **Open running session …** (list, on terminals and in empty areas) | Shows all running sessions without opening the **Sessions** panel. Sessions not open here yet come first: a click opens one as a tab in this area, **Open all … here** opens all of them at once. Sessions that are already open are listed below; a click switches to their tab. |
+| **Quick start** (lightning, on terminals and in empty areas) | Starts a session with your favorite AI right away, without a dialog. On the first click you choose the profile; right-click to change it later (also under **Settings → AI sessions → Favorite AI for quick start**). |
 | **Collapse** / **Expand** | Collapses the area to its tab row. |
 | **Maximize** / **Restore** | Enlarges the area to the full workspace. |
 | **Keyboard shortcuts** (keyboard, AI sessions only) | Shows the main keyboard shortcuts of the AI tool in the active tab (Claude Code, Codex, pi, Antigravity) and how the tool itself shows the full list. Shortcuts the browser usually keeps for itself are marked. The lists are stored with the provider in `providers.json` (`shortcuts`). |

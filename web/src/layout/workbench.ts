@@ -203,7 +203,7 @@ export function openTerminalSession(sessionId: string, nearPanelId?: string, gro
     dock.addPanel({ id, component: "terminal", title: titleFor("terminal", id), params: { sessionId }, ...placement(groupId) });
     return;
   }
-  const existing = dock.panels.find((p) => p.api.component === "terminal" && (p.params as { sessionId?: string } | undefined)?.sessionId === sessionId);
+  const existing = sessionPanel(sessionId);
   if (existing) {
     existing.api.setActive();
     return;
@@ -220,6 +220,20 @@ export function openTerminalSession(sessionId: string, nearPanelId?: string, gro
     return;
   }
   openPanel("terminal", { sessionId }, { newInstance: true });
+}
+
+// Laufende Sitzung aus der Auswahl eines Bereichs: schon offen → dorthin wechseln, sonst als Tab in diesen Bereich
+export function showSessionInArea(sessionId: string, groupId: string): void {
+  if (!dock) return;
+  const existing = sessionPanel(sessionId);
+  if (!existing) return openTerminalSession(sessionId, undefined, groupId);
+  // liegt der Tab hinter einem maximierten Bereich, wäre der Wechsel sonst nicht zu sehen
+  if (existing.group.id !== groupId && dock.hasMaximizedGroup()) dock.exitMaximizedGroup();
+  existing.api.setActive();
+}
+
+export function sessionPanel(sessionId: string): IDockviewPanel | undefined {
+  return dock?.panels.find((p) => p.api.component === "terminal" && (p.params as { sessionId?: string } | undefined)?.sessionId === sessionId);
 }
 
 // ---------- Offene Panels beim Vorlagenwechsel mitnehmen ----------
