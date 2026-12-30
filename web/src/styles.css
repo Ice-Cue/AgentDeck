@@ -384,16 +384,13 @@ button.danger {
   background: var(--c-surface);
   min-height: 40px;
   flex-wrap: wrap;
+  /* Auslastung mittig im freien Platz: gleich weit von der letzten Anzeige links wie von der Lupe rechts */
+  justify-content: space-between;
 }
-/* Beide Seiten gleich breit: Die Auslastung steht in der Mitte, solange Platz ist */
 .topbar-side {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  flex: 1 1 0;
-}
-.topbar-side.end {
-  justify-content: flex-end;
 }
 .topbar-side > * {
   flex-shrink: 0;
@@ -2951,6 +2948,7 @@ button.ghost.danger:hover:not(:disabled) {
   min-width: 0;
 }
 .shell.is-mobile .topbar {
+  justify-content: flex-start;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2960,9 +2958,6 @@ button.ghost.danger:hover:not(:disabled) {
 }
 .shell.is-mobile .topbar > * {
   flex-shrink: 0;
-}
-.shell.is-mobile .topbar-side {
-  flex: none;
 }
 /* schmal: Knöpfe bleiben an ihrem Platz, die Auslastung folgt dahinter (Kopfzeile seitlich wischen) */
 .shell.is-mobile .sysload {
