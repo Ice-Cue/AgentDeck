@@ -13,6 +13,7 @@ type Panel = FunctionComponent<IDockviewPanelProps>;
 
 // Terminal, Sitzungen und Explorer gehören zum Start; alles andere lädt erst beim Öffnen (bzw. danach im Leerlauf)
 const IMPLEMENTED: Record<string, Panel> = {
+  storage: lazyPart(() => import("../storage/StoragePanel.tsx").then((m) => m.StoragePanel)),
   settings: lazyPart(() => import("../panels/settings/SettingsPanel.tsx").then((m) => m.SettingsPanel)),
   terminal: TerminalPanel as Panel,
   sessions: SessionsPanel,

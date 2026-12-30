@@ -4,7 +4,7 @@
 type Listener = () => void;
 
 // Panels, die standardmäßig als Fenster öffnen
-export const WINDOW_PANELS = new Set(["settings", "profiles", "ssh-keys", "hosts", "usage", "gpu", "search"]);
+export const WINDOW_PANELS = new Set(["settings", "profiles", "ssh-keys", "hosts", "usage", "gpu", "search", "storage"]);
 
 let current: string | null = null;
 // Angaben fürs Panel im Fenster (z. B. Stammordner und Suchbegriff der Suche); seq zählt jedes Öffnen,

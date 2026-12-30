@@ -146,6 +146,14 @@ AgentDeck is available in **German** and **English**.
 
 Set globally, the language also applies to server messages without a device, such as notifications. The `deck` and `agentdeck-admin` commands and **What's new?** also follow the selected language. On a fresh installation, setup asks for the language; it then becomes the start language. Existing installations stay in German until you switch.
 
+## Cleaning up disk space
+
+A click on **HD** in the middle of the header (or **Disk space** in the activity bar and command palette) opens the overview. AgentDeck scans by itself the first time, later with **Scan again**.
+
+- **Safe to delete:** `node_modules` and Python environments in projects, known caches (npm, pip, Gradle, Go, Playwright …) and the trash. Tick the entries and **delete** them. Packages come back with `npm ci` or `npm install`; caches fill up again when needed. Only the contents of the trash are gone for good.
+- AgentDeck checks again right before deleting and leaves anything that is checked into git, lacks its package list, or is being used by a program on the server. It cannot detect programs that run on another computer via the network drive.
+- **Largest folders** and **Largest files** show the rest. In the wiki and in projects you can show entries in the explorer or move them to the trash; space is only freed when you empty it. Everything else is display only.
+
 ## See also
 
 - [Installation](02-installation.md) – updates on the server with `sudo agentdeck-deploy` and signature verification

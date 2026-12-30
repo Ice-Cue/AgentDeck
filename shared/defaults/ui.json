@@ -127,6 +127,12 @@
         "group": "g-server"
       },
       {
+        "kind": "panel",
+        "ref": "storage",
+        "visible": true,
+        "group": "g-server"
+      },
+      {
         "kind": "group",
         "ref": "g-layouts",
         "visible": true,

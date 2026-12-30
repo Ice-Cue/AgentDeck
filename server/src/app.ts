@@ -44,10 +44,12 @@ import { SshKeys } from "./ssh/keys.ts";
 import { SftpTarget, SshPool } from "./files/sftp.ts";
 import { GpuQueue } from "./gpu/queue.ts";
 import { ProjectStore } from "./projects/store.ts";
-import { FileRoots } from "./files/roots.ts";
+import { FileRoots, validName } from "./files/roots.ts";
 import { LocalTarget } from "./files/target.ts";
 import { WatchHub } from "./files/watch.ts";
 import { registerWikiRoutes } from "./routes-wiki.ts";
+import { registerStorageRoutes } from "./routes-storage.ts";
+import { Storage } from "./storage/storage.ts";
 import { registerWikiSnapshotRoutes } from "./routes-wiki-snapshots.ts";
 import { VaultGit } from "./wiki/vault-git.ts";
 import { ensureWikiScaffold, freshInstallLang } from "./wiki/scaffold.ts";
@@ -564,6 +566,19 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   // Wiki: Vorab-Sicherung, Änderungen je Sitzung, Verlauf, Übersicht
   const vaultGit = new VaultGit(config.paths.vault, config.paths.data);
   registerWikiRoutes(app, { git: vaultGit, terminals, setting: globalSetting });
+  registerStorageRoutes(
+    app,
+    new Storage({
+      home: terminals.homeDir,
+      projects: config.paths.projects,
+      vault: config.paths.vault,
+      dataDir: config.paths.data,
+      trashName: () => {
+        const n = globalSetting<string>("editor.trashFolder");
+        return validName(n) ? n : ".deck-papierkorb";
+      },
+    }),
+  );
   registerWikiSnapshotRoutes(app, { git: vaultGit, terminals, setting: globalSetting, dataDir: config.paths.data });
   // GPU-Aufträge und Worker-API
   const gpu = new GpuQueue(db, () => broadcast("gpu-changed"));

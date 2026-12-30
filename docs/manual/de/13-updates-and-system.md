@@ -146,6 +146,14 @@ AgentDeck gibt es auf **Deutsch** und **Englisch**.
 
 Global gesetzt gilt die Sprache auch für Meldungen des Servers ohne Gerät, etwa Benachrichtigungen. Auch die Befehle `deck` und `agentdeck-admin` sowie **Was ist neu?** folgen der gewählten Sprache. Bei einer Neuinstallation fragt die Einrichtung nach der Sprache; sie gilt dann als Startsprache. Bestehende Installationen bleiben auf Deutsch, bis du umstellst.
 
+## Speicherplatz aufräumen
+
+Ein Klick auf **HD** in der Mitte der Kopfzeile (oder **Speicherplatz** in Bereichsleiste und Befehlspalette) öffnet die Übersicht. Beim ersten Öffnen sucht AgentDeck von selbst, danach mit **Neu suchen**.
+
+- **Gefahrlos löschbar:** `node_modules` und Python-Umgebungen in Projekten, bekannte Zwischenspeicher (npm, pip, Gradle, Go, Playwright …) und der Papierkorb. Haken setzen, **löschen**. Pakete holst du mit `npm ci` bzw. `npm install` zurück; Zwischenspeicher füllen sich bei Bedarf von selbst. Nur der Inhalt des Papierkorbs ist danach endgültig weg.
+- AgentDeck prüft vor dem Löschen noch einmal und lässt stehen, was in git eingecheckt ist, wozu die Paketliste fehlt oder womit gerade ein Programm auf dem Server arbeitet. Programme, die über das Netzlaufwerk auf einem anderen Rechner laufen, erkennt es nicht.
+- **Größte Ordner** und **Größte Dateien** zeigen den Rest. Im Wiki und in Projekten kannst du Einträge im Explorer zeigen oder in den Papierkorb legen; Platz wird erst frei, wenn du ihn leerst. Alles andere wird nur angezeigt.
+
 ## Siehe auch
 
 - [Installation](02-installation.md) – Updates auf dem Server mit `sudo agentdeck-deploy` und Signaturprüfung

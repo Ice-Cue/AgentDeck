@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { DiskPlace, SystemLoad as Load } from "../../../shared/src/api.ts";
 import { fmtNum, t } from "../../../shared/src/i18n.ts";
 import { api } from "../api.ts";
+import { openPanel } from "./workbench.ts";
 
 const POLL_MS = 5000;
 const PLACE_LABELS: Record<DiskPlace, string> = {
@@ -74,9 +75,9 @@ export function SystemLoad() {
       <span className={level(load?.memory.percent ?? 0, 80, 92)}>
         <MemoryStick size={14} /> {t("RAM")} <b>{pct(load?.memory.percent)}</b>
       </span>
-      <span className={level(disk?.percent ?? 0, 80, 92)}>
+      <button className={`sysload-disk ${level(disk?.percent ?? 0, 80, 92)}`} title={`${title}\n${t("Klick: Speicherplatz ansehen und aufräumen")}`} onClick={() => openPanel("storage")}>
         <HardDrive size={14} /> {t("HD")} <b>{pct(disk?.percent)}</b>
-      </span>
+      </button>
     </div>
   );
 }

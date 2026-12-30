@@ -24,6 +24,7 @@ export const PANELS: PanelMeta[] = [
   { id: "attachments", title: "Anhänge", icon: "paperclip", multiple: true, expert: true },
   { id: "profiles", title: "Profile", icon: "users", multiple: false },
   { id: "usage", title: "Kontingente", icon: "gauge", multiple: false },
+  { id: "storage", title: "Speicherplatz", icon: "hard-drive", multiple: false },
   { id: "ssh-keys", title: "SSH-Schlüssel", icon: "key", multiple: false, expert: true },
   { id: "hosts", title: "SSH-Hosts", icon: "server", multiple: false, expert: true },
   { id: "settings", title: "Einstellungen", icon: "settings", multiple: false },
