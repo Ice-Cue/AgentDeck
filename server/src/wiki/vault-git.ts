@@ -108,6 +108,16 @@ export class VaultGit {
     return out;
   }
 
+  // Alles Ungesicherte mit eigener Meldung committen (nach dem Wiederherstellen einer Sicherung)
+  commitAll(msg: string): Promise<string | null> {
+    return this.serial(async () => {
+      if ((await this.dirty()).length === 0) return null;
+      await this.git(["add", "-A"]);
+      await this.git([...(await this.identity()), "commit", "-q", "--no-verify", "-m", msg]);
+      return this.head();
+    });
+  }
+
   // Vorab-Sicherung: alles Ungesicherte committen. Sind nur automatisch gepflegte Dateien
   // geändert (autoFiles, z. B. sessions.md), heißt der Commit „Automatisch aktualisiert – …“,
   // sonst „Manuelle Änderung – <datum>“. Rückgabe: Commit und ob Hand-Änderungen dabei waren.

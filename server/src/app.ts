@@ -48,6 +48,7 @@ import { FileRoots } from "./files/roots.ts";
 import { LocalTarget } from "./files/target.ts";
 import { WatchHub } from "./files/watch.ts";
 import { registerWikiRoutes } from "./routes-wiki.ts";
+import { registerWikiSnapshotRoutes } from "./routes-wiki-snapshots.ts";
 import { VaultGit } from "./wiki/vault-git.ts";
 import { ensureWikiScaffold, freshInstallLang } from "./wiki/scaffold.ts";
 import { sharedMemoryPath } from "./ai/memory.ts";
@@ -563,6 +564,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
   // Wiki: Vorab-Sicherung, Änderungen je Sitzung, Verlauf, Übersicht
   const vaultGit = new VaultGit(config.paths.vault, config.paths.data);
   registerWikiRoutes(app, { git: vaultGit, terminals, setting: globalSetting });
+  registerWikiSnapshotRoutes(app, { git: vaultGit, terminals, setting: globalSetting, dataDir: config.paths.data });
   // GPU-Aufträge und Worker-API
   const gpu = new GpuQueue(db, () => broadcast("gpu-changed"));
   registerGpuRoutes(app, { gpu, projects, config, setting: globalSetting });

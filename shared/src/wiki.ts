@@ -44,6 +44,29 @@ export interface WikiChange {
   committed: boolean;
 }
 
+// Sicherung des ganzen Wikis (Schnappschuss)
+export type WikiSnapshotReason = "auto" | "manuell" | "vor-wiederherstellung";
+export interface WikiSnapshotInfo {
+  id: string;
+  createdAt: number;
+  reason: WikiSnapshotReason;
+  files: number; // ohne .git
+  bytes: number; // Größe des ganzen Stands
+  newBytes: number; // davon neu belegt (Rest teilt sich den Platz mit der Sicherung davor)
+}
+export interface WikiSnapshotState {
+  snapshots: WikiSnapshotInfo[];
+  dir: string;
+  schedule: string; // off | daily | weekly
+  lastCheck: number | null;
+  busy: "backup" | "restore" | null;
+  error: string | null;
+}
+export interface WikiSnapshotChange {
+  path: string;
+  status: "fehlt" | "geaendert" | "neu"; // heute gegenüber der Sicherung
+}
+
 export interface WikiHistoryEntry {
   hash: string;
   author: string;

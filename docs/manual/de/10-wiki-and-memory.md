@@ -153,6 +153,19 @@ Dateien, die Werkzeuge selbst schreiben (Einstellung `wiki.autoFiles`, Standard 
 
 > **Hinweis:** Ohne git-Repository im Vault gibt es weder Vorab-Sicherung noch Sitzungsänderungen. Die Vorlage legt das Repository automatisch an.
 
+## Sicherungen des ganzen Wikis
+
+Zusätzlich zu git sichert AgentDeck das ganze Wiki samt Verlauf in einen eigenen Ordner, standardmäßig einmal am Tag. Das hilft auch dann, wenn der Wiki-Ordner oder sein git-Verlauf beschädigt oder gelöscht wurde. Unveränderte Dateien teilen sich den Platz mit der Sicherung davor; hat sich nichts geändert, entsteht keine neue.
+
+Im Wiki-Panel unter **Sicherungen**:
+
+- **Jetzt sichern** legt sofort eine Sicherung an. Von Hand angelegte bleiben, bis du sie löschst.
+- Ein Klick auf eine Sicherung zeigt, was heute anders ist: **fehlt heute**, **heute anders**, **seither neu**. Einzelne Dateien kannst du dort herunterladen oder **zurückholen**.
+- **Ganzes Wiki auf diesen Stand zurücksetzen** sichert zuerst den heutigen Stand. Der git-Verlauf bleibt erhalten, das Zurücksetzen erscheint darin als eigener Commit. Solange eine KI-Sitzung im Wiki läuft, ist es gesperrt.
+- **Herunterladen** liefert die ganze Sicherung als `.tar.gz`, z. B. für eine Kopie auf einem anderen Rechner.
+
+> **Hinweis:** Die Sicherungen liegen auf demselben Rechner (Standard: `wiki-sicherungen` im Datenordner von AgentDeck). Gegen einen Ausfall der Festplatte hilft nur eine Kopie woanders. Auf Laufwerken ohne harte Verknüpfungen (z. B. Netzlaufwerke) braucht jede Sicherung den vollen Platz.
+
 ## Änderungen einer KI-Sitzung übernehmen oder zurücksetzen
 
 1. Öffne das Wiki-Panel und wechsle zum Reiter **Sitzungsänderungen**.
@@ -216,6 +229,9 @@ Der Laufwerksbuchstabe für „Windows-Pfad kopieren“ und anklickbare Windows-
 |---|---|---|---|
 | Leeres Wiki aus der Vorlage anlegen | `wiki.createTemplate` | an | Nur bei einer Neuinstallation: Ist der Vault-Ordner beim ersten Start leer, legt AgentDeck einmalig das fertige Wiki an. |
 | Vorab-Sicherung vor Sitzungen mit Wiki-Zugriff | `wiki.backupBeforeSession` | an | Sichert ungesicherte Änderungen vor der Sitzung als Commit „Manuelle Änderung – <Datum>“. |
+| Wiki automatisch sichern | `wiki.snapshots` | täglich | Sicherung des ganzen Wikis täglich, wöchentlich oder aus. |
+| Automatische Wiki-Sicherungen behalten | `wiki.snapshotKeep` | 14 | Ältere automatische Sicherungen werden gelöscht. |
+| Ordner für Wiki-Sicherungen | `wiki.snapshotDir` | (leer) | Leer = Datenordner von AgentDeck. |
 | Automatisch gepflegte Dateien | `wiki.autoFiles` | `sessions.md` | Dateien, die Werkzeuge selbst schreiben; sie werden still mitgesichert. Eine Zeile je Datei, relativ zum Wiki. |
 | Zuletzt geänderte Notizen | `wiki.recentCount` | 25 | Anzahl unter „Zuletzt geändert“ (5–200, je Gerät). |
 | Einträge im Verlauf | `wiki.historyCount` | 50 | Anzahl Commits im Reiter „Verlauf“ (10–1000, je Gerät). |

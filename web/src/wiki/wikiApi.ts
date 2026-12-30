@@ -1,5 +1,5 @@
 // HTTP-Aufrufe für Wiki-Panel, Vorab-Sicherung, Änderungen je Sitzung und Suche.
-import type { SearchResponse, WikiChange, WikiHistoryEntry, WikiOverview, WikiSessionInfo, WikiStatus } from "../../../shared/src/wiki.ts";
+import type { SearchResponse, WikiChange, WikiHistoryEntry, WikiOverview, WikiSessionInfo, WikiSnapshotChange, WikiSnapshotState, WikiStatus } from "../../../shared/src/wiki.ts";
 import { ApiRequestError } from "../api.ts";
 import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
 
@@ -31,6 +31,12 @@ export const wikiApi = {
   revert: (id: string, paths?: string[]) => req<{ reverted: number }>("POST", `/api/wiki/sessions/${encodeURIComponent(id)}/revert`, paths ? { paths } : {}),
   diff: (o: { session?: string; commit?: string; path: string }) => req<{ diff: string }>("GET", `/api/wiki/diff?${qs(o)}`),
   history: (limit?: number) => req<{ commits: WikiHistoryEntry[] }>("GET", `/api/wiki/history?${qs({ limit: limit ? String(limit) : undefined })}`),
+  snapshots: () => req<WikiSnapshotState>("GET", "/api/wiki/snapshots"),
+  snapshotCreate: () => req<{ started: true }>("POST", "/api/wiki/snapshots", {}),
+  snapshotDelete: (id: string) => req<{ ok: true }>("DELETE", `/api/wiki/snapshots/${encodeURIComponent(id)}`),
+  snapshotChanges: (id: string) => req<{ files: WikiSnapshotChange[]; total: number }>("GET", `/api/wiki/snapshots/${encodeURIComponent(id)}/changes`),
+  snapshotRestore: (id: string, path?: string) => req<unknown>("POST", `/api/wiki/snapshots/${encodeURIComponent(id)}/restore`, path ? { path } : {}),
+  snapshotUrl: (id: string, path?: string) => `/api/wiki/snapshots/${encodeURIComponent(id)}/download${path ? `?${qs({ path })}` : ""}`,
   commitFiles: (hash: string) => req<{ files: { path: string; status: string }[] }>("GET", `/api/wiki/commits/${encodeURIComponent(hash)}`),
   search: (o: { root: string; path?: string; q: string; regex?: boolean; caseSensitive?: boolean; word?: boolean; glob?: string }) =>
     req<SearchResponse>(

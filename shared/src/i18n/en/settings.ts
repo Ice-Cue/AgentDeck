@@ -544,4 +544,12 @@ export const settings: Record<string, string> = {
   "Üblich sind 9 und 7.": "Common values are 9 and 7.",
   "Vorwarnzeit beim Herunterfahren": "Warning time before shutdown",
   "So lange zeigt Windows die Warnung, bevor der PC herunterfährt. In dieser Zeit lässt es sich im GPU-Panel oder am PC (shutdown /a) abbrechen. Danach schließt Windows alle Programme, Ungespeichertes geht verloren.": "How long Windows shows the warning before the PC shuts down. During this time you can cancel in the GPU panel or on the PC (shutdown /a). After that Windows closes all programs and unsaved work is lost.",
+  "Wiki automatisch sichern": "Back up the wiki automatically",
+  "Sichert das ganze Wiki samt git-Verlauf in einen eigenen Ordner. Unveränderte Dateien brauchen dabei keinen zusätzlichen Platz; ohne Änderung entsteht keine neue Sicherung. Ansehen und Zurückholen im Wiki-Panel unter „Sicherungen“.": "Backs up the whole wiki including its git history to a separate folder. Unchanged files take no extra space; without changes no new backup is created. View and restore in the wiki panel under “Backups”.",
+  "Täglich": "Daily",
+  "Wöchentlich": "Weekly",
+  "Automatische Wiki-Sicherungen behalten": "Automatic wiki backups to keep",
+  "So viele automatische Sicherungen bleiben, ältere werden gelöscht. Von Hand angelegte bleiben, bis du sie löschst.": "This many automatic backups are kept, older ones are deleted. Backups made by hand stay until you delete them.",
+  "Ordner für Wiki-Sicherungen": "Folder for wiki backups",
+  "Vollständiger Pfad auf dem Server, nicht im Wiki. Leer = im Datenordner von AgentDeck. Schreiben darf AgentDeck nur dort und unter dem Home-Ordner; für ein anderes Laufwerk dieses z. B. unter dem Home-Ordner einhängen. Vorhandene Sicherungen ziehen beim Ändern nicht mit um.": "Full path on the server, not inside the wiki. Empty = in AgentDeck's data folder. AgentDeck may only write there and below the home folder; to use another drive, mount it e.g. below the home folder. Existing backups do not move along when you change this.",
 };

@@ -10,11 +10,12 @@ import { openTerminalSession } from "../layout/workbench.ts";
 import { toast, useSetting } from "../state/store.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
+import { Snapshots } from "./Snapshots.tsx";
 import { fmtTime, STATUS_TEXT, wikiApi } from "./wikiApi.ts";
 import { useWikiSessionsRunning } from "./useWikiActivity.ts";
 import { t, tn } from "../../../shared/src/i18n.ts";
 
-type Tab = "uebersicht" | "sitzungen" | "verlauf";
+type Tab = "uebersicht" | "sitzungen" | "verlauf" | "sicherungen";
 const WIKI = "wiki"; // Stammordner-ID des Vaults
 
 function ago(ms: number): string {
@@ -54,6 +55,9 @@ export function WikiPanel() {
           <button className={tab === "verlauf" ? "on" : ""} onClick={() => setTab("verlauf")}>
             {t("Verlauf")}
           </button>
+          <button className={tab === "sicherungen" ? "on" : ""} onClick={() => setTab("sicherungen")}>
+            {t("Sicherungen")}
+          </button>
         </div>
         <span className="grow" />
         <button className="icon-btn" title={t("Im Wiki suchen")} onClick={() => openPanel("search", { root: WIKI }, { newInstance: true })}>
@@ -79,6 +83,7 @@ export function WikiPanel() {
       {tab === "uebersicht" && <Overview />}
       {tab === "sitzungen" && <SessionChanges />}
       {tab === "verlauf" && <History />}
+      {tab === "sicherungen" && <Snapshots />}
     </div>
   );
 }

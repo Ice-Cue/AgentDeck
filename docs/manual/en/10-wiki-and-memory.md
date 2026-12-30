@@ -153,6 +153,19 @@ Files that tools write themselves (setting `wiki.autoFiles`, default `sessions.m
 
 > **Note:** Without a git repository in the vault there is neither a pre-session backup nor session changes. The template creates the repository automatically.
 
+## Backups of the whole wiki
+
+In addition to git, AgentDeck backs up the whole wiki including its history to a separate folder, once a day by default. This also helps if the wiki folder or its git history was damaged or deleted. Unchanged files share their space with the previous backup; if nothing has changed, no new one is created.
+
+In the wiki panel under **Backups**:
+
+- **Back up now** creates a backup right away. Backups made by hand stay until you delete them.
+- Clicking a backup shows what is different today: **missing today**, **different today**, **new since then**. You can download or **restore** single files there.
+- **Reset the whole wiki to this state** backs up today's state first. The git history is kept, and the reset appears in it as its own commit. It is blocked while an AI session is running in the wiki.
+- **Download** gives you the whole backup as `.tar.gz`, e.g. for a copy on another computer.
+
+> **Note:** The backups are on the same computer (default: `wiki-sicherungen` in AgentDeck's data folder). Only a copy elsewhere protects against a disk failure. On drives without hard links (e.g. network drives) every backup needs the full space.
+
 ## Accepting or resetting the changes of an AI session
 
 1. Open the wiki panel and switch to the **Session changes** tab.
@@ -216,6 +229,9 @@ The drive letter for "Copy Windows path" and clickable Windows paths in the term
 |---|---|---|---|
 | Create empty wiki from template | `wiki.createTemplate` | on | Only on a new installation: if the vault folder is empty at the first start, AgentDeck creates the ready-made wiki once. |
 | Backup before sessions with wiki access | `wiki.backupBeforeSession` | on | Backs up unsaved changes before the session as the commit "Manuelle Änderung – <date>". |
+| Back up the wiki automatically | `wiki.snapshots` | daily | Backup of the whole wiki daily, weekly or off. |
+| Automatic wiki backups to keep | `wiki.snapshotKeep` | 14 | Older automatic backups are deleted. |
+| Folder for wiki backups | `wiki.snapshotDir` | (empty) | Empty = AgentDeck's data folder. |
 | Automatically maintained files | `wiki.autoFiles` | `sessions.md` | Files that tools write themselves; they are backed up silently. One line per file, relative to the wiki. |
 | Recently changed notes | `wiki.recentCount` | 25 | Number under "Last changed" (5–200, per device). |
 | History entries | `wiki.historyCount` | 50 | Number of commits in the "History" tab (10–1000, per device). |
