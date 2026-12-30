@@ -1,7 +1,6 @@
 // Kopfzeile: Statusanzeigen (einzeln ein-/ausblendbar und sortierbar),
 // Layout-Wahl, Hell/Dunkel, Abmelden.
-import { Bell, BellOff, Command, LayoutTemplate, Lock, LockOpen, LogOut, Monitor, Moon, Search, Sun } from "lucide-react";
-import { useState } from "react";
+import { Bell, BellOff, Command, LayoutTemplate, Lock, LockOpen, LogOut, Monitor, Moon, Pin, PinOff, Search, Sun } from "lucide-react";
 import { HEADER_STATUS_IDS } from "../../../shared/src/docs.ts";
 import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
@@ -10,8 +9,11 @@ import { useGpu } from "../gpu/useGpu.ts";
 import { openPanel } from "./workbench.ts";
 import { effectiveHeader, setState, updateSettings, useAppState, useSetting } from "../state/store.ts";
 import type { ColorMode } from "../theme/theme.ts";
-import { askSaveLayout } from "../panels/settings/LayoutManager.tsx";
-import { openSettingsTab } from "../panels/settings/SettingsPanel.tsx";
+import { askSaveLayout } from "../panels/settings/saveLayout.ts";
+import { openSettingsTab } from "../panels/settings/settingsTab.ts";
+import { closeContextMenu, contextMenuAnchor, type MenuEntry, showContextMenu } from "../files/ContextMenu.tsx";
+import { displayName } from "../lang.ts";
+import { abbreviate } from "./ActivityBar.tsx";
 import { SystemLoad } from "./SystemLoad.tsx";
 import { applyTemplateById, resetLayout, toggleLayoutLock, toggleNotifyMute } from "./workbench.ts";
 
@@ -102,6 +104,45 @@ function StatusItem({ id }: { id: (typeof HEADER_STATUS_IDS)[number] }) {
   }
 }
 
+// Layout-Vorlagen: Ist eine festgelegt (layout.headerTemplate), wendet ein Klick sie direkt an, Rechtsklick öffnet die Auswahl
+function LayoutButton() {
+  const layouts = useAppState((s) => s.bundle?.layouts);
+  const pinnedId = useSetting<string>("layout.headerTemplate");
+  const pinned = layouts?.find((l) => l.id === pinnedId); // gelöschte Vorlage: wieder die Auswahl
+  const pin = (id: string) => void updateSettings("device", { "layout.headerTemplate": id });
+  const openMenu = (el: HTMLElement) => {
+    if (contextMenuAnchor() === el) return closeContextMenu();
+    const r = el.getBoundingClientRect();
+    const items: MenuEntry[] = (layouts ?? []).map((l) => ({
+      id: l.id,
+      label: displayName(l.name),
+      detail: l.validity === "mobile" ? t("Handy") : undefined,
+      checked: l.id === pinned?.id,
+      run: () => applyTemplateById(l.id),
+      action:
+        l.id === pinned?.id
+          ? { label: t("Vom Knopf lösen"), icon: PinOff, run: () => pin("") }
+          : { label: t("Auf den Knopf legen (ein Klick wendet die Vorlage an)"), icon: Pin, run: () => pin(l.id) },
+    }));
+    items.push("-", { id: "save", label: t("Aktuelles Layout speichern …"), run: () => void askSaveLayout() }, { id: "reset", label: t("Layout zurücksetzen"), run: () => resetLayout() });
+    showContextMenu({ x: r.left, y: r.bottom + 4, title: t("Layout-Vorlagen"), items, anchor: el, className: "pick-menu" });
+  };
+  return (
+    <button
+      className="icon-btn layout-btn"
+      title={pinned ? t("Layout „{name}“ anwenden · Rechtsklick: Auswahl", { name: displayName(pinned.name) }) : t("Layout-Vorlagen")}
+      onClick={(e) => (pinned ? applyTemplateById(pinned.id) : openMenu(e.currentTarget))}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openMenu(e.currentTarget);
+      }}
+    >
+      <LayoutTemplate size={17} />
+      {pinned && <span className="mini">{abbreviate(displayName(pinned.name))}</span>}
+    </button>
+  );
+}
+
 const MODE_NEXT: Record<ColorMode, ColorMode> = { dark: "light", light: "auto", auto: "dark" };
 const MODE_TITLE: Record<ColorMode, string> = { dark: t("Dunkel"), light: t("Hell"), auto: t("Wie das System") };
 
@@ -111,7 +152,6 @@ export function HeaderBar({ onLogout }: { onLogout: () => void }) {
   const mode = useSetting<ColorMode>("ui.colorMode");
   const locked = useSetting<boolean>("layout.locked");
   const muted = useSetting<boolean>("notify.muted");
-  const [menu, setMenu] = useState(false);
   const ModeIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
 
   return (
@@ -142,44 +182,7 @@ export function HeaderBar({ onLogout }: { onLogout: () => void }) {
         >
           {muted ? <BellOff size={17} /> : <Bell size={17} />}
         </button>
-        <div className="menu-wrap">
-          <button className="icon-btn" title={t("Layout-Vorlagen")} onClick={() => setMenu((m) => !m)}>
-            <LayoutTemplate size={17} />
-          </button>
-          {menu && (
-            <div className="menu" onMouseLeave={() => setMenu(false)}>
-              {(bundle?.layouts ?? []).map((l) => (
-                <button
-                  key={l.id}
-                  onClick={() => {
-                    setMenu(false);
-                    applyTemplateById(l.id);
-                  }}
-                >
-                  {l.name}
-                  {l.validity === "mobile" && <span className="muted tiny"> ({t("Handy")})</span>}
-                </button>
-              ))}
-              <hr />
-              <button
-                onClick={() => {
-                  setMenu(false);
-                  void askSaveLayout();
-                }}
-              >
-                {t("Aktuelles Layout speichern …")}
-              </button>
-              <button
-                onClick={() => {
-                  setMenu(false);
-                  resetLayout();
-                }}
-              >
-                {t("Layout zurücksetzen")}
-              </button>
-            </div>
-          )}
-        </div>
+        <LayoutButton />
         <button
           className="icon-btn"
           title={t("Darstellung: {modus} (klicken zum Wechseln)", { modus: MODE_TITLE[mode] })}

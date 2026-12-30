@@ -26,7 +26,7 @@ export function itemInfo(item: ActivityItem, layoutName: (id: string) => string 
 }
 
 // Kurzzeichen für Layout-Einträge, damit gleiche Symbole unterscheidbar sind ("KI + Editor" → "KE")
-function abbreviate(name: string): string {
+export function abbreviate(name: string): string {
   const words = name.split(/[^A-Za-zÄÖÜäöü0-9]+/).filter(Boolean);
   return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [...(words[0] ?? "?")].slice(0, 2)).join("").toUpperCase();
 }

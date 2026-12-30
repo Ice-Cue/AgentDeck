@@ -817,7 +817,9 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
       wildcard: false,
       index: false,
       // werden oben mit Nonce ausgeliefert
-      globIgnore: ["**/index.html", "**/popout.html"],
+      globIgnore: ["**/index.html", "**/popout.html", "**/*.br", "**/*.gz"],
+      // beim Bauen vorab komprimiert (web/vite.config.ts): .br bzw. .gz, wenn der Browser es annimmt
+      preCompressed: true,
       setHeaders: (reply, path) => {
         reply.header("Cache-Control", path.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
       },
@@ -826,7 +828,8 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
     app.get("/index.html", async (_req, reply) => sendIndex(reply));
     app.get("/popout.html", async (_req, reply) => sendHtml(reply, popoutHtml));
     app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith("/api/") || req.url === "/ws" || req.method !== "GET") {
+      // fehlende /assets/-Datei (Seite noch vom alten Stand): 404 statt index.html, sonst meldet der Browser einen falschen Dateityp
+      if (req.url.startsWith("/api/") || req.url.startsWith("/assets/") || req.url === "/ws" || req.method !== "GET") {
         return reply.code(404).send({ error: t("Nicht gefunden.") });
       }
       return sendIndex(reply);

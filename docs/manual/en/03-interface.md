@@ -77,7 +77,7 @@ Panels sit as **tabs** in **areas**. Each area has buttons on the right of its t
 | Button | Function |
 |---|---|
 | **Open in this area …** | Opens a menu: new terminal, new AI session or another panel in this area. |
-| **Open running session …** (list, on terminals and in empty areas) | Shows all running sessions without opening the **Sessions** panel. Sessions not open here yet come first: a click opens one as a tab in this area, **Open all … here** opens all of them at once. Sessions that are already open are listed below; a click switches to their tab. |
+| **Open running session …** (list, on terminals and in empty areas) | Shows all running sessions without opening the **Sessions** panel. Sessions not open here yet come first: a click opens one as a tab in this area, **Open all … here** opens all of them at once. Sessions that are already open are listed below; a click switches to their tab. The **power button** at the right of a row stops the session: the first click asks “Stop?”, the second one stops it. The list stays open until you click outside it or press Esc. |
 | **Quick start** (lightning, on terminals and in empty areas) | Starts a session with your favorite AI right away, without a dialog. On the first click you choose the profile; right-click to change it later (also under **Settings → AI sessions → Favorite AI for quick start**). |
 | **Collapse** / **Expand** | Collapses the area to its tab row. |
 | **Maximize** / **Restore** | Enlarges the area to the full workspace. |
@@ -133,6 +133,7 @@ A layout template stores a complete arrangement of panels. Built-in templates:
 
 - Click the **Layout templates** icon in the header and choose a template, or
 - click a layout entry in the activity bar, or
+- put your favorite template on the button with the **pin** in that list: a click then applies it right away, a right-click opens the list (`layout.headerTemplate`). You can then hide the entry in the activity bar. Or
 - use the keyboard shortcuts above or the command palette.
 
 ### Saving and managing your own templates

@@ -4,10 +4,12 @@ import { Download, ExternalLink, FileCode, FolderOpen, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { FileContent } from "../../../shared/src/api.ts";
 import { t } from "../../../shared/src/i18n.ts";
-import { PreviewContent } from "../preview/PreviewPanel.tsx";
+import { lazyPart } from "../ui/lazyPart.tsx";
 import { baseName, type FileRef, filesApi, formatBytes, formatTime, rawUrl } from "./fileApi.ts";
 import { useWatchParent } from "./hooks.ts";
 import { openInEditor, openInPreview, revealInExplorer } from "./open.ts";
+
+const PreviewContent = lazyPart(() => import("../preview/PreviewPanel.tsx").then((m) => m.PreviewContent));
 
 const EVENT = "agentdeck:file-popup";
 

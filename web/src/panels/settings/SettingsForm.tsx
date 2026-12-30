@@ -26,9 +26,13 @@ export function levelFor(def: SettingDef, wanted: EditLevel): EditLevel {
 
 function useOptions(def: SettingDef): { value: string; label: string }[] {
   const themes = useAppState((s) => s.bundle?.themes);
+  const layouts = useAppState((s) => s.bundle?.layouts);
   const { profiles, providers } = useProfiles({ enabled: def.optionsFrom === "profiles", fresh: true });
   if (def.optionsFrom === "profiles") {
     return [...(def.options ?? []).map((o) => ({ value: o.value, label: t(o.label) })), ...profiles.map((p) => ({ value: p.id, label: profileLabel(p, providers) }))];
+  }
+  if (def.optionsFrom === "layouts") {
+    return [...(def.options ?? []).map((o) => ({ value: o.value, label: t(o.label) })), ...(layouts ?? []).map((l) => ({ value: l.id, label: displayName(l.name) }))];
   }
   if (def.optionsFrom !== "themes") return def.options ?? [];
   const base = def.key === "ui.theme.light" ? "light" : def.key === "ui.theme.dark" ? "dark" : undefined;

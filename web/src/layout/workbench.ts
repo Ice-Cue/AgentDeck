@@ -7,7 +7,7 @@ import { type Lang, LANGS, t } from "../../../shared/src/i18n.ts";
 import { PANELS_BY_ID } from "../../../shared/src/panels.ts";
 import { FIXED } from "../../../shared/src/settings.ts";
 import { defaultTemplateId, getSetting, getState, saveDeviceDoc, saveLayouts, toast, updateSettings } from "../state/store.ts";
-import { hasUnsavedChanges } from "../editor/EditorPanel.tsx";
+import { hasUnsavedChanges } from "../editor/unsaved.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { panelWindow, WINDOW_PANELS } from "../panels/panel-window.ts";
 import { inDesktopApp } from "../ui/desktop-env.ts";

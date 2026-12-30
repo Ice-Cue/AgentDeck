@@ -7,9 +7,11 @@ import { api } from "../api.ts";
 import { toast, useSetting } from "../state/store.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
-import { ReviewDialog } from "./GpuPanel.tsx";
+import { lazyPart } from "../ui/lazyPart.tsx";
 import { useGpu } from "./useGpu.ts";
 import { t, tn } from "../../../shared/src/i18n.ts";
+
+const ReviewDialog = lazyPart(() => import("./GpuPanel.tsx").then((m) => m.ReviewDialog));
 
 const sessionOf = (job: GpuJob) => (job.source.startsWith("cli:") ? job.source.slice(4) : null);
 

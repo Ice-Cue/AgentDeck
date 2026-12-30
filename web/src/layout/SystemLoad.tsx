@@ -48,7 +48,8 @@ export function SystemLoad() {
 
   // mehrere Datenträger: in der Kopfzeile der vollste, alle im Tooltip
   const disk = load?.disks.reduce<Load["disks"][number] | null>((a, b) => (a && a.percent >= b.percent ? a : b), null) ?? null;
-  const pct = (p: number | undefined) => (p === undefined ? "–" : `${Math.round(p)} %`);
+  // immer mindestens zwei Stellen breit (Ziffern-Leerzeichen): nichts springt, und die Anzeige steht genau mittig
+  const pct = (p: number | undefined) => `${(p === undefined ? "–" : String(Math.round(p))).padStart(2, "\u2007")} %`;
   const title = load
     ? [
         t("Auslastung des Rechners, auf dem AgentDeck läuft"),

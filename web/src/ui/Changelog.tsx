@@ -1,8 +1,7 @@
 // „Was ist neu?“: Änderungen je Version aus shared/defaults/changelog.json (neueste zuerst).
 // Aufruf: openChangelog(); markiert die laufende Version.
 import { Sparkles } from "lucide-react";
-import { useEffect, useSyncExternalStore } from "react";
-import changelog from "../../../shared/defaults/changelog.json";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { baseVersion } from "../../../shared/src/version.ts";
 import { changelogItems, fmtDate as fmtLocalDate, t } from "../../../shared/src/i18n.ts";
 import { useAppState } from "../state/store.ts";
@@ -13,7 +12,8 @@ export interface ChangelogEntry {
   items: string[];
   items_en?: string[];
 }
-export const CHANGELOG = changelog as ChangelogEntry[];
+// eigene Datei im Build: wird nur nach einem Update und in diesem Fenster gebraucht
+export const loadChangelog = (): Promise<ChangelogEntry[]> => import("../../../shared/defaults/changelog.json").then((m) => m.default as ChangelogEntry[]);
 
 let open = false;
 const listeners = new Set<() => void>();
@@ -37,6 +37,13 @@ export function ChangelogHost() {
   );
   // Vorabstand vom Zweig beta (0.3.1-beta.3) gehört zum Eintrag seiner Version
   const current = useAppState((s) => (s.system?.version ? baseVersion(s.system.version) : null));
+  const [entries, setEntries] = useState<ChangelogEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    setFailed(false);
+    loadChangelog().then(setEntries, () => setFailed(true));
+  }, [isOpen]);
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && set(false);
@@ -52,7 +59,8 @@ export function ChangelogHost() {
           <Sparkles size={18} /> {t("Was ist neu?")}
         </h2>
         <div className="changelog-list">
-          {CHANGELOG.map((e) => (
+          {!entries && <p className="muted">{failed ? t("Änderungen ließen sich nicht laden. Bitte die Seite neu laden.") : t("Lade …")}</p>}
+          {entries?.map((e) => (
             <section key={e.version} className={e.version === current ? "current" : ""}>
               <h3>
                 {t("Version {version}", { version: e.version })}

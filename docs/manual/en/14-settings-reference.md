@@ -132,6 +132,7 @@ The **Default** column shows the value that applies as long as nothing is set. F
 | Preview follows editor | `ui.coupling.previewFollowsEditor` | On | device | The preview automatically shows the file that is active in the editor. |
 | Explorer follows active file | `ui.coupling.explorerFollowsFile` | On | device | The explorer expands the folder of the active file and highlights it. |
 | Restore last layout | `layout.restoreLast` | On | device | On opening, load the last used state of this device instead of the default template. |
+| Layout button in the header | `layout.headerTemplate` | Open the list | device | The layout button at the top right applies this template with one click; a right-click opens the list of all templates. You can also set it there with the pin. Without a template, a click opens the list. |
 | Lock layout | `layout.locked` | Off | device | Areas keep their size and cannot be closed, collapsed or detached. Tabs inside them can still be opened and closed. Also switchable at the top right next to search (lock). |
 
 The layout is saved 1.5 seconds after the last change (fixed value).

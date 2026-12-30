@@ -118,6 +118,7 @@ Die Antigravity CLI (Nachfolger der Gemini CLI) nutzt ein Google-Konto mit koste
 
 Gut zu wissen:
 
+- Hat ein Profil noch keine Statuszeile, trägt AgentDeck beim Start einer Sitzung eine ein: Projekt, Modell, Kontext und Kontingente (5 Stunden, Woche) als Balken. Eine eigene `statusLine` in der `settings.json` des Profils bleibt unverändert.
 - Das erste Antigravity-Profil übernimmt eine schon vorhandene Anmeldung; jedes weitere meldet sich selbst an.
 - Eine Sitzung mit einem noch nicht angemeldeten Profil startet nicht, sondern verweist auf **Anmelden**. Die Anmeldung im Begrüßungsbildschirm von Antigravity klappt in AgentDeck nicht; nimm immer den Knopf am Profil.
 - Technisch startet jede Antigravity-Sitzung mit einem eigenen Home-Ordner des Profils. Alles außer der Antigravity-Anmeldung ist dorthin verknüpft, SSH, git und andere Programme funktionieren also wie gewohnt.

@@ -58,6 +58,13 @@ export function useTerminals(): TerminalList & { reload: () => void } {
   return { ...s, reload: () => void reloadTerminals() };
 }
 
+// außerhalb von React (z. B. offenes Menü): aktueller Stand und Meldung bei Änderungen
+export const currentTerminals = (): TerminalInfo[] => state.terminals;
+export function onTerminalsChange(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
 export function terminalInfo(id: string | undefined): TerminalInfo | undefined {
   return id ? state.terminals.find((term) => term.id === id) : undefined;
 }

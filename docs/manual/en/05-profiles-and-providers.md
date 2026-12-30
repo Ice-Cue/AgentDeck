@@ -118,6 +118,7 @@ The Antigravity CLI (successor of the Gemini CLI) uses a Google account with a f
 
 Good to know:
 
+- If a profile has no status line yet, AgentDeck adds one when a session starts: project, model, context and quotas (5 hours, week) as bars. Your own `statusLine` in the profile's `settings.json` stays unchanged.
 - The first Antigravity profile takes over an existing sign-in; every further profile signs in by itself.
 - A session with a profile that is not signed in yet does not start; it points you to **Sign in** instead. Signing in on Antigravity's welcome screen does not work in AgentDeck; always use the button on the profile.
 - Technically every Antigravity session starts with its own home folder for the profile. Everything except the Antigravity sign-in is linked into it, so SSH, git and other programs work as usual.

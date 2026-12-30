@@ -4,22 +4,13 @@ import { Star } from "lucide-react";
 import { LayoutTemplate } from "../../../../shared/src/docs.ts";
 import { t } from "../../../../shared/src/i18n.ts";
 import { displayName } from "../../lang.ts";
-import { applyTemplate, overwriteTemplate, resetLayout, saveAsTemplate } from "../../layout/workbench.ts";
+import { applyTemplate, overwriteTemplate, resetLayout } from "../../layout/workbench.ts";
 import { defaultTemplateId, deviceKind, saveLayoutDefaults, saveLayouts, toast, useAppState } from "../../state/store.ts";
 import { confirmDialog, promptDialog } from "../../ui/dialogs.tsx";
+import { askSaveLayout } from "./saveLayout.ts";
 import { downloadJSON, pickJSONFile, uniqueId } from "../../ui/files.ts";
 
 const NO_LAYOUTS: LayoutTemplate[] = [];
-
-export async function askSaveLayout(): Promise<void> {
-  const name = await promptDialog({
-    title: t("Aktuelles Layout als Vorlage speichern"),
-    label: t("Name der Vorlage"),
-    defaultValue: t("Mein Layout"),
-    confirmLabel: t("Speichern"),
-  });
-  if (name) await saveAsTemplate(name, deviceKind(null) === "mobile" ? "mobile" : "desktop");
-}
 
 export function LayoutManager() {
   const bundle = useAppState((s) => s.bundle);

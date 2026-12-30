@@ -19,11 +19,12 @@ import { PasteSheetHost } from "./terminal/PasteSheet.tsx";
 import { TerminalTextHost } from "./terminal/TextSheet.tsx";
 import { ApprovalPopupHost } from "./gpu/ApprovalPopup.tsx";
 import { DevServerPopupHost } from "./firewall/DevServerPopup.tsx";
-import { askSaveLayout } from "./panels/settings/LayoutManager.tsx";
+import { askSaveLayout } from "./panels/settings/saveLayout.ts";
 import { setUiHooks } from "./registry/actions.ts";
 import { currentTheme, getSetting, getState, loadState, setState, toast, useAppState, useSetting } from "./state/store.ts";
 import { applyTheme, type ColorMode, effectiveMode, onSystemModeChange } from "./theme/theme.ts";
 import { DialogHost } from "./ui/dialogs.tsx";
+import { prefetchParts } from "./ui/lazyPart.tsx";
 import { TrashHost } from "./files/TrashDialog.tsx";
 import { AboutHost } from "./ui/About.tsx";
 import { ProjectInfoHost } from "./projects/ProjectInfo.tsx";
@@ -230,6 +231,7 @@ function Shell({ onLoggedOut }: { onLoggedOut: () => Promise<void> }) {
       (system) => setState({ system }),
       () => void onLoggedOut(),
     );
+    prefetchParts();
     setUiHooks({ saveLayoutAs: () => void askSaveLayout(), logout: () => void logout() });
     const removeKeys = installKeymap();
     const conn = new LiveConnection(

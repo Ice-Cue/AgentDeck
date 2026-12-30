@@ -4,42 +4,32 @@ import type { IDockviewPanelProps } from "dockview-react";
 import type { FunctionComponent } from "react";
 import { PANELS, type PanelMeta } from "../../../shared/src/panels.ts";
 import { Placeholder } from "../panels/Placeholder.tsx";
-import { SettingsPanel } from "../panels/settings/SettingsPanel.tsx";
-import { AttachmentsPanel } from "../ai/AttachmentsPanel.tsx";
-import { ProfilesPanel } from "../ai/ProfilesPanel.tsx";
 import { SessionsPanel } from "../terminal/SessionsPanel.tsx";
 import { TerminalPanel } from "../terminal/TerminalPanel.tsx";
+import { lazyPart } from "../ui/lazyPart.tsx";
 import { ExplorerPanel } from "../files/ExplorerPanel.tsx";
-import { EditorPanel } from "../editor/EditorPanel.tsx";
-import { PreviewPanel } from "../preview/PreviewPanel.tsx";
-import { GalleryPanel } from "../preview/GalleryPanel.tsx";
-import { DiffPanel } from "../preview/DiffPanel.tsx";
-import { ProjectsPanel } from "../projects/ProjectsPanel.tsx";
-import { SearchPanel } from "../wiki/SearchPanel.tsx";
-import { WikiPanel } from "../wiki/WikiPanel.tsx";
-import { GpuPanel } from "../gpu/GpuPanel.tsx";
-import { HostsPanel } from "../ssh/HostsPanel.tsx";
-import { SshKeysPanel } from "../ssh/SshKeysPanel.tsx";
-import { UsagePanel } from "../ai/UsagePanel.tsx";
 
-const IMPLEMENTED: Record<string, FunctionComponent<IDockviewPanelProps>> = {
-  settings: SettingsPanel,
-  terminal: TerminalPanel as FunctionComponent<IDockviewPanelProps>,
+type Panel = FunctionComponent<IDockviewPanelProps>;
+
+// Terminal, Sitzungen und Explorer gehören zum Start; alles andere lädt erst beim Öffnen (bzw. danach im Leerlauf)
+const IMPLEMENTED: Record<string, Panel> = {
+  settings: lazyPart(() => import("../panels/settings/SettingsPanel.tsx").then((m) => m.SettingsPanel)),
+  terminal: TerminalPanel as Panel,
   sessions: SessionsPanel,
-  profiles: ProfilesPanel,
-  usage: UsagePanel,
-  attachments: AttachmentsPanel,
-  explorer: ExplorerPanel as FunctionComponent<IDockviewPanelProps>,
-  editor: EditorPanel as FunctionComponent<IDockviewPanelProps>,
-  preview: PreviewPanel as FunctionComponent<IDockviewPanelProps>,
-  gallery: GalleryPanel as FunctionComponent<IDockviewPanelProps>,
-  diff: DiffPanel as FunctionComponent<IDockviewPanelProps>,
-  projects: ProjectsPanel,
-  wiki: WikiPanel,
-  search: SearchPanel as FunctionComponent<IDockviewPanelProps>,
-  gpu: GpuPanel,
-  "ssh-keys": SshKeysPanel,
-  hosts: HostsPanel,
+  profiles: lazyPart(() => import("../ai/ProfilesPanel.tsx").then((m) => m.ProfilesPanel)),
+  usage: lazyPart(() => import("../ai/UsagePanel.tsx").then((m) => m.UsagePanel)),
+  attachments: lazyPart(() => import("../ai/AttachmentsPanel.tsx").then((m) => m.AttachmentsPanel)),
+  explorer: ExplorerPanel as Panel,
+  editor: lazyPart(() => import("../editor/EditorPanel.tsx").then((m) => m.EditorPanel as Panel)),
+  preview: lazyPart(() => import("../preview/PreviewPanel.tsx").then((m) => m.PreviewPanel as Panel)),
+  gallery: lazyPart(() => import("../preview/GalleryPanel.tsx").then((m) => m.GalleryPanel as Panel)),
+  diff: lazyPart(() => import("../preview/DiffPanel.tsx").then((m) => m.DiffPanel as Panel)),
+  projects: lazyPart(() => import("../projects/ProjectsPanel.tsx").then((m) => m.ProjectsPanel)),
+  wiki: lazyPart(() => import("../wiki/WikiPanel.tsx").then((m) => m.WikiPanel)),
+  search: lazyPart(() => import("../wiki/SearchPanel.tsx").then((m) => m.SearchPanel as Panel)),
+  gpu: lazyPart(() => import("../gpu/GpuPanel.tsx").then((m) => m.GpuPanel)),
+  "ssh-keys": lazyPart(() => import("../ssh/SshKeysPanel.tsx").then((m) => m.SshKeysPanel)),
+  hosts: lazyPart(() => import("../ssh/HostsPanel.tsx").then((m) => m.HostsPanel)),
 };
 
 function placeholderFor(meta: PanelMeta): FunctionComponent<IDockviewPanelProps> {

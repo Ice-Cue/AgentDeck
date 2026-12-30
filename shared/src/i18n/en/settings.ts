@@ -112,6 +112,10 @@ export const settings: Record<string, string> = {
   "Letztes Layout wiederherstellen": "Restore last layout",
   "Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage.":
     "On opening, load the last used state of this device instead of the default template.",
+  "Layout-Knopf in der Kopfzeile": "Layout button in the header",
+  "Diese Vorlage wendet der Layout-Knopf oben rechts mit einem Klick an; ein Rechtsklick öffnet die Auswahl aller Vorlagen. Festlegen geht auch dort über die Stecknadel. Ohne Vorlage öffnet der Klick die Auswahl.":
+    "The layout button at the top right applies this template with one click; a right-click opens the list of all templates. You can also set it there with the pin. Without a template, a click opens the list.",
+  "Auswahl öffnen": "Open the list",
   "Layout sperren": "Lock layout",
   "Benachrichtigungen stummschalten": "Mute notifications",
   "Schaltet alle Meldungen „fertig“ und „wartet“ vorübergehend ab (Popup und Push auf allen Geräten), ohne die Hooks auszutragen. Schalter auch oben rechts neben dem Schloss (Glocke).":

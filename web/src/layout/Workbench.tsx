@@ -9,14 +9,14 @@ import {
   type IWatermarkPanelProps,
 } from "dockview-react";
 import "dockview-react/dist/styles/dockview.css";
-import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Layers, ListTree, Maximize2, Minimize2, Plus, SquareTerminal, X, Zap } from "lucide-react";
+import { AppWindow, Bot, ChevronsDownUp, ChevronsUpDown, ExternalLink, Keyboard, Layers, ListTree, Maximize2, Minimize2, Plus, Power, SquareTerminal, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api as http } from "../api.ts";
 import { PANEL_COMPONENTS } from "../registry/panels.tsx";
 import { keymapOverrides, toast, useAppState, useSetting } from "../state/store.ts";
 import { effectiveKeymap, formatShortcut } from "../keymap/keys.ts";
 import { inDesktopApp } from "../ui/desktop-env.ts";
-import { sessionLabel, useTerminals } from "../terminal/useTerminals.ts";
+import { currentTerminals, onTerminalsChange, reloadTerminals, sessionLabel, useTerminals } from "../terminal/useTerminals.ts";
 import { cspNonce } from "../ui/csp.ts";
 import {
   closeArea,
@@ -41,10 +41,10 @@ import {
   toggleMaximize,
   toggleWindowMode,
 } from "./workbench.ts";
-import { t } from "../../../shared/src/i18n.ts";
+import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
 import type { TerminalInfo } from "../../../shared/src/api.ts";
 import { PANELS } from "../../../shared/src/panels.ts";
-import { closeContextMenu, contextMenuAnchor, showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
+import { closeContextMenu, contextMenuAnchor, refreshContextMenu, showContextMenu, type MenuEntry } from "../files/ContextMenu.tsx";
 import { newAiSession } from "../ai/NewAiSession.tsx";
 import { profileLabel, useProfiles } from "../ai/profileList.ts";
 import { chooseQuickProfile, quickStart } from "../ai/quickStart.ts";
@@ -163,7 +163,7 @@ function GroupActions({ api, containerApi, group, activePanel, panels }: IDockvi
     <div className="ad-group-actions">
       {forSessions && (
         <>
-          <button className="icon-btn ad-sessions-btn" aria-haspopup="menu" title={t("Laufende Sitzung öffnen …")} onClick={(e) => openSessionsMenu(e.currentTarget, group.id, terminals)}>
+          <button className="icon-btn ad-sessions-btn" aria-haspopup="menu" title={t("Laufende Sitzung öffnen …")} onClick={(e) => openSessionsMenu(e.currentTarget, group.id)}>
             <ListTree size={15} />
           </button>
           <QuickStartButton groupId={group.id} />
@@ -246,21 +246,29 @@ function QuickStartButton({ groupId }: { groupId: string }) {
   );
 }
 
-// Auswahl aller laufenden Sitzungen: zuerst die hier noch nicht geöffneten, darunter die offenen (Klick wechselt dorthin)
-function openSessionsMenu(el: HTMLElement, groupId: string, terminals: TerminalInfo[]): void {
-  if (contextMenuAnchor() === el) return closeContextMenu();
-  const running = terminals.filter((x) => x.endedAt === null).sort((a, b) => b.createdAt - a.createdAt);
-  if (!running.length) return toast(t("Keine laufende Sitzung."));
+// Auswahl aller laufenden Sitzungen: zuerst die hier noch nicht geöffneten, darunter die offenen (Klick wechselt dorthin).
+// Rechts in jeder Zeile „Beenden“ mit Nachfrage im Knopf. Das Menü bleibt offen, bis man daneben klickt.
+function sessionEntries(groupId: string): MenuEntry[] {
+  const running = currentTerminals()
+    .filter((x) => x.endedAt === null && !ending.has(x.id))
+    .sort((a, b) => b.createdAt - a.createdAt);
   const closed = running.filter((x) => !sessionPanel(x.id));
   const opened = running.filter((x) => sessionPanel(x.id));
+  // mehrere Sitzungen heißen oft gleich („Claude Code“): Ordner dazu, sonst beendet man leicht die falsche
+  const folder = (x: TerminalInfo) => {
+    const name = x.cwd.split("/").filter(Boolean).pop();
+    return name && !sessionLabel(x).includes(name) ? name : undefined;
+  };
   const entry = (x: TerminalInfo): MenuEntry => ({
     id: x.id,
     label: sessionLabel(x),
+    detail: folder(x),
     icon: x.kind === "ai" ? Bot : SquareTerminal,
     color: x.color ?? undefined,
-    hint: [x.profileName, x.cwd].filter(Boolean).join(" · "),
+    hint: [x.profileName, x.cwd, t("seit {zeit}", { zeit: fmtDateTime(x.createdAt) })].filter(Boolean).join(" · "),
     checked: sessionPanel(x.id)?.api.isVisible ?? false,
     run: () => showSessionInArea(x.id, groupId),
+    action: { label: t("Beenden"), icon: Power, confirm: t("Beenden?"), run: () => endSession(x.id) },
   });
   const items: MenuEntry[] = closed.map(entry);
   if (closed.length > 1) {
@@ -268,9 +276,31 @@ function openSessionsMenu(el: HTMLElement, groupId: string, terminals: TerminalI
   }
   if (closed.length && opened.length) items.push("-");
   items.push(...opened.map(entry));
-  const r = el.getBoundingClientRect();
-  showContextMenu({ x: r.left, y: r.bottom + 4, title: t("Laufende Sitzungen"), items, anchor: el, className: "pick-menu" });
+  return items;
 }
+
+// gerade beendete Sitzungen sofort aus der Liste nehmen; schlägt es fehl, kommen sie zurück
+const ending = new Set<string>();
+function endSession(id: string): void {
+  ending.add(id);
+  http
+    .endTerminal(id)
+    .then(reloadTerminals, (err: Error) => toast(err.message, "error"))
+    .finally(() => {
+      ending.delete(id);
+      refreshContextMenu();
+    });
+}
+
+function openSessionsMenu(el: HTMLElement, groupId: string): void {
+  if (contextMenuAnchor() === el) return closeContextMenu();
+  const items = sessionEntries(groupId);
+  if (!items.length) return toast(t("Keine laufende Sitzung."));
+  const r = el.getBoundingClientRect();
+  showContextMenu({ x: r.left, y: r.bottom + 4, title: t("Laufende Sitzungen"), items, anchor: el, className: "pick-menu", refresh: () => sessionEntries(groupId) });
+}
+// neue, umbenannte oder anderswo beendete Sitzungen im offenen Menü nachziehen
+onTerminalsChange(refreshContextMenu);
 
 // Panels, die man in einem leeren Bereich ohne weitere Angaben öffnen kann
 const OPENABLE = PANELS.filter((p) => !["terminal", "diff", "attachments", "gallery"].includes(p.id));

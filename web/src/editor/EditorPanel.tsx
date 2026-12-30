@@ -12,6 +12,7 @@ import { t } from "../../../shared/src/i18n.ts";
 import { announceActiveFile, baseName, extOf, type FileRef, filesApi, formatBytes, onDirChanged, parentPath, refKey, sameRef, watchDir } from "../files/fileApi.ts";
 import { fileIndex, useAiWorkingOn } from "../files/hooks.ts";
 import { noteEditorPanel, openInPreview, openTextDiff } from "../files/open.ts";
+import { dirtyPanels } from "./unsaved.ts";
 import { MarkdownView } from "../preview/PreviewPanel.tsx";
 import { HtmlView, isHtml } from "../preview/HtmlView.tsx";
 import { getSetting, toast, useSetting } from "../state/store.ts";
@@ -41,16 +42,6 @@ interface Doc {
 }
 
 const isMd = (r: FileRef) => extOf(r.path) === "md";
-
-// Unsaved-Schutz für alle Editor-Panels
-const dirtyPanels = new Set<string>();
-window.addEventListener("beforeunload", (e) => {
-  if (dirtyPanels.size) e.preventDefault();
-});
-// für „Bereich schließen“: hat dieses Panel ungesicherte Änderungen?
-export function hasUnsavedChanges(panelId: string): boolean {
-  return dirtyPanels.has(panelId);
-}
 
 export function EditorPanel({ api: panel, params }: IDockviewPanelProps<Params>) {
   const [tabs, setTabs] = useState<FileRef[]>(params.files ?? []);

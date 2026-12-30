@@ -28,7 +28,7 @@ import { sharedMemoryPath } from "./ai/memory.ts";
 import { CODEX_READS_ALSO, ensureInstructionFile, migrateSharedRules } from "./ai/instruction-files.ts";
 import { codexInUse, commandInUse, shareSessions } from "./ai/shared-sessions.ts";
 import { ensureProfileHome } from "./ai/profile-home.ts";
-import { applyAgySettings } from "./ai/agy.ts";
+import { AGY_STATUSLINE_MARK, applyAgySettings } from "./ai/agy.ts";
 import { agyUsage, claudeUsage, codexUsage, collectUsage, rememberCodexUsage, seedCodexUsage } from "./ai/usage.ts";
 import { AutoSwitch, type SwitchCandidate, SwitchError, type SwitchMode } from "./ai/auto-switch.ts";
 import type { AttentionHub } from "./notify/attention.ts";
@@ -310,6 +310,7 @@ export function registerAiRoutes(
   // unverändert anzeigt (gesichert in <Profil>/agentdeck-statusline.json). Abschalten stellt sie wieder her.
   const STATUSLINE_MARK = "agentdeck-statusline.mjs";
   const statuslineScript = fileURLToPath(new URL("../../shared/defaults/statusline/agentdeck-statusline.mjs", import.meta.url));
+  const agyStatuslineScript = fileURLToPath(new URL(`../../shared/defaults/statusline/${AGY_STATUSLINE_MARK}`, import.meta.url));
   type StatusLine = { type?: string; command?: string; padding?: number };
   const wantedStatusLine = (configDir: string, current: unknown): { change: boolean; value: StatusLine | undefined } => {
     const sl = typeof current === "object" && current !== null && !Array.isArray(current) ? (current as StatusLine) : undefined;
@@ -724,8 +725,9 @@ export function registerAiRoutes(
       env.AGENTDECK_LANG = lang();
     }
     if (provider.id === "antigravity") {
-      // normaler Terminalmodus, gemeinsame Regeln als ~/.gemini/GEMINI.md, kein Selbst-Update
-      warnings.push(...applyAgySettings(ensureRulesFile(), ownHome ?? home));
+      // normaler Terminalmodus, Statuszeile, gemeinsame Regeln als ~/.gemini/GEMINI.md, kein Selbst-Update
+      warnings.push(...applyAgySettings(ensureRulesFile(), ownHome ?? home, `${quotePath(nodeBin())} ${quotePath(agyStatuslineScript)}`));
+      env.AGENTDECK_LANG = lang(); // Wochentage der Statuszeile
       env.AGY_CLI_DISABLE_AUTO_UPDATE = "true";
     }
     if (provider.configDirEnv) env[provider.configDirEnv] = configDir;

@@ -132,6 +132,7 @@ Die Spalte **Standard** zeigt den Wert, der gilt, solange nichts gesetzt ist. Be
 | Vorschau folgt Editor | `ui.coupling.previewFollowsEditor` | An | Gerät | Die Vorschau zeigt automatisch die Datei, die im Editor aktiv ist. |
 | Explorer folgt aktiver Datei | `ui.coupling.explorerFollowsFile` | An | Gerät | Der Explorer klappt den Ordner der aktiven Datei auf und markiert sie. |
 | Letztes Layout wiederherstellen | `layout.restoreLast` | An | Gerät | Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage. |
+| Layout-Knopf in der Kopfzeile | `layout.headerTemplate` | Auswahl öffnen | Gerät | Diese Vorlage wendet der Layout-Knopf oben rechts mit einem Klick an; ein Rechtsklick öffnet die Auswahl aller Vorlagen. Festlegen geht auch dort über die Stecknadel. Ohne Vorlage öffnet der Klick die Auswahl. |
 | Layout sperren | `layout.locked` | Aus | Gerät | Bereiche behalten ihre Größe und lassen sich nicht schließen, einklappen oder lösen. Tabs darin lassen sich weiter öffnen und schließen. Schalter auch oben rechts neben der Suche (Schloss). |
 
 Das Layout wird 1,5 Sekunden nach der letzten Änderung gespeichert (fest eingestellt).

@@ -77,7 +77,7 @@ Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben sein
 | Knopf | Funktion |
 |---|---|
 | **In diesem Bereich öffnen …** | Öffnet ein Menü: neues Terminal, neue KI-Sitzung oder ein anderes Panel in diesem Bereich. |
-| **Laufende Sitzung öffnen …** (Liste, bei Terminals und in leeren Bereichen) | Zeigt alle laufenden Sitzungen, ohne das Panel **Sitzungen** zu öffnen. Oben stehen die hier noch nicht geöffneten: Ein Klick öffnet sie als Tab in diesem Bereich, **Alle … hier öffnen** holt alle auf einmal. Darunter stehen die bereits offenen, ein Klick wechselt zu ihrem Tab. |
+| **Laufende Sitzung öffnen …** (Liste, bei Terminals und in leeren Bereichen) | Zeigt alle laufenden Sitzungen, ohne das Panel **Sitzungen** zu öffnen. Oben stehen die hier noch nicht geöffneten: Ein Klick öffnet sie als Tab in diesem Bereich, **Alle … hier öffnen** holt alle auf einmal. Darunter stehen die bereits offenen, ein Klick wechselt zu ihrem Tab. Der **Ein/Aus-Knopf** rechts in der Zeile beendet die Sitzung: Der erste Klick fragt „Beenden?“, der zweite beendet. Die Liste bleibt offen, bis du daneben klickst oder Esc drückst. |
 | **Schnellstart** (Blitz, bei Terminals und in leeren Bereichen) | Startet sofort, ohne Dialog, eine Sitzung mit deiner Lieblings-KI. Beim ersten Klick wählst du das Profil, ein Rechtsklick wechselt es später (auch unter **Einstellungen → KI-Sitzungen → Lieblings-KI für den Schnellstart**). |
 | **Einklappen** / **Ausklappen** | Klappt den Bereich auf seine Tab-Zeile zusammen. |
 | **Maximieren** / **Wiederherstellen** | Vergrößert den Bereich auf den ganzen Arbeitsbereich. |
@@ -133,6 +133,7 @@ Eine Layout-Vorlage speichert eine komplette Anordnung von Panels. Mitgeliefert 
 
 - Klick in der Kopfzeile auf das Symbol **Layout-Vorlagen** und wähle eine Vorlage, oder
 - klick auf einen Layout-Eintrag in der Bereichsleiste, oder
+- leg deine Lieblingsvorlage mit der **Stecknadel** in dieser Auswahl auf den Knopf: Dann wendet ein Klick sie direkt an, ein Rechtsklick öffnet die Auswahl (`layout.headerTemplate`). Den Eintrag in der Bereichsleiste kannst du dann ausblenden. Oder
 - nimm die Tastenkürzel oben oder die Befehlspalette.
 
 ### Eigene Vorlagen speichern und verwalten

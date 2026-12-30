@@ -8,7 +8,6 @@ import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from
 import {
   resolveSetting,
   type SettingDef,
-  SETTING_GROUP_ALIASES,
   SETTING_GROUPS,
   SETTING_SECTIONS,
   settingApplies,
@@ -31,6 +30,7 @@ import { type EditLevel, resetGroup, SettingRow } from "./SettingsForm.tsx";
 import { SystemView } from "./SystemView.tsx";
 import { ThemeEditor } from "./ThemeEditor.tsx";
 import { RotateCcw } from "lucide-react";
+import { clearSettingsTab, peekSettingsTab, resolveGroup } from "./settingsTab.ts";
 import { openPanel, resetActivityBar } from "../../layout/workbench.ts";
 import { useDevServers } from "../../firewall/useDevServers.tsx";
 import { setUiMode, settingLayers, useAppState, useExpert, useSetting } from "../../state/store.ts";
@@ -111,16 +111,6 @@ function ViewBlock({ v }: { v: GroupView }) {
   );
 }
 
-const resolveGroup = (id: string) => SETTING_GROUP_ALIASES[id] ?? id;
-
-// Einstellungen auf einer bestimmten Gruppe öffnen (z. B. aus der Kopfzeile „Neustart ausstehend“)
-let pendingTab: string | null = null;
-export function openSettingsTab(id: string): void {
-  pendingTab = resolveGroup(id);
-  openPanel("settings");
-  window.dispatchEvent(new CustomEvent("agentdeck:settings-tab", { detail: pendingTab }));
-}
-
 // Umschalter Basic | Expert (gilt für dieses Gerät)
 export function ModeSwitch() {
   const expert = useExpert();
@@ -140,13 +130,13 @@ export function ModeSwitch() {
 
 export function SettingsPanel() {
   const [tab, setTab] = useState(() => {
-    const first = pendingTab ?? SETTING_GROUPS[0]!.id;
-    pendingTab = null;
+    const first = peekSettingsTab() ?? SETTING_GROUPS[0]!.id;
+    clearSettingsTab();
     return first;
   });
   useEffect(() => {
     const on = (e: Event) => {
-      pendingTab = null;
+      clearSettingsTab();
       setTab(resolveGroup((e as CustomEvent<string>).detail));
       setQuery("");
     };

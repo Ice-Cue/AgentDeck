@@ -173,6 +173,14 @@ export const webUi: Record<string, string> = {
   "Name der Sitzung": "Session name",
   "Laufende Sitzung öffnen …": "Open running session …",
   "Laufende Sitzungen": "Running sessions",
+  "Beenden?": "Stop?",
+  // layout/HeaderBar.tsx: Layout-Knopf
+  "Vom Knopf lösen": "Remove from the button",
+  "Auf den Knopf legen (ein Klick wendet die Vorlage an)": "Put on the button (one click applies the template)",
+  "Layout „{name}“ anwenden · Rechtsklick: Auswahl": "Apply layout “{name}” · Right-click: list",
+  // ui/lazyPart.tsx, ui/Changelog.tsx
+  "Dieser Teil ließ sich nicht laden. Vielleicht wurde AgentDeck gerade aktualisiert oder die Verbindung war weg.": "This part could not be loaded. AgentDeck may just have been updated, or the connection was lost.",
+  "Änderungen ließen sich nicht laden. Bitte die Seite neu laden.": "The changes could not be loaded. Please reload the page.",
   "Alle {n} hier öffnen": "Open all {n} here",
   "{profil} sofort starten · Rechtsklick: andere KI wählen": "Start {profil} right away · Right-click: choose another AI",
   "Schnellstart: Lieblings-KI wählen und starten": "Quick start: choose your favorite AI and start it",

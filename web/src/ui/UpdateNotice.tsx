@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import type { ServerEvent } from "../../../shared/src/api.ts";
 import { changelogItems, t } from "../../../shared/src/i18n.ts";
 import { baseVersion } from "../../../shared/src/version.ts";
-import { CHANGELOG, openChangelog } from "./Changelog.tsx";
+import { type ChangelogEntry, loadChangelog, openChangelog } from "./Changelog.tsx";
 
 const SEEN_KEY = "agentdeck.lastSeenVersion";
 let loadedVersion: string | null = null;
@@ -30,7 +30,7 @@ function writeSeen(v: string): void {
 
 export function UpdateNotice() {
   const [next, setNext] = useState<string | null>(null);
-  const [fresh, setFresh] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<{ version: string; entry: ChangelogEntry } | null>(null);
 
   useEffect(() => {
     const h = (e: Event) => {
@@ -41,7 +41,16 @@ export function UpdateNotice() {
         const seen = readSeen();
         // erster Besuch überhaupt: nichts zeigen, nur merken
         if (seen === null) writeSeen(ev.version);
-        else if (seen !== ev.version && CHANGELOG.some((c) => c.version === baseVersion(ev.version))) setFresh(ev.version);
+        else if (seen !== ev.version) {
+          const version = ev.version;
+          void loadChangelog().then(
+            (all) => {
+              const entry = all.find((c) => c.version === baseVersion(version));
+              if (entry) setFresh({ version, entry });
+            },
+            () => {}, // Hinweis kommt beim nächsten Laden
+          );
+        }
       } else if (ev.version !== loadedVersion) setNext(ev.version);
     };
     window.addEventListener("agentdeck:event", h);
@@ -64,16 +73,15 @@ export function UpdateNotice() {
     );
   }
   if (fresh) {
-    const entry = CHANGELOG.find((c) => c.version === baseVersion(fresh));
-    const items = entry ? changelogItems(entry) : [];
+    const items = changelogItems(fresh.entry);
     const done = () => {
-      writeSeen(fresh);
+      writeSeen(fresh.version);
       setFresh(null);
     };
     return (
       <div className="update-notice card" role="status">
         <span>
-          <strong>{t("Neu in Version {version}:", { version: fresh })}</strong> {items[0]?.replace(/^(Neu|New):\s*/, "")}
+          <strong>{t("Neu in Version {version}:", { version: fresh.version })}</strong> {items[0]?.replace(/^(Neu|New):\s*/, "")}
           {items.length > 1 ? ` ${t("(+{n} weitere)", { n: items.length - 1 })}` : ""}
         </span>
         <button

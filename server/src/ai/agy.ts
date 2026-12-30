@@ -16,7 +16,10 @@ function writeAtomic(file: string, content: string): void {
 // Normaler Terminalmodus (altScreenMode "never"): Verlauf in tmux, Markieren und Kopieren wie bei den
 // anderen Werkzeugen. Gemeinsame Regeln als globale Anweisungsdatei ~/.gemini/GEMINI.md verknüpfen.
 // Vorhandenes (eigene Einstellung, eigene GEMINI.md) bleibt unberührt.
-export function applyAgySettings(sharedRules: string | null, home: string = homedir()): string[] {
+// statusLine: Befehl der mitgelieferten Statuszeile; nur eintragen, wenn das Profil keine hat, und nur die eigene
+// (am Dateinamen erkannt) bei geändertem Pfad nachziehen.
+export const AGY_STATUSLINE_MARK = "agentdeck-agy-statusline.mjs";
+export function applyAgySettings(sharedRules: string | null, home: string = homedir(), statusLine?: string): string[] {
   const gemini = () => join(home, ".gemini");
   const warnings: string[] = [];
   const dir = join(gemini(), "antigravity-cli");
@@ -29,10 +32,20 @@ export function applyAgySettings(sharedRules: string | null, home: string = home
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(t("kein JSON-Objekt"));
       settings = parsed as Record<string, unknown>;
     }
+    let changed = false;
     if (settings.altScreenMode === undefined) {
       settings.altScreenMode = "never";
-      writeAtomic(file, `${JSON.stringify(settings, null, 2)}\n`);
+      changed = true;
     }
+    if (statusLine) {
+      const old = settings.statusLine as { command?: unknown } | null | undefined;
+      const ours = typeof old?.command === "string" && old.command.includes(AGY_STATUSLINE_MARK);
+      if (old === undefined || (ours && old?.command !== statusLine)) {
+        settings.statusLine = { ...(ours ? old : {}), type: "command", command: statusLine };
+        changed = true;
+      }
+    }
+    if (changed) writeAtomic(file, `${JSON.stringify(settings, null, 2)}\n`);
   } catch (err) {
     warnings.push(t("Antigravity: {datei} wurde nicht angepasst ({fehler}).", { datei: file, fehler: (err as Error).message }));
   }

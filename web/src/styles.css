@@ -412,7 +412,7 @@ button.danger {
   gap: 4px;
 }
 .sysload b {
-  min-width: 3.1em;
+  white-space: pre;
   color: var(--c-text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -518,6 +518,13 @@ button.danger {
 .activity-item {
   position: relative;
 }
+.layout-btn {
+  position: relative;
+}
+.icon-btn.layout-btn .mini {
+  right: -3px;
+}
+.layout-btn .mini,
 .activity-item .mini {
   position: absolute;
   right: 1px;
@@ -3040,6 +3047,12 @@ button.ghost.danger:hover:not(:disabled) {
   place-items: center;
   padding: 0;
   color: var(--c-muted);
+}
+.menu .menu-row-action.asking {
+  width: auto;
+  padding: 0 10px;
+  color: var(--c-error);
+  font-weight: 600;
 }
 .menu button.checked {
   background: var(--c-surface2);

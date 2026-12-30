@@ -38,7 +38,7 @@ export interface SettingDef {
   // Zwischenüberschrift innerhalb der Gruppe (z. B. in „Darstellung“)
   section?: string;
   // Optionen werden zur Laufzeit ergänzt (Liste der Themes bzw. der KI-Profile)
-  optionsFrom?: "themes" | "profiles";
+  optionsFrom?: "themes" | "profiles" | "layouts";
   restartRequired?: boolean;
   // Zahl: Haken „unbegrenzt“ neben dem Feld; gesetzt = dieser Wert (außerhalb von min/max), Feld gesperrt
   unlimited?: { value: number; label: string };
@@ -314,6 +314,19 @@ export const SETTINGS: SettingDef[] = [
     label: "Letztes Layout wiederherstellen",
     description: "Beim Öffnen den zuletzt benutzten Zustand dieses Geräts laden statt der Standardvorlage.",
     scope: "device",
+  },
+  {
+    key: "layout.headerTemplate",
+    type: "select",
+    default: "",
+    group: "darstellung",
+    section: "Layout",
+    label: "Layout-Knopf in der Kopfzeile",
+    description:
+      "Diese Vorlage wendet der Layout-Knopf oben rechts mit einem Klick an; ein Rechtsklick öffnet die Auswahl aller Vorlagen. Festlegen geht auch dort über die Stecknadel. Ohne Vorlage öffnet der Klick die Auswahl.",
+    scope: "device",
+    options: [{ value: "", label: "Auswahl öffnen" }],
+    optionsFrom: "layouts",
   },
   {
     key: "layout.locked",
