@@ -199,7 +199,9 @@ backup_existing() {
     info "$(L "[dry-run] würde $ETC_DIR und $DATA_DIR nach $archive sichern" "[dry-run] would back up $ETC_DIR and $DATA_DIR to $archive")"
     return 0
   fi
-  (umask 077 && tar -czf "$archive" --ignore-failed-read -C / "${ETC_DIR#/}" "${DATA_DIR#/}" 2>/dev/null) ||
+  # Wiki-Sicherungen (mehrere GB) nicht noch einmal sichern: sie sind selbst schon Kopien und liefen sonst bei jedem
+  # Update zehnfach auf die Platte
+  (umask 077 && tar -czf "$archive" --ignore-failed-read --anchored --exclude="${DATA_DIR#/}/wiki-sicherungen" -C / "${ETC_DIR#/}" "${DATA_DIR#/}" 2>/dev/null) ||
     die "$(L "Sicherung nach $archive fehlgeschlagen." "Backup to $archive failed.")"
   log "Sicherung $archive"
   ok "$(L "Gesichert nach $archive" "Backed up to $archive")"
