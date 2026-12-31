@@ -3458,3 +3458,35 @@ button.ghost.danger:hover:not(:disabled) {
 .shortcuts-empty {
   margin: 8px 8px 0;
 }
+
+/* Wiki-Sicherungen: Ziele */
+.target-form {
+  max-width: 620px;
+}
+.target-field {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 2px 12px;
+  align-items: center;
+}
+.target-field > .tiny {
+  grid-column: 2;
+}
+.target-password {
+  font-size: 1.1em;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.target-print {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .target-field {
+    grid-template-columns: 1fr;
+  }
+  .target-field > .tiny {
+    grid-column: 1;
+  }
+}

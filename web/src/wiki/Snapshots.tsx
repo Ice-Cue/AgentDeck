@@ -6,9 +6,10 @@ import { fmtDateTime, t, tn } from "../../../shared/src/i18n.ts";
 import { formatBytes } from "../files/fileApi.ts";
 import { toast, useSetting } from "../state/store.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
+import { Targets } from "./Targets.tsx";
 import { wikiApi } from "./wikiApi.ts";
 
-const REASON: Record<WikiSnapshotReason, string> = { auto: t("automatisch"), manuell: t("von Hand"), "vor-wiederherstellung": t("vor dem Wiederherstellen") };
+const REASON: Record<WikiSnapshotReason, string> = { auto: t("automatisch"), manuell: t("von Hand"), "vor-wiederherstellung": t("vor dem Wiederherstellen"), geholt: t("von anderem Ort geholt") };
 const STATUS: Record<WikiSnapshotChange["status"], string> = { fehlt: t("fehlt heute"), geaendert: t("heute anders"), neu: t("seither neu") };
 const SCHEDULE: Record<string, string> = { daily: t("Automatisch: täglich"), weekly: t("Automatisch: wöchentlich"), off: t("Automatisch: aus") };
 
@@ -185,9 +186,8 @@ export function Snapshots({ onSettings }: { onSettings?: () => void } = {}) {
           );
         })}
       </ul>
-      <p className="muted tiny">
-        {t("Ordner: {ordner}. Er liegt auf demselben Rechner; gegen einen Ausfall der Festplatte hilft nur eine Kopie woanders.", { ordner: state.dir })}
-      </p>
+      <p className="muted tiny">{t("Ordner: {ordner}", { ordner: state.dir })}</p>
+      <Targets onFetched={() => void load()} />
     </>
   );
 }

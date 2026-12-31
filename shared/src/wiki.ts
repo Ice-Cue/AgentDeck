@@ -45,7 +45,7 @@ export interface WikiChange {
 }
 
 // Sicherung des ganzen Wikis (Schnappschuss)
-export type WikiSnapshotReason = "auto" | "manuell" | "vor-wiederherstellung";
+export type WikiSnapshotReason = "auto" | "manuell" | "vor-wiederherstellung" | "geholt";
 export interface WikiSnapshotInfo {
   id: string;
   createdAt: number;
@@ -67,6 +67,53 @@ export interface WikiSnapshotState {
   busy: "backup" | "restore" | null;
   error: string | null;
 }
+// Kopien der Sicherungen an anderen Orten (verschlüsselt mit restic, übertragen mit rclone)
+export type WikiTargetType = "webdav" | "sftp" | "s3";
+export interface WikiTargetInput {
+  name: string;
+  type: WikiTargetType;
+  path: string; // Ordner am Ziel; bei S3 „bucket/ordner“
+  url?: string; // webdav
+  vendor?: "nextcloud" | "owncloud" | "other"; // webdav
+  host?: string; // sftp
+  port?: number; // sftp
+  user?: string; // webdav, sftp
+  pass?: string; // webdav, sftp (statt keyName)
+  keyName?: string; // sftp: Schlüssel aus ~/.ssh ohne Passphrase
+  hostKeys?: string[]; // sftp: bestätigte Zeilen von ssh-keyscan
+  endpoint?: string; // s3
+  region?: string; // s3
+  accessKey?: string; // s3
+  secretKey?: string; // s3
+  repoPassword?: string; // nur für eine schon vorhandene Sicherung am Ziel
+}
+export interface WikiTargetInfo {
+  id: string;
+  name: string;
+  type: WikiTargetType;
+  where: string; // Anzeige, ohne Zugangsdaten
+  enabled: boolean;
+  lastOk: number | null;
+  lastBytes: number | null; // zuletzt übertragen
+  lastError: string | null;
+  upToDate: boolean; // neueste lokale Sicherung liegt am Ziel
+}
+export interface WikiTargetJob {
+  what: "add" | "upload" | "fetch";
+  target: string; // Name
+  step: string;
+  percent: number | null;
+}
+export interface WikiTargetState {
+  targets: WikiTargetInfo[];
+  job: WikiTargetJob | null;
+  last: { what: WikiTargetJob["what"]; ok: boolean; targetId: string | null; error: string | null; at: number; newPassword: boolean } | null;
+}
+export interface WikiRemoteSnapshot {
+  id: string;
+  time: number;
+}
+
 export interface WikiSnapshotChange {
   path: string;
   status: "fehlt" | "geaendert" | "neu"; // heute gegenüber der Sicherung

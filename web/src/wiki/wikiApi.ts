@@ -1,5 +1,5 @@
 // HTTP-Aufrufe für Wiki-Panel, Vorab-Sicherung, Änderungen je Sitzung und Suche.
-import type { SearchResponse, WikiChange, WikiHistoryEntry, WikiOverview, WikiSessionInfo, WikiSnapshotChange, WikiSnapshotState, WikiStatus } from "../../../shared/src/wiki.ts";
+import type { SearchResponse, WikiChange, WikiHistoryEntry, WikiOverview, WikiSessionInfo, WikiSnapshotChange, WikiSnapshotState, WikiStatus, WikiRemoteSnapshot, WikiTargetInput, WikiTargetState } from "../../../shared/src/wiki.ts";
 import { ApiRequestError } from "../api.ts";
 import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
 
@@ -37,6 +37,15 @@ export const wikiApi = {
   snapshotChanges: (id: string) => req<{ files: WikiSnapshotChange[]; total: number }>("GET", `/api/wiki/snapshots/${encodeURIComponent(id)}/changes`),
   snapshotRestore: (id: string, path?: string) => req<unknown>("POST", `/api/wiki/snapshots/${encodeURIComponent(id)}/restore`, path ? { path } : {}),
   snapshotUrl: (id: string, path?: string) => `/api/wiki/snapshots/${encodeURIComponent(id)}/download${path ? `?${qs({ path })}` : ""}`,
+  targets: () => req<WikiTargetState>("GET", "/api/wiki/targets"),
+  targetScan: (host: string, port: number) => req<{ keys: { line: string; fingerprint: string; type: string }[] }>("POST", "/api/wiki/targets/scan", { host, port }),
+  targetAdd: (t: WikiTargetInput) => req<{ started: true }>("POST", "/api/wiki/targets", t),
+  targetUpload: (id: string) => req<{ started: true }>("POST", `/api/wiki/targets/${id}/upload`, {}),
+  targetFetch: (id: string, snapshot: string) => req<{ started: true }>("POST", `/api/wiki/targets/${id}/fetch`, { snapshot }),
+  targetSnapshots: (id: string) => req<{ snapshots: WikiRemoteSnapshot[] }>("GET", `/api/wiki/targets/${id}/snapshots`),
+  targetPassword: (id: string) => req<{ password: string }>("POST", `/api/wiki/targets/${id}/password`, {}),
+  targetEnabled: (id: string, enabled: boolean) => req<{ ok: true }>("POST", `/api/wiki/targets/${id}/enabled`, { enabled }),
+  targetDelete: (id: string) => req<{ ok: true }>("DELETE", `/api/wiki/targets/${id}`),
   commitFiles: (hash: string) => req<{ files: { path: string; status: string }[] }>("GET", `/api/wiki/commits/${encodeURIComponent(hash)}`),
   search: (o: { root: string; path?: string; q: string; regex?: boolean; caseSensitive?: boolean; word?: boolean; glob?: string }) =>
     req<SearchResponse>(

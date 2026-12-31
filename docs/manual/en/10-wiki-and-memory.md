@@ -165,7 +165,22 @@ In the wiki panel under **Backups** or in the settings under **Projects & wiki â
 - Each backup shows how much space deleting it frees, with the space of all backups above. If you delete one, the others stay complete; shared files then count towards the remaining one.
 - **Download** gives you the whole backup as `.tar.gz`, e.g. for a copy on another computer.
 
-> **Note:** The backups are on the same computer (default: `wiki-sicherungen` in AgentDeck's data folder). Only a copy elsewhere protects against a disk failure. On drives without hard links (e.g. network drives) every backup needs the full space.
+> **Note:** The backups are on the same computer (default: `wiki-sicherungen` in AgentDeck's data folder). Only a copy elsewhere protects against a disk failure (see below). On drives without hard links (e.g. network drives) every backup needs the full space.
+
+### Copies in other places
+
+Under **Copies in other places** AgentDeck automatically uploads every new backup to your own storage: **WebDAV** (e.g. Nextcloud), **SFTP** (e.g. Hetzner Storage Box) or **S3** (e.g. Hetzner, Backblaze, MinIO).
+
+1. **Add destination**, choose the type and enter the credentials. For SFTP, AgentDeck shows the server's fingerprint; compare it with the one published by your provider.
+2. AgentDeck checks the connection and sets up the backup. The first time it downloads the programs **restic** and **rclone** (about 45 MB, with checksum).
+3. **Write down the backup password** and keep it outside this computer. Without the password nobody can open the copy.
+
+- Everything is encrypted before uploading, so you do not see individual notes at the destination. Only new data is transferred.
+- The destination keeps 14 daily, 8 weekly and 12 monthly states. Once a week AgentDeck cleans up there and checks the copy.
+- If an upload fails, the reason is shown at the destination; AgentDeck retries every hour. After three failures you get a push notification, if set up.
+- **Fetch a backup from there** adds a state to the list above. From there you restore single files or the whole wiki.
+- **Computer failed?** Reinstall AgentDeck, add the same destination and enter the backup password under **There is already a backup of mine there**. It also works directly with restic, without AgentDeck.
+- Changing credentials: remove the destination and add it again with the backup password. The copies stay in place.
 
 ## Accepting or resetting the changes of an AI session
 

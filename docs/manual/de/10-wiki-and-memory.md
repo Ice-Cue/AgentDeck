@@ -165,7 +165,22 @@ Im Wiki-Panel unter **Sicherungen** oder in den Einstellungen unter **Projekte &
 - Bei jeder Sicherung steht, wie viel Platz das Löschen freigibt, darüber der Platz aller zusammen. Löschst du eine, bleiben die anderen vollständig; gemeinsame Dateien zählen dann bei der verbliebenen.
 - **Herunterladen** liefert die ganze Sicherung als `.tar.gz`, z. B. für eine Kopie auf einem anderen Rechner.
 
-> **Hinweis:** Die Sicherungen liegen auf demselben Rechner (Standard: `wiki-sicherungen` im Datenordner von AgentDeck). Gegen einen Ausfall der Festplatte hilft nur eine Kopie woanders. Auf Laufwerken ohne harte Verknüpfungen (z. B. Netzlaufwerke) braucht jede Sicherung den vollen Platz.
+> **Hinweis:** Die Sicherungen liegen auf demselben Rechner (Standard: `wiki-sicherungen` im Datenordner von AgentDeck). Gegen einen Ausfall der Festplatte hilft nur eine Kopie woanders (siehe unten). Auf Laufwerken ohne harte Verknüpfungen (z. B. Netzlaufwerke) braucht jede Sicherung den vollen Platz.
+
+### Kopien an anderen Orten
+
+Unter **Kopien an anderen Orten** lädt AgentDeck jede neue Sicherung automatisch auf eigenen Speicher hoch: **WebDAV** (z. B. Nextcloud), **SFTP** (z. B. Hetzner Storage Box) oder **S3** (z. B. Hetzner, Backblaze, MinIO).
+
+1. **Ziel hinzufügen**, Art wählen und Zugangsdaten eintragen. Bei SFTP zeigt AgentDeck den Fingerabdruck des Servers; vergleiche ihn mit der Angabe deines Anbieters.
+2. AgentDeck prüft die Verbindung und richtet die Sicherung ein. Beim ersten Mal lädt es dafür die Programme **restic** und **rclone** herunter (rund 45 MB, mit Prüfsumme).
+3. **Schreib das Sicherungs-Passwort auf** und bewahre es außerhalb dieses Rechners auf. Ohne das Passwort kann niemand die Kopie öffnen.
+
+- Alles wird vor dem Hochladen verschlüsselt. Am Ziel siehst du deshalb keine einzelnen Notizen. Übertragen wird nur, was neu ist.
+- Am Ziel bleiben 14 Tages-, 8 Wochen- und 12 Monatsstände. Einmal in der Woche räumt AgentDeck dort auf und prüft die Kopie.
+- Schlägt das Hochladen fehl, steht der Grund am Ziel; AgentDeck versucht es stündlich wieder. Nach drei Fehlschlägen kommt eine Push-Meldung, falls eingerichtet.
+- **Sicherung von dort holen** legt einen Stand in die Liste oben. Von dort holst du einzelne Dateien oder das ganze Wiki zurück.
+- **Rechner ausgefallen?** AgentDeck neu installieren, dasselbe Ziel hinzufügen und unter **Dort liegt schon eine Sicherung von mir** das Sicherungs-Passwort eingeben. Ohne AgentDeck geht es auch direkt mit restic.
+- Zugangsdaten ändern: Ziel entfernen und mit dem Sicherungs-Passwort neu hinzufügen. Die Kopien bleiben dabei liegen.
 
 ## Änderungen einer KI-Sitzung übernehmen oder zurücksetzen
 

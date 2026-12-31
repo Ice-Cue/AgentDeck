@@ -4,16 +4,18 @@ import { createReadStream, existsSync } from "node:fs";
 import { basename, isAbsolute, join } from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { fmtDateTime, t } from "../../shared/src/i18n.ts";
-import type { WikiSnapshotChange, WikiSnapshotState } from "../../shared/src/wiki.ts";
+import type { WikiRemoteSnapshot, WikiSnapshotChange, WikiSnapshotState, WikiTargetInput, WikiTargetState } from "../../shared/src/wiki.ts";
 import type { TerminalManager } from "./terminals/manager.ts";
 import { SnapshotError, WikiSnapshots } from "./wiki/snapshots.ts";
+import { ToolError } from "./wiki/backup-tools.ts";
+import { checkTarget, TargetsError, WikiTargets } from "./wiki/targets.ts";
 import { type VaultGit, WikiGitError } from "./wiki/vault-git.ts";
 
 const PERIOD: Record<string, number> = { daily: 24 * 3600_000, weekly: 7 * 24 * 3600_000 };
 
 export function registerWikiSnapshotRoutes(
   app: FastifyInstance,
-  deps: { git: VaultGit; terminals: TerminalManager; setting: <T>(key: string) => T; dataDir: string },
+  deps: { git: VaultGit; terminals: TerminalManager; setting: <T>(key: string) => T; dataDir: string; home: string; notify: (title: string, body: string) => void },
 ): void {
   const { git, terminals, setting } = deps;
   const snapshots = new WikiSnapshots(git.path, () => {
@@ -21,9 +23,10 @@ export function registerWikiSnapshotRoutes(
     if (own && !isAbsolute(own)) throw new SnapshotError(t("Der Ordner für Wiki-Sicherungen muss ein vollständiger Pfad sein."));
     return own || join(deps.dataDir, "wiki-sicherungen");
   });
+  const targets = new WikiTargets({ dataDir: deps.dataDir, home: deps.home, snapshots, log: (m) => app.log.info(m), notify: deps.notify });
   const keep = () => setting<number>("wiki.snapshotKeep");
   const fail = (reply: FastifyReply, err: unknown) => {
-    if (err instanceof SnapshotError || err instanceof WikiGitError) return reply.code(400).send({ error: err.message });
+    if (err instanceof SnapshotError || err instanceof WikiGitError || err instanceof TargetsError || err instanceof ToolError) return reply.code(400).send({ error: err.message });
     throw err;
   };
   // Große Aufgaben laufen im Hintergrund weiter (Proxy-Zeitgrenze); Stand und Fehler zeigt GET /api/wiki/snapshots
@@ -52,7 +55,7 @@ export function registerWikiSnapshotRoutes(
   app.post("/api/wiki/snapshots", async (_req, reply) => {
     try {
       guard();
-      background(snapshots.create("manuell", keep()));
+      background(snapshots.create("manuell", keep()).then(() => targets.tick()));
       return { started: true };
     } catch (err) {
       return fail(reply, err);
@@ -123,6 +126,83 @@ export function registerWikiSnapshotRoutes(
     }
   });
 
+  // ---------- Kopien an anderen Orten ----------
+  const idle = () => {
+    if (targets.busy) throw new TargetsError(t("Es läuft gerade eine Übertragung."));
+  };
+  app.get("/api/wiki/targets", async (): Promise<WikiTargetState> => targets.state());
+
+  app.post<{ Body: { host?: unknown; port?: unknown } }>("/api/wiki/targets/scan", async (req, reply) => {
+    try {
+      return { keys: await targets.scan(String(req.body?.host ?? ""), Number(req.body?.port ?? 22)) };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  // Anlegen, Hochladen und Holen laufen im Hintergrund; Stand und Ergebnis über GET /api/wiki/targets
+  app.post<{ Body: WikiTargetInput }>("/api/wiki/targets", async (req, reply) => {
+    try {
+      idle();
+      const input = checkTarget(req.body ?? ({} as WikiTargetInput));
+      background(targets.add(input).then(() => targets.tick()));
+      return { started: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.post<{ Params: { id: string } }>("/api/wiki/targets/:id/upload", async (req, reply) => {
+    try {
+      idle();
+      targets.password(req.params.id); // gibt es das Ziel?
+      background(targets.upload(req.params.id));
+      return { started: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.post<{ Params: { id: string }; Body: { snapshot?: unknown } }>("/api/wiki/targets/:id/fetch", async (req, reply) => {
+    try {
+      idle();
+      guard();
+      targets.password(req.params.id);
+      background(targets.fetch(req.params.id, String(req.body?.snapshot ?? "")));
+      return { started: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.get<{ Params: { id: string } }>("/api/wiki/targets/:id/snapshots", async (req, reply): Promise<{ snapshots: WikiRemoteSnapshot[] } | undefined> => {
+    try {
+      return { snapshots: await targets.remoteSnapshots(req.params.id) };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.post<{ Params: { id: string } }>("/api/wiki/targets/:id/password", async (req, reply) => {
+    try {
+      return { password: targets.password(req.params.id) };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.post<{ Params: { id: string }; Body: { enabled?: unknown } }>("/api/wiki/targets/:id/enabled", async (req, reply) => {
+    try {
+      targets.setEnabled(req.params.id, req.body?.enabled === true);
+      return { ok: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.delete<{ Params: { id: string } }>("/api/wiki/targets/:id", async (req, reply) => {
+    try {
+      targets.remove(req.params.id);
+      return { ok: true };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
   // Zeitplan: kurz nach dem Start und dann alle 10 Minuten nachsehen, ob eine Sicherung fällig ist.
   // Nach einem Fehler erst in einer Stunde wieder.
   let retryAt = 0;
@@ -139,11 +219,12 @@ export function registerWikiSnapshotRoutes(
       app.log.warn(`Wiki-Sicherung: ${(err as Error).message}`);
     }
   };
-  const run = () => void tick().catch((err: Error) => app.log.warn(`Wiki-Sicherung: ${err.message}`));
+  const run = () => void tick().then(() => targets.tick()).catch((err: Error) => app.log.warn(`Wiki-Sicherung: ${err.message}`));
   const first = setTimeout(run, 120_000);
   const timer = setInterval(run, 600_000);
   app.addHook("onClose", async () => {
     clearTimeout(first);
     clearInterval(timer);
+    targets.close();
   });
 }

@@ -83,6 +83,7 @@ export class WikiSnapshots {
   private readonly targetDir: () => string;
   private running: "backup" | "restore" | null = null;
   private lastError: string | null = null;
+  readonly pinned = new Set<string>(); // werden gerade hochgeladen: nicht löschen
 
   constructor(vault: string, targetDir: () => string) {
     this.vault = vault;
@@ -213,10 +214,7 @@ export class WikiSnapshots {
     const fs = await statfs(dir);
     if (fs.bavail * fs.bsize < newBytes + RESERVE) throw new SnapshotError(t("Zu wenig Speicherplatz für die Wiki-Sicherung: {n} MB nötig.", { n: Math.ceil((newBytes + RESERVE) / 1024 ** 2) }));
 
-    const p2 = (n: number) => String(n).padStart(2, "0");
-    const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
-    let id = stamp;
-    for (let i = 2; existsSync(join(dir, id)); i++) id = `${stamp}-${i}`;
+    const id = this.freeId(now);
     const part = join(dir, `${PART}${id}`);
     const to = join(part, "inhalt");
     try {
@@ -257,7 +255,7 @@ export class WikiSnapshots {
   private async prune(keep: number): Promise<void> {
     const all = await this.list();
     const drop = [...all.filter((s) => s.reason === "auto").slice(Math.max(1, keep)), ...all.filter((s) => s.reason === "vor-wiederherstellung").slice(KEEP_SAFETY)];
-    for (const s of drop) await this.erase(s.id);
+    for (const s of drop) if (!this.pinned.has(s.id)) await this.erase(s.id);
   }
 
   private async erase(id: string): Promise<void> {
@@ -270,8 +268,44 @@ export class WikiSnapshots {
   remove(id: string): Promise<void> {
     return this.exclusive("backup", async () => {
       this.content(id);
+      if (this.pinned.has(id)) throw new SnapshotError(t("Diese Sicherung wird gerade hochgeladen."));
       await this.erase(id);
     });
+  }
+
+  // Von einem anderen Ort geholte Sicherung einreihen: fill schreibt den Inhalt in den Ordner
+  adopt(createdAt: number, bytes: number, fill: (dir: string) => Promise<void>): Promise<WikiSnapshotInfo> {
+    return this.exclusive("restore", async () => {
+      const dir = this.dir;
+      await mkdir(dir, { recursive: true, mode: 0o700 });
+      const fs = await statfs(dir);
+      if (fs.bavail * fs.bsize < bytes + RESERVE) throw new SnapshotError(t("Zu wenig Speicherplatz für die Wiki-Sicherung: {n} MB nötig.", { n: Math.ceil((bytes + RESERVE) / 1024 ** 2) }));
+      const id = this.freeId(new Date(createdAt));
+      const part = join(dir, `${PART}${id}`);
+      const to = join(part, "inhalt");
+      try {
+        await mkdir(to, { recursive: true, mode: 0o700 });
+        await fill(to);
+        const { files } = await walk(to);
+        if (files.size === 0) throw new SnapshotError(t("Die geholte Sicherung ist leer."));
+        const size = [...files.values()].reduce((n, e) => n + e.size, 0);
+        const info: WikiSnapshotInfo = { id, createdAt, reason: "geholt", files: [...files.keys()].filter((p) => !inGit(p)).length, bytes: size, newBytes: size };
+        await writeFile(join(part, "info.json"), `${JSON.stringify(info, null, 2)}\n`, { mode: 0o600 });
+        await rename(part, join(dir, id));
+        return info;
+      } catch (err) {
+        await rm(part, { recursive: true, force: true });
+        throw err;
+      }
+    });
+  }
+
+  private freeId(now: Date): string {
+    const p2 = (n: number) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}${p2(now.getSeconds())}`;
+    let id = stamp;
+    for (let i = 2; existsSync(join(this.dir, id)); i++) id = `${stamp}-${i}`;
+    return id;
   }
 
   // Was ist heute anders als in der Sicherung? (ohne .git) A = fehlt heute, M = geändert, D = seither neu

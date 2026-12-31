@@ -579,7 +579,7 @@ export async function buildApp(loaded: LoadedConfig): Promise<FastifyInstance> {
       },
     }),
   );
-  registerWikiSnapshotRoutes(app, { git: vaultGit, terminals, setting: globalSetting, dataDir: config.paths.data });
+  registerWikiSnapshotRoutes(app, { git: vaultGit, terminals, setting: globalSetting, dataDir: config.paths.data, home: terminals.homeDir, notify: (title, body) => void attention.system(title, body, "agentdeck-wiki-sicherung").catch(() => {}) });
   // GPU-Aufträge und Worker-API
   const gpu = new GpuQueue(db, () => broadcast("gpu-changed"));
   registerGpuRoutes(app, { gpu, projects, config, setting: globalSetting });

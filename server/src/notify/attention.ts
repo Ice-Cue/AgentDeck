@@ -153,6 +153,12 @@ export class AttentionHub {
     return this.push(list, { title: "AgentDeck", body: t("Testmeldung: Benachrichtigungen funktionieren."), tag: "agentdeck-test", url: "/" });
   }
 
+  // Meldung ohne Sitzung (z. B. Wiki-Sicherung schlägt fehl): nur Push, die Oberfläche zeigt es an Ort und Stelle
+  async system(title: string, body: string, tag: string): Promise<void> {
+    if (!this.deps.setting<boolean>("notify.enabled") || this.deps.setting<boolean>("notify.muted")) return;
+    await this.push(this.subs, { title, body: body.replace(/\s+/g, " ").trim().slice(0, 180), tag, url: "/" });
+  }
+
   // ---------- Meldung ----------
   async notify(terminalId: string, kind: AttentionKind, text: string): Promise<void> {
     const s = this.deps.setting;
