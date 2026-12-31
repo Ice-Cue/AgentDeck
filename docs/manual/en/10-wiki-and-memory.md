@@ -157,7 +157,7 @@ Files that tools write themselves (setting `wiki.autoFiles`, default `sessions.m
 
 In addition to git, AgentDeck backs up the whole wiki including its history to a separate folder, once a day by default. This also helps if the wiki folder or its git history was damaged or deleted. Unchanged files share their space with the previous backup; if nothing has changed, no new one is created.
 
-In the wiki panel under **Backups**:
+In the wiki panel under **Backups** or in the settings under **Projects & wiki → Wiki backups**:
 
 - **Back up now** creates a backup right away. Backups made by hand stay until you delete them.
 - Clicking a backup shows what is different today: **missing today**, **different today**, **new since then**. You can download or **restore** single files there.

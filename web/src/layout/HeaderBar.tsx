@@ -13,6 +13,7 @@ import { askSaveLayout } from "../panels/settings/saveLayout.ts";
 import { openSettingsTab } from "../panels/settings/settingsTab.ts";
 import { closeContextMenu, contextMenuAnchor, type MenuEntry, showContextMenu } from "../files/ContextMenu.tsx";
 import { displayName } from "../lang.ts";
+import { sendPanelTab } from "../ui/panelTab.ts";
 import { abbreviate } from "./ActivityBar.tsx";
 import { SystemLoad } from "./SystemLoad.tsx";
 import { applyTemplateById, resetLayout, toggleLayoutLock, toggleNotifyMute } from "./workbench.ts";
@@ -66,7 +67,7 @@ function StatusItem({ id }: { id: (typeof HEADER_STATUS_IDS)[number] }) {
               title={t("KI arbeitet im Wiki – bitte nicht über Windows bearbeiten.\n{sitzungen}\nKlick: Änderungen der Sitzung ansehen", { sitzungen: wiki.map((term) => term.title).join("\n") })}
               onClick={() => {
                 openPanel("wiki");
-                window.setTimeout(() => window.dispatchEvent(new CustomEvent("agentdeck:wiki-tab", { detail: "sitzungen" })), 50);
+                sendPanelTab("agentdeck:wiki-tab", "sitzungen");
               }}
             >
               {t("KI im Wiki")}

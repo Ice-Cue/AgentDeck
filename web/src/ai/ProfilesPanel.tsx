@@ -9,6 +9,7 @@ import { confirmDialog } from "../ui/dialogs.tsx";
 import { slugify, uniqueId } from "../ui/files.ts";
 import { openTerminalSession } from "../layout/workbench.ts";
 import { newAiSession } from "./NewAiSession.tsx";
+import { onPanelTab } from "../ui/panelTab.ts";
 import { ModelsForm, modelsIssues } from "./ModelsForm.tsx";
 import { t } from "../../../shared/src/i18n.ts";
 import { rich } from "../ui/rich.tsx";
@@ -26,14 +27,13 @@ export function ProfilesPanel() {
   const [job, setJob] = useState<InstallJob | null>(null);
 
   // Aktion "Gemeinsame Regeln bearbeiten" öffnet diesen Reiter
-  useEffect(() => {
-    const on = (e: Event) => {
-      const wanted = (e as CustomEvent<string>).detail;
-      if (wanted === "regeln" || wanted === "profile" || wanted === "anbieter") setTab(wanted);
-    };
-    window.addEventListener("agentdeck:profiles-tab", on);
-    return () => window.removeEventListener("agentdeck:profiles-tab", on);
-  }, []);
+  useEffect(
+    () =>
+      onPanelTab<string>("agentdeck:profiles-tab", (wanted) => {
+        if (wanted === "regeln" || wanted === "profile" || wanted === "anbieter") setTab(wanted);
+      }),
+    [],
+  );
 
   const reload = useCallback(async () => {
     try {

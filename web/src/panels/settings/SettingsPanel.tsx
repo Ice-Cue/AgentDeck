@@ -4,7 +4,7 @@
 // Geräte, Export/Import, JSON, System). So steht Zusammengehöriges an einer Stelle.
 // Oben links der Schalter Basic/Expert (Einstellung ui.mode des Geräts): Basic zeigt nur Einstellungen und
 // Ansichten mit der Marke „basic“; Bedingungen (showIf, nur Handy, nur mit Firewall) gelten in beiden Modi.
-import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { type ComponentType, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   resolveSetting,
   type SettingDef,
@@ -29,8 +29,10 @@ import { NetworkDrivesView } from "./NetworkDrivesView.tsx";
 import { type EditLevel, resetGroup, SettingRow } from "./SettingsForm.tsx";
 import { SystemView } from "./SystemView.tsx";
 import { ThemeEditor } from "./ThemeEditor.tsx";
+import { Snapshots } from "../../wiki/Snapshots.tsx";
 import { RotateCcw } from "lucide-react";
-import { clearSettingsTab, peekSettingsTab, resolveGroup } from "./settingsTab.ts";
+import { SETTINGS_TAB, type SettingsTarget } from "./settingsTab.ts";
+import { onPanelTab } from "../../ui/panelTab.ts";
 import { openPanel, resetActivityBar } from "../../layout/workbench.ts";
 import { useDevServers } from "../../firewall/useDevServers.tsx";
 import { setUiMode, settingLayers, useAppState, useExpert, useSetting } from "../../state/store.ts";
@@ -75,6 +77,7 @@ const GROUP_VIEWS: Record<string, GroupView[]> = {
   ],
   ki: [{ title: null, at: "end", view: AutoModeView }],
   dateien: [{ title: null, at: "Windows-Laufwerksbuchstaben", view: NetworkDrivesView }],
+  projekte: [{ title: null, at: "Wiki-Sicherungen", view: Snapshots, basic: true }],
   benachrichtigungen: [{ title: null, at: "end", view: NotificationsView, basic: true }],
   system: [
     { title: null, at: "start", view: SystemView, basic: true },
@@ -129,20 +132,22 @@ export function ModeSwitch() {
 }
 
 export function SettingsPanel() {
-  const [tab, setTab] = useState(() => {
-    const first = peekSettingsTab() ?? SETTING_GROUPS[0]!.id;
-    clearSettingsTab();
-    return first;
-  });
+  const [tab, setTab] = useState(SETTING_GROUPS[0]!.id);
+  const [target, setTarget] = useState<SettingsTarget | null>(null);
+  useEffect(
+    () =>
+      onPanelTab<SettingsTarget>(SETTINGS_TAB, (to) => {
+        setTab(to.group);
+        setQuery("");
+        setTarget(to);
+      }),
+    [],
+  );
+  // aus einem anderen Bereich geöffnet: zur genannten Zwischenüberschrift springen (Gruppe ist jetzt gezeichnet)
+  const body = useRef<HTMLElement>(null);
   useEffect(() => {
-    const on = (e: Event) => {
-      clearSettingsTab();
-      setTab(resolveGroup((e as CustomEvent<string>).detail));
-      setQuery("");
-    };
-    window.addEventListener("agentdeck:settings-tab", on);
-    return () => window.removeEventListener("agentdeck:settings-tab", on);
-  }, []);
+    if (target?.section) body.current?.querySelector(`[data-section="${CSS.escape(target.section)}"]`)?.scrollIntoView({ block: "start" });
+  }, [target]);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<EditLevel>("device");
 
@@ -213,7 +218,7 @@ export function SettingsPanel() {
           </button>
         ))}
       </aside>
-      <section className="settings-body">
+      <section className="settings-body" ref={body}>
         {(matches || groupDefs.length > 0) && (
           <div className="row level-switch">
             <span className="muted small">{t("Änderungen gelten für")}</span>
@@ -249,7 +254,7 @@ export function SettingsPanel() {
                 <ViewBlock key={`s${i}`} v={v} />
               ))}
             {sections.map(([section, defs]) => (
-              <div key={section || "-"}>
+              <div key={section || "-"} data-section={section}>
                 <div className="settings-section">
                   {section && <h3 className="settings-section-title">{t(section)}</h3>}
                   {defs.map((d) => (

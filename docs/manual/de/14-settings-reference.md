@@ -301,13 +301,20 @@ Die Farben für Code in der Vorschau stellst du unter **Darstellung & Layout →
 |---|---|---|---|---|
 | Leeres Wiki aus der Vorlage anlegen | `wiki.createTemplate` | An | global | Nur bei einer Neuinstallation: Ist der Vault-Ordner beim ersten Start leer, legt AgentDeck einmalig ein fertiges Wiki an (Schema CLAUDE.md, index.md, log.md, Todo.md, sessions.md, Ordner, Hooks, gemeinsames Gedächtnis, git). Updates legen im Wiki nie etwas an, ein vorhandenes Wiki wird nie verändert. |
 | Vorab-Sicherung vor Sitzungen mit Wiki-Zugriff | `wiki.backupBeforeSession` | An | global | Vor jeder KI-Sitzung im Wiki oder mit „Wiki einbinden“ werden ungesicherte Änderungen im Vault angezeigt und als Commit „Manuelle Änderung – &lt;Datum&gt;“ gesichert. Danach zeigt das Wiki-Panel genau die Änderungen der Sitzung. |
-| Wiki automatisch sichern | `wiki.snapshots` | Täglich | global | Sichert das ganze Wiki samt git-Verlauf in einen eigenen Ordner. Unveränderte Dateien brauchen dabei keinen zusätzlichen Platz; ohne Änderung entsteht keine neue Sicherung. Ansehen und Zurückholen im Wiki-Panel unter „Sicherungen“. *Auswahl: Täglich / Wöchentlich / Aus.* |
-| Automatische Wiki-Sicherungen behalten | `wiki.snapshotKeep` | 14 | global | So viele automatische Sicherungen bleiben, ältere werden gelöscht. Von Hand angelegte bleiben, bis du sie löschst. *(Bereich 1–365)* |
-| Ordner für Wiki-Sicherungen | `wiki.snapshotDir` | (leer) | global | Vollständiger Pfad auf dem Server, nicht im Wiki. Leer = im Datenordner von AgentDeck. Schreiben darf AgentDeck nur dort und unter dem Home-Ordner; für ein anderes Laufwerk dieses z. B. unter dem Home-Ordner einhängen. Vorhandene Sicherungen ziehen beim Ändern nicht mit um. |
 | Automatisch gepflegte Dateien | `wiki.autoFiles` | `sessions.md` | global | Dateien im Wiki, die Werkzeuge selbst schreiben (z. B. sessions.md per Hook). Ihre Änderungen werden vor einer Sitzung still mitgesichert („Automatisch aktualisiert – …“) und lösen keine Rückfrage aus. Pfade relativ zum Wiki, eine Zeile je Datei. |
 | Zuletzt geänderte Notizen | `wiki.recentCount` | 25 | Gerät | So viele Notizen zeigt das Wiki-Panel unter „Zuletzt geändert“. *(Bereich 5–200)* |
 | Einträge im Verlauf | `wiki.historyCount` | 50 | Gerät | So viele Commits zeigt der Verlauf im Wiki-Panel. *(Bereich 10–1.000)* |
 | Schnellzugriff | `wiki.quickLinks` | `index.md`, `log.md`, `Todo.md`, `sessions.md`, `CLAUDE.md` | global | Dateien im Vault (Pfad relativ zum Vault), die das Wiki-Panel oben als Knöpfe zeigt. |
+
+#### Wiki-Sicherungen
+
+| Einstellung | Schlüssel | Standard | Ebene | Beschreibung |
+|---|---|---|---|---|
+| Wiki automatisch sichern | `wiki.snapshots` | Täglich | global | Sichert das ganze Wiki samt git-Verlauf in einen eigenen Ordner. Unveränderte Dateien brauchen dabei keinen zusätzlichen Platz; ohne Änderung entsteht keine neue Sicherung. Ansehen und Zurückholen gleich darunter oder im Wiki-Panel unter „Sicherungen“. *Auswahl: Täglich / Wöchentlich / Aus.* |
+| Automatische Wiki-Sicherungen behalten | `wiki.snapshotKeep` | 14 | global | So viele automatische Sicherungen bleiben, ältere werden gelöscht. Von Hand angelegte bleiben, bis du sie löschst. *(Bereich 1–365)* |
+| Ordner für Wiki-Sicherungen | `wiki.snapshotDir` | (leer) | global | Vollständiger Pfad auf dem Server, nicht im Wiki. Leer = im Datenordner von AgentDeck. Schreiben darf AgentDeck nur dort und unter dem Home-Ordner; für ein anderes Laufwerk dieses z. B. unter dem Home-Ordner einhängen. Vorhandene Sicherungen ziehen beim Ändern nicht mit um. |
+
+Darunter steht dieselbe Liste wie im Wiki-Panel: **Jetzt sichern**, vergleichen, zurückholen, herunterladen, löschen. Siehe [Wiki und Gedächtnis](10-wiki-and-memory.md#sicherungen-des-ganzen-wikis).
 
 ### GPU-Aufträge
 

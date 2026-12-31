@@ -6,6 +6,7 @@ import { displayName } from "../lang.ts";
 import { openBugReport } from "../ui/BugReport.tsx";
 import { PANELS } from "../../../shared/src/panels.ts";
 import { api } from "../api.ts";
+import { sendPanelTab } from "../ui/panelTab.ts";
 import { newAiSession } from "../ai/NewAiSession.tsx";
 import { changeTerminalFont } from "../terminal/fontSize.ts";
 import { effectiveMode } from "../theme/theme.ts";
@@ -91,8 +92,7 @@ const STATIC: Action[] = [
     category: t("KI"),
     run: () => {
       openPanel("profiles");
-      // Panel ist ggf. schon offen: Reiter per Ereignis umschalten
-      window.setTimeout(() => window.dispatchEvent(new CustomEvent("agentdeck:profiles-tab", { detail: "regeln" })), 50);
+      sendPanelTab("agentdeck:profiles-tab", "regeln");
     },
   },
   { id: "ai.wikiSession", title: t("Wiki-Sitzung …"), category: t("KI"), run: () => void newAiSession({ wiki: true }) },
@@ -104,7 +104,7 @@ const STATIC: Action[] = [
     category: t("Wiki"),
     run: () => {
       openPanel("wiki");
-      window.setTimeout(() => window.dispatchEvent(new CustomEvent("agentdeck:wiki-tab", { detail: "sitzungen" })), 50);
+      sendPanelTab("agentdeck:wiki-tab", "sitzungen");
     },
   },
   {

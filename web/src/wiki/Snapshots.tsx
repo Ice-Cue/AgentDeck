@@ -1,10 +1,10 @@
-// Reiter „Sicherungen“ im Wiki-Panel: Schnappschüsse des ganzen Wikis anlegen, vergleichen, zurückholen, laden, löschen.
-import { ChevronDown, ChevronRight, DatabaseBackup, Download, FileDown, RefreshCw, RotateCcw, Trash2, Undo2 } from "lucide-react";
+// Reiter „Sicherungen“ im Wiki-Panel und Abschnitt in den Einstellungen (Projekte & Wiki): Schnappschüsse des ganzen Wikis anlegen, vergleichen, zurückholen, laden, löschen.
+import { ChevronDown, ChevronRight, DatabaseBackup, Download, FileDown, RefreshCw, RotateCcw, Settings, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WikiSnapshotChange, WikiSnapshotInfo, WikiSnapshotReason, WikiSnapshotState } from "../../../shared/src/wiki.ts";
 import { fmtDateTime, t, tn } from "../../../shared/src/i18n.ts";
 import { formatBytes } from "../files/fileApi.ts";
-import { toast } from "../state/store.ts";
+import { toast, useSetting } from "../state/store.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { wikiApi } from "./wikiApi.ts";
 
@@ -14,7 +14,8 @@ const SCHEDULE: Record<string, string> = { daily: t("Automatisch: täglich"), we
 
 type Changes = { files: WikiSnapshotChange[]; total: number } | "laden";
 
-export function Snapshots() {
+// onSettings: Knopf zu den Einstellungen (im Wiki-Panel; in den Einstellungen selbst stehen sie gleich darüber)
+export function Snapshots({ onSettings }: { onSettings?: () => void } = {}) {
   const [state, setState] = useState<WikiSnapshotState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Record<string, Changes>>({});
@@ -38,11 +39,13 @@ export function Snapshots() {
     }
   }, []);
   const busy = state?.busy ?? null;
+  const schedule = useSetting<string>("wiki.snapshots");
+  const folder = useSetting<string>("wiki.snapshotDir");
   useEffect(() => {
     void load();
     const timer = setInterval(() => document.visibilityState === "visible" && void load(), busy ? 1500 : 30_000);
     return () => clearInterval(timer);
-  }, [load, busy]);
+  }, [load, busy, schedule, folder]);
 
   const start = async (what: "backup" | "restore", fn: () => Promise<unknown>) => {
     try {
@@ -112,6 +115,11 @@ export function Snapshots() {
           {SCHEDULE[state.schedule] ?? state.schedule}
           {state.lastCheck !== null && ` · ${t("zuletzt geprüft {zeit}", { zeit: fmtDateTime(state.lastCheck) })}`}
         </span>
+        {onSettings && (
+          <button className="icon-btn" title={t("Häufigkeit, Anzahl und Ordner einstellen")} onClick={onSettings}>
+            <Settings size={15} />
+          </button>
+        )}
         <button className="icon-btn" title={t("Neu laden")} onClick={() => void load()}>
           <RefreshCw size={15} />
         </button>

@@ -10,6 +10,8 @@ import { openTerminalSession } from "../layout/workbench.ts";
 import { toast, useSetting } from "../state/store.ts";
 import { useTerminals } from "../terminal/useTerminals.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
+import { openSettingsTab } from "../panels/settings/settingsTab.ts";
+import { onPanelTab } from "../ui/panelTab.ts";
 import { Snapshots } from "./Snapshots.tsx";
 import { fmtTime, STATUS_TEXT, wikiApi } from "./wikiApi.ts";
 import { useWikiSessionsRunning } from "./useWikiActivity.ts";
@@ -37,11 +39,7 @@ export function openWikiDiff(o: { session?: string; commit?: string; path: strin
 export function WikiPanel() {
   const [tab, setTab] = useState<Tab>("uebersicht");
   const running = useWikiSessionsRunning();
-  useEffect(() => {
-    const on = (e: Event) => setTab((e as CustomEvent<Tab>).detail);
-    window.addEventListener("agentdeck:wiki-tab", on);
-    return () => window.removeEventListener("agentdeck:wiki-tab", on);
-  }, []);
+  useEffect(() => onPanelTab<Tab>("agentdeck:wiki-tab", setTab), []);
   return (
     <div className="panel-scroll stack">
       <div className="row wrap">
@@ -83,7 +81,7 @@ export function WikiPanel() {
       {tab === "uebersicht" && <Overview />}
       {tab === "sitzungen" && <SessionChanges />}
       {tab === "verlauf" && <History />}
-      {tab === "sicherungen" && <Snapshots />}
+      {tab === "sicherungen" && <Snapshots onSettings={() => openSettingsTab("projekte", "Wiki-Sicherungen")} />}
     </div>
   );
 }

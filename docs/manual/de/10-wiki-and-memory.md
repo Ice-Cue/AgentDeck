@@ -157,7 +157,7 @@ Dateien, die Werkzeuge selbst schreiben (Einstellung `wiki.autoFiles`, Standard 
 
 Zusätzlich zu git sichert AgentDeck das ganze Wiki samt Verlauf in einen eigenen Ordner, standardmäßig einmal am Tag. Das hilft auch dann, wenn der Wiki-Ordner oder sein git-Verlauf beschädigt oder gelöscht wurde. Unveränderte Dateien teilen sich den Platz mit der Sicherung davor; hat sich nichts geändert, entsteht keine neue.
 
-Im Wiki-Panel unter **Sicherungen**:
+Im Wiki-Panel unter **Sicherungen** oder in den Einstellungen unter **Projekte & Wiki → Wiki-Sicherungen**:
 
 - **Jetzt sichern** legt sofort eine Sicherung an. Von Hand angelegte bleiben, bis du sie löschst.
 - Ein Klick auf eine Sicherung zeigt, was heute anders ist: **fehlt heute**, **heute anders**, **seither neu**. Einzelne Dateien kannst du dort herunterladen oder **zurückholen**.

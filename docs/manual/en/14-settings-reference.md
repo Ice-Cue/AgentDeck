@@ -301,13 +301,20 @@ You set the code colors in the preview under **Appearance & layout → Colors an
 |---|---|---|---|---|
 | Create empty wiki from template | `wiki.createTemplate` | On | global | Only on a fresh installation: if the vault folder is empty on first start, AgentDeck creates a ready-made wiki once (schema CLAUDE.md, index.md, log.md, Todo.md, sessions.md, folders, hooks, shared memory, git). Updates never create anything in the wiki, and an existing wiki is never changed. |
 | Backup before sessions with wiki access | `wiki.backupBeforeSession` | On | global | Before every AI session in the wiki or with “Include wiki”, unsaved changes in the vault are shown and backed up as a commit “Manuelle Änderung – &lt;date&gt;”. Afterwards the wiki panel shows exactly the session's changes. |
-| Back up the wiki automatically | `wiki.snapshots` | Daily | global | Backs up the whole wiki including its git history to a separate folder. Unchanged files take no extra space; without changes no new backup is created. View and restore in the wiki panel under “Backups”. *Choices: Daily / Weekly / Off.* |
-| Automatic wiki backups to keep | `wiki.snapshotKeep` | 14 | global | This many automatic backups are kept, older ones are deleted. Backups made by hand stay until you delete them. *(range 1–365)* |
-| Folder for wiki backups | `wiki.snapshotDir` | (empty) | global | Full path on the server, not inside the wiki. Empty = in AgentDeck's data folder. AgentDeck may only write there and below the home folder; to use another drive, mount it e.g. below the home folder. Existing backups do not move along when you change this. |
 | Automatically maintained files | `wiki.autoFiles` | `sessions.md` | global | Files in the wiki that tools write themselves (e.g. sessions.md via hook). Their changes are silently backed up before a session (“Automatisch aktualisiert – …”) and don't trigger a prompt. Paths relative to the wiki, one line per file. |
 | Recently changed notes | `wiki.recentCount` | 25 | device | This many notes are shown by the wiki panel under “Recently changed”. *(range 5–200)* |
 | History entries | `wiki.historyCount` | 50 | device | This many commits are shown in the wiki panel history. *(range 10–1,000)* |
 | Quick access | `wiki.quickLinks` | `index.md`, `log.md`, `Todo.md`, `sessions.md`, `CLAUDE.md` | global | Files in the vault (path relative to the vault) that the wiki panel shows as buttons at the top. |
+
+#### Wiki backups
+
+| Setting | Key | Default | Level | Description |
+|---|---|---|---|---|
+| Back up the wiki automatically | `wiki.snapshots` | Daily | global | Backs up the whole wiki including its git history to a separate folder. Unchanged files take no extra space; without changes no new backup is created. View and restore right below or in the wiki panel under “Backups”. *Choices: Daily / Weekly / Off.* |
+| Automatic wiki backups to keep | `wiki.snapshotKeep` | 14 | global | This many automatic backups are kept, older ones are deleted. Backups made by hand stay until you delete them. *(range 1–365)* |
+| Folder for wiki backups | `wiki.snapshotDir` | (empty) | global | Full path on the server, not inside the wiki. Empty = in AgentDeck's data folder. AgentDeck may only write there and below the home folder; to use another drive, mount it e.g. below the home folder. Existing backups do not move along when you change this. |
+
+Below is the same list as in the wiki panel: **Back up now**, compare, restore, download, delete. See [Wiki and memory](10-wiki-and-memory.md#backups-of-the-whole-wiki).
 
 ### GPU jobs
 

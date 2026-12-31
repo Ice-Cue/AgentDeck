@@ -596,6 +596,7 @@ export const webProjectsWiki: Record<string, string> = {
   "Ganze Sicherung herunterladen (.tar.gz)": "Download the whole backup (.tar.gz)",
   "Ganzes Wiki auf diesen Stand zurücksetzen …": "Reset the whole wiki to this state …",
   "Sicherung löschen": "Delete backup",
+  "Häufigkeit, Anzahl und Ordner einstellen": "Set frequency, number and folder",
   "{groesse} Inhalt": "{groesse} of content",
   "Löschen gibt {frei} frei": "deleting frees {frei}",
   "Alle Sicherungen zusammen belegen {groesse}. Gleiche Dateien liegen nur einmal auf der Platte und werden erst frei, wenn die letzte Sicherung mit ihnen gelöscht ist.": "All backups together take up {groesse}. Identical files are stored only once and are only freed when the last backup containing them is deleted.",
