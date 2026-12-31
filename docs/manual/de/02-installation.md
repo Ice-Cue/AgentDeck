@@ -246,7 +246,7 @@ agentdeck-admin status         # kurzer Zustand
 
 `install.sh` erkennt eine vorhandene Installation (Konfiguration und Programmordner vorhanden) und arbeitet dann im **Update-Modus**:
 
-- Es sichert `/etc/agentdeck` und `/var/lib/agentdeck` nach `/var/backups/agentdeck/` (die letzten 10 Sicherungen bleiben).
+- Es sichert `/etc/agentdeck` und `/var/lib/agentdeck` nach `/var/backups/agentdeck/` (die letzten 10 Sicherungen bleiben). Die [Wiki-Sicherungen](10-wiki-and-memory.md#sicherungen-des-ganzen-wikis) sind darin nicht enthalten, sie sind selbst schon Kopien.
 - Es überspringt erledigte Schritte, behält die Grundeinstellungen (außer mit `--reconfigure`) und aktualisiert Programm und Abhängigkeiten.
 - Es startet den Dienst erst nach Rückfrage neu. Laufende Terminal-Sitzungen bleiben erhalten.
 - Startet die neue Version nicht, wird die vorherige automatisch wiederhergestellt.

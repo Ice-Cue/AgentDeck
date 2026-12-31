@@ -148,7 +148,7 @@ Set globally, the language also applies to server messages without a device, suc
 
 ## Cleaning up disk space
 
-A click on **HD** in the middle of the header (or **Disk space** in the activity bar and command palette) opens the overview. AgentDeck scans by itself the first time, later with **Scan again**.
+A click on **Disk** in the middle of the header (or **Disk space** in the activity bar and command palette) opens the overview. AgentDeck scans by itself the first time, later with **Scan again**.
 
 - **Safe to delete:** `node_modules` and Python environments in projects, known caches (npm, pip, Gradle, Go, Playwright …) and the trash. Tick the entries and **delete** them. Packages come back with `npm ci` or `npm install`; caches fill up again when needed. Only the contents of the trash are gone for good.
 - AgentDeck checks again right before deleting and leaves anything that is checked into git, lacks its package list, or is being used by a program on the server. It cannot detect programs that run on another computer via the network drive.

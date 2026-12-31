@@ -22,7 +22,7 @@ Die Bereichsleiste bringt dich mit einem Klick zu Panels, Aktionen und Layout-Vo
 - **Sitzungen**,
 - **Arbeiten** (Untermenü): Projekte, Wiki, Explorer, Editor, Vorschau, Galerie, Anhänge, Änderungen und Terminal,
 - **KI** (Untermenü): Profile, Kontingente und **Gemeinsame Regeln bearbeiten**,
-- **Server** (Untermenü): SSH-Hosts, SSH-Schlüssel und GPU-Aufträge,
+- **Server** (Untermenü): SSH-Hosts, SSH-Schlüssel, GPU-Aufträge und Speicherplatz,
 - **Layouts** (Untermenü): die Layout-Vorlagen und die **Befehlspalette**,
 - die **Einstellungen**,
 - **Über AgentDeck** (mit Punkt, wenn ein Update verfügbar ist).
@@ -70,7 +70,7 @@ Neue Installationen und neue Geräte starten in **Basic**. Geräte, die es vor d
 
 ## Panels und Bereiche
 
-Jedes Werkzeug in AgentDeck ist ein **Panel**: Terminal, Editor, Vorschau, Explorer, Wiki, Projekte, Sitzungen, GPU-Aufträge, Galerie, Änderungen, Anhänge, Profile, Kontingente, SSH-Schlüssel, SSH-Hosts, Einstellungen und Suche. Manche Panels (z. B. Terminal, Editor, Vorschau, Explorer) dürfen mehrfach offen sein.
+Jedes Werkzeug in AgentDeck ist ein **Panel**: Terminal, Editor, Vorschau, Explorer, Wiki, Projekte, Sitzungen, GPU-Aufträge, Galerie, Änderungen, Anhänge, Profile, Kontingente, Speicherplatz, SSH-Schlüssel, SSH-Hosts, Einstellungen und Suche. Manche Panels (z. B. Terminal, Editor, Vorschau, Explorer) dürfen mehrfach offen sein.
 
 Panels liegen als **Tabs** in **Bereichen**. Jeder Bereich hat rechts neben seiner Tab-Zeile Knöpfe:
 
@@ -204,9 +204,9 @@ Die Kopfzeile zeigt den Namen des Geräts und Statusanzeigen:
 | **GPU-Worker** | GPU online, GPU arbeitet oder GPU offline. |
 | **Freigaben: n** | GPU-Aufträge, die auf Freigabe warten (Klick öffnet das GPU-Panel). |
 | **Neustart ausstehend** | Ein Systemupdate verlangt einen Neustart der VM (Klick öffnet **Einstellungen → System, Updates & Firewall**). |
-| **CPU, RAM, HD** | In der Mitte: Auslastung des Rechners, auf dem AgentDeck läuft, alle 5 Sekunden neu. Bei mehreren Festplatten steht dort die vollste; fährst du mit der Maus darüber, siehst du alle mit belegtem und gesamtem Platz. Hohe Werte werden gelb, sehr hohe rot. Am Handy steht die Anzeige hinter den Knöpfen (Kopfzeile seitlich wischen). |
+| **CPU, RAM, HD** | Mittig zwischen den Anzeigen links und den Knöpfen rechts: Auslastung des Rechners, auf dem AgentDeck läuft, alle 5 Sekunden neu. Bei mehreren Festplatten steht dort die vollste; fährst du mit der Maus darüber, siehst du alle mit belegtem und gesamtem Platz. Ein Klick auf **HD** öffnet das Panel **Speicherplatz** (siehe [Speicherplatz aufräumen](13-updates-and-system.md#speicherplatz-aufräumen)). Hohe Werte werden gelb, sehr hohe rot. Am Handy steht die Anzeige hinter den Knöpfen (Kopfzeile seitlich wischen). |
 
-Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Glocke** (Benachrichtigungen stummschalten, siehe [Benachrichtigungen](12-notifications.md)), die **Layout-Vorlagen**, den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
+Rechts sitzen Knöpfe für die **Suche** (in Wiki, Projekten und Dateien; öffnet als Fenster in voller Höhe, ein Klick auf einen Treffer zeigt die Datei im Editor), das **Schloss** (Layout sperren, siehe oben), die **Glocke** (Benachrichtigungen stummschalten, siehe [Benachrichtigungen](12-notifications.md)), die **Layout-Vorlagen** (Auswahl oder deine angeheftete Vorlage, siehe [Vorlage wechseln](#vorlage-wechseln)), den Hell-/Dunkelmodus, die **Befehlspalette** und **Abmelden**.
 
 Sortieren oder ausblenden kannst du die Statusanzeigen unter **Einstellungen → Darstellung & Layout → Leisten bearbeiten (Bereichsleiste, Zusatztasten, Kopfzeile)** im Abschnitt **Kopfzeile**.
 

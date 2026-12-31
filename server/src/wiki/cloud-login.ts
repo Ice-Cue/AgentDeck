@@ -96,14 +96,16 @@ export class CloudLogin {
     if (url.port !== "53682" || !["127.0.0.1", "localhost"].includes(url.hostname) || url.pathname !== "/" || !(url.searchParams.has("code") || url.searchParams.has("error")))
       throw new LoginError(t("Das ist noch nicht die richtige Adresse. Melde dich zuerst an; danach zeigt der Browser eine Seite, die nicht lädt. Deren Adresse (http://127.0.0.1:53682/… oder http://localhost:53682/…) brauchen wir."));
     const res = await fetch(`${LOCAL}/?${url.searchParams}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-    if (!res) throw new LoginError(t("Die Anmeldung ist abgelaufen. Bitte den Link neu holen."));
+    // Keine Antwort heißt noch nichts: rclone beendet seinen Server gleich nach der Annahme und kappt dabei manchmal
+    // die Verbindung. Es zählt, ob es den Zugang ausgibt.
     let wait: NodeJS.Timeout | undefined;
-    await Promise.race([this.closed, new Promise((r) => (wait = setTimeout(r, 45_000)))]);
+    await Promise.race([this.closed, new Promise((r) => (wait = setTimeout(r, res ? 45_000 : 20_000)))]);
     clearTimeout(wait);
     const token = /--->\s*(\{[^\n]*\})\s*<---/.exec(this.out)?.[1];
     const why = this.reason();
     this.cancel();
     if (!token) {
+      if (!res && !why) throw new LoginError(t("Die Anmeldung ist abgelaufen. Bitte den Link neu holen."));
       if (/state|expir|invalid_grant|code doesn/i.test(why)) throw new LoginError(t("Diese Adresse ist abgelaufen oder gehört zu einem älteren Link. Bitte den Link neu holen."));
       if (/invalid_client/i.test(why)) throw new LoginError(t("Client-ID oder Client-Secret stimmen nicht."));
       throw new LoginError(t("Anmeldung nicht abgeschlossen: {fehler}", { fehler: why }));

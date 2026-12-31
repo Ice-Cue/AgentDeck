@@ -23,13 +23,13 @@ step by step and tells you where to find each setting.
 7. [Files and editor](07-files-and-editor.md) – explorer, editor, preview, trash
 8. [Projects](08-projects.md) – new projects, templates, git, publishing
 9. [Network drives and SSH](09-network-drives-and-ssh.md) – Samba drives on Windows, SSH hosts, remote files
-10. [Wiki and memory](10-wiki-and-memory.md) – the AI-maintained wiki and shared memory
+10. [Wiki and memory](10-wiki-and-memory.md) – the AI-maintained wiki and shared memory, backups also to the cloud
 11. [GPU jobs](11-gpu-jobs.md) – Blender and ComfyUI on a Windows PC
 
 ## System
 
 12. [Notifications](12-notifications.md) – “done”/“waiting” alerts and web push
-13. [Updates and system](13-updates-and-system.md) – updates, system packages, restart, bug reports
+13. [Updates and system](13-updates-and-system.md) – updates, system packages, restart, cleaning up disk space, bug reports
 14. [Settings reference](14-settings-reference.md) – every setting with its default
 15. [Security and access](15-security-and-access.md) – sign-in, devices, firewall, license
 16. [Troubleshooting](16-troubleshooting.md) – common problems and solutions

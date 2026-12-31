@@ -23,7 +23,7 @@ What you get:
 | Term | Meaning |
 |---|---|
 | **Device** | A browser you use AgentDeck in, e.g. "Office PC" or "Phone". Layout, activity bar, keyboard shortcuts and device settings are saved per device on the server. |
-| **Panel** | A window inside AgentDeck: Terminal, Editor, Preview, Explorer, Wiki, Projects, Sessions, GPU jobs, Profiles, Quotas, Settings and more. Panels are shown as tabs and can be docked anywhere. |
+| **Panel** | A window inside AgentDeck: Terminal, Editor, Preview, Explorer, Wiki, Projects, Sessions, GPU jobs, Profiles, Quotas, Disk space, Settings and more. Panels are shown as tabs and can be docked anywhere. |
 | **Layout** | The arrangement of panels on the screen. **Layout templates** such as "AI only", "AI + editor" or "Workspace" switch the whole arrangement with one click. |
 | **Session** | A terminal session (tmux) on the server. It keeps running when you close the browser. An **AI session** is a session in which an AI CLI runs with a profile. |
 | **Profile** | An account for an AI CLI, e.g. "claude-private" and "claude-work". Each profile has its own sign-in, history and settings; several can run at the same time. |

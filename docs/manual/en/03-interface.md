@@ -22,7 +22,7 @@ The activity bar gives you one-click access to panels, actions and layout templa
 - **Sessions**,
 - **Work** (submenu): Projects, Wiki, Explorer, Editor, Preview, Gallery, Attachments, Changes and Terminal,
 - **AI** (submenu): Profiles, Quotas and **Edit shared rules**,
-- **Server** (submenu): SSH hosts, SSH keys and GPU jobs,
+- **Server** (submenu): SSH hosts, SSH keys, GPU jobs and disk space,
 - **Layouts** (submenu): the layout templates and the **command palette**,
 - **Settings**,
 - **About AgentDeck** (with a dot when an update is available).
@@ -70,7 +70,7 @@ New installations and new devices start in **Basic**. Devices that already exist
 
 ## Panels and areas
 
-Every tool in AgentDeck is a **panel**: Terminal, Editor, Preview, Explorer, Wiki, Projects, Sessions, GPU jobs, Gallery, Changes, Attachments, Profiles, Quotas, SSH keys, SSH hosts, Settings and Search. Some panels (e.g. Terminal, Editor, Preview, Explorer) can be opened several times.
+Every tool in AgentDeck is a **panel**: Terminal, Editor, Preview, Explorer, Wiki, Projects, Sessions, GPU jobs, Gallery, Changes, Attachments, Profiles, Quotas, Disk space, SSH keys, SSH hosts, Settings and Search. Some panels (e.g. Terminal, Editor, Preview, Explorer) can be opened several times.
 
 Panels sit as **tabs** in **areas**. Each area has buttons on the right of its tab row:
 
@@ -204,9 +204,9 @@ The header shows the device name and status indicators:
 | **GPU worker** | GPU online, working or offline. |
 | **Approvals: n** | GPU jobs waiting for approval (click opens the GPU panel). |
 | **Restart pending** | A system update requires a restart of the VM (click opens **Settings → System, updates & firewall**). |
-| **CPU, RAM, Disk** | In the centre: load of the machine AgentDeck is running on, refreshed every 5 seconds. With several disks, the fullest one is shown; hover to see all of them with used and total space. High values turn yellow, very high ones red. On the phone it sits after the buttons (swipe the header sideways). |
+| **CPU, RAM, Disk** | Centered between the indicators on the left and the buttons on the right: load of the machine AgentDeck is running on, refreshed every 5 seconds. With several disks, the fullest one is shown; hover to see all of them with used and total space. Clicking **Disk** opens the **Disk space** panel (see [Cleaning up disk space](13-updates-and-system.md#cleaning-up-disk-space)). High values turn yellow, very high ones red. On the phone it sits after the buttons (swipe the header sideways). |
 
-On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), the **bell** (mute notifications, see [Notifications](12-notifications.md)), **Layout templates**, light/dark mode, the **command palette** and **Sign out**.
+On the right are buttons for **Search** (in wiki, projects and files; opens as a full-height window, clicking a match shows the file in the editor), the **lock** (lock layout, see above), the **bell** (mute notifications, see [Notifications](12-notifications.md)), **Layout templates** (the list or your pinned template, see [Switching templates](#switching-templates)), light/dark mode, the **command palette** and **Sign out**.
 
 You can sort or hide the status indicators under **Settings → Appearance & layout → Edit bars (activity bar, extra keys, header)** in the **Header** section.
 

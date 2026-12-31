@@ -23,13 +23,13 @@ jede Funktion Schritt für Schritt und sagt dir, wo du welche Einstellung findes
 7. [Dateien und Editor](07-files-and-editor.md) – Explorer, Editor, Vorschau, Papierkorb
 8. [Projekte](08-projects.md) – neue Projekte, Vorlagen, git, Veröffentlichen
 9. [Netzlaufwerke und SSH](09-network-drives-and-ssh.md) – Samba-Laufwerke unter Windows, SSH-Hosts, entfernte Dateien
-10. [Wiki und Gedächtnis](10-wiki-and-memory.md) – das von der KI gepflegte Wiki und das gemeinsame Gedächtnis
+10. [Wiki und Gedächtnis](10-wiki-and-memory.md) – das von der KI gepflegte Wiki und das gemeinsame Gedächtnis, Sicherungen auch in die Cloud
 11. [GPU-Aufträge](11-gpu-jobs.md) – Blender und ComfyUI auf einem Windows-PC
 
 ## System
 
 12. [Benachrichtigungen](12-notifications.md) – Hinweise „fertig“/„wartet“ und Web Push
-13. [Updates und System](13-updates-and-system.md) – Updates, Systempakete, Neustart, Fehler melden
+13. [Updates und System](13-updates-and-system.md) – Updates, Systempakete, Neustart, Speicherplatz aufräumen, Fehler melden
 14. [Einstellungen im Überblick](14-settings-reference.md) – jede Einstellung mit Standardwert
 15. [Sicherheit und Zugang](15-security-and-access.md) – Anmeldung, Geräte, Firewall, Lizenz
 16. [Hilfe bei Problemen](16-troubleshooting.md) – häufige Probleme und Lösungen

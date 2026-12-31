@@ -162,6 +162,20 @@ The values only appear after the next session or reply with this profile. “Cla
 
 See [Security and access](15-security-and-access.md#test-servers-and-ports).
 
+## Disk full
+
+Click **Disk** in the header. The **Disk space** panel shows what is safe to delete (packages, caches, trash) and the largest folders and files. See [Cleaning up disk space](13-updates-and-system.md#cleaning-up-disk-space). AgentDeck does not clean up system packages and logs outside the home folder.
+
+## Wiki backup is not uploaded
+
+The reason is shown right at the destination in the wiki panel under **Backups**. AgentDeck retries every hour, or immediately with **Upload now**.
+
+- **“Nextcloud does not accept your normal password here”**: create an app password in Nextcloud under **Settings → Security** and use that. With two-factor sign-in, only this works.
+- **“The sign-in has expired or was revoked”** (Google Drive, Dropbox, OneDrive): click **Sign in again** at the destination. If this happens every week with Google, your own app is still in testing mode; publish it in the Google console.
+- **“There is already a backup in this folder”**: enter the backup password of that backup or choose another folder.
+- **“The server's key has changed”** (SFTP): check with the provider whether the server was moved. Only then remove the destination and add it again, with the same backup password.
+- **Backup password lost:** as long as AgentDeck is running, the key icon at the destination shows it. After that nobody can get to the copy.
+
 ## Configuration notices
 
 The top shows “… configuration notices”: a stored value was invalid (e.g. changed by hand in a file). AgentDeck used the default instead and keeps running normally. Check the setting mentioned under **Settings** and set it again. See [Settings reference](14-settings-reference.md).

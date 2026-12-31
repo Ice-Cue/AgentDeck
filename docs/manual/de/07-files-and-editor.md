@@ -117,7 +117,7 @@ Verschieben geht auch zwischen den Stammordnern desselben Rechners (z. B. vom Wi
 
 ### Papierkorb und Wiederherstellen
 
-AgentDeck löscht nichts endgültig. **In den Papierkorb** verschiebt den Eintrag in einen Ordner im selben Stammordner:
+Der Explorer löscht nichts endgültig. Platz wird erst frei, wenn der Papierkorb geleert wird: nach Ablauf der eingestellten Tage oder von Hand unter [Speicherplatz](13-updates-and-system.md#speicherplatz-aufräumen). **In den Papierkorb** verschiebt den Eintrag in einen Ordner im selben Stammordner:
 
 ```
 <Stammordner>/.deck-papierkorb/<Datum_Uhrzeit>/<ursprünglicher Pfad>

@@ -117,7 +117,7 @@ Moving also works between the root folders of the same computer (e.g. from the w
 
 ### Trash and restoring
 
-AgentDeck never deletes anything permanently. **Move to trash** moves the entry into a folder inside the same root folder:
+The explorer never deletes anything permanently. Space is only freed when the trash is emptied: after the configured number of days, or by hand under [Disk space](13-updates-and-system.md#cleaning-up-disk-space). **Move to trash** moves the entry into a folder inside the same root folder:
 
 ```
 <root folder>/.deck-papierkorb/<date_time>/<original path>

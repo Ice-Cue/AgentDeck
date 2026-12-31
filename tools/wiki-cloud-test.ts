@@ -143,3 +143,20 @@ test("falsche oder fremde Adressen werden abgelehnt, die Anmeldung bleibt offen"
   await assert.rejects(targets.loginStart("ftp", "", ""), /Unbekannte Art/);
   targets.close();
 });
+
+test("Antwort von rclone bricht ab, Anmeldung hat aber geklappt: gilt trotzdem", async () => {
+  const { targets } = setup();
+  const url = new URL((await targets.loginStart("dropbox", "", "")).url);
+  const real = globalThis.fetch;
+  globalThis.fetch = async (...a) => {
+    await real(...a);
+    throw new TypeError("fetch failed");
+  };
+  try {
+    await targets.loginFinish(`http://localhost:53682/?code=GUT&state=${url.searchParams.get("state")}`);
+  } finally {
+    globalThis.fetch = real;
+  }
+  await targets.add({ name: "Box", type: "dropbox", path: "abbruch" });
+  assert.equal((await targets.state()).last?.ok, true);
+});

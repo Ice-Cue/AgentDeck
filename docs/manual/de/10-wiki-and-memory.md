@@ -104,7 +104,7 @@ Auch eine abgeschlossene Arbeitssitzung, z. B. an einem Projekt, kommt ins Wiki.
 
 ## Das Wiki-Panel
 
-Öffne das Panel über **Wiki** in der Bereichsleiste. Oben gibt es drei Reiter und zwei Knöpfe: die Lupe **Im Wiki suchen** und das Buch **Wiki-Sitzung starten …**.
+Öffne das Panel über **Wiki** in der Bereichsleiste. Oben gibt es vier Reiter und zwei Knöpfe: die Lupe **Im Wiki suchen** und das Buch **Wiki-Sitzung starten …**.
 
 Läuft gerade eine KI-Sitzung mit Wiki-Zugriff, zeigt das Panel den Hinweis **KI arbeitet hier – bitte nicht über Windows bearbeiten:** mit Links zu den Sitzungen. Die Kopfzeile zeigt dann **KI im Wiki**.
 
@@ -126,6 +126,10 @@ Hier siehst du je KI-Sitzung, was sich seit ihrem Start im Wiki geändert hat. D
 ### Verlauf
 
 Die letzten Commits des Vaults (Anzahl über `wiki.historyCount`) mit Zeit, Autor, Anzahl Dateien und Commit-Kennung. Über **Filtern …** suchst du nach Betreff oder Autor. Ein Klick auf einen Commit klappt seine Dateien auf, ein Klick auf eine Datei zeigt die Änderung als Diff.
+
+### Sicherungen
+
+Schnappschüsse des ganzen Wikis: jetzt sichern, mit heute vergleichen, zurückholen und Kopien an anderen Orten. Mehr dazu unter [Sicherungen des ganzen Wikis](#sicherungen-des-ganzen-wikis).
 
 ### Suche
 

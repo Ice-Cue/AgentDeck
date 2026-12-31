@@ -104,7 +104,7 @@ A completed work session, e.g. on a project, also goes into the wiki. The templa
 
 ## The Wiki panel
 
-Open the panel via **Wiki** in the activity bar. At the top there are three tabs and two buttons: the magnifier **Search in wiki** and the book **Start wiki session …**.
+Open the panel via **Wiki** in the activity bar. At the top there are four tabs and two buttons: the magnifier **Search in wiki** and the book **Start wiki session …**.
 
 While an AI session with wiki access is running, the panel shows the notice **AI is working here – please do not edit via Windows:** with links to the sessions. The header then shows **AI in wiki**.
 
@@ -126,6 +126,10 @@ Here you see, per AI session, what has changed in the wiki since it started. Det
 ### History
 
 The latest commits of the vault (number via `wiki.historyCount`) with time, author, number of files and commit ID. Use **Filter …** to search by subject or author. Clicking a commit expands its files; clicking a file shows the change as a diff.
+
+### Backups
+
+Snapshots of the whole wiki: back up now, compare with today, restore, and copies in other places. See [Backups of the whole wiki](#backups-of-the-whole-wiki).
 
 ### Search
 

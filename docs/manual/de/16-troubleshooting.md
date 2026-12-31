@@ -162,6 +162,20 @@ Die Werte erscheinen erst nach der nächsten Sitzung bzw. Antwort mit diesem Pro
 
 Siehe [Sicherheit und Zugang](15-security-and-access.md#test-server-und-ports).
 
+## Festplatte voll
+
+Klick in der Kopfzeile auf **HD**. Das Panel **Speicherplatz** zeigt gefahrlos Löschbares (Pakete, Zwischenspeicher, Papierkorb) und die größten Ordner und Dateien. Siehe [Speicherplatz aufräumen](13-updates-and-system.md#speicherplatz-aufräumen). Systempakete und Protokolle außerhalb des Home-Ordners räumt AgentDeck nicht auf.
+
+## Wiki-Sicherung wird nicht hochgeladen
+
+Der Grund steht im Wiki-Panel unter **Sicherungen** direkt am Ziel. AgentDeck versucht es stündlich wieder, mit **Jetzt hochladen** sofort.
+
+- **„Nextcloud lässt dein normales Passwort hier nicht zu“**: In Nextcloud unter **Einstellungen → Sicherheit** ein App-Passwort anlegen und das verwenden. Mit Zwei-Faktor-Anmeldung geht nur das.
+- **„Die Anmeldung ist abgelaufen oder wurde widerrufen“** (Google Drive, Dropbox, OneDrive): am Ziel auf **Neu anmelden** klicken. Passiert das bei Google jede Woche, ist die eigene App noch im Testmodus; veröffentliche sie in der Google-Konsole.
+- **„In diesem Ordner liegt schon eine Sicherung“**: das Sicherungs-Passwort dieser Sicherung eingeben oder einen anderen Ordner wählen.
+- **„Der Schlüssel des Servers hat sich geändert“** (SFTP): beim Anbieter nachsehen, ob der Server umgezogen ist. Erst dann das Ziel entfernen und neu hinzufügen, mit demselben Sicherungs-Passwort.
+- **Sicherungs-Passwort verloren:** Solange AgentDeck läuft, zeigt es das Schlüssel-Symbol am Ziel. Danach kommt niemand mehr an die Kopie.
+
 ## Hinweise zur Konfiguration
 
 Oben erscheint „… Hinweise zur Konfiguration“: Ein gespeicherter Wert war ungültig (z. B. von Hand in einer Datei geändert). AgentDeck hat dafür den Standard eingesetzt und läuft normal weiter. Prüfe die genannte Einstellung unter **Einstellungen** und setze sie neu. Siehe [Einstellungs-Referenz](14-settings-reference.md).

@@ -23,7 +23,7 @@ Was du bekommst:
 | Begriff | Bedeutung |
 |---|---|
 | **Gerät** | Ein Browser, in dem du AgentDeck benutzt, z. B. „Büro-PC“ oder „Handy“. Layout, Bereichsleiste, Tastenkürzel und Geräte-Einstellungen werden pro Gerät auf dem Server gespeichert. |
-| **Panel** | Ein Fenster in AgentDeck: Terminal, Editor, Vorschau, Explorer, Wiki, Projekte, Sitzungen, GPU-Aufträge, Profile, Kontingente, Einstellungen und mehr. Panels erscheinen als Tabs und lassen sich beliebig andocken. |
+| **Panel** | Ein Fenster in AgentDeck: Terminal, Editor, Vorschau, Explorer, Wiki, Projekte, Sitzungen, GPU-Aufträge, Profile, Kontingente, Speicherplatz, Einstellungen und mehr. Panels erscheinen als Tabs und lassen sich beliebig andocken. |
 | **Layout** | Die Anordnung der Panels auf dem Bildschirm. **Layout-Vorlagen** wie „Nur KI“, „KI + Editor“ oder „Arbeitsbereich“ wechseln die ganze Anordnung mit einem Klick. |
 | **Sitzung** | Eine Terminal-Sitzung (tmux) auf dem Server. Sie läuft weiter, wenn du den Browser schließt. Eine **KI-Sitzung** ist eine Sitzung, in der eine KI-CLI mit einem Profil läuft. |
 | **Profil** | Ein Konto für eine KI-CLI, z. B. „claude-privat“ und „claude-firma“. Jedes Profil hat eigene Anmeldung, eigenen Verlauf und eigene Einstellungen; mehrere laufen gleichzeitig. |
