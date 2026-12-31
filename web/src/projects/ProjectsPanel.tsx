@@ -1,12 +1,13 @@
 // Panel "projects": alle Projekte im Projektordner mit git-Stand, letzter Änderung und
 // laufenden Sitzungen; neues Projekt aus Vorlage, Archivieren, Projekt-Einstellungen (.agentdeck.json).
 // Löschen gibt es hier bewusst nicht.
-import { Archive, ArchiveRestore, BarChart3, Bot, CloudUpload, Eye, EyeOff, FileDiff, FolderPlus, FolderTree, Info, PenLine, RefreshCw, Settings2, SquareTerminal } from "lucide-react";
+import { Archive, ArchiveRestore, BarChart3, Bot, CloudUpload, Eye, EyeOff, FileDiff, FolderPlus, FolderTree, GitBranch, Info, PenLine, RefreshCw, Settings2, SquareTerminal } from "lucide-react";
 import { type FormEvent, type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectInfo, ProjectListResponse } from "../../../shared/src/projects.ts";
 import { showContextMenu } from "../files/ContextMenu.tsx";
 import { openAllProjectsStats, openProjectInfo, PROJECTS_CHANGED, renameProject, setExcludedFromTotals } from "./ProjectInfo.tsx";
 import { openPublish } from "./Publish.tsx";
+import { openWorktrees } from "./Worktrees.tsx";
 import { PROJECT_NAME_RE } from "../../../shared/src/projects.ts";
 import { resolveSetting, SETTINGS, type SettingValue, type SettingValues } from "../../../shared/src/settings.ts";
 import { newAiSession } from "../ai/NewAiSession.tsx";
@@ -81,7 +82,7 @@ export function ProjectsPanel() {
   // laufende Sitzungen je Projekt (über den Ordner der Sitzung)
   const sessionsOf = useMemo(() => {
     const running = terminals.filter((term) => term.endedAt === null);
-    return (p: ProjectInfo) => running.filter((term) => term.cwd === p.path || term.cwd.startsWith(p.path + "/"));
+    return (p: ProjectInfo) => running.filter((term) => term.cwd === p.path || term.cwd.startsWith(p.path + "/") || term.worktree?.project === p.name);
   }, [terminals]);
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -144,6 +145,7 @@ export function ProjectsPanel() {
               },
             ]
           : []),
+        ...(p.git ? [{ id: "worktrees", label: p.worktrees ? t("Arbeitskopien … · {n}", { n: p.worktrees }) : t("Arbeitskopien …"), icon: GitBranch, run: () => openWorktrees(p.name) }] : []),
         { id: "publish", label: t("Zu GitHub hochladen …"), icon: CloudUpload, run: () => openPublish(p.name) },
         "-",
         { id: "rename", label: t("Umbenennen …"), icon: PenLine, run: () => void renameProject(p.name) },
@@ -232,6 +234,11 @@ export function ProjectsPanel() {
                     <span className="badge muted" title={t("Kein git-Repo")}>
                       {t("kein git")}
                     </span>
+                  )}
+                  {p.worktrees > 0 && (
+                    <button className="badge link-btn" title={t("Arbeitskopien ansehen und übernehmen")} onClick={() => openWorktrees(p.name)}>
+                      <GitBranch size={11} /> {tn(p.worktrees, "1 Arbeitskopie", "{n} Arbeitskopien")}
+                    </button>
                   )}
                   {p.excludedFromTotals && (
                     <span className="badge muted" title={t("Zählt nicht in der Gesamtstatistik (Rechtsklick zum Ändern)")}>

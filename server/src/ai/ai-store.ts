@@ -74,6 +74,10 @@ export class AiStore {
       return o
         ? {
             resumeArgs: b.resumeArgs,
+            forkArgs: b.forkArgs,
+            resumeWithoutDirs: b.resumeWithoutDirs,
+            forkSameFolder: b.forkSameFolder,
+            promptArgs: b.promptArgs,
             sessionsDir: b.sessionsDir,
             profileHome: b.profileHome,
             shortcuts: b.shortcuts,

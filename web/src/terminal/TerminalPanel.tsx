@@ -1,11 +1,13 @@
 // Panel "terminal": zeigt eine Sitzung oder bietet die Auswahl an.
 // Panel schließen trennt nur; die Sitzung läuft auf dem Server weiter.
 import type { IDockviewPanelProps } from "dockview-react";
-import { ArrowRightLeft, BookOpen, Bot, FileArchive, FileText, Paperclip, Plus, Power, RotateCw, Undo2, Unplug, X } from "lucide-react";
+import { ArrowRightLeft, BookOpen, Bot, FileArchive, FileText, GitBranch, GitFork, Paperclip, Plus, Power, RotateCw, Send, Undo2, Unplug, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { getSetting, toast, useAppState, useSetting } from "../state/store.ts";
 import { newAiSession } from "../ai/NewAiSession.tsx";
+import { openFork, openHandoff } from "../ai/ForkHandoff.tsx";
+import { openWorktrees } from "../projects/Worktrees.tsx";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { type AttachmentPreview, formatSize, uploadImages } from "./images.ts";
 import { ExtraKeys, useShowExtraKeys } from "./ExtraKeys.tsx";
@@ -229,6 +231,11 @@ export function TerminalPanel({ api: panel, params }: IDockviewPanelProps<Params
                 ? t("verbinde …")
                 : t("getrennt · neuer Versuch in {n} s", { n: conn.retryIn })}
         </span>
+        {info?.worktree && (
+          <button className="badge link-btn" title={t("Arbeitskopie von „{projekt}“: ansehen, übernehmen, entfernen", { projekt: info.worktree.project })} onClick={() => openWorktrees(info.worktree!.project)}>
+            <GitBranch size={11} /> {info.worktree.name}
+          </button>
+        )}
         <span className="muted tiny ellipsis">{info?.cwd}</span>
         {info && info.viewers.length > 1 && <span className="muted tiny">· {tn(info.viewers.length - 1, "auch offen auf 1 weiteren", "auch offen auf {n} weiteren")}</span>}
         <span className="grow" />
@@ -253,6 +260,16 @@ export function TerminalPanel({ api: panel, params }: IDockviewPanelProps<Params
         {!ended && info?.autoSwitch?.possible && (
           <button className="icon-btn" title={t("Mit anderem Profil fortsetzen (anderes Konto desselben Anbieters, Verlauf bleibt)")} onClick={() => void switchProfile()}>
             <ArrowRightLeft size={15} />
+          </button>
+        )}
+        {!ended && info?.kind === "ai" && (
+          <button className="icon-btn" title={t("Arbeit an eine andere Sitzung übergeben …")} onClick={() => openHandoff(info, panel.id)}>
+            <Send size={15} />
+          </button>
+        )}
+        {!ended && info?.canFork && (
+          <button className="icon-btn" title={t("Gespräch abzweigen (zweiten Weg ausprobieren) …")} onClick={() => openFork(info, panel.id)}>
+            <GitFork size={15} />
           </button>
         )}
         <button className="icon-btn" title={t("Trennen (Sitzung läuft weiter)")} onClick={() => choose(undefined)}>

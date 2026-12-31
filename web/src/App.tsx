@@ -36,6 +36,8 @@ import { DesktopUpdateNotice } from "./ui/Desktop.tsx";
 import { ContextMenuHost } from "./files/ContextMenu.tsx";
 import { ProviderShortcutsHost } from "./ai/ProviderShortcuts.tsx";
 import { NewAiSessionHost } from "./ai/NewAiSession.tsx";
+import { ForkHandoffHost } from "./ai/ForkHandoff.tsx";
+import { WorktreesHost } from "./projects/Worktrees.tsx";
 import { NewGpuJobHost } from "./gpu/NewGpuJob.tsx";
 
 export function App() {
@@ -70,6 +72,8 @@ export function App() {
           <DesktopUpdateNotice />
         </>
       )}
+      <WorktreesHost />
+      <ForkHandoffHost />
       <NewAiSessionHost />
       <NewGpuJobHost />
       <AboutHost />

@@ -553,4 +553,7 @@ export const settings: Record<string, string> = {
   "So viele automatische Sicherungen bleiben, ältere werden gelöscht. Von Hand angelegte bleiben, bis du sie löschst.": "This many automatic backups are kept, older ones are deleted. Backups made by hand stay until you delete them.",
   "Ordner für Wiki-Sicherungen": "Folder for wiki backups",
   "Vollständiger Pfad auf dem Server, nicht im Wiki. Leer = im Datenordner von AgentDeck. Schreiben darf AgentDeck nur dort und unter dem Home-Ordner; für ein anderes Laufwerk dieses z. B. unter dem Home-Ordner einhängen. Vorhandene Sicherungen ziehen beim Ändern nicht mit um.": "Full path on the server, not inside the wiki. Empty = in AgentDeck's data folder. AgentDeck may only write there and below the home folder; to use another drive, mount it e.g. below the home folder. Existing backups do not move along when you change this.",
+  // Arbeitskopien
+  "Neue KI-Sitzungen in eigener Arbeitskopie": "New AI sessions in their own working copy",
+  "Im Dialog „Neue KI-Sitzung“ ist „Eigene Arbeitskopie“ dann in git-Projekten vorausgewählt: Die Sitzung arbeitet in einem eigenen Ordner mit eigenem Branch und kommt anderen Sitzungen im selben Projekt nicht in die Quere. Das Ergebnis holst du unter Projekte → Arbeitskopien zurück.": "In the “New AI session” dialog, “Own working copy” is then preselected in git projects: the session works in a separate folder with its own branch and does not get in the way of other sessions in the same project. You bring the result back under Projects → Working copies.",
 };

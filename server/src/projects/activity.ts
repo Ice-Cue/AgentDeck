@@ -2,6 +2,7 @@
 // (Eingabe in einem Terminal mit Ordner im Projekt, gespeicherte Datei im Editor).
 // Gespeichert wird nur Projektname + Minute, keine Inhalte.
 import type { DatabaseSync } from "node:sqlite";
+import { locate } from "./worktrees.ts";
 
 export class ActivityTracker {
   private readonly db: DatabaseSync;
@@ -15,10 +16,7 @@ export class ActivityTracker {
 
   // Projektname zu einem absoluten Pfad (oder null, wenn außerhalb des Projektordners)
   projectOf(absPath: string): string | null {
-    const root = this.root().replace(/\/+$/, "");
-    if (!absPath.startsWith(root + "/")) return null;
-    const name = absPath.slice(root.length + 1).split("/")[0] ?? "";
-    return name && !name.startsWith(".") ? name : null;
+    return locate(this.root(), absPath)?.project ?? null; // Arbeitskopien zählen zum Projekt
   }
 
   markPath(absPath: string, at = Date.now()): void {

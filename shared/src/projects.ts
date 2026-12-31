@@ -16,6 +16,41 @@ export const ExistingProjectName = z
 
 export const PROJECT_FILE = ".agentdeck.json";
 
+// ---------- Arbeitskopien (git worktree) ----------
+export const WORKTREES_DIR = ".worktrees"; // im Projektordner: .worktrees/<projekt>/<name>
+
+export interface WorktreeInfo {
+  name: string;
+  path: string;
+  branch: string | null; // deck/<name>, außer die KI hat gewechselt; null = losgelöst
+  ahead: number; // Commits, die im Projektordner fehlen
+  behind: number; // neuere Commits im Projektordner
+  dirty: number; // nicht eingecheckte Dateien
+  files: string[]; // durch Commits geänderte Dateien (höchstens 200)
+  filesTotal: number;
+  lastCommit: number;
+  sessions: number; // laufende Sitzungen
+  conflict: boolean; // offene Konflikte
+}
+export interface WorktreeListResponse {
+  branch: string | null; // Branch des Projektordners
+  copies: WorktreeInfo[];
+}
+export interface WorktreeMergeResult {
+  merged: boolean;
+  target: string;
+  commits: number; // 0 und merged=false: war schon übernommen
+  conflicts: string[]; // nicht leer: nichts geändert
+}
+// Ordner für eine neue Sitzung: gehört er zu einem Projekt, das eine Arbeitskopie erlaubt?
+export interface FolderInfo {
+  project: string | null;
+  copy: string | null; // Ordner liegt schon in dieser Arbeitskopie
+  canCopy: boolean;
+  changes: number; // nicht eingecheckte Änderungen in diesem Ordner
+  copyByDefault: boolean; // Einstellung ai.worktreeDefault
+}
+
 export interface ProjectInfo {
   name: string;
   path: string; // absolut auf dem Server
@@ -25,6 +60,7 @@ export interface ProjectInfo {
   excludedFromTotals: boolean; // zählt nicht in der Gesamtstatistik
   description: string;
   template: string | null;
+  worktrees: number; // Zahl der Arbeitskopien
 }
 
 export interface ProjectListResponse {

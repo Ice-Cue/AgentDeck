@@ -144,6 +144,8 @@ export interface TerminalInfo {
   customTitle: string | null; // vom Nutzer vergebener Name, hat Vorrang vor liveTitle
   // Profilwechsel bei knappem Kontingent; null = Anbieter kann nicht mit anderem Profil fortsetzen
   autoSwitch?: AutoSwitchState | null;
+  worktree?: { project: string; name: string } | null; // läuft in einer Arbeitskopie (git worktree)
+  canFork?: "copy" | "folder" | null; // Gespräch lässt sich abzweigen (folder: nur im selben Ordner)
 }
 
 export interface AutoSwitchState {
@@ -152,12 +154,19 @@ export interface AutoSwitchState {
   possible: boolean; // gemeinsamer Sitzungsverlauf an
 }
 
+// Eigene Arbeitskopie für die Sitzung: carry = offene Änderungen mitnehmen
+export const WorktreeOption = z.strictObject({ name: z.string().max(80).optional(), carry: z.boolean().optional() });
+export type WorktreeOption = z.infer<typeof WorktreeOption>;
+export const MAX_PROMPT = 60_000;
+
 export const NewAiSessionRequest = z.strictObject({
   kind: z.literal("ai"),
   profileId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
   cwd: z.string().max(1000).optional(),
   includeWiki: z.boolean().optional(),
   wiki: z.boolean().optional(), // Wiki-Sitzung: direkt im Vault
+  worktree: WorktreeOption.optional(),
+  prompt: z.string().trim().min(1).max(MAX_PROMPT).optional(), // erste Nachricht (Übergabe)
   backup: z.boolean().optional(), // Vorab-Sicherung des Vaults (Standard: Einstellung wiki.backupBeforeSession)
   cols: z.number().int().min(10).max(1000).optional(),
   rows: z.number().int().min(5).max(500).optional(),
@@ -166,6 +175,12 @@ export const NewAiSessionRequest = z.strictObject({
 export interface NewAiSessionResponse {
   id: string;
   warnings: string[];
+}
+
+// Übergabe: letzte Antwort der KI aus dem Verlauf, sonst der sichtbare Bildschirm
+export interface HandoffInfo {
+  text: string;
+  source: "answer" | "screen";
 }
 
 export interface AttachmentUploadResponse {

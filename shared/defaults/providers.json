@@ -12,6 +12,14 @@
       "--resume",
       "{id}"
     ],
+    "forkArgs": [
+      "--resume",
+      "{id}",
+      "--fork-session"
+    ],
+    "promptArgs": [
+      "--"
+    ],
     "sessionsDir": "projects",
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (offizieller Download, Signatur geprüft).",
     "loginHint": "Im Terminal /login eingeben und dem Link folgen; den Code danach ins Terminal einfügen.",
@@ -267,6 +275,15 @@
       "resume",
       "{id}"
     ],
+    "forkArgs": [
+      "fork",
+      "{id}"
+    ],
+    "resumeWithoutDirs": true,
+    "forkSameFolder": true,
+    "promptArgs": [
+      "--"
+    ],
     "sessionsDir": "sessions",
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (GitHub-Release von OpenAI, SHA-256 geprüft).",
     "loginHint": "Beim Profil auf „Anmelden“ klicken: Das Terminal zeigt einen Link und einen Code. Link öffnen, mit dem ChatGPT-Konto anmelden, Code eingeben. Falls ChatGPT das ablehnt: in den ChatGPT-Einstellungen unter Sicherheit die Gerätecode-Anmeldung für Codex erlauben.",
@@ -438,6 +455,13 @@
     "instructionsFile": "AGENTS.md",
     "imageRefFormat": "@{pfad}",
     "modelsFile": "models.json",
+    "forkArgs": [
+      "--fork",
+      "{id}"
+    ],
+    "promptArgs": [
+      "--"
+    ],
     "installHint": "In AgentDeck unter Profile → Anbieter auf „Installieren“ klicken (npm-Paket @earendil-works/pi-coding-agent, Prüfsummen und Registry-Signaturen geprüft).",
     "loginHint": "Eigene Server (OpenAI-kompatibel, z. B. llama.cpp, Ollama, vLLM, OpenRouter) beim Profil unter „Modelle“ eintragen; in pi mit /model wählen. Abos (z. B. Claude, ChatGPT) mit /login in der Sitzung. Achtung: pi fragt vor Befehlen nicht nach.",
     "shortcuts": [
@@ -646,6 +670,9 @@
     "resumeArgs": [
       "--conversation",
       "{id}"
+    ],
+    "promptArgs": [
+      "--prompt-interactive"
     ],
     "sessionsDir": ".gemini/antigravity-cli/conversations",
     "profileHome": true,

@@ -6,6 +6,7 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fmtDateTime, fmtTime, LANG_COOKIE, lang, t, tn } from "../../../shared/src/i18n.ts";
+import { WORKTREES_DIR } from "../../../shared/src/projects.ts";
 import { configPathFromEnv, loadConfig } from "../config.ts";
 import { installCliLang } from "./cli-lang.ts";
 
@@ -113,6 +114,8 @@ function projectContext(): { project: string; dir: string } {
   const rel = relative(root, cwd);
   if (!rel || rel.startsWith("..") || rel.startsWith(sep)) die(t("Bitte im Ordner eines Projekts aufrufen (unter {pfad}).", { pfad: root }));
   const project = rel.split(sep)[0]!;
+  // Der Worker liest Dateien aus dem Projektordner, nicht aus einer Arbeitskopie
+  if (project === WORKTREES_DIR) die(t("GPU-Aufträge gehen nur aus dem Projektordner, nicht aus einer Arbeitskopie. Bitte die Arbeitskopie zuerst übernehmen."));
   return { project, dir: join(root, project) };
 }
 

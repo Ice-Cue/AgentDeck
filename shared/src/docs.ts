@@ -203,6 +203,14 @@ export const Provider = z.strictObject({
   // Gespräch mit einem anderen Profil fortsetzen (Profilwechsel bei knappem Kontingent): Argumente vor allen
   // anderen, {id} = Sitzungs-ID, z. B. ["--resume","{id}"] oder ["resume","{id}"]
   resumeArgs: z.array(z.string().max(100)).min(1).max(10).refine((a) => a.some((x) => x.includes("{id}")), { error: () => t("muss {id} enthalten") }).optional(),
+  // Gespräch abzweigen: neue Sitzung mit dem bisherigen Verlauf, das Original bleibt unverändert. Wie resumeArgs
+  forkArgs: z.array(z.string().max(100)).min(1).max(10).refine((a) => a.some((x) => x.includes("{id}")), { error: () => t("muss {id} enthalten") }).optional(),
+  // Fortsetzen und Abzweigen nur ohne Zusatzordner (Codex ab 0.180 bricht mit --add-dir ab; die Rechte stehen im Gespräch)
+  resumeWithoutDirs: z.boolean().optional(),
+  // Abzweigen nur im Ordner des Gesprächs (Codex prüft die gespeicherten Rechte), nicht in eine Arbeitskopie
+  forkSameFolder: z.boolean().optional(),
+  // Erste Nachricht beim Start (Übergabe): Argumente am Ende, danach folgt der Text, z. B. ["--"]
+  promptArgs: z.array(z.string().max(100)).min(1).max(5).optional(),
   // Ordner im Profil (bei profileHome: im Home des Profils) mit den Gesprächsverläufen; wird für alle Profile des
   // Anbieters gemeinsam (ai.sharedSessions)
   sessionsDir: z

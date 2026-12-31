@@ -2233,6 +2233,16 @@ button.pill {
 .overlay:has(> .file-popup) {
   padding-top: 4vh;
 }
+/* Arbeitskopien: am Handy Knöpfe unter statt neben dem Text */
+@media (max-width: 700px) {
+  .worktrees .table td {
+    display: block;
+  }
+  .worktrees .table td.actions {
+    text-align: left;
+    white-space: normal;
+  }
+}
 .dialog.wide.file-popup {
   width: min(1200px, calc(100vw - 32px));
   max-height: 92vh;

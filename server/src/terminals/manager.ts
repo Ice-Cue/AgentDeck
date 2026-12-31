@@ -39,6 +39,8 @@ export type Describe = (row: Row) => {
   color: string | null;
   isWiki: boolean;
   autoSwitch?: AutoSwitchState | null;
+  worktree?: TerminalInfo["worktree"];
+  canFork?: TerminalInfo["canFork"];
 };
 
 export class TerminalError extends Error {}
@@ -174,6 +176,7 @@ export class TerminalManager {
     providerId?: string;
     includeWiki?: boolean;
     host?: string; // läuft per ssh dort; cwd ist dann ein Pfad auf dem Host
+    prompt?: string; // erste Nachricht: wird als letztes Argument angehängt, nicht gespeichert
     cols?: number;
     rows?: number;
   }): Promise<string> {
@@ -205,10 +208,19 @@ export class TerminalManager {
       env.AGENTDECK_SECRET_ENV = secretFile;
       command = ["/bin/sh", "-c", 'set -a; . "$AGENTDECK_SECRET_ENV"; set +a; rm -f "$AGENTDECK_SECRET_ENV"; unset AGENTDECK_SECRET_ENV; exec "$@"', "agentdeck", ...opts.command];
     }
+    // Erste Nachricht ebenfalls über eine Datei: tmux lehnt Befehle über etwa 16 KB ab
+    let promptFile: string | null = null;
+    if (opts.prompt) {
+      promptFile = join(dirname(this.tmux.socket), `.prompt-${id}`);
+      writeFileSync(promptFile, opts.prompt, { mode: 0o600, flag: "wx" });
+      env.AGENTDECK_PROMPT_FILE = promptFile;
+      command = ["/bin/sh", "-c", 'p=$(cat "$AGENTDECK_PROMPT_FILE"); rm -f "$AGENTDECK_PROMPT_FILE"; unset AGENTDECK_PROMPT_FILE; exec "$@" "$p"', "agentdeck", ...command];
+    }
     try {
       await this.tmux.newSession({ name: tmuxName, cwd: tmuxCwd, env, command, cols: opts.cols ?? 120, rows: opts.rows ?? 32 });
     } catch (err) {
       if (secretFile) rmSync(secretFile, { force: true });
+      if (promptFile) rmSync(promptFile, { force: true });
       throw new TerminalError(t("Sitzung konnte nicht gestartet werden: {fehler}", { fehler: (err as Error).message }));
     }
     this.db
@@ -361,6 +373,29 @@ export class TerminalManager {
       }
     }
     return false;
+  }
+
+  // Nachricht in eine laufende Sitzung einfügen und absenden (Übergabe). Als ein Einfügevorgang (bracketed paste),
+  // damit Zeilenumbrüche nicht einzeln abschicken; über eine Datei, weil tmux Befehle über etwa 16 KB ablehnt.
+  async paste(id: string, text: string): Promise<void> {
+    const r = this.row(id);
+    if (!r || r.ended_at !== null) throw new TerminalError(t("Sitzung läuft nicht."));
+    // Steuerzeichen raus: Ein ESC im Text könnte das Einfügen vorzeitig beenden
+    const clean = text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f\u0080-\u009f]/g, "");
+    const name = `ad-${randomBytes(4).toString("hex")}`;
+    const file = join(dirname(this.tmux.socket), `.paste-${name}`);
+    const target = `=${r.tmux_name}:`;
+    writeFileSync(file, clean, { mode: 0o600, flag: "wx" });
+    try {
+      await this.cancelCopyMode(id);
+      await this.tmux.run(["load-buffer", "-b", name, file]);
+      await this.tmux.run(["paste-buffer", "-d", "-p", "-r", "-b", name, "-t", target]);
+    } finally {
+      rmSync(file, { force: true });
+    }
+    // Die Programme verarbeiten einen großen Text erst; ein sofortiges Enter ginge darin unter
+    await new Promise((res) => setTimeout(res, 700));
+    await this.tmux.run(["send-keys", "-t", target, "Enter"]);
   }
 
   // Text der Sitzung (zum Markieren am Handy); Zeilenende-Leerzeichen und leere Endzeilen weg

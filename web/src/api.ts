@@ -1,4 +1,6 @@
 // Kleine Hilfen für die HTTP-API. Cookies schickt der Browser selbst mit.
+import type { HandoffInfo, WorktreeOption } from "../../shared/src/api.ts";
+import type { FolderInfo, WorktreeListResponse, WorktreeMergeResult } from "../../shared/src/projects.ts";
 import type { ApiError, AttachmentUploadResponse, NewAiSessionResponse, DesktopReleaseInfo, SessionInfo, SystemInfo, SystemLoad, SystemPackagesStatus, TerminalInfo, UpdateStatus } from "../../shared/src/api.ts";
 import type { ActivityBar, Device, DockLayout, HeaderBar, Keymap, LayoutTemplate, Profile, Provider, Theme } from "../../shared/src/docs.ts";
 import type { SettingValues } from "../../shared/src/settings.ts";
@@ -137,7 +139,18 @@ export const api = {
   setApiKey: (id: string, key: string) => request<{ ok: true }>("PUT", `/api/ai/profiles/${encodeURIComponent(id)}/key`, { key }),
   deleteApiKey: (id: string) => request<{ ok: true }>("DELETE", `/api/ai/profiles/${encodeURIComponent(id)}/key`),
   folders: () => request<{ folders: string[]; vault: string; vaultExists: boolean; defaultCwd: string }>("GET", "/api/ai/folders"),
-  startAi: (opts: { profileId: string; cwd?: string; includeWiki?: boolean; wiki?: boolean; host?: string; cols?: number; rows?: number }) =>
+  folderInfo: (cwd: string) => request<FolderInfo>("GET", `/api/ai/folder-info?cwd=${encodeURIComponent(cwd)}`),
+  forkAi: (id: string, worktree?: WorktreeOption) => request<NewAiSessionResponse>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/fork`, worktree ? { worktree } : {}),
+  handoff: (id: string) => request<HandoffInfo>("GET", `/api/ai/sessions/${encodeURIComponent(id)}/handoff`),
+  sendAi: (id: string, text: string) => request<{ ok: true }>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/send`, { text }),
+  worktrees: (project: string) => request<WorktreeListResponse>("GET", `/api/projects/${encodeURIComponent(project)}/worktrees`),
+  mergeWorktree: (project: string, name: string, commitMessage?: string) =>
+    request<WorktreeMergeResult>("POST", `/api/projects/${encodeURIComponent(project)}/worktrees/${encodeURIComponent(name)}/merge`, commitMessage ? { commitMessage } : {}),
+  updateWorktree: (project: string, name: string) =>
+    request<{ updated: boolean; conflicts: string[] }>("POST", `/api/projects/${encodeURIComponent(project)}/worktrees/${encodeURIComponent(name)}/update`, {}),
+  removeWorktree: (project: string, name: string, discard: boolean) =>
+    request<{ ok: true }>("DELETE", `/api/projects/${encodeURIComponent(project)}/worktrees/${encodeURIComponent(name)}${discard ? "?discard=1" : ""}`),
+  startAi: (opts: { profileId: string; cwd?: string; includeWiki?: boolean; wiki?: boolean; worktree?: WorktreeOption; prompt?: string; host?: string; cols?: number; rows?: number }) =>
     request<NewAiSessionResponse>("POST", "/api/ai/sessions", { kind: "ai", ...opts }),
   loginAi: (profileId: string) => request<NewAiSessionResponse>("POST", `/api/ai/profiles/${encodeURIComponent(profileId)}/login`, {}),
   restartAi: (id: string) => request<NewAiSessionResponse>("POST", `/api/ai/sessions/${encodeURIComponent(id)}/restart`, {}),

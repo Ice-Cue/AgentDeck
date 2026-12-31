@@ -1,15 +1,18 @@
 // API für Anbieter, Profile, KI-Sitzungen und Bild-Anhänge.
 import { lang, t, tn } from "../../shared/src/i18n.ts";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import type { SshHosts } from "./ssh/hosts.ts";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { fileURLToPath } from "node:url";
-import { type AttachmentUploadResponse, NewAiSessionRequest, type NewAiSessionResponse, type ServerEvent } from "../../shared/src/api.ts";
+import { type AttachmentUploadResponse, type HandoffInfo, MAX_PROMPT, NewAiSessionRequest, type NewAiSessionResponse, type ServerEvent, WorktreeOption } from "../../shared/src/api.ts";
+import type { FolderInfo } from "../../shared/src/projects.ts";
 import { resolveSetting } from "../../shared/src/settings.ts";
 import { AiStore, AiStoreError } from "./ai/ai-store.ts";
 import type { ProjectStore } from "./projects/store.ts";
+import { copiesDir, locate, WorktreeError } from "./projects/worktrees.ts";
+import { findSessionId, lastAnswer } from "./ai/transcripts.ts";
 import {
   AttachmentError,
   appendGitignore,
@@ -89,10 +92,26 @@ export function registerAiRoutes(
   const home = terminals.homeDir;
   const setting = <T,>(key: string) => resolveSetting(key, { global: store.getGlobalSettings() }).value as T;
   const fail = (reply: FastifyReply, err: unknown) => {
-    if (err instanceof SwitchError || err instanceof AiStoreError || err instanceof TerminalError || err instanceof AttachmentError || err instanceof InstallError || err instanceof WikiGitError || err instanceof ModelsFileError) {
+    if (err instanceof SwitchError || err instanceof AiStoreError || err instanceof TerminalError || err instanceof AttachmentError || err instanceof InstallError || err instanceof WikiGitError || err instanceof WorktreeError || err instanceof ModelsFileError) {
       return reply.code(400).send({ error: err.message });
     }
     throw err;
+  };
+
+  // Echter Pfad des Projektordners (cwd der Sitzungen ist aufgelöst); für die Liste zwischengespeichert
+  let projectsReal: string | null = null;
+  const projectsRoot = (): string => {
+    try {
+      projectsReal ??= realpathSync(config.paths.projects);
+    } catch {
+      return resolve(config.paths.projects);
+    }
+    return projectsReal;
+  };
+  // Arbeitskopie, in der ein Ordner liegt
+  const copyAt = (cwd: string) => {
+    const l = locate(projectsRoot(), cwd);
+    return l?.copy ? { project: l.project, name: l.copy } : null;
   };
 
   // Anzeige-Infos für die Terminal-Liste
@@ -105,6 +124,8 @@ export function registerAiRoutes(
       color: profile?.color ?? provider?.color ?? null,
       isWiki: resolve(r.cwd) === resolve(config.paths.vault),
       autoSwitch: r.kind === "ai" && r.ended_at === null && !r.host ? switcher.stateFor(r.id, r.provider_id) : null,
+      worktree: r.host ? null : copyAt(r.cwd),
+      canFork: r.kind === "ai" && r.ended_at === null && !r.host && provider?.enabled && provider.forkArgs ? (provider.forkSameFolder ? "folder" : "copy") : null,
     };
   };
 
@@ -594,7 +615,7 @@ export function registerAiRoutes(
 
   // ---------- KI-Sitzung starten ----------
   // resume: Gespräch (Sitzungs-ID des Werkzeugs) fortsetzen, z. B. nach einem Profilwechsel
-  const startAi = async (opts: { profileId: string; cwd?: string; includeWiki?: boolean; wiki?: boolean; backup?: boolean; cols?: number; rows?: number; resume?: string }) => {
+  const startAi = async (opts: { profileId: string; cwd?: string; includeWiki?: boolean; wiki?: boolean; backup?: boolean; cols?: number; rows?: number; resume?: string; fork?: string; prompt?: string; freshCopy?: boolean }) => {
     const profile = ai.profile(opts.profileId);
     if (!profile) throw new AiStoreError(t("Profil nicht gefunden."));
     const provider = ai.provider(profile.providerId);
@@ -611,7 +632,11 @@ export function registerAiRoutes(
     cwd = terminals.resolveCwd(cwd);
 
     const args = [...(provider.args ?? [])];
-    if (opts.resume) {
+    if (opts.fork) {
+      if (!provider.forkArgs) throw new AiStoreError(t("{anbieter} kann ein Gespräch nicht abzweigen.", { anbieter: provider.name }));
+      if (!/^[0-9a-fA-F-]{8,64}$/.test(opts.fork)) throw new AiStoreError(t("Ungültige Sitzungs-ID."));
+      args.unshift(...provider.forkArgs.map((a) => a.replaceAll("{id}", opts.fork!)));
+    } else if (opts.resume) {
       if (!provider.resumeArgs) throw new AiStoreError(t("{anbieter} kann ein Gespräch nicht fortsetzen.", { anbieter: provider.name }));
       if (!/^[0-9a-fA-F-]{8,64}$/.test(opts.resume)) throw new AiStoreError(t("Ungültige Sitzungs-ID."));
       // vor allen anderen Argumenten (bei Codex ein Unterbefehl)
@@ -619,12 +644,13 @@ export function registerAiRoutes(
     }
     // Im Docker-Container ist der Container die Sandbox (bubblewrap bräuchte gelockerte Sicherheitsoptionen)
     if (process.env.AGENTDECK_CONTAINER === "1" && provider.containerArgs) args.push(...provider.containerArgs);
+    const noDirs = !!provider.resumeWithoutDirs && !!(opts.resume || opts.fork);
     let includeWiki = false;
     // Startordner liegt schon im Wiki: nicht noch einmal einbinden (pi läse die Wiki-Regeln sonst doppelt)
     const inVault = cwd === resolve(vault) || cwd.startsWith(`${resolve(vault)}/`);
     if (!opts.wiki && opts.includeWiki && !inVault) {
       if (provider.addDirArg) {
-        args.push(provider.addDirArg, vault);
+        if (!noDirs) args.push(provider.addDirArg, vault);
         includeWiki = true;
       } else if (provider.contextArg) {
         // Kein Zusatzordner (z. B. pi, das ohnehin überall lesen und schreiben darf): Hinweis auf das
@@ -650,10 +676,16 @@ export function registerAiRoutes(
     if (memoryDir && !ensureMemory(memoryDir)) warnings.push(t("Ordner für das gemeinsame Gedächtnis fehlt: {pfad}", { pfad: dirname(memoryDir) }));
     else if (memoryDir) {
       const covered = [cwd, ...(includeWiki ? [vault] : [])].some((d) => memoryDir === resolve(d) || memoryDir.startsWith(resolve(d) + "/"));
-      if (provider.id !== "claude" && provider.addDirArg && !covered) args.push(provider.addDirArg, memoryDir);
+      if (provider.id !== "claude" && provider.addDirArg && !covered && !noDirs) args.push(provider.addDirArg, memoryDir);
     }
     const linkNote = linkInstructionFile(resolve(cwd), provider.instructionsFile, provider.id);
     if (linkNote) warnings.push(linkNote);
+
+    // Erste Nachricht (Übergabe) ganz am Ende, hinter allen Optionen; den Text hängt der Terminal-Manager an
+    if (opts.prompt) {
+      if (!provider.promptArgs) throw new AiStoreError(t("{anbieter} nimmt beim Start keine Nachricht an.", { anbieter: provider.name }));
+      args.push(...provider.promptArgs);
+    }
 
     const env: Record<string, string> = {};
     const configDir = resolve(profile.configDir);
@@ -747,7 +779,7 @@ export function registerAiRoutes(
     const projectLayer = await deps.projects.layerFor(cwd);
     // im Vault übernimmt die Vorab-Sicherung offene Änderungen, dort keine Warnung
     const vaultBackup = cwd === resolve(vault) && (opts.backup ?? setting<boolean>("wiki.backupBeforeSession"));
-    if (!vaultBackup && resolveSetting("ai.warnGitDirty", { global: store.getGlobalSettings(), project: projectLayer }).value) {
+    if (!vaultBackup && !opts.freshCopy && resolveSetting("ai.warnGitDirty", { global: store.getGlobalSettings(), project: projectLayer }).value) {
       const dirty = await gitDirtyCount(cwd);
       if (dirty) warnings.push(tn(dirty, "Im Projekt gibt es eine nicht eingecheckte Änderung. Es wurde nichts committet.", "Im Projekt gibt es {n} nicht eingecheckte Änderungen. Es wurde nichts committet."));
     }
@@ -769,7 +801,8 @@ export function registerAiRoutes(
 
     // Über eine Login-Shell starten (PATH, ~/.profile); Argumente bleiben getrennt ($@)
     const shell = setting<string>("terminal.shell") || "/bin/bash";
-    const folderName = cwd === vault ? "Wiki" : cwd.split("/").filter(Boolean).pop() ?? "/";
+    const copy = copyAt(cwd);
+    const folderName = cwd === vault ? "Wiki" : copy ? `${copy.project} ⑂ ${copy.name}` : cwd.split("/").filter(Boolean).pop() ?? "/";
     const id = await terminals.create({
       kind: "ai",
       title: `${provider.name} · ${profile.name} · ${folderName}`,
@@ -780,6 +813,7 @@ export function registerAiRoutes(
       profileId: profile.id,
       providerId: provider.id,
       includeWiki,
+      ...(opts.prompt ? { prompt: opts.prompt } : {}),
       ...(opts.cols ? { cols: opts.cols } : {}),
       ...(opts.rows ? { rows: opts.rows } : {}),
     });
@@ -791,10 +825,54 @@ export function registerAiRoutes(
     const body = NewAiSessionRequest.safeParse(req.body ?? {});
     if (!body.success) return reply.code(400).send({ error: t("Ungültige Angaben.") });
     try {
-      return await startAi(body.data);
+      const { worktree, ...opts } = body.data;
+      if (!worktree || opts.wiki) return await startAi(opts);
+      const cwd = opts.cwd || ai.profile(opts.profileId)?.defaultCwd;
+      if (!cwd) throw new WorktreeError(t("Eine Arbeitskopie gibt es nur für Projekte im Projektordner."));
+      return await inNewCopy(cwd, worktree, (dir) => startAi({ ...opts, cwd: dir, freshCopy: true }));
     } catch (err) {
       return fail(reply, err);
     }
+  });
+
+  // Neue Arbeitskopie anlegen und dort starten; startet die Sitzung nicht, verschwindet die Kopie wieder.
+  // Liegt cwd in einem Unterordner des Projekts, startet die Sitzung im selben Unterordner der Kopie.
+  const inNewCopy = async (cwd: string, opts: WorktreeOption, start: (dir: string) => Promise<NewAiSessionResponse>): Promise<NewAiSessionResponse> => {
+    const real = terminals.resolveCwd(cwd);
+    const at = locate(projectsRoot(), real);
+    if (!at) throw new WorktreeError(t("Eine Arbeitskopie gibt es nur für Projekte im Projektordner."));
+    const top = at.copy ? join(copiesDir(projectsRoot(), at.project), at.copy) : join(projectsRoot(), at.project);
+    const copy = await deps.projects.worktrees.create(at.project, { from: top, name: opts.name, carry: opts.carry });
+    try {
+      const sub = join(copy.path, relative(top, real));
+      const res = await start(existsSync(sub) ? sub : copy.path);
+      return { id: res.id, warnings: [...copy.warnings, ...res.warnings] };
+    } catch (err) {
+      await deps.projects.worktrees.remove(at.project, copy.name, true).catch((e: Error) => app.log.warn({ error: e.message }, "Arbeitskopie nach Fehlstart nicht entfernt"));
+      throw err;
+    }
+  };
+
+  // Ordner im Startdialog: Ist dort eine Arbeitskopie möglich, und wie ist sie voreingestellt?
+  app.get<{ Querystring: { cwd?: string } }>("/api/ai/folder-info", async (req): Promise<FolderInfo> => {
+    const none: FolderInfo = { project: null, copy: null, canCopy: false, changes: 0, copyByDefault: false };
+    let real: string;
+    try {
+      real = terminals.resolveCwd(String(req.query.cwd ?? ""));
+    } catch {
+      return none; // halb getippter Pfad
+    }
+    const at = locate(projectsRoot(), real);
+    if (!at) return none;
+    const canCopy = (await deps.projects.worktrees.repoDir(at.project)) !== null;
+    const project = await deps.projects.layerFor(real);
+    return {
+      project: at.project,
+      copy: at.copy,
+      canCopy,
+      changes: canCopy ? ((await gitDirtyCount(real)) ?? 0) : 0,
+      copyByDefault: resolveSetting("ai.worktreeDefault", { global: store.getGlobalSettings(), project }).value === true,
+    };
   });
 
   // Anmeldung eines Profils in eigenem Terminal (z. B. codex login --device-auth):
@@ -891,6 +969,25 @@ export function registerAiRoutes(
     }
     return null;
   };
+  // Sitzungs-ID des Werkzeugs: vom Hook gemeldet, sonst aus Prozess- bzw. Verlaufsdateien
+  const conversationId = (r: TerminalRow): string | null => {
+    const known = deps.attention.turnState(r.id).sessionId;
+    if (known) return known;
+    const p = r.profile_id ? ai.profile(r.profile_id) : undefined;
+    if (!p || !r.provider_id) return null;
+    if (r.provider_id === "claude") return claudeSessionFromProcess(resolve(p.configDir), r.tmux_name);
+    if (r.provider_id === "antigravity") return agyConversation(profileHome(p), r.cwd, r.created_at);
+    const alone = !terminals.allRows().some((x) => x.id !== r.id && x.ended_at === null && x.provider_id === r.provider_id && x.cwd === r.cwd);
+    return findSessionId(r.provider_id, resolve(p.configDir), r.cwd, r.created_at, alone);
+  };
+  const runningAi = (id: string): TerminalRow => {
+    const r = terminals.getRow(id);
+    if (!r || r.kind !== "ai" || !r.profile_id || !r.provider_id || r.host) throw new TerminalError(t("Keine KI-Sitzung."));
+    if (r.ended_at !== null) throw new TerminalError(t("Die Sitzung läuft nicht (mehr)."));
+    return r;
+  };
+  const screenTail = async (r: TerminalRow, lines: number) => (await terminals.tmux.capture(r.tmux_name, 0)).split("\n").filter((l) => l.trim()).slice(-lines).join("\n");
+
   // Offene Rückfrage im Terminal (Freigabe, Auswahlliste, Ordner-Vertrauen): dann nicht automatisch wechseln
   const WAITING_SCREEN = /Navigate · enter|enter (Confirm|Select|Toggle)|Do you want to|Do you trust|\(y\/n\)|Allow (once|always)|Approve|esc to (cancel|interrupt)/i;
   const switcher = new AutoSwitch({
@@ -938,8 +1035,7 @@ export function registerAiRoutes(
     screenWaiting: async (s) => {
       const r = terminals.getRow(s.id);
       if (!r || r.ended_at !== null) return true;
-      const tail = (await terminals.tmux.capture(r.tmux_name, 0)).split("\n").filter((l) => l.trim()).slice(-14).join("\n");
-      return WAITING_SCREEN.test(tail);
+      return WAITING_SCREEN.test(await screenTail(r, 14));
     },
     forgetTurn: (id) => deps.attention.forgetTurn(id),
     start: (o) => startAi({ profileId: o.profileId, cwd: o.cwd, includeWiki: o.includeWiki, wiki: resolve(o.cwd) === resolve(config.paths.vault), resume: o.resume }),
@@ -979,6 +1075,57 @@ export function registerAiRoutes(
       return await switcher.switchSession(req.params.id, target, null, true);
     } catch (err) {
       if (err instanceof SwitchError) req.log.info({ terminal: req.params.id, reason: err.message }, "Profilwechsel abgelehnt");
+      return fail(reply, err);
+    }
+  });
+
+  // ---------- Abzweigen und Übergeben ----------
+  // Neue Sitzung mit dem bisherigen Verlauf; das Original läuft unverändert weiter
+  app.post<{ Params: { id: string } }>("/api/ai/sessions/:id/fork", async (req, reply): Promise<NewAiSessionResponse | undefined> => {
+    const wt = WorktreeOption.optional().safeParse((req.body as { worktree?: unknown } | undefined)?.worktree);
+    if (!wt.success) return reply.code(400).send({ error: t("Ungültige Angaben.") });
+    try {
+      const r = runningAi(req.params.id);
+      if (wt.data && ai.provider(r.provider_id!)?.forkSameFolder) throw new AiStoreError(t("{anbieter} kann ein Gespräch nur im selben Ordner abzweigen.", { anbieter: ai.provider(r.provider_id!)!.name }));
+      const fork = conversationId(r);
+      if (!fork) throw new AiStoreError(t("Das Gespräch ist noch nicht bekannt. Bitte warten, bis die KI in dieser Sitzung einmal geantwortet hat."));
+      const start = (cwd: string) => startAi({ profileId: r.profile_id!, cwd, includeWiki: r.include_wiki === 1, wiki: resolve(cwd) === resolve(config.paths.vault), backup: false, fork, freshCopy: !!wt.data });
+      const res = wt.data ? await inNewCopy(r.cwd, wt.data, start) : await start(r.cwd);
+      const title = r.custom_title || r.live_title;
+      if (title) terminals.rename(res.id, t("Abzweig: {titel}", { titel: title.replace(/^(Abzweig|Fork): /, "") }));
+      return res;
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  // Was übergeben wird: letzte Antwort (bei Claude auch der Plan), sonst der sichtbare Bildschirm
+  app.get<{ Params: { id: string } }>("/api/ai/sessions/:id/handoff", async (req, reply): Promise<HandoffInfo | undefined> => {
+    try {
+      const r = runningAi(req.params.id);
+      const p = ai.profile(r.profile_id!);
+      const sid = conversationId(r);
+      const answer = p && sid ? lastAnswer(r.provider_id!, resolve(p.configDir), sid) : null;
+      // Platz für Aufgabe und Kopf der Nachricht lassen
+      const cut = (s: string) => (s.length > MAX_PROMPT - 5000 ? s.slice(0, MAX_PROMPT - 5000) + "\n…" : s);
+      return answer ? { text: cut(answer), source: "answer" } : { text: cut(await screenTail(r, 200)), source: "screen" };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  // Nachricht an eine laufende Sitzung. Nicht, wenn dort gerade gearbeitet oder etwas gefragt wird: Das
+  // abschließende Enter könnte sonst eine Freigabe bestätigen.
+  app.post<{ Params: { id: string } }>("/api/ai/sessions/:id/send", async (req, reply) => {
+    const text = (req.body as { text?: unknown } | undefined)?.text;
+    if (typeof text !== "string" || !text.trim() || text.length > MAX_PROMPT) return reply.code(400).send({ error: t("Ungültige Angaben.") });
+    try {
+      const r = runningAi(req.params.id);
+      if (WAITING_SCREEN.test(await screenTail(r, 14))) throw new TerminalError(t("Diese Sitzung arbeitet gerade oder wartet auf eine Antwort von dir. Bitte dort erst abschließen."));
+      deps.attention.input(r.id);
+      await terminals.paste(r.id, text.trim());
+      return { ok: true };
+    } catch (err) {
       return fail(reply, err);
     }
   });

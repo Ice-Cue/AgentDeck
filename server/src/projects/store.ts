@@ -29,6 +29,7 @@ import type { ActivityTracker } from "./activity.ts";
 import { type AiProfileRef, projectStats } from "./history.ts";
 import { projectLineStats } from "./stats.ts";
 import { gitStatus, publish } from "./publish.ts";
+import { copiesDir, locate, Worktrees } from "./worktrees.ts";
 
 // JSON in einem Projektordner (git-Repo, auch über SMB erreichbar) atomar schreiben. Scheitert das
 // Umbenennen (Sperren unter Windows/SMB, parallele Zugriffe), wird die Temp-Datei entfernt, damit kein
@@ -89,8 +90,10 @@ export interface ProjectStoreDeps {
 
 export class ProjectStore {
   private readonly deps: ProjectStoreDeps;
+  readonly worktrees: Worktrees;
   constructor(deps: ProjectStoreDeps) {
     this.deps = deps;
+    this.worktrees = new Worktrees({ root: deps.root, runningCwds: deps.runningCwds });
   }
 
   // Archiv-Ordner: vorhandene Schreibweise (z. B. _Archiv) gewinnt, sonst die Einstellung
@@ -116,9 +119,7 @@ export class ProjectStore {
   async projectOf(absPath: string): Promise<string | null> {
     const root = await realpath(this.deps.root()).catch(() => this.deps.root());
     const real = await realpath(absPath).catch(() => absPath);
-    if (!real.startsWith(root + "/")) return null;
-    const name = real.slice(root.length + 1).split("/")[0] ?? "";
-    return name && !name.startsWith(".") ? name : null;
+    return locate(root, real)?.project ?? null; // Arbeitskopien gehören zum Projekt
   }
 
   private async readDoc(dir: string): Promise<{ doc: ProjectDoc; exists: boolean; warnings: string[] }> {
@@ -187,6 +188,7 @@ export class ProjectStore {
         excludedFromTotals: prot[dirs[i]!]?.["stats.excludeFromTotals"] === true,
         description: doc.description,
         template: doc.template,
+        worktrees: await this.worktrees.count(dirs[i]!),
       });
     }
 
@@ -301,12 +303,19 @@ export class ProjectStore {
       );
   }
 
+  // git merkt sich für Arbeitskopien feste Pfade: vor dem Verschieben müssen sie weg sein
+  private async assertNoCopies(name: string): Promise<void> {
+    const n = await this.worktrees.count(name);
+    if (n) throw new ProjectError(tn(n, "„{projekt}“ hat noch eine Arbeitskopie. Bitte zuerst übernehmen oder entfernen (Rechtsklick → Arbeitskopien).", "„{projekt}“ hat noch {n} Arbeitskopien. Bitte zuerst übernehmen oder entfernen (Rechtsklick → Arbeitskopien).", { projekt: name }));
+  }
+
   async archive(name: string): Promise<string> {
     const root = this.deps.root();
     const archiveFolder = await this.archiveFolder();
     if (name.toLowerCase() === archiveFolder.toLowerCase()) throw new ProjectError(t("Das Archiv selbst lässt sich nicht archivieren."));
     const src = await this.projectPath(name);
     await this.assertIdle(src, name);
+    await this.assertNoCopies(name);
     const archDir = join(root, archiveFolder);
     await mkdir(archDir, { recursive: true });
     const dest = join(archDir, name);
@@ -339,6 +348,7 @@ export class ProjectStore {
     const src = await this.projectPath(oldName);
     if (oldName === newName) return { name: oldName, path: src };
     await this.assertIdle(src, oldName);
+    await this.assertNoCopies(oldName);
     const clash = (await readdir(root)).find((n) => n !== oldName && n.toLowerCase() === newName.toLowerCase());
     if (clash) throw new ProjectError(t("Im Projektordner gibt es schon „{name}“.", { name: clash }));
     const archived = (await readdir(join(root, archiveFolder)).catch(() => [] as string[])).find((n) => n.toLowerCase() === newName.toLowerCase());
@@ -486,7 +496,7 @@ export class ProjectStore {
     const { doc } = await this.readDoc(dir);
     return projectStats({
       dir,
-      formerPaths: doc.formerPaths,
+      formerPaths: [...doc.formerPaths, copiesDir(this.deps.root(), name)],
       isGit,
       docCreated: doc.created,
       profiles: this.deps.aiProfiles?.() ?? [],

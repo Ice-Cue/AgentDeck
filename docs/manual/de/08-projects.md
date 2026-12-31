@@ -25,12 +25,13 @@ Das Panel **Projekte** ist deine Übersicht über alle Ordner im Projektordner (
 - **↑** lokale Commits, die noch nicht hochgeladen sind, **↓** neuere Commits auf dem Server,
 - **kein git**, wenn das Projekt kein git-Repo ist,
 - **GPU: …**, wenn GPU-Aufträge des Projekts offen sind (Klick öffnet das GPU-Panel, siehe [GPU-Aufträge](11-gpu-jobs.md)),
+- **… Arbeitskopien**: Zahl der [Arbeitskopien](#arbeitskopien); ein Klick öffnet sie,
 - **… Sitzungen**: laufende Terminals und KI-Sitzungen im Projekt. Darunter stehen sie einzeln; ein Klick öffnet die Sitzung,
 - Beschreibung, **geändert vor …** und die verwendete **Vorlage**.
 
 Rechts stehen Knöpfe für **Infos**, **Im Explorer zeigen**, **Shell im Projekt öffnen**, **KI-Sitzung im Projekt …**, **Projekt-Einstellungen** und **Archivieren**.
 
-Mit **Rechtsklick** (am Handy langes Drücken) auf eine Projektzeile öffnest du das Kontextmenü mit allen Aktionen: **Infos …**, **Statistik …**, **Nicht in Gesamtstatistik** bzw. **In Gesamtstatistik mitzählen**, **Im Explorer zeigen**, **Shell im Projekt öffnen**, **KI-Sitzung im Projekt …**, **Änderungen (git) anzeigen**, **Zu GitHub hochladen …**, **Umbenennen …**, **Projekt-Einstellungen …** und **Archivieren …**.
+Mit **Rechtsklick** (am Handy langes Drücken) auf eine Projektzeile öffnest du das Kontextmenü mit allen Aktionen: **Infos …**, **Statistik …**, **Nicht in Gesamtstatistik** bzw. **In Gesamtstatistik mitzählen**, **Im Explorer zeigen**, **Shell im Projekt öffnen**, **KI-Sitzung im Projekt …**, **Änderungen (git) anzeigen**, **Arbeitskopien …**, **Zu GitHub hochladen …**, **Umbenennen …**, **Projekt-Einstellungen …** und **Archivieren …**.
 
 Branch, Änderungen und letzte Änderung liest das Panel regelmäßig neu, solange es sichtbar ist: **Einstellungen → Projekte & Wiki → Projektliste aktualisieren alle** (`projects.refreshSeconds`, Standard: 30 s, 0 = nur von Hand).
 
@@ -102,6 +103,29 @@ Den git-Stand siehst du direkt in der Projektzeile (Branch, **… geändert**, *
 
 - Klick auf **… geändert** oder Rechtsklick → **Änderungen (git) anzeigen** öffnet die Änderungsansicht gegenüber dem letzten Commit.
 - Startest du eine KI-Sitzung in einem Projekt mit nicht eingecheckten Änderungen, warnt AgentDeck vorher. Das steuert die Einstellung **Warnung bei offenen git-Änderungen** (`ai.warnGitDirty`, Standard: an), die du auch pro Projekt setzen kannst (siehe unten). Es wird nie automatisch committet.
+
+## Arbeitskopien
+
+Arbeiten zwei KI-Sitzungen gleichzeitig im selben Projekt, überschreiben sie sich leicht gegenseitig Dateien. Eine **Arbeitskopie** löst das: Die Sitzung bekommt einen eigenen Ordner mit eigenem Branch (technisch ein `git worktree`). Im Projektordner ändert sich nichts, bis du das Ergebnis übernimmst.
+
+**Anlegen:** beim Start einer Sitzung **Eigene Arbeitskopie** einschalten (siehe [KI-Sitzungen](04-ai-sessions.md#neue-ki-sitzung-starten)). Voraussetzung ist ein git-Projekt mit mindestens einem Commit; fürs Wiki gibt es keine Arbeitskopien. Immer vorauswählen: **Einstellungen → KI-Sitzungen → Sitzungen → Neue KI-Sitzungen in eigener Arbeitskopie** (`ai.worktreeDefault`), auch je Projekt.
+
+**Übernehmen:** Rechtsklick auf das Projekt → **Arbeitskopien …** (oder auf den Namen der Kopie in der Terminal-Leiste klicken). Je Kopie siehst du neue Commits, nicht eingecheckte Dateien und laufende Sitzungen.
+
+1. **In Projekt übernehmen** klicken. Sind Dateien noch nicht eingecheckt, fragt AgentDeck nach einer Commit-Nachricht und checkt sie ein.
+2. Die Änderungen landen im Branch, der im Projektordner gerade ausgecheckt ist. Hochgeladen wird nichts.
+3. Danach bietet AgentDeck an, die Kopie zu entfernen.
+
+**Bei Konflikten** (dieselbe Stelle wurde auch im Projektordner geändert) wird nichts übernommen, der Projektordner bleibt unberührt. Klicke auf **Neuen Stand holen** und sag der KI in der Arbeitskopie: „Löse die Merge-Konflikte und checke das Ergebnis ein.“ Danach geht das Übernehmen.
+
+**Entfernen** löscht Ordner und Branch der Kopie. Gibt es dort noch etwas, das nicht übernommen ist, fragt AgentDeck vorher und sagt, was verloren geht. Solange eine Sitzung in der Kopie läuft, lässt sie sich nicht entfernen.
+
+Gut zu wissen:
+
+- Die Kopien liegen im Projektordner unter `.worktrees/<Projekt>/<Name>`. git-Befehle funktionieren dort nur auf dem Server, nicht unter Windows über `P:`.
+- Ignorierte Dateien wie `node_modules` oder `.env` sind nicht dabei. Welche die Kopie trotzdem bekommen soll, schreibst du in eine Datei `.worktreeinclude` im Projekt (Schreibweise wie `.gitignore`, z. B. `.env`).
+- GPU-Aufträge gehen nur aus dem Projektordner.
+- Vor dem Archivieren oder Umbenennen eines Projekts müssen seine Arbeitskopien übernommen oder entfernt sein.
 
 ## Zu GitHub hochladen
 

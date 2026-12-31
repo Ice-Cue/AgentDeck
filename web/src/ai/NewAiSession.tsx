@@ -6,7 +6,9 @@ import { applyTemplateById, openTerminalSession } from "../layout/workbench.ts";
 import { toast } from "../state/store.ts";
 import { confirmDialog } from "../ui/dialogs.tsx";
 import { wikiApi } from "../wiki/wikiApi.ts";
+import type { WorktreeOption } from "../../../shared/src/api.ts";
 import { t } from "../../../shared/src/i18n.ts";
+import { useWorktree, WorktreeField } from "./WorktreeField.tsx";
 
 interface Request {
   wiki: boolean;
@@ -39,6 +41,8 @@ export interface StartOptions {
   vaultPath: string;
   nearPanelId?: string;
   groupId?: string;
+  worktree?: WorktreeOption;
+  prompt?: string; // erste Nachricht (Übergabe)
   onStarted?: (id: string) => void;
 }
 
@@ -70,7 +74,7 @@ export async function startAiSession(opts: StartOptions): Promise<string | null>
       if (!ok) return null;
     }
   }
-  const r = await api.startAi({ profileId: profile.id, wiki: opts.wiki, ...(opts.wiki ? {} : { cwd, includeWiki }) });
+  const r = await api.startAi({ profileId: profile.id, wiki: opts.wiki, ...(opts.wiki ? {} : { cwd, includeWiki, ...(opts.worktree ? { worktree: opts.worktree } : {}) }), ...(opts.prompt ? { prompt: opts.prompt } : {}) });
   for (const w of r.warnings) toast(w, "warn");
   if (profile.layoutTemplate) applyTemplateById(profile.layoutTemplate);
   if (opts.onStarted && !profile.layoutTemplate) opts.onStarted(r.id);
@@ -101,6 +105,7 @@ function NewAiSessionDialog({ req }: { req: Request }) {
   const [vaultPath, setVaultPath] = useState("");
   const [defaultCwd, setDefaultCwd] = useState("");
   const [busy, setBusy] = useState(false);
+  const worktree = useWorktree(req.wiki ? "" : cwd);
 
   useEffect(() => {
     void Promise.all([api.profiles(), api.providers(), api.folders()]).then(([p, prov, f]) => {
@@ -131,7 +136,7 @@ function NewAiSessionDialog({ req }: { req: Request }) {
     if (!profile) return;
     setBusy(true);
     try {
-      const id = await startAiSession({ profile, provider, wiki: req.wiki, cwd, includeWiki, vaultPath, nearPanelId: req.nearPanelId, groupId: req.groupId, onStarted: req.onStarted });
+      const id = await startAiSession({ profile, provider, wiki: req.wiki, cwd, includeWiki, vaultPath, nearPanelId: req.nearPanelId, groupId: req.groupId, worktree: worktree.option, onStarted: req.onStarted });
       if (id) close(id);
     } catch (err) {
       toast((err as Error).message, "error");
@@ -196,6 +201,7 @@ function NewAiSessionDialog({ req }: { req: Request }) {
                   <input type="checkbox" checked={includeWiki} onChange={(e) => setIncludeWiki(e.target.checked)} disabled={!vaultExists || cwd === vaultPath} />
                   <span>{provider && !provider.addDirArg && !provider.contextArg ? t("Wiki einbinden (dieser Anbieter kennt keinen Zusatzordner)") : t("Wiki einbinden")}</span>
                 </label>
+                <WorktreeField s={worktree} />
                 {!vaultExists && <p className="muted tiny">{t("Der Vault-Ordner fehlt noch (Einstellung des Wiki-Pfads prüfen).")}</p>}
               </>
             )}

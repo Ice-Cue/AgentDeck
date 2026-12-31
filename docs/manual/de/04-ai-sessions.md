@@ -17,6 +17,8 @@ Voraussetzung ist mindestens ein Profil, siehe [Profile und Anbieter](05-profile
 - [Umbenennen](#umbenennen)
 - [Trennen, beenden, neu starten](#trennen-beenden-neu-starten)
 - [Ein Gespräch fortsetzen](#ein-gespräch-fortsetzen)
+- [Gespräch abzweigen](#gespräch-abzweigen)
+- [Arbeit an eine andere KI übergeben](#arbeit-an-eine-andere-ki-übergeben)
 - [Dateien anhängen](#dateien-anhängen)
 - [Text markieren und kopieren](#text-markieren-und-kopieren)
 - [Hinweise „fertig“ und „wartet“](#hinweise-fertig-und-wartet)
@@ -41,7 +43,8 @@ So startest du eine Sitzung:
 2. Unter **Profil** das Konto wählen. Angezeigt wird „Anbieter · Profilname“, bei Profilen mit API-Schlüssel mit dem Zusatz „(API-Schlüssel)“. Ist das Werkzeug noch nicht installiert, steht darunter ein Hinweis.
 3. Unter **Ordner** den Arbeitsordner wählen oder eintippen. Die Liste schlägt das Wiki, den Projektordner und alle Projekte vor. Vorbelegt ist der **Standard-Arbeitsordner** des Profils, sonst der Ordner aus der Einstellung **Startordner für KI-Sitzungen** (`ai.defaultCwd`, Standard: Wiki).
 4. Optional **Wiki einbinden** einschalten: Die KI darf dann zusätzlich im Wiki lesen und schreiben (mehr dazu in [Profile und Anbieter](05-profiles-and-providers.md#wiki-einbinden)). Liegt der Ordner schon im Wiki, ist der Schalter gesperrt.
-5. **Starten** klicken. Die Sitzung öffnet sich in einem Terminal-Panel.
+5. In git-Projekten optional **Eigene Arbeitskopie** einschalten: Die Sitzung bekommt einen eigenen Ordner mit eigenem Branch und kommt anderen Sitzungen im selben Projekt nicht in die Quere. Mehr dazu unter [Arbeitskopien](08-projects.md#arbeitskopien).
+6. **Starten** klicken. Die Sitzung öffnet sich in einem Terminal-Panel.
 
 Was beim Start noch passieren kann:
 
@@ -105,6 +108,33 @@ Der Verlauf liegt im Werkzeug, nicht in AgentDeck. So findest du ein altes Gespr
 3. Alternativ mit der ID aus der Datei `sessions.md` im Wiki, die AgentDeck bei jedem Sitzungsstart und -ende aktualisiert: `claude --resume <id>`, `codex resume <id>`, `pi --session <id>` oder `agy --conversation <id>` in einer Shell im selben Ordner.
 
 Ein laufendes Gespräch mit einem **anderen Konto** desselben Anbieters fortsetzen (z. B. weil das Kontingent knapp ist): Pfeil-Symbol **Mit anderem Profil fortsetzen** in der Terminal-Leiste. Das ist in [Kontingente und Profilwechsel](06-quotas-and-profile-switch.md) beschrieben.
+
+## Gespräch abzweigen
+
+Du willst einen zweiten Weg ausprobieren, ohne den ersten aufzugeben? Das Gabel-Symbol **Gespräch abzweigen** in der Terminal-Leiste startet eine zweite Sitzung, die den ganzen bisherigen Verlauf kennt. Das Original läuft unverändert weiter.
+
+1. Warten, bis die KI mindestens einmal geantwortet hat, dann auf das Gabel-Symbol klicken.
+2. **Eigene Arbeitskopie** ist in git-Projekten vorausgewählt, damit sich beide Sitzungen nicht gegenseitig Dateien ändern. **Nicht eingecheckte Änderungen mitnehmen** überträgt auch, was noch nicht committet ist.
+3. **Abzweigen** klicken. Hat die Sitzung einen Namen, heißt die neue „Abzweig: …“.
+
+| Werkzeug | Abzweigen |
+|---|---|
+| Claude Code, pi | ja, auch in eine eigene Arbeitskopie |
+| Codex | nur im selben Ordner (Codex prüft die gespeicherten Rechte des Gesprächs) |
+| Antigravity | nein, das Werkzeug bietet es nicht an |
+
+## Arbeit an eine andere KI übergeben
+
+Zum Beispiel: Claude plant, Codex setzt um, eine dritte Sitzung prüft. Das Papierflieger-Symbol **Arbeit an eine andere Sitzung übergeben** in der Terminal-Leiste öffnet den Dialog:
+
+1. **An:** ein Profil für eine neue Sitzung oder eine laufende KI-Sitzung wählen.
+2. **Aufgabe:** **Umsetzen**, **Prüfen** oder **Eigene Anweisung**. Der Text darunter lässt sich ändern.
+3. **Inhalt:** vorbelegt mit der letzten Antwort der KI, bei Claude im Plan-Modus mit dem Plan. Bei Antigravity steht dort der sichtbare Bildschirm; kürze ihn auf das Wesentliche.
+4. **Übergeben** klicken. Die andere Sitzung startet im selben Ordner und beginnt sofort. Auf Wunsch bekommt sie eine **Eigene Arbeitskopie**.
+
+An eine laufende Sitzung geht die Nachricht nur, wenn sie gerade nichts tut und keine Frage offen ist. Sonst könnte das Absenden aus Versehen eine Freigabe bestätigen. AgentDeck übergibt nie von selbst, jeder Schritt ist ein Klick von dir.
+
+> **Hinweis:** Claude Code, Codex und Antigravity fragen in einem neuen Ordner zuerst, ob du ihm vertraust. Die Nachricht wird danach bearbeitet.
 
 ## Dateien anhängen
 
@@ -201,6 +231,7 @@ Alle unter **Einstellungen → KI-Sitzungen**, sofern nicht anders genannt.
 | Einstellung | Schlüssel | Standard | Wirkung |
 |---|---|---|---|
 | Warnung bei offenen git-Änderungen | `ai.warnGitDirty` | an | Hinweis beim Start in einem git-Projekt mit offenen Änderungen; auch je Projekt einstellbar |
+| Neue KI-Sitzungen in eigener Arbeitskopie | `ai.worktreeDefault` | aus | „Eigene Arbeitskopie“ im Startdialog vorausgewählt; auch je Projekt einstellbar |
 | Lieblings-KI für den Schnellstart | `ai.quickProfile` | nicht gewählt | Profil, das der Blitz-Knopf ohne Dialog startet |
 | Startordner für KI-Sitzungen | `ai.defaultCwd` | Wiki | Wiki oder Projektordner; der Standard-Ordner im Profil hat Vorrang |
 | Ordner für Profil-Konfigurationen | `ai.profilesRoot` | leer = `~/.ai-profiles` | wo die Config-Ordner der Profile entstehen |

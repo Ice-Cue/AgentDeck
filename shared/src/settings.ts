@@ -580,6 +580,18 @@ export const SETTINGS: SettingDef[] = [
     scope: "project",
   },
   {
+    key: "ai.worktreeDefault",
+    type: "bool",
+    default: false,
+    group: "ki",
+    basic: true,
+    section: "Sitzungen",
+    label: "Neue KI-Sitzungen in eigener Arbeitskopie",
+    description:
+      "Im Dialog „Neue KI-Sitzung“ ist „Eigene Arbeitskopie“ dann in git-Projekten vorausgewählt: Die Sitzung arbeitet in einem eigenen Ordner mit eigenem Branch und kommt anderen Sitzungen im selben Projekt nicht in die Quere. Das Ergebnis holst du unter Projekte → Arbeitskopien zurück.",
+    scope: "project",
+  },
+  {
     key: "ai.piApproval",
     type: "select",
     default: "ask",

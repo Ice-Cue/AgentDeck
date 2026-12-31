@@ -25,12 +25,13 @@ Open the **Projects** panel from the activity bar. At the top you find:
 - **↑** local commits not pushed yet, **↓** newer commits on the server,
 - **no git** if the project is not a git repo,
 - **GPU: …** if the project has open GPU jobs (a click opens the GPU panel, see [GPU jobs](11-gpu-jobs.md)),
+- **… working copies**: the number of [working copies](#working-copies); a click opens them,
 - **… sessions**: running terminals and AI sessions in the project. They are listed individually below; a click opens the session,
 - the description, **changed … ago** and the **template** used.
 
 On the right there are buttons for **Info**, **Show in explorer**, **Open shell in project**, **AI session in project …**, **Project settings** and **Archive**.
 
-**Right-click** a project row (long-press on the phone) to open the context menu with all actions: **Info …**, **Statistics …**, **Exclude from overall statistics** or **Count in overall statistics**, **Show in explorer**, **Open shell in project**, **AI session in project …**, **Show changes (git)**, **Upload to GitHub …**, **Rename …**, **Project settings …** and **Archive …**.
+**Right-click** a project row (long-press on the phone) to open the context menu with all actions: **Info …**, **Statistics …**, **Exclude from overall statistics** or **Count in overall statistics**, **Show in explorer**, **Open shell in project**, **AI session in project …**, **Show changes (git)**, **Working copies …**, **Upload to GitHub …**, **Rename …**, **Project settings …** and **Archive …**.
 
 The panel re-reads branch, changes and last modification regularly while it is visible: **Settings → Projects & wiki → Refresh project list every** (`projects.refreshSeconds`, default: 30 s, 0 = manually only).
 
@@ -102,6 +103,29 @@ You see the git status directly in the project row (branch, **… changed**, **�
 
 - Clicking **… changed** or right-click → **Show changes (git)** opens the changes view compared to the last commit.
 - If you start an AI session in a project with uncommitted changes, AgentDeck warns you first. This is controlled by the setting **Warn about uncommitted git changes** (`ai.warnGitDirty`, default: on), which you can also set per project (see below). Nothing is ever committed automatically.
+
+## Working copies
+
+When two AI sessions work in the same project at the same time, they easily overwrite each other's files. A **working copy** solves this: the session gets a separate folder with its own branch (technically a `git worktree`). Nothing changes in the project folder until you merge the result.
+
+**Create:** turn on **Own working copy** when starting a session (see [AI sessions](04-ai-sessions.md#start-a-new-ai-session)). This needs a git project with at least one commit; there are no working copies for the wiki. To always preselect it: **Settings → AI sessions → Sessions → New AI sessions in their own working copy** (`ai.worktreeDefault`), also per project.
+
+**Merge:** right-click the project → **Working copies …** (or click the name of the copy in the terminal bar). For each copy you see new commits, uncommitted files and running sessions.
+
+1. Click **Merge into project**. If files are not committed yet, AgentDeck asks for a commit message and commits them.
+2. The changes end up in the branch currently checked out in the project folder. Nothing is uploaded.
+3. AgentDeck then offers to remove the copy.
+
+**In case of conflicts** (the same place was also changed in the project folder) nothing is merged and the project folder stays untouched. Click **Fetch latest state** and tell the AI in the working copy: “Resolve the merge conflicts and commit the result.” After that you can merge.
+
+**Remove** deletes the folder and branch of the copy. If it still contains something that has not been merged, AgentDeck asks first and says what will be lost. While a session is running in the copy, it cannot be removed.
+
+Good to know:
+
+- The copies are in the projects folder under `.worktrees/<project>/<name>`. git commands only work there on the server, not on Windows via `P:`.
+- Ignored files such as `node_modules` or `.env` are not included. To give the copy some of them anyway, list them in a file `.worktreeinclude` in the project (same syntax as `.gitignore`, e.g. `.env`).
+- GPU jobs only work from the project folder.
+- Before archiving or renaming a project, its working copies must be merged or removed.
 
 ## Uploading to GitHub
 

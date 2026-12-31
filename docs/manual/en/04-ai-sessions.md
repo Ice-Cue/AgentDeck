@@ -17,6 +17,8 @@ You need at least one profile first, see [Profiles and providers](05-profiles-an
 - [Rename](#rename)
 - [Disconnect, stop, restart](#disconnect-stop-restart)
 - [Resume a conversation](#resume-a-conversation)
+- [Fork a conversation](#fork-a-conversation)
+- [Hand work over to another AI](#hand-work-over-to-another-ai)
 - [Attach files](#attach-files)
 - [Select and copy text](#select-and-copy-text)
 - [“Done” and “waiting” notices](#done-and-waiting-notices)
@@ -41,7 +43,8 @@ To start a session:
 2. Under **Profile**, choose the account. It is shown as “Provider · profile name”; profiles with an API key carry “(API key)”. If the tool is not installed yet, a notice appears below.
 3. Under **Folder**, choose or type the working folder. The list suggests the wiki, the project folder and all projects. It is prefilled with the profile's **Default working folder**, otherwise with the folder from the setting **Start folder for AI sessions** (`ai.defaultCwd`, default: wiki).
 4. Optionally turn on **Include wiki**: the AI may then also read and write in the wiki (more in [Profiles and providers](05-profiles-and-providers.md#include-wiki)). If the folder is already inside the wiki, the switch is disabled.
-5. Click **Start**. The session opens in a terminal panel.
+5. In git projects you can turn on **Own working copy**: the session gets a separate folder with its own branch and does not get in the way of other sessions in the same project. More under [Working copies](08-projects.md#working-copies).
+6. Click **Start**. The session opens in a terminal panel.
 
 What else can happen when starting:
 
@@ -105,6 +108,33 @@ The history lives in the tool, not in AgentDeck. To find an old conversation aga
 3. Alternatively use the ID from the file `sessions.md` in the wiki, which AgentDeck updates whenever a session starts or ends: `claude --resume <id>`, `codex resume <id>`, `pi --session <id>` or `agy --conversation <id>` in a shell in the same folder.
 
 To continue a running conversation with **another account** of the same provider (e.g. because the quota is running low), use the arrow icon **Continue with another profile** in the terminal bar. This is described in [Quotas and profile switch](06-quotas-and-profile-switch.md).
+
+## Fork a conversation
+
+Want to try a second approach without giving up the first? The fork icon **Fork conversation** in the terminal bar starts a second session that knows the whole conversation so far. The original keeps running unchanged.
+
+1. Wait until the AI has answered at least once, then click the fork icon.
+2. **Own working copy** is preselected in git projects so that the two sessions do not change each other's files. **Take uncommitted changes along** also transfers what has not been committed yet.
+3. Click **Fork**. If the session has a name, the new one is called “Fork: …”.
+
+| Tool | Fork |
+|---|---|
+| Claude Code, pi | yes, also into a separate working copy |
+| Codex | only in the same folder (Codex checks the saved permissions of the conversation) |
+| Antigravity | no, the tool does not offer it |
+
+## Hand work over to another AI
+
+For example: Claude plans, Codex implements, a third session reviews. The paper plane icon **Hand work over to another session** in the terminal bar opens the dialog:
+
+1. **To:** choose a profile for a new session or a running AI session.
+2. **Task:** **Implement**, **Review** or **Own instruction**. The text below can be edited.
+3. **Content:** filled with the AI's last answer, or with the plan if Claude is in plan mode. For Antigravity it contains the visible screen; shorten it to what matters.
+4. Click **Hand over**. The other session starts in the same folder and begins right away. If you like, it gets its **Own working copy**.
+
+A message only goes to a running session if it is idle and has no open question. Otherwise submitting it could accidentally confirm an approval. AgentDeck never hands over on its own; every step is a click by you.
+
+> **Note:** In a new folder, Claude Code, Codex and Antigravity first ask whether you trust it. The message is processed after that.
 
 ## Attach files
 
@@ -201,6 +231,7 @@ All under **Settings → AI sessions** unless stated otherwise.
 | Setting | Key | Default | Effect |
 |---|---|---|---|
 | Warn about uncommitted git changes | `ai.warnGitDirty` | on | notice when starting in a git project with uncommitted changes; can also be set per project |
+| New AI sessions in their own working copy | `ai.worktreeDefault` | off | “Own working copy” preselected in the start dialog; can also be set per project |
 | Favorite AI for quick start | `ai.quickProfile` | not selected | profile the lightning button starts without a dialog |
 | Start folder for AI sessions | `ai.defaultCwd` | Wiki | wiki or project folder; the profile's default folder takes precedence |
 | Folder for profile configurations | `ai.profilesRoot` | empty = `~/.ai-profiles` | where the profiles' config folders are created |
