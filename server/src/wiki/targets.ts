@@ -1,14 +1,16 @@
 // Kopien der Wiki-Sicherungen an anderen Orten: restic verschlüsselt und überträgt nur Neues, rclone stellt die
-// Verbindung her (WebDAV, SFTP, S3). Zugangsdaten und Sicherungs-Passwörter liegen nur in <daten>/secrets (600) und
-// gehen als Umgebungsvariablen an die Programme, nie als Argument (in der Prozessliste sichtbar).
+// Verbindung her (WebDAV, SFTP, S3, Google Drive, Dropbox, OneDrive). Zugangsdaten und Sicherungs-Passwörter liegen nur in <daten>/secrets (600) und
+// gehen als Umgebungsvariablen an die Programme, nie als Argument (in der Prozessliste sichtbar). Cloud-Dienste haben
+// stattdessen eine eigene rclone-Konfiguration dort: rclone erneuert den Zugang und muss ihn zurückschreiben können.
 import { spawn } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { t } from "../../../shared/src/i18n.ts";
-import type { WikiRemoteSnapshot, WikiTargetInfo, WikiTargetInput, WikiTargetJob, WikiTargetState } from "../../../shared/src/wiki.ts";
+import { isWikiCloud, type WikiCloudType, type WikiRemoteSnapshot, type WikiTargetInfo, type WikiTargetInput, type WikiTargetJob, type WikiTargetState } from "../../../shared/src/wiki.ts";
 import { exec } from "../ssh/keys.ts";
+import { type CloudAccess, CloudLogin } from "./cloud-login.ts";
 import { ensureTools, type Tools } from "./backup-tools.ts";
 import type { WikiSnapshots } from "./snapshots.ts";
 
@@ -17,6 +19,8 @@ export class TargetsError extends Error {}
 interface Stored extends Omit<WikiTargetInput, "repoPassword"> {
   id: string;
   repoPassword: string;
+  clientId?: string; // eigene App-Kennung (Cloud-Dienste)
+  clientSecret?: string;
   enabled: boolean;
   lastSnapshot: string | null; // lokale Sicherung, die zuletzt hochgeladen wurde
   lastOk: number | null;
@@ -71,6 +75,10 @@ export function checkTarget(i: WikiTargetInput): WikiTargetInput {
     need(!path.startsWith("/"), t("Bucket"));
     return { ...base, endpoint: i.endpoint!, region: i.region ?? "", accessKey: i.accessKey!, secretKey: i.secretKey! };
   }
+  if (isWikiCloud(i.type)) {
+    need(!path.startsWith("/"), t("Ordner am Ziel"));
+    return base;
+  }
   throw new TargetsError(t("Unbekannte Art von Ziel."));
 }
 
@@ -78,6 +86,8 @@ function checkHost(host: string | undefined, port: number): void {
   if (!/^[A-Za-z0-9][A-Za-z0-9.:-]{0,250}$/.test(host ?? "")) throw new TargetsError(t("Bitte prüfen: {feld}", { feld: t("Server") }));
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new TargetsError(t("Bitte prüfen: {feld}", { feld: t("Port") }));
 }
+
+const CLOUD_NAME: Record<WikiCloudType, string> = { drive: "Google Drive", dropbox: "Dropbox", onedrive: "OneDrive" };
 
 // gut abzuschreiben: ohne 0/O, 1/l/I; 30 Zeichen aus 31 ≈ 148 Bit
 function newPassword(): string {
@@ -93,6 +103,7 @@ export class WikiTargets {
   private readonly retryAt = new Map<string, number>();
   private child: ReturnType<typeof spawn> | null = null;
   private closed = false;
+  private readonly login = new CloudLogin();
 
   constructor(o: WikiTargets["o"]) {
     this.o = o;
@@ -129,7 +140,7 @@ export class WikiTargets {
       id: s.id,
       name: s.name,
       type: s.type,
-      where: s.type === "webdav" ? `${s.url} · ${s.path}` : s.type === "sftp" ? `${s.user}@${s.host}${s.port === 22 ? "" : `:${s.port}`} · ${s.path}` : `${s.endpoint} · ${s.path}`,
+      where: isWikiCloud(s.type) ? `${CLOUD_NAME[s.type]} · ${s.path}` : s.type === "webdav" ? `${s.url} · ${s.path}` : s.type === "sftp" ? `${s.user}@${s.host}${s.port === 22 ? "" : `:${s.port}`} · ${s.path}` : `${s.endpoint} · ${s.path}`,
       enabled: s.enabled,
       lastOk: s.lastOk,
       lastBytes: s.lastBytes,
@@ -152,7 +163,45 @@ export class WikiTargets {
     this.one(id);
     if (this.job) throw new TargetsError(t("Es läuft gerade eine Übertragung."));
     this.write(this.read().filter((x) => x.id !== id));
-    rmSync(join(this.o.dataDir, "secrets", `wiki-ziel-${id}.known_hosts`), { force: true });
+    for (const end of ["known_hosts", "conf"]) rmSync(this.side(id, end), { force: true });
+  }
+
+  private side(id: string, end: string): string {
+    return join(this.o.dataDir, "secrets", `wiki-ziel-${id}.${end}`);
+  }
+
+  // ---------- Anmeldung bei Cloud-Diensten ----------
+  // targetId: erneut anmelden, dann gilt die gespeicherte App-Kennung
+  async loginStart(type: string, clientId: string, clientSecret: string, targetId?: string): Promise<{ url: string }> {
+    if (!isWikiCloud(type)) throw new TargetsError(t("Unbekannte Art von Ziel."));
+    if (targetId) {
+      const s = this.one(targetId);
+      if (s.type !== type) throw new TargetsError(t("Unbekannte Art von Ziel."));
+      clientId = s.clientId ?? "";
+      clientSecret = s.clientSecret ?? "";
+    }
+    // rclones gemeinsame Kennung für Google wird laut rclone-Doku im Lauf von 2026 abgeschaltet
+    if (type === "drive" && !clientId) throw new TargetsError(t("Google Drive braucht eine eigene Client-ID."));
+    if (clientId && (!plain(clientId, 300) || !plain(clientSecret, 300))) throw new TargetsError(t("Bitte prüfen: {feld}", { feld: t("Client-ID und Client-Secret") }));
+    const tools = await this.tools(() => {});
+    return { url: await this.login.start(tools.rclone, this.baseEnv(), type, clientId.trim(), clientSecret.trim()) };
+  }
+  async loginFinish(pasted: string): Promise<void> {
+    await this.login.finish(pasted);
+  }
+  // frische Anmeldung für ein vorhandenes Ziel übernehmen
+  async relogin(id: string): Promise<void> {
+    const s = this.one(id);
+    const access = this.login.access;
+    if (!access || access.type !== s.type) throw new TargetsError(t("Bitte zuerst anmelden."));
+    await this.writeConf(id, access);
+    this.login.access = null;
+    this.patch(id, { lastError: null, failures: 0 });
+    this.retryAt.delete(id);
+  }
+  private async writeConf(id: string, a: CloudAccess): Promise<void> {
+    const all: Record<string, string> = { type: a.type, ...(a.clientId ? { client_id: a.clientId, client_secret: a.clientSecret } : {}), ...a.conf };
+    await writeFile(this.side(id, "conf"), `[ziel]\n${Object.entries(all).map(([k, v]) => `${k} = ${v}`).join("\n")}\n`, { mode: 0o600 });
   }
 
   // Schlüssel des SFTP-Servers für die Bestätigung durch den Menschen
@@ -203,7 +252,9 @@ export class WikiTargets {
 
   // Umgebung für rclone (Zugang „ziel“) und restic
   private async env(tools: Tools, s: WikiTargetInput & { repoPassword: string }, id: string): Promise<NodeJS.ProcessEnv> {
-    const conf: Record<string, string> = { type: s.type };
+    const env = this.baseEnv();
+    if (isWikiCloud(s.type)) env.RCLONE_CONFIG = this.side(id, "conf");
+    const conf: Record<string, string> = isWikiCloud(s.type) ? {} : { type: s.type };
     if (s.pass) {
       // rclone erwartet Passwörter „obscured“ (keine Verschlüsselung, nur seine Schreibweise)
       const r = await this.spawnTool(tools.rclone, ["obscure", "-"], this.baseEnv(), { input: s.pass });
@@ -212,13 +263,12 @@ export class WikiTargets {
     }
     if (s.type === "webdav") Object.assign(conf, { url: s.url, vendor: s.vendor, user: s.user });
     if (s.type === "sftp") {
-      const known = join(this.o.dataDir, "secrets", `wiki-ziel-${id}.known_hosts`);
+      const known = this.side(id, "known_hosts");
       await writeFile(known, `${s.hostKeys!.join("\n")}\n`, { mode: 0o600 });
       Object.assign(conf, { host: s.host, port: String(s.port), user: s.user, known_hosts_file: known, shell_type: "none", disable_hashcheck: "true" });
       if (s.keyName) conf.key_file = join(this.o.home, ".ssh", s.keyName);
     }
     if (s.type === "s3") Object.assign(conf, { provider: "Other", endpoint: s.endpoint, region: s.region ?? "", access_key_id: s.accessKey, secret_access_key: s.secretKey, no_check_bucket: "true" });
-    const env = this.baseEnv();
     for (const [k, v] of Object.entries(conf)) env[`RCLONE_CONFIG_ZIEL_${k.toUpperCase()}`] = v;
     env.RESTIC_REPOSITORY = `rclone:ziel:${s.path}`;
     env.RESTIC_PASSWORD = s.repoPassword;
@@ -231,7 +281,7 @@ export class WikiTargets {
   }
   private baseEnv(): NodeJS.ProcessEnv {
     // eigene rclone-/restic-Einstellungen des Benutzers sollen nicht hineinspielen
-    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(RCLONE_|RESTIC_|SSH_AUTH_SOCK$)/.test(k)));
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(RCLONE_|RESTIC_|SSH_AUTH_SOCK$)/.test(k) || (process.env.AGENTDECK_TEST_OAUTH && /_(AUTH|TOKEN)_URL$/.test(k))));
     return { ...env, HOME: this.o.home, RCLONE_CONFIG: "/dev/null", RCLONE_CONTIMEOUT: "15s", RCLONE_LOW_LEVEL_RETRIES: "3", RCLONE_RETRIES: "1" };
   }
 
@@ -252,6 +302,9 @@ export class WikiTargets {
     });
     const useful = lines.map((l) => l.replace(/^(rclone: )?\d{4}\/\d\d\/\d\d \d\d:\d\d:\d\d /, "").trim()).filter((l) => l && !/^(NOTICE|INFO)\s*:/.test(l));
     const text = useful.join(" · ");
+    if (/invalid_grant|token (has )?expired|couldn't fetch token|empty token|expired_access_token|invalid_access_token|refresh token/i.test(text)) return new TargetsError(t("Die Anmeldung ist abgelaufen oder wurde widerrufen. Bitte über „Neu anmelden“ erneuern."));
+    // Nextcloud mit Zwei-Faktor-Anmeldung: normales Passwort für WebDAV gesperrt
+    if (/PasswordLoginForbidden/i.test(text)) return new TargetsError(t("Nextcloud lässt dein normales Passwort hier nicht zu (meist wegen Zwei-Faktor-Anmeldung). Erstelle in Nextcloud unter Einstellungen → Sicherheit ein App-Passwort und trage es hier ein."));
     if (/401|403 Forbidden|unable to authenticate|InvalidAccessKeyId|SignatureDoesNotMatch|AccessDenied|Unauthorized/i.test(text)) return new TargetsError(`${t("Anmeldung abgelehnt.")} ${text.slice(0, 200)}`);
     if (/knownhosts: key mismatch|key is unknown/i.test(text)) return new TargetsError(t("Der Schlüssel des Servers hat sich geändert. Das kann ein Angriff sein oder ein neu eingerichteter Server; bitte prüfen und das Ziel neu anlegen."));
     return new TargetsError(text.slice(0, 400) || t("Fehler {code}", { code: r.code }));
@@ -280,14 +333,16 @@ export class WikiTargets {
 
   add(raw: WikiTargetInput): Promise<void> {
     const input = checkTarget(raw);
+    const access = isWikiCloud(input.type) ? this.login.access : null;
+    if (isWikiCloud(input.type) && access?.type !== input.type) throw new TargetsError(t("Bitte zuerst anmelden."));
     return this.work("add", input.name, async (step) => {
       const tools = await this.tools(step);
       step(t("Prüfe die Verbindung …"));
       const id = randomBytes(6).toString("hex");
       const { repoPassword: given, ...rest } = input;
       const s = { ...rest, repoPassword: given || newPassword() };
-      const known = join(this.o.dataDir, "secrets", `wiki-ziel-${id}.known_hosts`);
       try {
+        if (access) await this.writeConf(id, access);
         const env = await this.env(tools, s, id);
         // erst rclone allein: verständlichere Fehler bei Adresse, Anmeldung und Ordner
         const probe = await this.spawnTool(tools.rclone, s.type === "s3" ? ["lsf", "--max-depth", "1", `ziel:${s.path.split("/")[0]}`] : ["mkdir", `ziel:${s.path}`], env, { timeoutMs: 90_000 });
@@ -302,10 +357,11 @@ export class WikiTargets {
           const init = await this.restic(tools, env, ["init"]);
           if (init.code !== 0) throw this.fail(init);
         }
-        this.write([...this.read(), { ...s, id, enabled: true, lastSnapshot: null, lastOk: null, lastBytes: null, lastError: null, lastPrune: null, failures: 0 }]);
+        this.write([...this.read(), { ...s, ...(access?.clientId ? { clientId: access.clientId, clientSecret: access.clientSecret } : {}), id, enabled: true, lastSnapshot: null, lastOk: null, lastBytes: null, lastError: null, lastPrune: null, failures: 0 }]);
+        if (access) this.login.access = null;
         return { targetId: id, newPassword: !given };
       } catch (err) {
-        await rm(known, { force: true });
+        for (const end of ["known_hosts", "conf"]) await rm(this.side(id, end), { force: true });
         throw err;
       }
     });
@@ -424,6 +480,7 @@ export class WikiTargets {
 
   close(): void {
     this.closed = true;
+    this.login.cancel();
     this.child?.kill();
   }
 }

@@ -175,6 +175,14 @@ Under **Copies in other places** AgentDeck automatically uploads every new backu
 2. AgentDeck checks the connection and sets up the backup. The first time it downloads the programs **restic** and **rclone** (about 45 MB, with checksum).
 3. **Write down the backup password** and keep it outside this computer. Without the password nobody can open the copy.
 
+**Google Drive, Dropbox and OneDrive** work as well. Instead of entering credentials you sign in using the browser:
+
+1. For Google, first create your own **client ID** (free, the steps are in the form). rclone's shared ID is being retired in 2026. Publish the app, otherwise the sign-in expires every week. Dropbox and OneDrive do not need this.
+2. **Get the sign-in link**, open it and sign in with the provider.
+3. The browser then shows a page that does not load. Copy its address and paste it into AgentDeck.
+
+With Google, AgentDeck only sees files it created itself. Keep the client ID and client secret together with the backup password: with a different ID it cannot find the backups again. If a sign-in expires, use **Sign in again** at the destination.
+
 - Everything is encrypted before uploading, so you do not see individual notes at the destination. Only new data is transferred.
 - The destination keeps 14 daily, 8 weekly and 12 monthly states. Once a week AgentDeck cleans up there and checks the copy.
 - If an upload fails, the reason is shown at the destination; AgentDeck retries every hour. After three failures you get a push notification, if set up.

@@ -68,7 +68,11 @@ export interface WikiSnapshotState {
   error: string | null;
 }
 // Kopien der Sicherungen an anderen Orten (verschlüsselt mit restic, übertragen mit rclone)
-export type WikiTargetType = "webdav" | "sftp" | "s3";
+export const WIKI_CLOUD_TYPES = ["drive", "dropbox", "onedrive"] as const;
+export type WikiCloudType = (typeof WIKI_CLOUD_TYPES)[number];
+export const isWikiCloud = (type: string): type is WikiCloudType => (WIKI_CLOUD_TYPES as readonly string[]).includes(type);
+// Cloud-Dienste: Zugang entsteht vorher über die Anmeldung im Browser (POST /api/wiki/targets/login)
+export type WikiTargetType = "webdav" | "sftp" | "s3" | WikiCloudType;
 export interface WikiTargetInput {
   name: string;
   type: WikiTargetType;

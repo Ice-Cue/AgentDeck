@@ -175,6 +175,14 @@ Unter **Kopien an anderen Orten** lädt AgentDeck jede neue Sicherung automatisc
 2. AgentDeck prüft die Verbindung und richtet die Sicherung ein. Beim ersten Mal lädt es dafür die Programme **restic** und **rclone** herunter (rund 45 MB, mit Prüfsumme).
 3. **Schreib das Sicherungs-Passwort auf** und bewahre es außerhalb dieses Rechners auf. Ohne das Passwort kann niemand die Kopie öffnen.
 
+**Google Drive, Dropbox und OneDrive** gehen auch. Statt Zugangsdaten meldest du dich im Browser an:
+
+1. Bei Google zuerst eine eigene **Client-ID** anlegen (kostenlos, die Schritte stehen im Formular). rclones gemeinsame Kennung wird 2026 abgeschaltet. Veröffentliche die App, sonst läuft die Anmeldung jede Woche ab. Dropbox und OneDrive brauchen das nicht.
+2. **Anmelde-Link holen**, öffnen und beim Anbieter anmelden.
+3. Danach zeigt der Browser eine Seite, die nicht lädt. Kopiere deren Adresse und füge sie in AgentDeck ein.
+
+Bei Google sieht AgentDeck nur Dateien, die es selbst angelegt hat. Bewahre Client-ID und Client-Secret deshalb zusammen mit dem Sicherungs-Passwort auf: Mit einer anderen Kennung findet es die Sicherungen nicht wieder. Läuft eine Anmeldung ab, hilft **Neu anmelden** am Ziel.
+
 - Alles wird vor dem Hochladen verschlüsselt. Am Ziel siehst du deshalb keine einzelnen Notizen. Übertragen wird nur, was neu ist.
 - Am Ziel bleiben 14 Tages-, 8 Wochen- und 12 Monatsstände. Einmal in der Woche räumt AgentDeck dort auf und prüft die Kopie.
 - Schlägt das Hochladen fehl, steht der Grund am Ziel; AgentDeck versucht es stündlich wieder. Nach drei Fehlschlägen kommt eine Push-Meldung, falls eingerichtet.

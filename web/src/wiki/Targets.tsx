@@ -1,8 +1,8 @@
-// Kopien der Wiki-Sicherungen an anderen Orten (WebDAV, SFTP, S3): Liste, neues Ziel, Hochladen, Zurückholen.
-import { ArchiveRestore, CloudUpload, KeyRound, Plus, Trash2 } from "lucide-react";
+// Kopien der Wiki-Sicherungen an anderen Orten (WebDAV, SFTP, S3, Google Drive, Dropbox, OneDrive): Liste, neues Ziel, Hochladen, Zurückholen.
+import { ArchiveRestore, Check, CloudUpload, ExternalLink, KeyRound, LogIn, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmtDateTime, t } from "../../../shared/src/i18n.ts";
-import type { WikiTargetInfo, WikiTargetInput, WikiTargetState, WikiTargetType } from "../../../shared/src/wiki.ts";
+import { isWikiCloud, type WikiCloudType, type WikiTargetInfo, type WikiTargetInput, type WikiTargetState, type WikiTargetType } from "../../../shared/src/wiki.ts";
 import { api } from "../api.ts";
 import { formatBytes } from "../files/fileApi.ts";
 import { toast } from "../state/store.ts";
@@ -13,18 +13,23 @@ const TYPES: { id: WikiTargetType; label: string }[] = [
   { id: "webdav", label: "WebDAV (Nextcloud, ownCloud …)" },
   { id: "sftp", label: "SFTP" },
   { id: "s3", label: "S3" },
+  { id: "drive", label: "Google Drive" },
+  { id: "dropbox", label: "Dropbox" },
+  { id: "onedrive", label: "OneDrive" },
 ];
+const labelOf = (type: WikiTargetType) => TYPES.find((x) => x.id === type)!.label;
 
 export function Targets({ onFetched }: { onFetched: () => void }) {
   const [state, setState] = useState<WikiTargetState | null>(null);
   const [adding, setAdding] = useState(false);
-  const [secret, setSecret] = useState<{ name: string; password: string; fresh: boolean } | null>(null);
+  const [relogin, setRelogin] = useState<string | null>(null);
+  const [secret, setSecret] = useState<{ name: string; password: string; fresh: boolean; google: boolean } | null>(null);
   // Zeitpunkt des Ergebnisses, das schon gemeldet ist (null = noch nichts geladen)
   const seen = useRef<number | null>(null);
 
-  const showPassword = useCallback(async (id: string, name: string, fresh: boolean) => {
+  const showPassword = useCallback(async (x: WikiTargetInfo, fresh: boolean) => {
     try {
-      setSecret({ name, password: (await wikiApi.targetPassword(id)).password, fresh });
+      setSecret({ name: x.name, password: (await wikiApi.targetPassword(x.id)).password, fresh, google: x.type === "drive" });
     } catch (err) {
       toast((err as Error).message, "error");
     }
@@ -42,7 +47,7 @@ export function Targets({ onFetched }: { onFetched: () => void }) {
           setAdding(false);
           toast(t("Ziel eingerichtet."), "ok");
           const target = next.targets.find((x) => x.id === l.targetId);
-          if (l.newPassword && target) await showPassword(target.id, target.name, true);
+          if (l.newPassword && target) await showPassword(target, true);
         } else if (l.what === "upload") toast(t("Sicherung übertragen."), "ok");
         else {
           toast(t("Sicherung geholt. Sie steht jetzt oben in der Liste."), "ok");
@@ -127,13 +132,18 @@ export function Targets({ onFetched }: { onFetched: () => void }) {
                   {x.lastError ? t("Fehler") : x.upToDate ? t("aktuell") : x.lastOk ? t("neue Sicherung wartet") : t("noch nichts übertragen")}
                 </span>
                 <span className="grow" />
+                {isWikiCloud(x.type) && (
+                  <button className="icon-btn" title={t("Neu anmelden …")} onClick={() => setRelogin((r) => (r === x.id ? null : x.id))}>
+                    <LogIn size={15} />
+                  </button>
+                )}
                 <button className="icon-btn" title={t("Jetzt hochladen")} disabled={busy} onClick={() => guard(start(() => wikiApi.targetUpload(x.id), "upload", x.name))}>
                   <CloudUpload size={15} />
                 </button>
                 <button className="icon-btn" title={t("Sicherung von dort holen …")} disabled={busy} onClick={() => guard(restore(x))}>
                   <ArchiveRestore size={15} />
                 </button>
-                <button className="icon-btn" title={t("Sicherungs-Passwort anzeigen")} onClick={() => void showPassword(x.id, x.name, false)}>
+                <button className="icon-btn" title={t("Sicherungs-Passwort anzeigen")} onClick={() => void showPassword(x, false)}>
                   <KeyRound size={15} />
                 </button>
                 <button className="icon-btn danger-text" title={t("Ziel entfernen")} disabled={busy} onClick={() => guard(remove(x))}>
@@ -145,6 +155,19 @@ export function Targets({ onFetched }: { onFetched: () => void }) {
                 {x.lastOk !== null && ` · ${t("zuletzt {zeit}, {menge} übertragen", { zeit: fmtDateTime(x.lastOk), menge: formatBytes(x.lastBytes ?? 0) })}`}
               </div>
               {x.lastError && <div className="error small">{x.lastError}</div>}
+              {relogin === x.id && isWikiCloud(x.type) && (
+                <div className="card pad stack target-form">
+                  <CloudLogin
+                    type={x.type}
+                    target={x.id}
+                    onDone={() => {
+                      setRelogin(null);
+                      toast(t("Angemeldet."), "ok");
+                      void load();
+                    }}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -153,7 +176,7 @@ export function Targets({ onFetched }: { onFetched: () => void }) {
   );
 }
 
-function PasswordBox({ name, password, fresh, onClose }: { name: string; password: string; fresh: boolean; onClose: () => void }) {
+function PasswordBox({ name, password, fresh, google, onClose }: { name: string; password: string; fresh: boolean; google: boolean; onClose: () => void }) {
   return (
     <div className="card pad stack" role="alert">
       <strong>{t("Sicherungs-Passwort für „{ziel}“", { ziel: name })}</strong>
@@ -162,6 +185,7 @@ function PasswordBox({ name, password, fresh, onClose }: { name: string; passwor
         {fresh && <strong>{t("Jetzt aufschreiben!")} </strong>}
         {t("Bewahre es außerhalb dieses Rechners auf, z. B. im Passwort-Manager. Fällt der Rechner aus, kommst du nur damit an die Sicherungen. Niemand kann es zurücksetzen.")}
       </p>
+      {google && <p className="small">{t("Bei Google gehören Client-ID und Client-Secret dazu: Nur mit derselben Kennung sieht AgentDeck die hochgeladenen Sicherungen wieder.")}</p>}
       <div className="row">
         <button className="ghost" onClick={() => void navigator.clipboard.writeText(password).then(() => toast(t("Kopiert"), "ok"), () => toast(t("Kopieren nicht möglich, bitte markieren."), "warn"))}>
           {t("Kopieren")}
@@ -187,6 +211,8 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
   const [f, setF] = useState<Record<string, string>>({ path: "agentdeck-wiki", port: "22", vendor: "nextcloud", auth: "pass" });
   const [keys, setKeys] = useState<string[]>([]);
   const [working, setWorking] = useState(false);
+  const [signedIn, setSignedIn] = useState<WikiCloudType | null>(null);
+  const cloud = isWikiCloud(type) ? type : null;
   const set = (k: string) => (e: { target: { value: string } }) => setF((o) => ({ ...o, [k]: e.target.value }));
   const v = (k: string) => f[k] ?? "";
   useEffect(() => {
@@ -198,7 +224,7 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
     e.preventDefault();
     setWorking(true);
     try {
-      const input: WikiTargetInput = { name: v("name").trim() || TYPES.find((x) => x.id === type)!.label.split(" ")[0]!, type, path: v("path"), ...(v("repoPassword") ? { repoPassword: v("repoPassword").trim() } : {}) };
+      const input: WikiTargetInput = { name: v("name").trim() || (cloud ? labelOf(cloud) : labelOf(type).split(" ")[0]!), type, path: v("path"), ...(v("repoPassword") ? { repoPassword: v("repoPassword").trim() } : {}) };
       if (type === "webdav") Object.assign(input, { url: v("url").trim(), vendor: v("vendor"), user: v("user"), pass: v("pass") });
       if (type === "s3") Object.assign(input, { endpoint: v("endpoint").trim(), region: v("region").trim(), accessKey: v("accessKey").trim(), secretKey: v("secretKey").trim() });
       if (type === "sftp") {
@@ -258,7 +284,7 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
             {text("url", { placeholder: v("vendor") === "nextcloud" ? "https://cloud.example.com/remote.php/dav/files/name" : "https://…" })}
           </Field>
           <Field label={t("Benutzer")}>{text("user")}</Field>
-          <Field label={t("Passwort")} hint={v("vendor") === "other" ? undefined : t("Am besten ein eigenes App-Passwort")}>
+          <Field label={t("Passwort")} hint={v("vendor") === "other" ? undefined : t("App-Passwort aus Einstellungen → Sicherheit. Bei Zwei-Faktor-Anmeldung geht nur das.")}>
             {text("pass", { secret: true })}
           </Field>
         </>
@@ -301,6 +327,14 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
           <Field label={t("Geheimer Schlüssel")}>{text("secretKey", { secret: true })}</Field>
         </>
       )}
+      {cloud &&
+        (signedIn === cloud ? (
+          <p className="notice ok">
+            <Check size={15} /> {t("Bei {dienst} angemeldet.", { dienst: labelOf(cloud) })}
+          </p>
+        ) : (
+          <CloudLogin key={cloud} type={cloud} onDone={() => setSignedIn(cloud)} />
+        ))}
       <Field label={type === "s3" ? t("Bucket und Ordner") : t("Ordner am Ziel")} hint={type === "s3" ? t("Der Bucket muss schon bestehen, z. B. mein-bucket/wiki") : t("Wird angelegt, falls es ihn nicht gibt.")}>
         {text("path")}
       </Field>
@@ -311,7 +345,7 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
         </Field>
       </details>
       <div className="row">
-        <button type="submit" disabled={busy || working}>
+        <button type="submit" disabled={busy || working || (cloud !== null && signedIn !== cloud)}>
           {busy || working ? t("Prüfe …") : t("Verbinden und einrichten")}
         </button>
         <button type="button" className="ghost" onClick={onCancel}>
@@ -319,5 +353,93 @@ function NewTarget({ busy, onCancel, onAdd }: { busy: boolean; onCancel: () => v
         </button>
       </div>
     </form>
+  );
+}
+
+// Anmeldung im Browser: Link öffnen, danach die Adresse der (nicht ladenden) Seite zurückgeben
+function CloudLogin({ type, target, onDone }: { type: WikiCloudType; target?: string; onDone: () => void }) {
+  const [id, setId] = useState("");
+  const [secret, setSecret] = useState("");
+  const [url, setUrl] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
+  const [working, setWorking] = useState(false);
+  const run = async (fn: () => Promise<void>) => {
+    setWorking(true);
+    try {
+      await fn();
+    } catch (err) {
+      toast((err as Error).message, "error");
+    } finally {
+      setWorking(false);
+    }
+  };
+  const service = labelOf(type);
+  return (
+    <div className="stack">
+      {type === "drive" && !target && (
+        <>
+          <details>
+            <summary className="small">{t("So bekommst du Client-ID und Client-Secret (kostenlos, einmalig)")}</summary>
+            <ol className="small">
+              <li>
+                <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noreferrer">
+                  console.cloud.google.com
+                </a>
+                : {t("Projekt anlegen, z. B. „AgentDeck“.")}
+              </li>
+              <li>{t("„APIs und Dienste“ → Bibliothek: „Google Drive API“ aktivieren.")}</li>
+              <li>{t("„Zustimmungsbildschirm“ einrichten: Name und E-Mail eintragen, Zielgruppe „Extern“.")}</li>
+              <li>{t("Unter „Zielgruppe“ auf „App veröffentlichen“ klicken. Bleibt sie im Testmodus, musst du dich jede Woche neu anmelden. Verlangt Google dafür eine Startseite und eine Datenschutzseite, trägst du sie unter „Branding“ ein.")}</li>
+              <li>{t("„Clients“ → Client erstellen, Typ „Desktop-App“. ID und Secret hier eintragen und zum Sicherungs-Passwort legen.")}</li>
+            </ol>
+          </details>
+          <Field label={t("Client-ID")}>
+            <input value={id} onChange={(e) => setId(e.target.value)} autoComplete="off" spellCheck={false} placeholder="….apps.googleusercontent.com" />
+          </Field>
+          <Field label={t("Client-Secret")}>
+            <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="new-password" />
+          </Field>
+        </>
+      )}
+      <div className="row wrap">
+        <button
+          type="button"
+          className={url ? "ghost" : ""}
+          disabled={working || (type === "drive" && !target && !(id.trim() && secret.trim()))}
+          onClick={() => void run(async () => setUrl((await wikiApi.targetLogin({ type, clientId: id.trim(), clientSecret: secret.trim(), ...(target ? { target } : {}) })).url))}
+        >
+          {url ? t("Neuen Link holen") : t("1. Anmelde-Link holen")}
+        </button>
+        {url && (
+          <a className="button" href={url} target="_blank" rel="noreferrer">
+            <ExternalLink size={15} /> {t("2. Bei {dienst} anmelden", { dienst: service })}
+          </a>
+        )}
+      </div>
+      {url && (
+        <>
+          <p className="small">
+            {t("Danach zeigt der Browser eine Seite, die nicht lädt. Das ist richtig so: Kopiere ihre Adresse (sie beginnt mit http://127.0.0.1:53682 oder http://localhost:53682) und füge sie hier ein.")}
+          </p>
+          <Field label={t("3. Adresse einfügen")}>
+            <input value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="off" spellCheck={false} placeholder="http://localhost:53682/?state=…&code=…" />
+          </Field>
+          <div>
+            <button
+              type="button"
+              disabled={working || !address.trim()}
+              onClick={() =>
+                void run(async () => {
+                  await wikiApi.targetLoginFinish(address, target);
+                  onDone();
+                })
+              }
+            >
+              {working ? t("Prüfe …") : t("Anmeldung abschließen")}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

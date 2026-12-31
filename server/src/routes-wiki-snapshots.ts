@@ -8,6 +8,7 @@ import type { WikiRemoteSnapshot, WikiSnapshotChange, WikiSnapshotState, WikiTar
 import type { TerminalManager } from "./terminals/manager.ts";
 import { SnapshotError, WikiSnapshots } from "./wiki/snapshots.ts";
 import { ToolError } from "./wiki/backup-tools.ts";
+import { LoginError } from "./wiki/cloud-login.ts";
 import { checkTarget, TargetsError, WikiTargets } from "./wiki/targets.ts";
 import { type VaultGit, WikiGitError } from "./wiki/vault-git.ts";
 
@@ -26,7 +27,7 @@ export function registerWikiSnapshotRoutes(
   const targets = new WikiTargets({ dataDir: deps.dataDir, home: deps.home, snapshots, log: (m) => app.log.info(m), notify: deps.notify });
   const keep = () => setting<number>("wiki.snapshotKeep");
   const fail = (reply: FastifyReply, err: unknown) => {
-    if (err instanceof SnapshotError || err instanceof WikiGitError || err instanceof TargetsError || err instanceof ToolError) return reply.code(400).send({ error: err.message });
+    if (err instanceof SnapshotError || err instanceof WikiGitError || err instanceof TargetsError || err instanceof ToolError || err instanceof LoginError) return reply.code(400).send({ error: err.message });
     throw err;
   };
   // Große Aufgaben laufen im Hintergrund weiter (Proxy-Zeitgrenze); Stand und Fehler zeigt GET /api/wiki/snapshots
@@ -135,6 +136,28 @@ export function registerWikiSnapshotRoutes(
   app.post<{ Body: { host?: unknown; port?: unknown } }>("/api/wiki/targets/scan", async (req, reply) => {
     try {
       return { keys: await targets.scan(String(req.body?.host ?? ""), Number(req.body?.port ?? 22)) };
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+
+  // Cloud-Dienste: Link holen, danach die Adresszeile des Browsers einreichen (wiki/cloud-login.ts)
+  app.post<{ Body: { type?: unknown; clientId?: unknown; clientSecret?: unknown; target?: unknown } }>("/api/wiki/targets/login", async (req, reply) => {
+    try {
+      const b = req.body ?? {};
+      return await targets.loginStart(String(b.type ?? ""), String(b.clientId ?? ""), String(b.clientSecret ?? ""), typeof b.target === "string" ? b.target : undefined);
+    } catch (err) {
+      return fail(reply, err);
+    }
+  });
+  app.post<{ Body: { address?: unknown; target?: unknown } }>("/api/wiki/targets/login/finish", async (req, reply) => {
+    try {
+      await targets.loginFinish(String(req.body?.address ?? "").slice(0, 5000));
+      if (typeof req.body?.target === "string") {
+        await targets.relogin(req.body.target);
+        background(targets.tick());
+      }
+      return { ok: true };
     } catch (err) {
       return fail(reply, err);
     }
