@@ -162,6 +162,7 @@ Im Wiki-Panel unter **Sicherungen**:
 - **Jetzt sichern** legt sofort eine Sicherung an. Von Hand angelegte bleiben, bis du sie löschst.
 - Ein Klick auf eine Sicherung zeigt, was heute anders ist: **fehlt heute**, **heute anders**, **seither neu**. Einzelne Dateien kannst du dort herunterladen oder **zurückholen**.
 - **Ganzes Wiki auf diesen Stand zurücksetzen** sichert zuerst den heutigen Stand. Der git-Verlauf bleibt erhalten, das Zurücksetzen erscheint darin als eigener Commit. Solange eine KI-Sitzung im Wiki läuft, ist es gesperrt.
+- Bei jeder Sicherung steht, wie viel Platz das Löschen freigibt, darüber der Platz aller zusammen. Löschst du eine, bleiben die anderen vollständig; gemeinsame Dateien zählen dann bei der verbliebenen.
 - **Herunterladen** liefert die ganze Sicherung als `.tar.gz`, z. B. für eine Kopie auf einem anderen Rechner.
 
 > **Hinweis:** Die Sicherungen liegen auf demselben Rechner (Standard: `wiki-sicherungen` im Datenordner von AgentDeck). Gegen einen Ausfall der Festplatte hilft nur eine Kopie woanders. Auf Laufwerken ohne harte Verknüpfungen (z. B. Netzlaufwerke) braucht jede Sicherung den vollen Platz.

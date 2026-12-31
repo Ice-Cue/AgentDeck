@@ -37,6 +37,7 @@ export function registerWikiSnapshotRoutes(
     try {
       return {
         snapshots: await snapshots.list(),
+        usage: await snapshots.usage(),
         dir: snapshots.dir,
         schedule: setting<string>("wiki.snapshots"),
         lastCheck: await snapshots.lastCheck(),

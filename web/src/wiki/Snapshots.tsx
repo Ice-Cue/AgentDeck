@@ -119,6 +119,11 @@ export function Snapshots() {
       {busy && <p className="notice">{busy === "restore" ? t("Wiki wird wiederhergestellt …") : t("Wiki wird gesichert …")}</p>}
       {state.error && !busy && <p className="notice warn">{t("Letzte Sicherung fehlgeschlagen: {fehler}", { fehler: state.error })}</p>}
       {state.snapshots.length === 0 && !busy && <p className="muted">{t("Noch keine Sicherung.")}</p>}
+      {state.usage && state.snapshots.length > 0 && (
+        <p className="muted small">
+          {t("Alle Sicherungen zusammen belegen {groesse}. Gleiche Dateien liegen nur einmal auf der Platte und werden erst frei, wenn die letzte Sicherung mit ihnen gelöscht ist.", { groesse: formatBytes(state.usage.total) })}
+        </p>
+      )}
       <ul className="plain-list">
         {state.snapshots.map((s) => {
           const c = open[s.id];
@@ -141,7 +146,8 @@ export function Snapshots() {
                 </button>
               </div>
               <div className="muted tiny">
-                {tn(s.files, "1 Datei", "{n} Dateien")} · {t("{groesse} gesamt, {neu} neu belegt", { groesse: formatBytes(s.bytes), neu: formatBytes(s.newBytes) })}
+                {tn(s.files, "1 Datei", "{n} Dateien")} · {t("{groesse} Inhalt", { groesse: formatBytes(s.bytes) })}
+                {state.usage?.own[s.id] !== undefined && ` · ${t("Löschen gibt {frei} frei", { frei: formatBytes(state.usage.own[s.id]!) })}`}
               </div>
               {c === "laden" && <div className="muted tiny">{t("Vergleiche …")}</div>}
               {c && c !== "laden" && (

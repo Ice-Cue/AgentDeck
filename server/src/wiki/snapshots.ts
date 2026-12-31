@@ -6,7 +6,7 @@ import { constants, existsSync } from "node:fs";
 import { copyFile, chmod, link, lstat, lutimes, mkdir, readdir, readFile, readlink, realpath, rename, rm, rmdir, statfs, symlink, unlink, utimes, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { t } from "../../../shared/src/i18n.ts";
-import type { WikiSnapshotChange, WikiSnapshotInfo, WikiSnapshotReason } from "../../../shared/src/wiki.ts";
+import type { WikiSnapshotChange, WikiSnapshotInfo, WikiSnapshotReason, WikiSnapshotUsage } from "../../../shared/src/wiki.ts";
 
 export class SnapshotError extends Error {}
 
@@ -117,6 +117,45 @@ export class WikiSnapshots {
       }
     }
     return out.sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+  }
+
+  // Belegter Platz nach heutigem Stand: Eine Datei gehört einer Sicherung allein, sobald keine andere sie mehr teilt.
+  // Neu gemessen wird nur, wenn sich die Liste geändert hat.
+  private measured: { key: string; value: Promise<WikiSnapshotUsage> } | null = null;
+  async usage(): Promise<WikiSnapshotUsage | null> {
+    if (this.running) return null;
+    const ids = (await this.list()).map((s) => s.id);
+    const key = `${this.dir}\0${ids.join(" ")}`;
+    if (this.measured?.key !== key) this.measured = { key, value: this.measure(ids) };
+    const cur = this.measured;
+    try {
+      return await cur.value;
+    } catch {
+      // währenddessen gelöscht: beim nächsten Abruf neu
+      if (this.measured === cur) this.measured = null;
+      return null;
+    }
+  }
+
+  private async measure(ids: string[]): Promise<WikiSnapshotUsage> {
+    const seen = new Map<string, { size: number; owner: string | null }>();
+    for (const id of ids) {
+      const base = join(this.dir, id, "inhalt");
+      await each((await walk(base)).files.keys(), async (p) => {
+        const st = await lstat(join(base, p));
+        const inode = `${st.dev}:${st.ino}`;
+        const known = seen.get(inode);
+        if (!known) seen.set(inode, { size: st.size, owner: id });
+        else if (known.owner !== id) known.owner = null; // geteilt
+      });
+    }
+    const own: Record<string, number> = Object.fromEntries(ids.map((id) => [id, 0]));
+    let total = 0;
+    for (const f of seen.values()) {
+      total += f.size;
+      if (f.owner !== null) own[f.owner]! += f.size;
+    }
+    return { total, own };
   }
 
   // Wann zuletzt gesichert oder geprüft (ohne Änderung entsteht keine neue Sicherung)

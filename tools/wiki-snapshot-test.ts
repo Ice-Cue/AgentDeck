@@ -60,6 +60,20 @@ test("automatisch: ohne Änderung keine neue Sicherung; Aufräumen lässt von Ha
   assert.equal(l[2]!.id, m.id);
 });
 
+test("Platzangabe folgt dem Löschen: geteilte Dateien gehen auf die verbliebene Sicherung über", async () => {
+  const { s, at } = setup();
+  rmSync(at("LINK.md")); // Verknüpfungen (ein paar Bytes) werden je Sicherung neu angelegt, nicht geteilt
+  writeFileSync(at("gross.bin"), Buffer.alloc(500_000, 1));
+  const a = (await s.create("manuell", 5, day(1)))!;
+  assert.deepEqual(await s.usage(), { total: a.bytes, own: { [a.id]: a.bytes } });
+  writeFileSync(at("neu.bin"), Buffer.alloc(1000, 2));
+  const b = (await s.create("manuell", 5, day(2)))!;
+  assert.deepEqual(await s.usage(), { total: a.bytes + 1000, own: { [a.id]: 0, [b.id]: 1000 } });
+  await s.remove(a.id);
+  assert.deepEqual(await s.usage(), { total: b.bytes, own: { [b.id]: b.bytes } });
+  assert.equal(readFileSync(join(s.dir, b.id, "inhalt", "gross.bin")).length, 500_000);
+});
+
 test("Vergleich und einzelne Datei zurückholen", async () => {
   const { s, at, vault } = setup();
   const a = (await s.create("manuell", 5, day(1)))!;

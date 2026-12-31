@@ -162,6 +162,7 @@ In the wiki panel under **Backups**:
 - **Back up now** creates a backup right away. Backups made by hand stay until you delete them.
 - Clicking a backup shows what is different today: **missing today**, **different today**, **new since then**. You can download or **restore** single files there.
 - **Reset the whole wiki to this state** backs up today's state first. The git history is kept, and the reset appears in it as its own commit. It is blocked while an AI session is running in the wiki.
+- Each backup shows how much space deleting it frees, with the space of all backups above. If you delete one, the others stay complete; shared files then count towards the remaining one.
 - **Download** gives you the whole backup as `.tar.gz`, e.g. for a copy on another computer.
 
 > **Note:** The backups are on the same computer (default: `wiki-sicherungen` in AgentDeck's data folder). Only a copy elsewhere protects against a disk failure. On drives without hard links (e.g. network drives) every backup needs the full space.

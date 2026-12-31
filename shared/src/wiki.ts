@@ -52,10 +52,15 @@ export interface WikiSnapshotInfo {
   reason: WikiSnapshotReason;
   files: number; // ohne .git
   bytes: number; // Größe des ganzen Stands
-  newBytes: number; // davon neu belegt (Rest teilt sich den Platz mit der Sicherung davor)
+  newBytes: number; // beim Anlegen kopiert (Rest geteilt mit der Sicherung davor); ändert sich später nicht
+}
+export interface WikiSnapshotUsage {
+  total: number; // belegen alle Sicherungen zusammen
+  own: Record<string, number>; // je Sicherung: wird frei, wenn man nur sie löscht
 }
 export interface WikiSnapshotState {
   snapshots: WikiSnapshotInfo[];
+  usage: WikiSnapshotUsage | null; // null = wird gerade verändert
   dir: string;
   schedule: string; // off | daily | weekly
   lastCheck: number | null;
