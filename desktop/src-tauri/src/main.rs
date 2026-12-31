@@ -219,6 +219,73 @@ fn relaunch_in_cage_if_needed(args: &Args) {
     }
 }
 
+// Symbol in Titelleiste und Taskleiste unter Wayland: Der Desktop nimmt es aus der Startdatei, die so heißt wie das
+// Programm (agentdeck-desktop.desktop). Die Pakete bringen sie mit (linux/agentdeck-desktop.desktop). Eine AppImage ist
+// nicht installiert, darum legt sie die Datei im Benutzerordner an: im Menü unsichtbar (NoDisplay), mit TryExec, damit
+// sie nach dem Löschen der AppImage nicht mehr zählt. Eine fremde Datei gleichen Namens bleibt unberührt.
+#[cfg(any(target_os = "linux", test))]
+const DESKTOP_MARK: &str = "X-AgentDeck-AppImage=true";
+
+#[cfg(any(target_os = "linux", test))]
+fn desktop_entry(appimage: &str, icon: &str) -> Option<String> {
+    // Zeilenumbrüche im Pfad würden weitere Einträge einschleusen
+    if appimage.chars().chain(icon.chars()).any(char::is_control) {
+        return None;
+    }
+    // Werte: Backslash verdoppeln. Exec zusätzlich in Anführungszeichen mit eigenen Regeln, % ist ein Platzhalter
+    let value = |s: &str| s.replace('\\', "\\\\");
+    let mut exec = String::new();
+    for c in appimage.chars() {
+        match c {
+            '"' | '`' | '$' | '\\' => exec.extend(['\\', c]),
+            '%' => exec.push_str("%%"),
+            _ => exec.push(c),
+        }
+    }
+    Some(format!(
+        "[Desktop Entry]\nType=Application\nName=AgentDeck\nExec=\"{}\"\nTryExec={}\nIcon={}\nStartupWMClass=agentdeck-desktop\nCategories=Development;\nTerminal=false\nNoDisplay=true\n{DESKTOP_MARK}\n",
+        value(&exec),
+        value(appimage),
+        value(icon)
+    ))
+}
+
+#[cfg(target_os = "linux")]
+fn install_appimage_icon() {
+    let Some(appimage) = std::env::var_os("APPIMAGE") else { return };
+    let data = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
+    let Some(data) = data else { return };
+    let entry = data.join("applications/agentdeck-desktop.desktop");
+    let old = fs::read_to_string(&entry).ok();
+    if entry.exists() && !old.as_deref().is_some_and(|s| s.contains(DESKTOP_MARK)) {
+        return;
+    }
+    // Paket ist installiert: dessen Startdatei gilt
+    if old.is_none() && ["/usr/share", "/usr/local/share"].iter().any(|d| PathBuf::from(d).join("applications/agentdeck-desktop.desktop").exists()) {
+        return;
+    }
+    // fester Pfad statt Name: ein gerade erst angelegtes Symbol kennt der Symbol-Zwischenspeicher noch nicht
+    let icon = data.join("icons/hicolor/128x128/apps/agentdeck-desktop.png");
+    let (Some(app), Some(icon_path)) = (appimage.to_str(), icon.to_str()) else { return };
+    let Some(text) = desktop_entry(app, icon_path) else { return };
+    // nur ein Schönheitsfehler: Scheitert etwas, startet die App trotzdem
+    let write = |path: &PathBuf, bytes: &[u8]| -> std::io::Result<()> {
+        if fs::read(path).is_ok_and(|b| b == bytes) {
+            return Ok(());
+        }
+        if let Some(dir) = path.parent() {
+            fs::create_dir_all(dir)?;
+        }
+        fs::write(path, bytes)
+    };
+    if write(&icon, include_bytes!("../icons/128x128.png")).is_ok() {
+        let _ = write(&entry, text.as_bytes());
+    }
+}
+
 // Kiosk: Strg+Q öffnet diese Adresse als neues Fenster; on_new_window erkennt sie und beendet die App.
 // (Die AgentDeck-Seite hat bewusst keinen Zugriff auf Tauri-Befehle, und window.close() ist für sie gesperrt.)
 const QUIT_URL: &str = "agentdeck-quit:now";
@@ -238,6 +305,7 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         relaunch_in_cage_if_needed(&args);
+        install_appimage_icon();
         if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
             std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
         }
@@ -338,4 +406,21 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("AgentDeck Desktop could not start");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::desktop_entry;
+
+    #[test]
+    fn exec_wird_richtig_maskiert() {
+        let e = desktop_entry("/home/a b/Agent$Deck 100%\".AppImage", "/i.png").unwrap();
+        assert!(e.contains("Exec=\"/home/a b/Agent\\\\$Deck 100%%\\\\\".AppImage\"\n"), "{e}");
+        assert!(e.contains("TryExec=/home/a b/Agent$Deck 100%\".AppImage\n"), "{e}");
+    }
+
+    #[test]
+    fn zeilenumbruch_im_pfad_wird_abgelehnt() {
+        assert!(desktop_entry("/x\nExec=boese", "/i.png").is_none());
+    }
 }

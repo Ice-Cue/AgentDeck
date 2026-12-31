@@ -3,6 +3,14 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.4.1
+
+- Linux: In der Titelleiste und Taskleiste steht unter Wayland (z. B. KDE Plasma) jetzt das AgentDeck-Symbol statt eines allgemeinen „W“. Das AppImage legt dafür beim Start eine kleine, im Menü unsichtbare Startdatei in `~/.local/share/applications` an.
+
+### English
+
+- Linux: under Wayland (e.g. KDE Plasma) the title bar and taskbar now show the AgentDeck icon instead of a generic “W”. For this, the AppImage creates a small launcher file, hidden from the menu, in `~/.local/share/applications` when it starts.
+
 ## 0.4.0
 
 - Neu: Kiosk-Modus mit `--kiosk`. Auf einem Linux-Rechner ohne Desktop (nur Textkonsole) startet die App über cage im Vollbild, bedienbar mit Maus und Tastatur; Strg+Q beendet sie und führt zurück zur Konsole. In einer Desktop-Sitzung und unter Windows wird das Fenster zum Vollbild ohne Rahmen.

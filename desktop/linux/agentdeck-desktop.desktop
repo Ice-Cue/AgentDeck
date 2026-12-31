@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AgentDeck
+Comment=AgentDeck in its own window
+Exec=agentdeck-desktop
+Icon=agentdeck-desktop
+StartupWMClass=agentdeck-desktop
+Categories=Development;
+Terminal=false
+NoDisplay=true

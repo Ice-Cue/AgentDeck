@@ -81,6 +81,10 @@ jobs:
       - name: Symbole aus app-icon.png erzeugen / icons
         run: npx --yes @tauri-apps/cli@2 icon app-icon.png --output src-tauri/icons
 
+      - name: Tests
+        run: cargo test --release
+        working-directory: desktop/src-tauri
+
       - name: Bauen / build
         run: npx --yes @tauri-apps/cli@2 build
         working-directory: desktop/src-tauri
