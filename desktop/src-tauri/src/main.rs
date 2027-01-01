@@ -312,7 +312,10 @@ fn main() {
     }
 
     let kiosk = args.kiosk;
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_opener::init());
+    // Ohne das Klick-Skript des Plugins: Es fängt Links mit target="_blank" ab und ruft einen Befehl auf, den die
+    // AgentDeck-Seite nicht ausführen darf – der Klick verpufft. on_new_window öffnet sie stattdessen.
+    let opener = tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build();
+    let mut builder = tauri::Builder::default().plugin(opener);
     if !kiosk {
         // Zweiter Start: vorhandenes Fenster nach vorn holen statt ein zweites zu öffnen. Nicht im Kiosk:
         // Der läuft oft auf einem eigenen Bildschirm (Textkonsole mit cage), während in der Desktop-Sitzung

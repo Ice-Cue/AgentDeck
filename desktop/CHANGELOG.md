@@ -3,6 +3,14 @@
 Releases: Tag `desktop-v<version>` im Repo Ice-Cue/AgentDeck. Jeder Abschnitt enthält Deutsch und Englisch.
 Releases: tag `desktop-v<version>` in the Ice-Cue/AgentDeck repo. Each section contains German and English.
 
+## 0.4.2
+
+- Links, die ein neues Fenster öffnen, gehen wieder im Standardbrowser auf. Bisher passierte beim Klick nichts, z. B. bei „Installer herunterladen“.
+
+### English
+
+- Links that open a new window work again and open in the default browser. Until now a click did nothing, e.g. on “Download installer”.
+
 ## 0.4.1
 
 - Linux: In der Titelleiste und Taskleiste steht unter Wayland (z. B. KDE Plasma) jetzt das AgentDeck-Symbol statt eines allgemeinen „W“. Das AppImage legt dafür beim Start eine kleine, im Menü unsichtbare Startdatei in `~/.local/share/applications` an.

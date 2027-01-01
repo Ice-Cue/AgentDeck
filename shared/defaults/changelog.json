@@ -6,13 +6,15 @@
       "Eigene Arbeitskopie für KI-Sitzungen: Arbeiten mehrere Sitzungen am selben git-Projekt, bekommt jede auf Wunsch einen eigenen Ordner mit eigenem Branch und überschreibt den anderen nichts. Einschalten im Dialog „Neue KI-Sitzung“. Unter Projekte → Rechtsklick → „Arbeitskopien“ siehst du, was sich geändert hat, und übernimmst es per Klick ins Projekt. Bei Konflikten bleibt der Projektordner unberührt.",
       "Arbeit übergeben: Mit dem Papierflieger-Symbol über dem Terminal gibst du den Plan oder die letzte Antwort einer KI an eine andere weiter, z. B. Claude plant, Codex setzt um, eine dritte Sitzung prüft. Das Ziel ist eine neue oder eine laufende Sitzung, den Text kannst du vorher ändern.",
       "Gespräch abzweigen: Das Gabel-Symbol über dem Terminal startet eine zweite Sitzung mit dem ganzen bisherigen Verlauf, um einen anderen Weg auszuprobieren. Die erste läuft unverändert weiter. Geht mit Claude Code und pi auch in einer eigenen Arbeitskopie, mit Codex im selben Ordner.",
-      "Codex: Der Wechsel auf ein anderes Profil scheiterte mit neuen Codex-Versionen (ab 0.180), weil sie beim Fortsetzen keine zusätzlichen Ordner mehr annehmen. Das Gespräch läuft jetzt wieder weiter."
+      "Codex: Der Wechsel auf ein anderes Profil scheiterte mit neuen Codex-Versionen (ab 0.180), weil sie beim Fortsetzen keine zusätzlichen Ordner mehr annehmen. Das Gespräch läuft jetzt wieder weiter.",
+      "Desktop-App: Links in ein neues Fenster öffnen sich wieder im Standardbrowser, z. B. „Installer herunterladen“ im Update-Hinweis. Bisher passierte beim Klick nichts. Das gilt auch für bereits installierte Fassungen der App."
     ],
     "items_en": [
       "Own working copy for AI sessions: when several sessions work on the same git project, each one can get a separate folder with its own branch and no longer overwrites the others' files. Turn it on in the “New AI session” dialog. Under Projects → right-click → “Working copies” you see what has changed and merge it into the project with one click. In case of conflicts the project folder stays untouched.",
       "Hand over work: with the paper plane icon above the terminal you pass an AI's plan or last answer on to another one, e.g. Claude plans, Codex implements, a third session reviews. The target is a new or a running session, and you can edit the text first.",
       "Fork a conversation: the fork icon above the terminal starts a second session with the whole conversation so far, to try a different approach. The first one keeps running unchanged. With Claude Code and pi this also works in a separate working copy, with Codex in the same folder.",
-      "Codex: switching to another profile failed with new Codex versions (from 0.180) because they no longer accept additional folders when resuming. The conversation continues again now."
+      "Codex: switching to another profile failed with new Codex versions (from 0.180) because they no longer accept additional folders when resuming. The conversation continues again now.",
+      "Desktop app: links that open a new window open in the default browser again, e.g. “Download installer” in the update notice. Until now a click did nothing. This also applies to versions of the app that are already installed."
     ]
   },
   {

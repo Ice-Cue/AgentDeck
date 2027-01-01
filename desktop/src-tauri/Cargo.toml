@@ -1,6 +1,6 @@
 [package]
 name = "agentdeck-desktop"
-version = "0.4.1"
+version = "0.4.2"
 description = "AgentDeck in its own window (Windows, Linux)"
 authors = ["Ice-Cue <https://ice-cue.de>"]
 edition = "2021"

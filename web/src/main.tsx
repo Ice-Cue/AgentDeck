@@ -6,9 +6,11 @@ import { App } from "./App.tsx";
 import "./styles.css";
 import { installStyleNonce } from "./ui/csp.ts";
 import { installDesktopDownload } from "./ui/desktopDownload.ts";
+import { installDesktopLinks } from "./ui/desktopLinks.ts";
 
 installStyleNonce();
 installDesktopDownload();
+installDesktopLinks();
 
 // Bildschirmtastatur am Handy: Seite auf den sichtbaren Bereich verkleinern, damit die
 // Eingabezeile über der Tastatur bleibt (iOS kennt interactive-widget nicht)
