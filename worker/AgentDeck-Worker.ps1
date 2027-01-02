@@ -4,7 +4,7 @@
   (Pull-Prinzip, nur PowerShell-5.1-Bordmittel, keine Adminrechte).
 
 .DESCRIPTION
-  Ohne Schalter läuft der Worker mit einem kleinen Fenster (Verbindung, Blender, ComfyUI, Laufwerk,
+  Ohne Schalter läuft der Worker mit einem kleinen Fenster (Verbindung, Blender, ComfyUI, ffmpeg, Laufwerk,
   aktueller Auftrag, Log). Schließen blendet es aus; der Worker läuft weiter, sein Symbol sitzt im
   Infobereich der Taskleiste (unten rechts, Doppelklick öffnet, Rechtsklick: Pausieren, Beenden …).
   Er fragt AgentDeck regelmäßig nach freigegebenen GPU-Aufträgen,
@@ -12,8 +12,8 @@
   Status, Log und Ergebnis zurück. Der PC öffnet dafür keinen Port; alle Verbindungen gehen von hier aus.
 
   -Install richtet den Worker ein (vorher wird alles angezeigt und bestätigt):
-   1. Werte abfragen: AgentDeck-Adresse, Laufwerk der Projekte (P:), blender.exe, ComfyUI-Adresse
-      und -Ausgabeordner, Abfrageintervall, Worker-Token (aus dem GPU-Panel).
+   1. Werte abfragen: AgentDeck-Adresse, Laufwerk der Projekte (P:), blender.exe, ffmpeg.exe,
+      ComfyUI-Adresse und -Ausgabeordner, Abfrageintervall, Worker-Token (aus dem GPU-Panel).
    2. Ordner %LOCALAPPDATA%\AgentDeck-Worker anlegen, diese Datei dorthin kopieren,
       config.json schreiben, Token per DPAPI verschlüsselt als token.dat speichern.
    3. Verbindung testen (ein Herzschlag, keine Aufträge).
@@ -35,7 +35,11 @@
   ComfyUI (auch wenn es wegen eines Portkonflikts auf einen anderen Port ausgewichen ist) und startet nichts.
   Abschalten: "comfyAutostart": false in config.json.
 
-  Der Worker startet ausschließlich blender.exe und den ComfyUI-Server (python.exe aus der Comfy-Desktop-
+  Videoschnitt (ab 0.17): ffmpeg.exe rechnet die festen Schritte eines Schnittplans aus dem Projekt (Kamerafahrt,
+  Überblendung, Verkleinern). Der Worker prüft jeden Aufruf gegen eine Liste erlaubter Optionen und Filter; eigene
+  Befehle oder Skripte nimmt er nicht an. Unabhängige Schritte laufen gleichzeitig ("ffmpegParallel" in config.json).
+
+  Der Worker startet ausschließlich blender.exe, ffmpeg.exe und den ComfyUI-Server (python.exe aus der Comfy-Desktop-
   Installation) und spricht ComfyUI nur auf 127.0.0.1/localhost an. Er aktualisiert sich nie selbst.
   Blender und ComfyUI werden nicht verändert.
 
@@ -138,7 +142,7 @@ function Get-InstanceKey([string]$Dir) {
 $InstanceKey = Get-InstanceKey $ConfigDir
 $script:Elevated = Test-Elevated
 
-$WorkerVersion = '0.16.0'
+$WorkerVersion = '0.17.0'
 $script:CurrentJob = $null
 $script:Sync = $null
 $script:LastComfy = @{ reachable = $null; info = ''; autostart = $false; byWorker = $false }
@@ -147,6 +151,8 @@ $script:ComfyProc = $null        # vom Worker gestarteter ComfyUI-Server (Proces
 $script:ComfyLastUse = $null     # Zeitpunkt der letzten Nutzung (für das Beenden nach Leerlauf)
 $script:BlenderVersion = $null
 $script:BlenderChecked = $null
+$script:FfmpegVersion = $null
+$script:FfmpegChecked = $null
 $script:BlenderDevices = $null   # von Blender erkannte Grafikkarten (@{ type; name }), $null = unbekannt
 $script:DevicesChecked = $null
 
@@ -225,6 +231,20 @@ function Get-BlenderVersion {
     }
     $script:BlenderChecked = $stamp
     return $script:BlenderVersion
+}
+
+function Get-FfmpegVersion {
+    $exe = [string]$script:Config.ffmpegPath
+    if (-not $exe -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) { return $null }
+    $stamp = (Get-Item -LiteralPath $exe).LastWriteTimeUtc.Ticks.ToString() + $exe
+    if ($script:FfmpegChecked -eq $stamp) { return $script:FfmpegVersion }
+    $script:FfmpegVersion = $null
+    try {
+        $out = [string](& $exe '-hide_banner' '-version' 2>$null | Select-Object -First 1)
+        if ($out -match '^ffmpeg version (\S+)') { $script:FfmpegVersion = $Matches[1] }
+    } catch { }
+    $script:FfmpegChecked = $stamp
+    return $script:FfmpegVersion
 }
 
 # Grafikkarten, mit denen Blender (Cycles) rendern kann: einmal je blender.exe (wie die Version) Blender ohne
@@ -506,6 +526,7 @@ function Send-Heartbeat {
         comfyInfo      = $comfy.info
         comfyAutostart = [bool]$comfy.autostart
         comfyByWorker  = [bool]$comfy.byWorker
+        ffmpegVersion  = (Get-FfmpegVersion)
         currentJob     = $script:CurrentJob
         mac            = (Get-WorkerMac)
     }
@@ -558,6 +579,7 @@ function Invoke-Job($Job) {
                     hostname       = $env:COMPUTERNAME
                     workerVersion  = $WorkerVersion
                     blenderVersion = (Get-BlenderVersion)
+                    ffmpegVersion  = (Get-FfmpegVersion)
                     comfyReachable = $comfy.reachable
                     comfyInfo      = $comfy.info
                     projectsDrive  = $drive
@@ -569,6 +591,7 @@ function Invoke-Job($Job) {
             }
             'blender' { Invoke-BlenderJob $Job }
             'comfy' { Invoke-ComfyJob $Job }
+            'video' { Invoke-VideoJob $Job }
             default { Complete-Job $Job.id 'fehler' ((L 'Unbekannte Auftragsart: {0}' 'Unknown job type: {0}') -f $Job.kind) $null $null }
         }
     } catch {
@@ -677,7 +700,7 @@ What happens:
      - Start menu shortcut "AgentDeck-Worker" (for your user only)
   3. Test the connection (one heartbeat)
   4. Scheduled task "$TaskName": at your sign-in, your user only, no admin rights
-Blender and ComfyUI are not modified.
+Blender, ComfyUI and ffmpeg are not modified.
 "@
     } else {
         Write-Host @"
@@ -690,7 +713,7 @@ Was passiert:
      - Startmenü-Verknüpfung "AgentDeck-Worker" (nur für Ihren Benutzer)
   3. Verbindung testen (ein Herzschlag)
   4. Geplante Aufgabe "$TaskName": bei Ihrer Anmeldung, nur Ihr Benutzer, keine Adminrechte
-Blender und ComfyUI werden nicht verändert.
+Blender, ComfyUI und ffmpeg werden nicht verändert.
 "@
     }
     if ($DryRun) { Write-Host (L '(Probelauf: es wird nichts geschrieben)' '(Dry run: nothing will be written)') -ForegroundColor Yellow }
@@ -733,6 +756,14 @@ Blender und ComfyUI werden nicht verändert.
         $blender = Read-Value (L 'Pfad zu blender.exe (leer = kein Blender)' 'Path to blender.exe (empty = no Blender)') $blenderGuess
         $ok = (-not $blender) -or (Test-Path -LiteralPath $blender -PathType Leaf)
         if (-not $ok) { Write-Host (L 'Datei nicht gefunden.' 'File not found.') -ForegroundColor Yellow }
+    } until ($ok)
+
+    # ffmpeg für Videoschnitt: Vorschlag aus der bisherigen Einrichtung oder dem Suchpfad
+    $ffmpegGuess = if ($old -and $old.ffmpegPath) { [string]$old.ffmpegPath } else { [string](Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+    do {
+        $ffmpeg = Read-Value (L 'Pfad zu ffmpeg.exe für Videoschnitt (leer = kein Videoschnitt)' 'Path to ffmpeg.exe for video editing (empty = no video editing)') $ffmpegGuess
+        $ok = (-not $ffmpeg) -or ((Test-Path -LiteralPath $ffmpeg -PathType Leaf) -and [IO.Path]::GetFileName($ffmpeg) -eq 'ffmpeg.exe')
+        if (-not $ok) { Write-Host (L 'ffmpeg.exe nicht gefunden.' 'ffmpeg.exe not found.') -ForegroundColor Yellow }
     } until ($ok)
 
     do {
@@ -796,6 +827,7 @@ Blender und ComfyUI werden nicht verändert.
         projectsDrive  = $drive
         pollSeconds    = [int]$poll
         blenderPath    = $blender
+        ffmpegPath     = $ffmpeg
         comfyUrl       = $comfy
         comfyOutputDir = $comfyOut
         comfyAutostart = [bool]$comfyAuto
@@ -1178,6 +1210,132 @@ function Invoke-BlenderJob($Job) {
     Complete-Job $Job.id 'fertig' $null $result ((L "[Worker] {0} Bild(er) gespeichert in {1}.`n" "[Worker] {0} image(s) saved to {1}.`n") -f $files.Count, $plan.outputDir)
 }
 
+# ---------- Videoschnitt ----------
+# Zweite Prüfung neben dem Server: nur Aufrufe, wie sie der Schnittplan ergibt. Liefert Fehlertext oder $null.
+# Dateien kommen ausschließlich als Projektpfad ({ path }), Filter nur aus der Liste (keine, die Dateien öffnen).
+function Test-VideoArgs($Step) {
+    $bad = L 'Unerlaubter ffmpeg-Aufruf: {0}' 'ffmpeg call not allowed: {0}'
+    $flags = @('-hide_banner', '-nostdin', '-y')
+    $values = @{
+        '-v' = '^error$'; '-threads' = '^\d{1,2}$'; '-f' = '^(image2|mov)$'; '-pattern_type' = '^none$'; '-loop' = '^1$'
+        '-framerate' = '^[\d.]+$'; '-start_number' = '^\d+$'; '-t' = '^[\d.]+$'; '-map' = '^(\[v\]|0:v:0|0:a:0\?)$'
+        '-frames:v' = '^\d+$'; '-c:v' = '^libx264$'; '-preset' = '^[a-z]+$'; '-crf' = '^\d{1,2}$'; '-maxrate' = '^\d+k$'
+        '-bufsize' = '^\d+k$'; '-c:a' = '^aac$'; '-b:a' = '^\d+k$'; '-movflags' = '^\+faststart$'
+    }
+    $filters = @('scale', 'crop', 'zoompan', 'fps', 'tpad', 'trim', 'eq', 'setsar', 'format', 'fade', 'overlay', 'color', 'setpts')
+    $a = @($Step.args)
+    for ($i = 0; $i -lt $a.Count - 1; $i++) {
+        $opt = $a[$i]
+        if ($opt -isnot [string]) { return $bad -f (L 'Datei an falscher Stelle' 'file in the wrong place') }
+        if ($flags -ccontains $opt) { continue }
+        $i++
+        $val = $a[$i]
+        if ($opt -ceq '-i') {
+            if ($i -ge $a.Count - 1 -or $val -is [string] -or [string]$val.path -notmatch '\.(png|jpe?g|mp4)$') { return $bad -f '-i' }
+        } elseif ($opt -ceq '-vf' -or $opt -ceq '-filter_complex') {
+            if ($val -isnot [string] -or $val -match '[\\\r\n]') { return $bad -f $opt }
+            foreach ($part in ($val -split '[;,]')) {
+                $name = (($part -replace '^(\[[a-z0-9:]+\])+', '') -replace '(\[[a-z0-9]+\])+$', '') -replace '=.*$', ''
+                if ($filters -cnotcontains $name) { return $bad -f $name }
+            }
+        } else {
+            $re = $null
+            foreach ($key in $values.Keys) { if ($key -ceq $opt) { $re = $values[$key] } }
+            if (-not $re -or $val -isnot [string] -or $val -cnotmatch $re) { return $bad -f "$opt $val" }
+        }
+    }
+    $out = $a[$a.Count - 1]
+    if ($a.Count -lt 2 -or $out -is [string] -or [string]$out.path -notmatch '\.mp4$' -or [string]$out.path -cne [string]$Step.output) { return $bad -f (L 'Ausgabe' 'output') }
+    return $null
+}
+
+function Invoke-VideoJob($Job) {
+    $exe = [string]$script:Config.ffmpegPath
+    if (-not (Get-FfmpegVersion)) { Complete-Job $Job.id 'fehler' (L 'ffmpeg.exe ist im Worker nicht eingerichtet (mit -Install den Pfad setzen).' 'ffmpeg.exe is not set up in the worker (set the path with -Install).') $null $null; return }
+    $steps = @(); if ($Job.video) { $steps = @($Job.video.steps) }
+    if (-not $steps.Count) { Complete-Job $Job.id 'fehler' (L 'Der Server hat keinen Ablaufplan mitgeschickt (AgentDeck aktualisieren?).' 'The server sent no execution plan (update AgentDeck?).') $null $null; return }
+    foreach ($s in $steps) {
+        $problem = Test-VideoArgs $s
+        if ($problem) { Complete-Job $Job.id 'fehler' $problem $null $null; return }
+    }
+    $parallel = [int]$script:Config.ffmpegParallel
+    if ($parallel -lt 1) { $parallel = [Math]::Max(1, [Math]::Min(8, [int][Math]::Floor([Environment]::ProcessorCount / 2))) }
+    $start = Get-Date
+    $files = New-Object Collections.Generic.List[string]
+    $script:VideoLog = New-Object Text.StringBuilder
+    [void]$script:VideoLog.AppendLine(((L '[Worker] Videoschnitt: {0} Schritt(e), bis zu {1} gleichzeitig.' '[Worker] Video editing: {0} step(s), up to {1} at a time.') -f $steps.Count, $parallel))
+    $failed = $null; $canceled = $false
+    $lastSend = [DateTime]::MinValue; $lastBeat = [DateTime]::UtcNow
+    $running = New-Object Collections.ArrayList
+    try {
+        foreach ($stage in @($steps | ForEach-Object { [int]$_.stage } | Sort-Object -Unique)) {
+            $queue = New-Object Collections.Queue
+            foreach ($s in $steps) { if ([int]$s.stage -eq $stage) { $queue.Enqueue($s) } }
+            while (($queue.Count -or $running.Count) -and -not $failed -and -not $canceled) {
+                while ($queue.Count -and $running.Count -lt $parallel) {
+                    $s = $queue.Dequeue()
+                    $target = Resolve-ProjectFile $Job.project ([string]$s.output)
+                    New-Item -ItemType Directory -Force -Path ([IO.Path]::GetDirectoryName($target)) | Out-Null
+                    # erst neben das Ziel schreiben: ein abgebrochener Schritt lässt kein halbes Video zurück
+                    $temp = $target.Substring(0, $target.Length - 4) + ".teil-$($Job.id).mp4"
+                    $argList = @($s.args | Select-Object -First (@($s.args).Count - 1) | ForEach-Object { Resolve-PlanArg $Job $_ }) + $temp
+                    $psi = New-Object Diagnostics.ProcessStartInfo
+                    $psi.FileName = $exe
+                    $psi.Arguments = (($argList | ForEach-Object { ConvertTo-WinArg $_ }) -join ' ')
+                    $psi.UseShellExecute = $false
+                    $psi.CreateNoWindow = $true
+                    $psi.RedirectStandardError = $true
+                    $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
+                    $p = [Diagnostics.Process]::Start($psi)
+                    # Der PC soll nebenher benutzbar bleiben
+                    try { $p.PriorityClass = 'BelowNormal' } catch { }
+                    [void]$running.Add(@{ process = $p; err = $p.StandardError.ReadToEndAsync(); step = $s; target = $target; temp = $temp; since = Get-Date })
+                }
+                foreach ($r in @($running | Where-Object { $_.process.HasExited })) {
+                    $r.process.WaitForExit()
+                    $running.Remove($r)
+                    $text = ([string]$r.err.Result).Trim()
+                    if ($text.Length -gt 2000) { $text = $text.Substring($text.Length - 2000) }
+                    if ($r.process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $r.temp -PathType Leaf)) {
+                        Remove-Item -LiteralPath $r.temp -Force -ErrorAction SilentlyContinue
+                        if (-not $failed) { $failed = (L 'ffmpeg endete bei {0} mit Code {1}: {2}' 'ffmpeg exited at {0} with code {1}: {2}') -f $r.step.output, $r.process.ExitCode, $text }
+                        continue
+                    }
+                    Move-Item -LiteralPath $r.temp -Destination $r.target -Force
+                    $files.Add([string]$r.step.output)
+                    [void]$script:VideoLog.AppendLine(('[{0}/{1}] {2} ({3} s)' -f $files.Count, $steps.Count, $r.step.output, [int]((Get-Date) - $r.since).TotalSeconds))
+                    if ($text) { [void]$script:VideoLog.AppendLine($text) }
+                    if ($script:Sync) { $script:Sync.job = (L 'Videoschnitt: {0} · {1}/{2}' 'video editing: {0} · {1}/{2}') -f $Job.title, $files.Count, $steps.Count }
+                }
+                $now = [DateTime]::UtcNow
+                if (($now - $lastSend).TotalSeconds -ge 2 -and $script:VideoLog.Length) {
+                    $resp = Send-JobLog $Job.id $script:VideoLog.ToString()
+                    [void]$script:VideoLog.Clear(); $lastSend = $now
+                    if ($resp -and $resp.cancel) { $canceled = $true }
+                }
+                if (($now - $lastBeat).TotalSeconds -ge $script:Poll) {
+                    if (Test-JobCancel $Job.id) { $canceled = $true }
+                    $lastBeat = $now
+                }
+                Start-Sleep -Milliseconds 150
+            }
+            if ($failed -or $canceled) { break }
+        }
+    } finally {
+        # Fehler, Abbruch oder Ausnahme: übrige ffmpeg beenden und angefangene Dateien entfernen
+        foreach ($r in @($running)) {
+            try { if (-not $r.process.HasExited) { $r.process.Kill() }; [void]$r.process.WaitForExit(5000) } catch { }
+            Remove-Item -LiteralPath $r.temp -Force -ErrorAction SilentlyContinue
+        }
+    }
+    $secs = [int]((Get-Date) - $start).TotalSeconds
+    $result = @{ files = @($files); outputDir = [string]$Job.video.outputDir; seconds = $secs; ffmpegVersion = $script:FfmpegVersion }
+    if ($canceled) { Complete-Job $Job.id 'abgebrochen' (L 'Abgebrochen.' 'Canceled.') $result $script:VideoLog.ToString(); return }
+    if ($failed) { Complete-Job $Job.id 'fehler' $failed $result $script:VideoLog.ToString(); return }
+    [void]$script:VideoLog.AppendLine(((L '[Worker] {0} Video(s) in {1} s gerechnet.' '[Worker] {0} video(s) computed in {1} s.') -f $files.Count, $secs))
+    Complete-Job $Job.id 'fertig' $null $result $script:VideoLog.ToString()
+}
+
 # ---------- ComfyUI ----------
 function Invoke-ComfyJob($Job) {
     $plan = $Job.comfy
@@ -1283,6 +1441,7 @@ function Get-WorkerKinds {
     $k = @('ping')
     $exe = [string]$script:Config.blenderPath
     if ($exe -and (Test-Path -LiteralPath $exe -PathType Leaf)) { $k += 'blender' }
+    if (Get-FfmpegVersion) { $k += 'video' }
     if ($script:LastComfy.reachable -eq $true -or $script:LastComfy.autostart -eq $true) { $k += 'comfy' }
     return , $k
 }
@@ -1326,6 +1485,7 @@ function Invoke-WorkerLoop($Sync) {
                 $Sync.lastContact = Get-Date
                 $Sync.lastError = $null
                 $Sync.blender = $script:BlenderVersion
+                $Sync.ffmpeg = $script:FfmpegVersion
                 $Sync.comfyReachable = $script:LastComfy.reachable
                 $Sync.comfyInfo = [string]$script:LastComfy.info
                 $Sync.comfyAuto = [bool]$script:LastComfy.autostart
@@ -1375,7 +1535,7 @@ function Start-WorkerGui([switch]$Minimized) {
 
     $sync = [hashtable]::Synchronized(@{
         state = 'startet'; url = ''; drive = ''; connected = $false; lastContact = $null; lastError = $null
-        blender = $null; comfyReachable = $null; comfyInfo = ''; driveOk = $null; job = $null; jobsDone = 0
+        blender = $null; ffmpeg = $null; comfyReachable = $null; comfyInfo = ''; driveOk = $null; job = $null; jobsDone = 0
         paused = $false; stop = $false; pollNow = $false
         log = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList))
     })
@@ -1449,6 +1609,7 @@ function Start-WorkerGui([switch]$Minimized) {
         'Letzter Kontakt' = (L 'Letzter Kontakt' 'Last contact')
         'Blender'         = 'Blender'
         'ComfyUI'         = 'ComfyUI'
+        'ffmpeg'          = 'ffmpeg'
         'Projektlaufwerk' = (L 'Projektlaufwerk' 'Projects drive')
         'Auftrag'         = (L 'Auftrag' 'Job')
         'Erledigt'        = (L 'Erledigt' 'Completed')
@@ -1576,6 +1737,7 @@ function Start-WorkerGui([switch]$Minimized) {
         $rows['Letzter Kontakt'].Text = & $fmtTime $sync.lastContact
         $rows['Blender'].Text = if ($sync.blender) { $sync.blender } else { (L 'nicht gefunden / nicht eingerichtet' 'not found / not set up') }
         $rows['ComfyUI'].Text = if ($sync.comfyReachable -eq $true) { (L 'erreichbar · {0}' 'reachable · {0}') -f $sync.comfyInfo } elseif ($sync.comfyReachable -eq $false -and $sync.comfyAuto) { (L 'aus · startet bei Bedarf' 'off · starts on demand') } elseif ($sync.comfyReachable -eq $false) { (L 'nicht erreichbar (ComfyUI gestartet?)' 'not reachable (is ComfyUI running?)') } else { [string]$sync.comfyInfo }
+        $rows['ffmpeg'].Text = if ($sync.ffmpeg) { $sync.ffmpeg } else { (L 'nicht eingerichtet (kein Videoschnitt)' 'not set up (no video editing)') }
         $rows['Projektlaufwerk'].Text = if (-not $sync.drive) { '–' } elseif ($sync.driveOk) { (L '{0} verbunden' '{0} connected') -f $sync.drive } elseif ($script:Elevated) { (L '{0} nicht sichtbar: Worker läuft als Administrator (ohne Adminrechte starten)' '{0} not visible: worker runs as administrator (start it without admin rights)') -f $sync.drive } else { (L '{0} NICHT verbunden' '{0} NOT connected') -f $sync.drive }
         $rows['Auftrag'].Text = if ($sync.job) { $sync.job } else { (L 'keiner' 'none') }
         $rows['Erledigt'].Text = (L '{0} Auftrag/Aufträge seit dem Start' '{0} job(s) since start') -f $sync.jobsDone

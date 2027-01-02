@@ -455,13 +455,14 @@ The vault (`/home/deck/vault`; on Windows e.g. `W:` via Samba) is a git reposito
 Blender and ComfyUI run on the Windows PC with the graphics card. There, a small PowerShell worker regularly asks AgentDeck for jobs (pull principle). The PC opens no port; ComfyUI stays on `127.0.0.1`.
 
 - **Queue** (**GPU jobs** panel, SQLite in the AgentDeck database):
-  - Shared for Blender and ComfyUI. Only one job runs at a time.
+  - Shared for Blender, ComfyUI and video editing. Only one job runs at a time.
   - Flow: *waiting for approval* → *approved* → *running* → *done* / *error* / *cancelled*, or *rejected*.
   - Approved jobs run in the order of approval and can be re-sorted with ↑/↓.
 - **Approval:**
   - Every new job waits for approval. "Review" shows the parameters and the inputs with highlighting: scripts as Python, workflows as JSON.
   - On approval AgentDeck stores the SHA-256 checksums of all inputs. If an input changes afterwards, the job ends with "Input changed after approval". This is checked on pickup on the server and once more in the worker before the start.
   - **Automatic approval** can be turned on per project and type, in the project settings under `gpu.autoApprove.blender` or `gpu.autoApprove.comfy`. Default is off. Blender scripts then run on the PC unseen.
+- **Video editing (from worker 0.17):** ffmpeg on the PC computes a cut plan from the project (`deck-video cut <plan.json>`): camera moves over photos, image sequences, overlays, crossfades, shrinking. Fixed steps only, no custom commands; the worker checks every call once more itself. No automatic approval per project. Format: [manual](docs/manual/en/11-gpu-jobs.md#video-editing).
 - **Cancel:** A job that has not started yet ends immediately. For a running job the worker gets the signal with the next heartbeat.
 - **Inputs:** only files inside the project. Checked via realpath; symlinks to the outside, `..` and absolute paths are rejected.
 - **Test job:** "Test job" in the panel reports the Blender version, ComfyUI status and whether the project drive is connected.
@@ -484,7 +485,7 @@ All it needs is PowerShell 5.1, no admin rights and no installation of programs.
    powershell -ExecutionPolicy Bypass -File .\AgentDeck-Worker.ps1 -Install
    ```
    The script first shows what it will do. `-DryRun` writes nothing, `-NoTask` creates no scheduled task.
-3. It asks for: AgentDeck address, drive of the projects (`P:`), path to `blender.exe` (suggestion from the desktop or Program Files), ComfyUI address (only `127.0.0.1`/`localhost`), ComfyUI output folder (read from the running ComfyUI or the Comfy Desktop default), whether ComfyUI should be started automatically when needed (only if a Comfy Desktop installation is found) and after how many minutes without a job it is stopped again, poll interval and the token (input hidden).
+3. It asks for: AgentDeck address, drive of the projects (`P:`), path to `blender.exe` (suggestion from the desktop or Program Files), path to `ffmpeg.exe` (suggestion from the search path, empty = no video editing), ComfyUI address (only `127.0.0.1`/`localhost`), ComfyUI output folder (read from the running ComfyUI or the Comfy Desktop default), whether ComfyUI should be started automatically when needed (only if a Comfy Desktop installation is found) and after how many minutes without a job it is stopped again, poll interval and the token (input hidden).
 4. It creates `%LOCALAPPDATA%\AgentDeck-Worker\`: a copy of itself, `config.json`, the token as `token.dat` (DPAPI, readable only for this Windows user) and later `worker.log`. Then it tests the connection with a heartbeat.
 5. Finally it creates the scheduled task **AgentDeck-Worker** (at sign-in, only your own user, without elevated rights; so `P:` is connected and the user's GPU is usable) and a Start menu shortcut "AgentDeck-Worker".
 
@@ -494,7 +495,7 @@ Removing: `powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\AgentDeck-Wo
 
 **ComfyUI on demand (from worker 0.13):** If a ComfyUI job arrives and no ComfyUI is reachable, the worker starts the ComfyUI server of the Comfy Desktop installation itself, without interface and only on `127.0.0.1` (Python, models, extensions and folders as in Comfy Desktop; paths from `%APPDATA%\Comfy Desktop\installations.json`). The first job therefore takes about 20–60 s longer. After `comfyIdleMinutes` without a job (default 10) it stops it again, as well as before Blender jobs (graphics memory), when Comfy Desktop starts and when the worker exits. If Comfy Desktop is running, it uses its ComfyUI, even if that moved to another port because of a port conflict. Server log: `comfy-server.log` / `comfy-server-fehler.log` in the worker folder. Turning it off: `"comfyAutostart": false` in `config.json` (or answer no during `-Install`). The GPU panel then shows "ComfyUI: off, starts on demand".
 
-The worker only starts `blender.exe` and the ComfyUI server of the Comfy Desktop installation and only talks to ComfyUI on `127.0.0.1`. It never updates itself. After an AgentDeck update with a new worker version, download the new file and run it again with `-Install`; values and token are taken over as suggestions.
+The worker only starts `blender.exe`, `ffmpeg.exe` and the ComfyUI server of the Comfy Desktop installation and only talks to ComfyUI on `127.0.0.1`. It never updates itself. After an AgentDeck update with a new worker version, download the new file and run it again with `-Install`; values and token are taken over as suggestions.
 
 **Graphics card for Blender (from worker 0.14):** On start (and whenever `blender.exe` changes) the worker asks Blender which graphics cards it can render with (OptiX, CUDA, HIP, oneAPI, Metal) and reports them. The GPU panel lists them. With **Settings → GPU jobs → Render device for Blender (Cycles)** set to "Automatic" (default), AgentDeck takes the fastest kind: OptiX before CUDA (NVIDIA; OptiX from GTX 900, fastest on RTX), HIP (AMD), oneAPI (Intel Arc). Without a card, or with an older worker, Blender's own setting applies. The worker speaks German and English (`-Lang de|en`, otherwise the Windows language).
 

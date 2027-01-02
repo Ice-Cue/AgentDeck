@@ -4,7 +4,7 @@
 //                ohne Login-Cookie und ohne Origin-Prüfung (siehe preHandler in app.ts)
 import { t } from "../../shared/src/i18n.ts";
 import { createHash } from "node:crypto";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { extname } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -20,6 +20,8 @@ import {
   type GpuJobInputsResponse,
   type GpuStateResponse,
   NewGpuJobRequest,
+  VideoParams,
+  type VideoPlan,
   WorkerFinish,
   WorkerHeartbeat,
   type WorkerJob,
@@ -29,10 +31,11 @@ import {
 } from "../../shared/src/gpu.ts";
 import { gpuOfflineSeconds, resolveSetting } from "../../shared/src/settings.ts";
 import type { Config } from "./config.ts";
-import { checksumsOf, resolveInput, verifyChecksums } from "./gpu/inputs.ts";
+import { checksumsOf, resolveInput, sha256File, verifyChecksums } from "./gpu/inputs.ts";
 import { blenderPlan, checkBlenderParams, comfyPlan, modelWarnings, parseWorkflow, resolveBlenderDevice, showArgs } from "./gpu/plan.ts";
 import { GpuPower } from "./gpu/power.ts";
 import { GpuError, type GpuQueue } from "./gpu/queue.ts";
+import { cutInputs, parseCut, videoPlan } from "./gpu/video.ts";
 import { ProjectError, type ProjectStore } from "./projects/store.ts";
 
 // Dateien des Windows-Workers, die die Oberfläche zum Herunterladen anbietet
@@ -68,6 +71,8 @@ export function ipInNets(rawIp: string, nets: string[]): boolean {
 const MIN_WORKER_VERSION = "0.12.0";
 // Ab hier meldet der Worker seine MAC-Adresse und kann den PC herunterfahren
 const POWER_WORKER_VERSION = "0.16.0";
+// Ab hier kann der Worker Videoschnitt
+const VIDEO_WORKER_VERSION = "0.17.0";
 const olderThan = (a: string, b: string): boolean => {
   const pa = a.split(".").map((x) => parseInt(x, 10) || 0);
   const pb = b.split(".").map((x) => parseInt(x, 10) || 0);
@@ -129,20 +134,28 @@ export function registerGpuRoutes(
   });
   // expected: freigegebene Prüfsumme. Geprüft wird derselbe Puffer, der danach gelesen wird – sonst ließe sich die
   // Datei zwischen Prüfung (claim) und Plan austauschen und die Freigabe umgehen.
-  const readWorkflow = async (project: string | null, rel: string, expected?: string) => {
+  const readApproved = async (project: string | null, rel: string, expected: string | undefined, changed: string) => {
     const buf = await readFile(await resolveInput(await projectDir(project), rel));
-    if (expected !== undefined && createHash("sha256").update(buf).digest("hex") !== expected) throw new Error(t("Der Workflow wurde nach der Freigabe geändert."));
-    return parseWorkflow(buf.toString("utf8"));
+    if (expected !== undefined && createHash("sha256").update(buf).digest("hex") !== expected) throw new Error(changed);
+    return buf.toString("utf8");
   };
-  const planFor = async (job: { id: string; kind: GpuJobKind; project: string | null; params: Record<string, unknown>; checksums?: Record<string, string> | null }) => {
+  const planFor = async (job: { id: string; kind: GpuJobKind; project: string | null; params: Record<string, unknown>; inputs: string[]; checksums?: Record<string, string> | null }) => {
     if (job.kind === "blender") {
       const p = BlenderParams.parse(job.params);
       return { blender: blenderPlan(job.id, p, blenderOpts()) };
     }
     if (job.kind === "comfy") {
       const p = ComfyParams.parse(job.params);
-      const wf = await readWorkflow(job.project, p.workflow, job.checksums?.[p.workflow]);
+      const wf = parseWorkflow(await readApproved(job.project, p.workflow, job.checksums?.[p.workflow], t("Der Workflow wurde nach der Freigabe geändert.")));
       return { comfy: comfyPlan(job.id, wf, p), warnings: modelWarnings(wf, models) };
+    }
+    if (job.kind === "video") {
+      const p = VideoParams.parse(job.params);
+      const cut = parseCut(await readApproved(job.project, p.plan, job.checksums?.[p.plan], t("Der Schnittplan wurde nach der Freigabe geändert.")));
+      // Nach dem Anlegen geänderter Plan mit anderen Dateien: Für die gäbe es keine Prüfsummen
+      const known = new Set(job.inputs);
+      if (cutInputs(cut).some((rel) => !known.has(rel))) throw new GpuError(t("Der Schnittplan verwendet inzwischen andere Dateien. Bitte den Auftrag neu anlegen."));
+      return { video: videoPlan(cut) };
     }
     return {};
   };
@@ -152,15 +165,17 @@ export function registerGpuRoutes(
     return projects.projectPath(name);
   };
 
-  const inputsOf = (req: NewGpuJobRequest): string[] => {
+  const inputsOf = async (req: NewGpuJobRequest): Promise<string[]> => {
     if (req.kind === "blender") return [req.params.blend, ...(req.params.script ? [req.params.script] : [])];
     if (req.kind === "comfy") return [req.params.workflow, ...req.params.images];
+    if (req.kind === "video") return [req.params.plan, ...cutInputs(parseCut(await readApproved(req.project, req.params.plan, undefined, "")))];
     return [];
   };
 
   const defaultTitle = (req: NewGpuJobRequest) => {
     if (req.kind === "blender") return `Blender: ${req.params.blend}`;
     if (req.kind === "comfy") return `ComfyUI: ${req.params.workflow}`;
+    if (req.kind === "video") return t("Videoschnitt: {plan}", { plan: req.params.plan });
     return t("Testauftrag (Worker prüfen)");
   };
 
@@ -205,6 +220,11 @@ export function registerGpuRoutes(
         hint = t("Der Worker auf dem PC ist veraltet ({version}) und nimmt nur Testaufträge an. Für Blender und ComfyUI den Einrichtungs-Einzeiler unten erneut ausführen.", { version: worker.workerVersion });
       else if (!running && waitingKinds.has("comfy") && worker.comfyReachable === false && !worker.comfyAutostart) hint = t("ComfyUI ist auf dem PC nicht erreichbar. ComfyUI-Aufträge warten, bis es gestartet ist.");
       else if (!running && waitingKinds.has("blender") && !worker.blenderVersion) hint = t("Der Worker hat kein Blender gefunden. Blender-Aufträge warten (Pfad mit -Install einrichten).");
+      else if (!running && waitingKinds.has("video") && !worker.ffmpegVersion)
+        hint =
+          worker.workerVersion && olderThan(worker.workerVersion, VIDEO_WORKER_VERSION)
+            ? t("Videoschnitt braucht Worker {version}: Einrichtungs-Einzeiler unten erneut ausführen. Die Aufträge warten so lange.", { version: VIDEO_WORKER_VERSION })
+            : t("Der Worker hat kein ffmpeg. Videoschnitt-Aufträge warten (Pfad mit -Install einrichten).");
     }
     const canShutdown = worker.online && !!worker.workerVersion && !olderThan(worker.workerVersion, POWER_WORKER_VERSION);
     return { power: { ...power.state(), canShutdown }, jobs, worker, tokens: gpu.listTokens(), pending: gpu.pendingCount(), pollSeconds: setting<number>("gpu.pollSeconds"), hint, sessionAuto: [...sessionAuto] };
@@ -236,18 +256,19 @@ export function registerGpuRoutes(
     try {
       const r = body.data;
       const project = r.project ? r.project : null;
-      const inputs = [...new Set(inputsOf(r))];
+      const inputs = [...new Set(await inputsOf(r))];
       if (r.kind !== "ping" || project) {
         const dir = await projectDir(project);
         for (const rel of inputs) await resolveInput(dir, rel);
       }
       if (r.kind === "blender") checkBlenderParams(r.params);
       // Plan einmal probehalber bauen: Überschreibungen, Bildverweise und Workflow-Format früh prüfen
-      await planFor({ id: "probe", kind: r.kind, project, params: r.params as Record<string, unknown> });
+      await planFor({ id: "probe", kind: r.kind, project, params: r.params as Record<string, unknown>, inputs });
       const source = req.cliSession !== undefined ? `cli${req.cliSession ? `:${req.cliSession}` : ""}` : "ui";
       let job = gpu.create({ kind: r.kind, project, title: r.title || defaultTitle(r), params: r.params as Record<string, unknown>, inputs, source });
+      // Videoschnitt kennt keine automatische Freigabe je Projekt.
       // Automatische Freigabe nur, wenn für Projekt und Art ausdrücklich eingeschaltet (Standard aus)
-      if (r.kind !== "ping" && project) {
+      if (r.kind !== "ping" && r.kind !== "video" && project) {
         const layer = await projects.layerFor(await projectDir(project));
         const key = `gpu.autoApprove.${r.kind}`;
         const auto = resolveSetting(key, { global: { [key]: setting<boolean>(key) }, project: layer }).value === true;
@@ -383,6 +404,7 @@ export function registerGpuRoutes(
       try {
         const plan = await planFor(job);
         if (plan.blender) command = showArgs("blender", plan.blender.args);
+        if (plan.video) command = plan.video.steps.map((s) => showArgs("ffmpeg", s.args)).join("\n\n");
         if (plan.comfy) prompt = JSON.stringify(JSON.parse(plan.comfy.prompt), null, 2);
         warnings = plan.warnings ?? [];
         if (plan.blender?.freeComfy) warnings.push(t("Vor dem Rendern wird der Grafikspeicher von ComfyUI freigegeben (falls ComfyUI läuft)."));
@@ -396,11 +418,17 @@ export function registerGpuRoutes(
       for (const rel of job.inputs) {
         try {
           const abs = await resolveInput(dir, rel);
+          const lang = langOf(rel);
+          if (!lang) {
+            // Bilder, Videos, Szenen: nur Prüfsumme, nicht ganz in den Speicher lesen
+            checksums[rel] = await sha256File(abs);
+            files.push({ path: rel, size: (await stat(abs)).size, lang: "", text: null, note: t("Binärdatei, keine Textanzeige.") });
+            continue;
+          }
           const data = await readFile(abs);
           checksums[rel] = createHash("sha256").update(data).digest("hex");
-          const lang = langOf(rel);
-          if (lang && data.length <= 512 * 1024) files.push({ path: rel, size: data.length, lang, text: data.toString("utf8"), note: null });
-          else files.push({ path: rel, size: data.length, lang: lang ?? "", text: null, note: lang ? t("Zu groß für die Anzeige (über 512 KB).") : t("Binärdatei, keine Textanzeige.") });
+          if (data.length <= 512 * 1024) files.push({ path: rel, size: data.length, lang, text: data.toString("utf8"), note: null });
+          else files.push({ path: rel, size: data.length, lang, text: null, note: t("Zu groß für die Anzeige (über 512 KB).") });
         } catch (err) {
           files.push({ path: rel, size: 0, lang: "", text: null, note: (err as Error).message });
         }
@@ -494,6 +522,7 @@ export function registerGpuRoutes(
       comfyInfo: hb.data.comfyInfo ?? null,
       comfyAutostart: hb.data.comfyAutostart ?? null,
       comfyByWorker: hb.data.comfyByWorker ?? null,
+      ffmpegVersion: hb.data.ffmpegVersion ?? null,
       currentJob: hb.data.currentJob ?? null,
     });
     // Modellliste anfordern: auf Wunsch, wenn keine da ist oder sie älter als eine Stunde ist (nur wenn ComfyUI erreichbar)
@@ -527,7 +556,7 @@ export function registerGpuRoutes(
       }
     }, kinds);
     if (!job) return { job: null };
-    let plan: { blender?: BlenderPlan; comfy?: ComfyPlan };
+    let plan: { blender?: BlenderPlan; comfy?: ComfyPlan; video?: VideoPlan };
     try {
       plan = await planFor(job);
     } catch (err) {
@@ -544,6 +573,7 @@ export function registerGpuRoutes(
       checksums: job.checksums ?? {},
       ...(plan.blender ? { blender: plan.blender } : {}),
       ...(plan.comfy ? { comfy: plan.comfy } : {}),
+      ...(plan.video ? { video: plan.video } : {}),
     };
     return { job: out };
   });

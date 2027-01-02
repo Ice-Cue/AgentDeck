@@ -94,7 +94,7 @@ install_admin_command() {
   fi
   # GPU-Aufträge aus Sitzungen auf der VM (Phase 11/12), Projekte anlegen (deck-project)
   local t
-  for t in deck-blender deck-comfy deck-project; do
+  for t in deck-blender deck-comfy deck-video deck-project; do
     write_file "/usr/local/bin/$t" 755 root:root <"$SRC_DIR/install/templates/$t"
     ok "/usr/local/bin/$t"
   done

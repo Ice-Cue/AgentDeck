@@ -92,6 +92,7 @@ interface WorkerSeen {
   comfyInfo: string | null;
   comfyAutostart: boolean | null;
   comfyByWorker: boolean | null;
+  ffmpegVersion: string | null;
   currentJob: string | null;
 }
 
@@ -258,7 +259,7 @@ export class GpuQueue {
   // ein Fehler dort beendet den Auftrag mit dieser Meldung, der nächste wird versucht.
   // kinds: Auftragsarten, die der Worker gerade annehmen kann (z. B. ohne laufendes ComfyUI kein „comfy“);
   // andere Aufträge bleiben in der Warteschlange stehen.
-  async claim(tokenId: string, verify: (job: GpuJob) => Promise<string | null>, kinds: GpuJobKind[] = ["ping", "blender", "comfy"]): Promise<GpuJob | null> {
+  async claim(tokenId: string, verify: (job: GpuJob) => Promise<string | null>, kinds: GpuJobKind[] = ["ping", "blender", "comfy", "video"]): Promise<GpuJob | null> {
     if (!kinds.length) return null;
     const marks = kinds.map(() => "?").join(",");
     this.tokenSeen.set(tokenId, Date.now());
@@ -366,6 +367,7 @@ export class GpuQueue {
       comfyInfo: s?.comfyInfo ?? null,
       comfyAutostart: s?.comfyAutostart ?? null,
       comfyByWorker: s?.comfyByWorker ?? null,
+      ffmpegVersion: s?.ffmpegVersion ?? null,
       currentJob: s?.currentJob ?? null,
       tokenName: s?.tokenName ?? null,
     };

@@ -111,7 +111,7 @@ test("Reihenfolge, Abbruch, Ablehnen, Entfernen", async () => {
   const run = (await q.claim(t.id, async () => null))!;
   assert.equal(run.title, "A");
   assert.equal(q.cancel(run.id), "angefordert");
-  assert.deepEqual(q.heartbeat(t, "192.168.1.9", { hostname: "PC", workerVersion: "1", blenderVersion: null, blenderDevices: null, comfyReachable: false, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: run.id }).cancel, [run.id]);
+  assert.deepEqual(q.heartbeat(t, "192.168.1.9", { hostname: "PC", workerVersion: "1", blenderVersion: null, blenderDevices: null, comfyReachable: false, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, ffmpegVersion: null, currentJob: run.id }).cancel, [run.id]);
   assert.equal(q.appendLog(run.id, t.id, "").cancel, true);
   q.finish(run.id, t.id, { status: "abgebrochen" });
   assert.throws(() => q.remove(c.id), /Nur beendete/);
@@ -144,7 +144,7 @@ test("Token: Hash, Widerruf, fremde Aufträge", async () => {
   // verwaister Auftrag: Herzschlag ohne currentJob nach > 30 s
   db.prepare("UPDATE gpu_jobs SET started_at = ? WHERE id = ?").run(Date.now() - 60_000, j.id);
   db.prepare("UPDATE gpu_jobs SET worker_token = ? WHERE id = ?").run(other.id, j.id);
-  q.heartbeat(other, "10.8.0.2", { hostname: null, workerVersion: null, blenderVersion: null, blenderDevices: null, comfyReachable: null, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, currentJob: null });
+  q.heartbeat(other, "10.8.0.2", { hostname: null, workerVersion: null, blenderVersion: null, blenderDevices: null, comfyReachable: null, comfyInfo: null, comfyAutostart: null, comfyByWorker: null, ffmpegVersion: null, currentJob: null });
   assert.equal(q.get(j.id)?.status, "fehler");
   assert.ok(q.workerState(45).online);
   assert.equal(q.workerState(45).ip, "10.8.0.2");

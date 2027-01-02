@@ -4,12 +4,12 @@
 
 # 11 – GPU-Aufträge
 
-AgentDeck läuft meist auf einem Server ohne starke Grafikkarte. Für Blender-Renderings und Bilder aus ComfyUI nutzt es deshalb deinen **Windows-PC mit Grafikkarte**. Dort läuft ein kleiner PowerShell-Worker, der AgentDeck regelmäßig nach Aufträgen fragt, sie ausführt und die Ergebnisse ins Projekt schreibt. Du (oder eine KI-Sitzung) legst Aufträge an, du gibst sie frei, der PC rechnet.
+AgentDeck läuft meist auf einem Server ohne starke Grafikkarte. Für Blender-Renderings, Bilder aus ComfyUI und Videoschnitt mit ffmpeg nutzt es deshalb deinen **Windows-PC mit Grafikkarte**. Dort läuft ein kleiner PowerShell-Worker, der AgentDeck regelmäßig nach Aufträgen fragt, sie ausführt und die Ergebnisse ins Projekt schreibt. Du (oder eine KI-Sitzung) legst Aufträge an, du gibst sie frei, der PC rechnet.
 
 So funktioniert es:
 
 - **Abholprinzip:** Der Worker meldet sich bei AgentDeck (Herzschlag) und holt freigegebene Aufträge ab. Der PC öffnet dafür keinen Port.
-- **Gemeinsame Warteschlange** für Blender und ComfyUI. Es läuft immer nur ein Auftrag gleichzeitig.
+- **Gemeinsame Warteschlange** für Blender, ComfyUI und Videoschnitt. Es läuft immer nur ein Auftrag gleichzeitig.
 - **Freigabe:** Jeder neue Auftrag wartet, bis du ihn freigibst. Vorher siehst du genau, was auf dem PC passieren wird.
 - **Dateien:** Eingaben und Ergebnisse liegen im Projektordner. Der Worker greift über das Projekte-Laufwerk (üblicherweise `P:`) darauf zu.
 
@@ -17,6 +17,7 @@ So funktioniert es:
 
 - Ein Windows-PC mit Windows PowerShell 5.1 (bei Windows dabei). Adminrechte brauchst du nicht.
 - **Blender** (`blender.exe`) und/oder **ComfyUI** auf diesem PC. ComfyUI spricht der Worker nur auf `127.0.0.1` bzw. `localhost` an.
+- Für Videoschnitt **ffmpeg** (`ffmpeg.exe`), z. B. mit `winget install Gyan.FFmpeg`.
 - Das Projekte-Laufwerk ist auf dem PC verbunden, z. B. `P:` (siehe [Netzlaufwerke und SSH](09-network-drives-and-ssh.md)).
 - Der PC erreicht AgentDeck aus einem erlaubten Netz. Standard sind die LAN- und VPN-Netze der Installation (Einstellung `gpu.workerNetworks`).
 
@@ -32,6 +33,7 @@ So funktioniert es:
    - AgentDeck-Adresse
    - Laufwerk der Projekte (Vorschlag `P:`)
    - Pfad zu `blender.exe` (leer = kein Blender)
+   - Pfad zu `ffmpeg.exe` (Vorschlag aus dem Suchpfad, leer = kein Videoschnitt)
    - ComfyUI-Adresse (nur `127.0.0.1`/`localhost`, leer = kein ComfyUI) und den ComfyUI-Ausgabeordner
    - ob ComfyUI bei Bedarf automatisch gestartet werden soll (nur wenn eine Comfy-Desktop-Installation gefunden wird) und nach wie vielen Minuten ohne Auftrag es wieder beendet wird
    - Abfrageintervall in Sekunden
@@ -91,7 +93,7 @@ Es gibt drei Wege. Jeder Auftrag gehört zu einem Projekt; alle Pfade sind relat
 ### Im GPU-Panel
 
 1. Klicke auf **Neuer Auftrag**.
-2. Wähle oben **Blender** oder **ComfyUI** und das **Projekt**.
+2. Wähle oben **Blender**, **ComfyUI** oder **Videoschnitt** und das **Projekt**.
 3. Für **Blender**:
    - **Szene (.blend, relativ zum Projekt)**
    - **Einzelbild** mit Bildnummer oder **Animation** mit optionalem Bereich (leer = Anfang bzw. Ende der Szene)
@@ -103,7 +105,8 @@ Es gibt drei Wege. Jeder Auftrag gehört zu einem Projekt; alle Pfade sind relat
    - **Eingabebilder** (eine Datei je Zeile; im Workflow muss ihr Dateiname stehen)
    - **Überschreibungen**: je Zeile `Knoten.Eingang=Wert`, Knoten = ID oder Titel, z. B. `3.seed=42`
    - **Ausgabe-Ordner**: Standard `ausgabe/{job}`
-5. Optional einen **Titel** vergeben und auf **Anlegen** klicken. Der Auftrag wartet jetzt im GPU-Panel auf Freigabe.
+5. Für **Videoschnitt**: den **Schnittplan (.json, relativ zum Projekt)**, siehe [Videoschnitt](#videoschnitt).
+6. Optional einen **Titel** vergeben und auf **Anlegen** klicken. Der Auftrag wartet jetzt im GPU-Panel auf Freigabe.
 
 ### Über das Kontextmenü im Explorer
 
@@ -113,15 +116,51 @@ Es gibt drei Wege. Jeder Auftrag gehört zu einem Projekt; alle Pfade sind relat
 
 ### Aus einer KI-Sitzung
 
-In KI-Sitzungen auf dem Server gibt es die Befehle `deck-blender` und `deck-comfy`. Die KI ruft sie im Projektordner auf, zum Beispiel:
+In KI-Sitzungen auf dem Server gibt es die Befehle `deck-blender`, `deck-comfy` und `deck-video`. Die KI ruft sie im Projektordner auf, zum Beispiel:
 
 ```
 deck-blender render blender/szene.blend --frame 1
 deck-comfy models
 deck-comfy run workflows/bild.json --set 3.seed=42 --image eingabe/foto.png
+deck-video cut video/schnittplan.json
 ```
 
 Projekte mit den Optionen „Blender-Projekt“ bzw. „ComfyUI-Projekt“ (siehe [Projekte](08-projects.md)) bringen diese Hinweise gleich in ihren Regeln mit. **Freigeben kann die Kommandozeile nicht**: Jeder Auftrag aus einer KI-Sitzung wartet auf dich. Alle Befehle stehen unter [Kommandozeile](#kommandozeile-deck-blender-und-deck-comfy).
+
+## Videoschnitt
+
+Ab Worker 0.17 rechnet der PC auch Videos, zum Beispiel Fotos mit Kamerafahrt und Überblendungen. Das entlastet einen kleinen Server: ffmpeg rechnet hier auf dem Prozessor, und der PC erledigt mehrere Clips gleichzeitig.
+
+Ein Auftrag verweist auf einen **Schnittplan**, eine JSON-Datei im Projekt mit fest vorgegebenen Schritten. Eigene ffmpeg-Befehle, Filter oder Skripte nimmt AgentDeck nicht an; der Worker prüft das vor dem Start noch einmal selbst.
+
+```json
+{
+  "width": 1920, "height": 1080, "fps": 25,
+  "steps": [
+    { "type": "clip", "output": "video/clip1.mp4", "duration": 6, "image": "fotos/strand.jpg", "move": "in",
+      "overlays": [{ "image": "video/titel.png", "from": 0.5, "to": 5 }] },
+    { "type": "clip", "output": "video/clip2.mp4", "duration": 5, "sequence": { "files": "karte/%03d.jpg", "start": 0, "count": 125, "fps": 30 } },
+    { "type": "join", "output": "video/film.mp4", "duration": 10.3, "crossfade": 0.7, "fadeIn": 0.5, "fadeOut": 0.5,
+      "clips": [{ "file": "video/clip1.mp4", "at": 0 }, { "file": "video/clip2.mp4", "at": 5.3 }] },
+    { "type": "scale", "output": "video/film-klein.mp4", "input": "video/film.mp4", "width": 1280 }
+  ]
+}
+```
+
+| Schritt | Angaben |
+|---|---|
+| `clip` mit Foto | `output`, `duration`, `image` (.jpg/.png), `move`: `in`, `out`, `left`, `right`, `up`, `down`, `none`; `position`: senkrechter Ausschnitt von 0 (oben) bis 1 (unten) |
+| `clip` mit Bildfolge | statt `image`: `sequence` mit `files` (ein Zähler wie `%03d`), `start`, `count`, `fps`, `hold` (erstes Bild so lange halten) |
+| dazu bei `clip` | `saturation`, `contrast` (1 = unverändert), `overlays`: Bilder mit Transparenz in Videogröße, je `image`, `from`, `to`, `fade` |
+| `join` | Clips überblenden: `output`, `duration`, `clips` (`file` und Startzeit `at`), `crossfade`, `fadeIn`, `fadeOut` |
+| `scale` | Video verkleinern, der Ton bleibt: `output`, `input`, `width` |
+| alle Schritte | `crf` (Qualität, kleiner = besser), `preset` (`ultrafast` bis `slow`), `maxrate` (kbit/s) |
+
+- Zeiten sind Sekunden, alle Pfade gelten ab dem Projektordner, Videos sind `.mp4`.
+- Ein Schritt darf Ergebnisse früherer Schritte verwenden. Unabhängige Schritte laufen gleichzeitig: halb so viele wie der PC Prozessor-Threads hat, höchstens 8 (änderbar mit `"ffmpegParallel"` in `config.json`).
+- `clip` und `join` erzeugen Videos ohne Ton. Den Ton mischst du danach dazu.
+- Vorhandene Ausgabedateien werden ersetzt, aber erst wenn der Schritt fertig ist.
+- Jeder Auftrag wartet auf Freigabe. Eine automatische Freigabe je Projekt gibt es für Videoschnitt nicht.
 
 ## Aufträge freigeben
 
@@ -133,6 +172,7 @@ Wartet ein Auftrag auf Freigabe, blinkt in der Kopfzeile **Freigaben: n**. Zusä
 2. Der Dialog zeigt:
    - die **Parameter** des Auftrags,
    - bei Blender die genaue Befehlszeile, mit der der Worker Blender startet,
+   - bei Videoschnitt alle ffmpeg-Aufrufe, einer je Schritt,
    - bei ComfyUI den Workflow so, wie er an ComfyUI geht (mit Überschreibungen),
    - alle Eingaben, Skripte als Python und Workflows als JSON hervorgehoben,
    - ggf. Warnungen.
@@ -160,7 +200,7 @@ Für einzelne, vertrauenswürdige Projekte kannst du die Freigabe abschalten: **
 
 - Ablauf eines Auftrags: **wartet auf Freigabe** → **freigegeben** → **läuft** → **fertig**, **Fehler** oder **abgebrochen**; oder **abgelehnt**.
 - Freigegebene Aufträge laufen in der Reihenfolge der Freigabe. Mit **Nach oben** / **Nach unten** (↑/↓) sortierst du sie um, solange sie noch nicht gestartet sind.
-- Ist der Worker offline oder fehlt Blender bzw. ComfyUI, zeigt das Panel einen Hinweis; freigegebene Aufträge warten dann einfach.
+- Ist der Worker offline oder fehlt Blender, ComfyUI bzw. ffmpeg, zeigt das Panel einen Hinweis; freigegebene Aufträge warten dann einfach.
 - Ein Klick auf den Titel klappt die **Details** auf: Parameter, Prüfsummen, Ergebnisse und das Log.
 
 ## Ergebnisse
@@ -175,7 +215,7 @@ In einer KI-Sitzung zeigen `deck-blender status <id>` bzw. `deck-comfy status <i
 
 ## Aufträge abbrechen und aufräumen
 
-- **Abbrechen** (Symbol ⊘): Ein freigegebener, noch nicht gestarteter Auftrag endet sofort. Bei einem laufenden Auftrag fragt AgentDeck nach (**Abbrechen anfordern**); der Worker beendet Blender bzw. unterbricht ComfyUI beim nächsten Herzschlag.
+- **Abbrechen** (Symbol ⊘): Ein freigegebener, noch nicht gestarteter Auftrag endet sofort. Bei einem laufenden Auftrag fragt AgentDeck nach (**Abbrechen anfordern**); der Worker beendet Blender bzw. ffmpeg oder unterbricht ComfyUI beim nächsten Herzschlag.
 - Ein wartender Auftrag wird mit **Ablehnen** beendet.
 - **Aus der Liste entfernen** (Papierkorb) entfernt einen beendeten Auftrag, **Beendete entfernen** alle beendeten.
 
@@ -221,5 +261,12 @@ Die Befehle laufen auf dem Server als Benutzer `deck`, also in jeder Sitzung von
 | `deck-comfy run <workflow.json>` | Workflow (API-Format) ausführen |
 | Optionen | `--image <datei>` (Eingabebild), `--set Knoten.Eingang=Wert` (mehrfach möglich; `@<datei>` als Wert setzt ein Eingabebild ein), `--output <ordner>`, `--title <text>`, `--wait` |
 | `deck-comfy status <id>` / `wait <id>` / `cancel <id>` / `list` | wie bei `deck-blender` |
+
+**deck-video**
+
+| Befehl | Wirkung |
+|---|---|
+| `deck-video cut <schnittplan.json>` | [Schnittplan](#videoschnitt) ausführen; Optionen `--title <text>`, `--wait` |
+| `deck-video status <id>` / `wait <id>` / `cancel <id>` / `list` | wie bei `deck-blender` |
 
 > **Hinweis:** Die Kommandozeile legt Aufträge nur an. Freigeben musst du im GPU-Panel, außer die automatische Freigabe ist für das Projekt oder die Sitzung eingeschaltet.

@@ -1,4 +1,4 @@
-// deck-blender / deck-comfy: GPU-Aufträge aus einer Sitzung auf der VM anlegen und verfolgen.
+// deck-blender / deck-comfy / deck-video: GPU-Aufträge aus einer Sitzung auf der VM anlegen und verfolgen.
 // Aufträge warten immer auf Freigabe im GPU-Panel (oder automatische Freigabe, falls im Projekt eingeschaltet);
 // freigeben kann die Kommandozeile nicht. Aufruf über /usr/local/bin/deck-blender bzw. deck-comfy.
 // deck-project: neues Projekt genau wie „Projekt erstellen“ in AgentDeck anlegen (Vorlage, CLAUDE.md,
@@ -27,7 +27,7 @@ type Job = {
 const { config } = loadConfig(configPathFromEnv());
 installCliLang(() => config.paths.data);
 
-const tool = process.argv[2] === "comfy" ? "comfy" : process.argv[2] === "project" ? "project" : "blender";
+const tool = process.argv[2] === "comfy" ? "comfy" : process.argv[2] === "project" ? "project" : process.argv[2] === "video" ? "video" : "blender";
 const NAME = `deck-${tool}`;
 const argv = process.argv.slice(3);
 
@@ -72,6 +72,12 @@ function helpProject(): string {
 function helpComfy(): string {
   return t(
     "deck-comfy – ComfyUI-Aufträge für den GPU-Worker (Windows-PC)\n\n  deck-comfy models [--refresh]        Modelle, Sampler und Knoten, die ComfyUI zuletzt gemeldet hat\n  deck-comfy run <workflow.json> [Optionen]\n      --image <datei>       Eingabebild; im Workflow muss sein Dateiname stehen (z. B. Knoten „Load Image“)\n      --set <Knoten.Eingang=Wert>   Überschreibung, mehrfach möglich; Knoten = ID (\"3\") oder Titel.\n                            Wert @<datei> setzt ein Eingabebild ein, z. B. --set 10.image=@eingabe/foto.png\n      --output <ordner>     Ergebnisse, Standard ausgabe/{job}\n      --title <text>        Titel in der Warteschlange\n      --wait                warten, bis der Auftrag fertig ist (Freigabe im GPU-Panel nötig)\n  deck-comfy status <id> | wait <id> | cancel <id> | list\n  Alle Befehle: --json für maschinenlesbare Ausgabe.\n\nWorkflows bitte im API-Format speichern (in ComfyUI: Workflow → Export (API)). Vorher mit\n„deck-comfy models“ prüfen, welche Modelle es gibt. Pfade relativ zum aktuellen Ordner, nur im Projekt.\nJeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel von AgentDeck.",
+  );
+}
+
+function helpVideo(): string {
+  return t(
+    "deck-video – Videoschnitt mit ffmpeg über den GPU-Worker (Windows-PC)\n\n  deck-video cut <schnittplan.json> [--title <text>] [--wait]\n  deck-video status <id> | wait <id> | cancel <id> | list\n  Alle Befehle: --json für maschinenlesbare Ausgabe.\n\nDer Schnittplan ist eine JSON-Datei im Projekt mit festen Schritten; eigene ffmpeg-Argumente oder Skripte gehen nicht.\n  {\"width\":1920, \"height\":1080, \"fps\":25, \"steps\":[ … ]}\nSchritte (Zeiten in Sekunden):\n  clip   Foto mit Kamerafahrt: output, duration, image, move (in|out|left|right|up|down|none), position (0 oben … 1 unten)\n         oder Bildfolge statt image: sequence {files: \"karte/%03d.jpg\", start, count, fps, hold}\n         dazu: saturation, contrast, overlays [{image, from, to, fade}]\n  join   Clips überblenden: output, duration, clips [{file, at}], crossfade, fadeIn, fadeOut\n  scale  Video verkleinern: output, input, width\n  Alle Schritte: crf, preset (ultrafast … slow), maxrate (kbit/s)\nAlle Pfade im Plan gelten ab dem Projektordner. Ergebnisse früherer Schritte dürfen weiterverwendet werden;\nunabhängige Schritte rechnet der PC gleichzeitig. Vorhandene Ausgabedateien werden ersetzt.\nJeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel von AgentDeck.",
   );
 }
 
@@ -244,7 +250,7 @@ async function projectMain(cmd: string | undefined): Promise<void> {
 async function main(): Promise<void> {
   const cmd = positional[0];
   if (tool === "project") return projectMain(cmd);
-  if (!cmd || flags.has("help") || cmd === "help") return void console.log(tool === "blender" ? helpBlender() : helpComfy());
+  if (!cmd || flags.has("help") || cmd === "help") return void console.log(tool === "blender" ? helpBlender() : tool === "video" ? helpVideo() : helpComfy());
 
   if (cmd === "list") {
     const { jobs } = await call<{ jobs: Job[] }>("GET", "/api/gpu");
@@ -282,6 +288,12 @@ async function main(): Promise<void> {
     if (start !== undefined || end !== undefined) params.animation = true;
     for (const k of ["engine", "format", "device", "scene"]) if (flag(k)) params[k] = k === "scene" ? flag(k) : flag(k)!.toUpperCase();
     return create({ kind: "blender", project: ctx.project, ...(flag("title") ? { title: flag("title") } : {}), params });
+  }
+
+  if (tool === "video" && cmd === "cut") {
+    const ctx = projectContext();
+    const plan = positional[1] ?? die(t("Welcher Schnittplan? Aufruf: {beispiel}", { beispiel: "deck-video cut <schnittplan.json>" }));
+    return create({ kind: "video", project: ctx.project, ...(flag("title") ? { title: flag("title") } : {}), params: { plan: projectPath(ctx, plan) } });
   }
 
   if (tool === "comfy" && cmd === "models") {

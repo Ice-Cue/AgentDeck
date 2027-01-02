@@ -4,12 +4,12 @@
 
 # 11 – GPU jobs
 
-AgentDeck usually runs on a server without a powerful graphics card. For Blender renderings and images from ComfyUI it therefore uses your **Windows PC with a graphics card**. A small PowerShell worker runs there; it regularly asks AgentDeck for jobs, runs them and writes the results into the project. You (or an AI session) create jobs, you approve them, the PC does the computing.
+AgentDeck usually runs on a server without a powerful graphics card. For Blender renderings, images from ComfyUI and video editing with ffmpeg it therefore uses your **Windows PC with a graphics card**. A small PowerShell worker runs there; it regularly asks AgentDeck for jobs, runs them and writes the results into the project. You (or an AI session) create jobs, you approve them, the PC does the computing.
 
 How it works:
 
 - **Pull principle:** The worker reports to AgentDeck (heartbeat) and fetches approved jobs. The PC opens no port for this.
-- **Shared queue** for Blender and ComfyUI. Only one job runs at a time.
+- **Shared queue** for Blender, ComfyUI and video editing. Only one job runs at a time.
 - **Approval:** Every new job waits until you approve it. Beforehand you see exactly what will happen on the PC.
 - **Files:** Inputs and results live in the project folder. The worker accesses them via the projects drive (usually `P:`).
 
@@ -17,6 +17,7 @@ How it works:
 
 - A Windows PC with Windows PowerShell 5.1 (included with Windows). You do not need admin rights.
 - **Blender** (`blender.exe`) and/or **ComfyUI** on this PC. The worker only talks to ComfyUI on `127.0.0.1` or `localhost`.
+- For video editing **ffmpeg** (`ffmpeg.exe`), e.g. via `winget install Gyan.FFmpeg`.
 - The projects drive is connected on the PC, e.g. `P:` (see [Network drives and SSH](09-network-drives-and-ssh.md)).
 - The PC reaches AgentDeck from an allowed network. By default these are the LAN and VPN networks of the installation (setting `gpu.workerNetworks`).
 
@@ -32,6 +33,7 @@ How it works:
    - the AgentDeck address
    - the drive of the projects (suggestion `P:`)
    - the path to `blender.exe` (empty = no Blender)
+   - the path to `ffmpeg.exe` (suggestion from the search path, empty = no video editing)
    - the ComfyUI address (only `127.0.0.1`/`localhost`, empty = no ComfyUI) and the ComfyUI output folder
    - whether ComfyUI should be started automatically when needed (only if a Comfy Desktop installation is found) and after how many minutes without a job it is stopped again
    - the poll interval in seconds
@@ -91,7 +93,7 @@ There are three ways. Every job belongs to a project; all paths are relative to 
 ### In the GPU panel
 
 1. Click **New job**.
-2. At the top, choose **Blender** or **ComfyUI** and the **Project**.
+2. At the top, choose **Blender**, **ComfyUI** or **Video editing** and the **Project**.
 3. For **Blender**:
    - **Scene (.blend, relative to the project)**
    - **Single frame** with a frame number, or **Animation** with an optional range (empty = start or end of the scene)
@@ -103,7 +105,8 @@ There are three ways. Every job belongs to a project; all paths are relative to 
    - **Input images** (one file per line; the workflow must contain their file name)
    - **Overrides**: one `Node.Input=Value` per line, node = ID or title, e.g. `3.seed=42`
    - **Output folder**: default `ausgabe/{job}`
-5. Optionally enter a **Title (optional)** and click **Create**. The job now waits for approval in the GPU panel.
+5. For **Video editing**: the **Cut plan (.json, relative to the project)**, see [Video editing](#video-editing).
+6. Optionally enter a **Title (optional)** and click **Create**. The job now waits for approval in the GPU panel.
 
 ### Via the context menu in the explorer
 
@@ -113,15 +116,51 @@ There are three ways. Every job belongs to a project; all paths are relative to 
 
 ### From an AI session
 
-In AI sessions on the server, the commands `deck-blender` and `deck-comfy` are available. The AI runs them in the project folder, for example:
+In AI sessions on the server, the commands `deck-blender`, `deck-comfy` and `deck-video` are available. The AI runs them in the project folder, for example:
 
 ```
 deck-blender render blender/scene.blend --frame 1
 deck-comfy models
 deck-comfy run workflows/image.json --set 3.seed=42 --image input/photo.png
+deck-video cut video/cut-plan.json
 ```
 
 Projects created with the options “Blender project” or “ComfyUI project” (see [Projects](08-projects.md)) include these hints in their rules right away. **The command line cannot approve**: every job from an AI session waits for you. All commands are listed under [Command line](#command-line-deck-blender-and-deck-comfy).
+
+## Video editing
+
+From worker 0.17 the PC also computes videos, for example photos with a camera move and crossfades. This takes load off a small server: ffmpeg works on the processor here, and the PC handles several clips at the same time.
+
+A job refers to a **cut plan**, a JSON file in the project with fixed steps. AgentDeck does not accept custom ffmpeg commands, filters or scripts; the worker checks this once more itself before starting.
+
+```json
+{
+  "width": 1920, "height": 1080, "fps": 25,
+  "steps": [
+    { "type": "clip", "output": "video/clip1.mp4", "duration": 6, "image": "photos/beach.jpg", "move": "in",
+      "overlays": [{ "image": "video/title.png", "from": 0.5, "to": 5 }] },
+    { "type": "clip", "output": "video/clip2.mp4", "duration": 5, "sequence": { "files": "map/%03d.jpg", "start": 0, "count": 125, "fps": 30 } },
+    { "type": "join", "output": "video/film.mp4", "duration": 10.3, "crossfade": 0.7, "fadeIn": 0.5, "fadeOut": 0.5,
+      "clips": [{ "file": "video/clip1.mp4", "at": 0 }, { "file": "video/clip2.mp4", "at": 5.3 }] },
+    { "type": "scale", "output": "video/film-small.mp4", "input": "video/film.mp4", "width": 1280 }
+  ]
+}
+```
+
+| Step | Fields |
+|---|---|
+| `clip` with a photo | `output`, `duration`, `image` (.jpg/.png), `move`: `in`, `out`, `left`, `right`, `up`, `down`, `none`; `position`: vertical crop from 0 (top) to 1 (bottom) |
+| `clip` with an image sequence | instead of `image`: `sequence` with `files` (one counter such as `%03d`), `start`, `count`, `fps`, `hold` (keep the first image this long) |
+| also for `clip` | `saturation`, `contrast` (1 = unchanged), `overlays`: images with transparency in video size, each with `image`, `from`, `to`, `fade` |
+| `join` | Crossfade clips: `output`, `duration`, `clips` (`file` and start time `at`), `crossfade`, `fadeIn`, `fadeOut` |
+| `scale` | Shrink a video, keeping its sound: `output`, `input`, `width` |
+| all steps | `crf` (quality, smaller = better), `preset` (`ultrafast` to `slow`), `maxrate` (kbit/s) |
+
+- Times are in seconds, all paths start at the project folder, videos are `.mp4`.
+- A step may use results of earlier steps. Independent steps run at the same time: half as many as the PC has processor threads, at most 8 (change it with `"ffmpegParallel"` in `config.json`).
+- `clip` and `join` produce videos without sound. Mix in the sound afterwards.
+- Existing output files are replaced, but only once the step has finished.
+- Every job waits for approval. There is no automatic approval per project for video editing.
 
 ## Approving jobs
 
@@ -133,6 +172,7 @@ When a job is waiting for approval, **Approvals: n** blinks in the header. In ad
 2. The dialog shows:
    - the job's **Parameters**,
    - for Blender, the exact command line the worker uses to start Blender,
+   - for video editing, all ffmpeg calls, one per step,
    - for ComfyUI, the workflow as it is sent to ComfyUI (with overrides),
    - all inputs, with scripts highlighted as Python and workflows as JSON,
    - warnings, if any.
@@ -160,7 +200,7 @@ For individual, trusted projects you can switch off approval: **Projects** → o
 
 - Life of a job: **waiting for approval** → **approved** → **running** → **done**, **Error** or **cancelled**; or **rejected**.
 - Approved jobs run in the order of approval. With **Move up** / **Move down** (↑/↓) you re-sort them as long as they have not started.
-- If the worker is offline or Blender or ComfyUI is missing, the panel shows a notice; approved jobs then simply wait.
+- If the worker is offline or Blender, ComfyUI or ffmpeg is missing, the panel shows a notice; approved jobs then simply wait.
 - Clicking the title expands the **Details**: parameters, checksums, results and the log.
 
 ## Results
@@ -175,7 +215,7 @@ In an AI session, `deck-blender status <id>` or `deck-comfy status <id>` lists t
 
 ## Cancelling and tidying up
 
-- **Cancel** (⊘ icon): an approved job that has not started yet ends immediately. For a running job AgentDeck asks first (**Request cancellation**); the worker stops Blender or interrupts ComfyUI with the next heartbeat.
+- **Cancel** (⊘ icon): an approved job that has not started yet ends immediately. For a running job AgentDeck asks first (**Request cancellation**); the worker stops Blender or ffmpeg, or interrupts ComfyUI, with the next heartbeat.
 - A waiting job is ended with **Reject**.
 - **Remove from the list** (trash icon) removes a finished job, **Remove finished** removes all finished ones.
 
@@ -221,5 +261,12 @@ The commands run on the server as the user `deck`, i.e. in every AgentDeck sessi
 | `deck-comfy run <workflow.json>` | Run a workflow (API format) |
 | Options | `--image <file>` (input image), `--set Node.Input=Value` (can be repeated; `@<file>` as the value inserts an input image), `--output <folder>`, `--title <text>`, `--wait` |
 | `deck-comfy status <id>` / `wait <id>` / `cancel <id>` / `list` | as with `deck-blender` |
+
+**deck-video**
+
+| Command | Effect |
+|---|---|
+| `deck-video cut <cut-plan.json>` | Run a [cut plan](#video-editing); options `--title <text>`, `--wait` |
+| `deck-video status <id>` / `wait <id>` / `cancel <id>` / `list` | as with `deck-blender` |
 
 > **Note:** The command line only creates jobs. You have to approve them in the GPU panel, unless automatic approval is turned on for the project or the session.

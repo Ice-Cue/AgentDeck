@@ -1,4 +1,4 @@
-// Dialog „Neuer GPU-Auftrag“ (Blender oder ComfyUI). Öffnen über newGpuJob(…), z. B. aus dem
+// Dialog „Neuer GPU-Auftrag“ (Blender, ComfyUI oder Videoschnitt). Öffnen über newGpuJob(…), z. B. aus dem
 // Kontextmenü des Explorers bei .blend- bzw. Workflow-Dateien. Aufträge warten danach auf Freigabe.
 import { Cpu } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -9,7 +9,7 @@ import { openPanel } from "../layout/workbench.ts";
 import { toast } from "../state/store.ts";
 import { t } from "../../../shared/src/i18n.ts";
 
-type Kind = "blender" | "comfy";
+type Kind = "blender" | "comfy" | "video";
 interface Request {
   kind: Kind;
   project?: string;
@@ -76,6 +76,8 @@ function NewGpuJobDialog({ req }: { req: Request }) {
   const [images, setImages] = useState("");
   const [overrides, setOverrides] = useState("");
   const [cOutput, setCOutput] = useState("ausgabe/{job}");
+  // Videoschnitt
+  const [cut, setCut] = useState(req.kind === "video" ? (req.file ?? "") : "");
   const [title, setTitle] = useState("");
 
   useEffect(() => {
@@ -106,6 +108,8 @@ function NewGpuJobDialog({ req }: { req: Request }) {
         if (format) params.format = format;
         if (device) params.device = device;
         body = { kind: "blender", project, ...(title.trim() ? { title: title.trim() } : {}), params } as NewGpuJobRequest;
+      } else if (kind === "video") {
+        body = { kind: "video", project, ...(title.trim() ? { title: title.trim() } : {}), params: { plan: cut.trim() } };
       } else {
         const params = {
           workflow: workflow.trim(),
@@ -139,6 +143,9 @@ function NewGpuJobDialog({ req }: { req: Request }) {
             </button>
             <button type="button" className={kind === "comfy" ? "on" : ""} onClick={() => setKind("comfy")}>
               ComfyUI
+            </button>
+            <button type="button" className={kind === "video" ? "on" : ""} onClick={() => setKind("video")}>
+              {t("Videoschnitt")}
             </button>
           </div>
           <label className="grow">
@@ -222,6 +229,14 @@ function NewGpuJobDialog({ req }: { req: Request }) {
               {t("Python-Skript (optional, läuft vor dem Rendern)")}
               <input list="gpu-py" value={script} onChange={(e) => setScript(e.target.value)} placeholder={t("skripte/vorbereiten.py")} />
             </label>
+          </>
+        ) : kind === "video" ? (
+          <>
+            <label>
+              {t("Schnittplan (.json, relativ zum Projekt)")}
+              <input list="gpu-json" value={cut} onChange={(e) => setCut(e.target.value)} placeholder={t("video/schnittplan.json")} required />
+            </label>
+            <p className="muted tiny">{t("Der Plan enthält nur feste Schritte (Foto mit Kamerafahrt, Überblendungen, Verkleinern). Das Format steht im Handbuch unter „GPU-Aufträge“.")}</p>
           </>
         ) : (
           <>

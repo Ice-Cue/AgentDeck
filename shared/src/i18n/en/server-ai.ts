@@ -349,4 +349,42 @@ export const serverAi: Record<string, string> = {
   "Eingabefeld": "Input",
   "Programm beenden": "Exit",
   "Wiederholen (Redo)": "Redo",
+
+  // ---------- Videoschnitt ----------
+  "deck-video – Videoschnitt mit ffmpeg über den GPU-Worker (Windows-PC)\n\n  deck-video cut <schnittplan.json> [--title <text>] [--wait]\n  deck-video status <id> | wait <id> | cancel <id> | list\n  Alle Befehle: --json für maschinenlesbare Ausgabe.\n\nDer Schnittplan ist eine JSON-Datei im Projekt mit festen Schritten; eigene ffmpeg-Argumente oder Skripte gehen nicht.\n  {\"width\":1920, \"height\":1080, \"fps\":25, \"steps\":[ … ]}\nSchritte (Zeiten in Sekunden):\n  clip   Foto mit Kamerafahrt: output, duration, image, move (in|out|left|right|up|down|none), position (0 oben … 1 unten)\n         oder Bildfolge statt image: sequence {files: \"karte/%03d.jpg\", start, count, fps, hold}\n         dazu: saturation, contrast, overlays [{image, from, to, fade}]\n  join   Clips überblenden: output, duration, clips [{file, at}], crossfade, fadeIn, fadeOut\n  scale  Video verkleinern: output, input, width\n  Alle Schritte: crf, preset (ultrafast … slow), maxrate (kbit/s)\nAlle Pfade im Plan gelten ab dem Projektordner. Ergebnisse früherer Schritte dürfen weiterverwendet werden;\nunabhängige Schritte rechnet der PC gleichzeitig. Vorhandene Ausgabedateien werden ersetzt.\nJeder Auftrag wartet auf Freigabe durch den Menschen im GPU-Panel von AgentDeck.":
+    "deck-video – video editing with ffmpeg via the GPU worker (Windows PC)\n\n  deck-video cut <cut-plan.json> [--title <text>] [--wait]\n  deck-video status <id> | wait <id> | cancel <id> | list\n  All commands: --json for machine-readable output.\n\nThe cut plan is a JSON file in the project with fixed steps; custom ffmpeg arguments or scripts are not possible.\n  {\"width\":1920, \"height\":1080, \"fps\":25, \"steps\":[ … ]}\nSteps (times in seconds):\n  clip   Photo with camera move: output, duration, image, move (in|out|left|right|up|down|none), position (0 top … 1 bottom)\n         or image sequence instead of image: sequence {files: \"map/%03d.jpg\", start, count, fps, hold}\n         plus: saturation, contrast, overlays [{image, from, to, fade}]\n  join   Crossfade clips: output, duration, clips [{file, at}], crossfade, fadeIn, fadeOut\n  scale  Shrink a video: output, input, width\n  All steps: crf, preset (ultrafast … slow), maxrate (kbit/s)\nAll paths in the plan start at the project folder. Results of earlier steps may be reused;\nthe PC computes independent steps at the same time. Existing output files are replaced.\nEvery job waits for approval by a human in the GPU panel of AgentDeck.",
+  "Welcher Schnittplan? Aufruf: {beispiel}":
+    "Which cut plan? Usage: {beispiel}",
+  "Der Schnittplan ist kein gültiges JSON.":
+    "The cut plan is not valid JSON.",
+  "Schnittplan ungültig ({stelle}): {fehler}":
+    "Invalid cut plan ({stelle}): {fehler}",
+  "Zwei Schritte schreiben dieselbe Datei: {datei}":
+    "Two steps write the same file: {datei}",
+  "{datei} wird erst in einem späteren Schritt erzeugt oder wäre Eingabe und Ausgabe zugleich.":
+    "{datei} is only created in a later step or would be input and output at the same time.",
+  "Zu viele Eingabedateien im Schnittplan (höchstens {n}).":
+    "Too many input files in the cut plan (at most {n}).",
+  "Der Schnittplan wurde nach der Freigabe geändert.":
+    "The cut plan was changed after approval.",
+  "Der Schnittplan verwendet inzwischen andere Dateien. Bitte den Auftrag neu anlegen.":
+    "The cut plan now uses other files. Please create the job again.",
+  "Videoschnitt: {plan}":
+    "Video editing: {plan}",
+  "Videoschnitt braucht Worker {version}: Einrichtungs-Einzeiler unten erneut ausführen. Die Aufträge warten so lange.":
+    "Video editing needs worker {version}: run the setup one-liner below again. The jobs wait until then.",
+  "Der Worker hat kein ffmpeg. Videoschnitt-Aufträge warten (Pfad mit -Install einrichten).":
+    "The worker has no ffmpeg. Video editing jobs are waiting (set up the path with -Install).",
+  "Der Schnittplan muss eine .json-Datei sein.":
+    "The cut plan must be a .json file.",
+  "Pfad enthält Zeichen, die unter Windows nicht gehen (: * ? \" < > | %), oder endet auf Punkt bzw. Leerzeichen":
+    "Path contains characters that do not work on Windows (: * ? \" < > | %) or ends with a dot or space",
+  "Bilder müssen .png oder .jpg sein":
+    "Images must be .png or .jpg",
+  "Videos müssen .mp4 sein":
+    "Videos must be .mp4",
+  "Bildfolge braucht einen Zähler im Dateinamen, z. B. karte/%03d.jpg":
+    "An image sequence needs a counter in the file name, e.g. map/%03d.jpg",
+  "Ein Clip braucht entweder „image“ oder „sequence“":
+    "A clip needs either “image” or “sequence”",
 };

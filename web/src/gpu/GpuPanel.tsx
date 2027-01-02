@@ -1,5 +1,5 @@
 // Panel "gpu": GPU-Worker (Status, Token, Einrichtung) und die gemeinsame Warteschlange
-// für Blender und ComfyUI. Neue Aufträge warten auf Freigabe; vor dem Freigeben sieht man
+// für Blender, ComfyUI und Videoschnitt. Neue Aufträge warten auf Freigabe; vor dem Freigeben sieht man
 // Parameter und Inhalte (Skript als Python, Workflow als JSON).
 import { ArrowDown, ArrowUp, Ban, Check, ChevronDown, ChevronRight, Cpu, Download, Eye, Images, KeyRound, Plus, Power, PowerOff, RefreshCw, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -91,7 +91,7 @@ export function GpuPanel() {
   const action = (job: GpuJob, a: "approve" | "reject" | "cancel" | "up" | "down") =>
     run(async () => {
       if (a === "cancel" && job.status === "laeuft") {
-        const ok = await confirmDialog({ title: t("Laufenden Auftrag abbrechen?"), text: t("Der Worker beendet Blender bzw. unterbricht ComfyUI beim nächsten Herzschlag."), confirmLabel: t("Abbrechen anfordern"), danger: true });
+        const ok = await confirmDialog({ title: t("Laufenden Auftrag abbrechen?"), text: t("Der Worker beendet Blender bzw. ffmpeg oder unterbricht ComfyUI beim nächsten Herzschlag."), confirmLabel: t("Abbrechen anfordern"), danger: true });
         if (!ok) return;
       }
       await api.gpuJobAction(job.id, a);
@@ -156,6 +156,7 @@ export function GpuPanel() {
               </span>
             )}
             <span title={w.comfyInfo ?? ""}>ComfyUI: {w.comfyReachable === null ? t("unbekannt") : w.comfyReachable ? t("erreichbar") : w.comfyAutostart ? t("aus, startet bei Bedarf") : t("nicht erreichbar")}{w.comfyInfo && (w.comfyReachable || !w.comfyAutostart) ? ` (${w.comfyInfo})` : ""}</span>
+            <span>ffmpeg: {w.ffmpegVersion ?? t("nicht eingerichtet")}</span>
             <span>Token: {w.tokenName ?? "–"}{w.workerVersion ? ` · Worker ${w.workerVersion}` : ""}</span>
           </div>
         ) : (
@@ -169,7 +170,7 @@ export function GpuPanel() {
       {/* ---------- Warteschlange ---------- */}
       <div className="row wrap">
         <strong className="grow">{t("Warteschlange")}</strong>
-        <button className="small" onClick={() => newGpuJob({ kind: "blender" })} title={t("Blender- oder ComfyUI-Auftrag anlegen")}>
+        <button className="small" onClick={() => newGpuJob({ kind: "blender" })} title={t("Auftrag für Blender, ComfyUI oder Videoschnitt anlegen")}>
           <Plus size={14} /> {t("Neuer Auftrag")}
         </button>
         <button className="ghost small" onClick={() => void ping()} title={t("Legt einen Auftrag an, der nur den Worker prüft (Blender-Version, ComfyUI erreichbar)")}>
@@ -183,9 +184,10 @@ export function GpuPanel() {
       </div>
       {data.jobs.length === 0 && (
         <p className="muted small">
-          {rich(t("Keine Aufträge. Anlegen über „Neuer Auftrag“, das Kontextmenü im Explorer (.blend- und Workflow-Dateien) oder in KI-Sitzungen mit {blender} und {comfy}."), {
+          {rich(t("Keine Aufträge. Anlegen über „Neuer Auftrag“, das Kontextmenü im Explorer (.blend- und Workflow-Dateien) oder in KI-Sitzungen mit {blender}, {comfy} und {video}."), {
             blender: <code>deck-blender</code>,
             comfy: <code>deck-comfy</code>,
+            video: <code>deck-video</code>,
           })}
         </p>
       )}
@@ -513,7 +515,7 @@ export function ReviewDialog({ job, onClose }: { job: GpuJob; onClose: () => voi
         <Code text={JSON.stringify(job.params, null, 2)} lang="json" />
         {inputs?.command && (
           <>
-            <strong className="small">{t("So startet der Worker Blender (Pfade relativ zum Projekt auf P:)")}</strong>
+            <strong className="small">{job.kind === "video" ? t("So startet der Worker ffmpeg, ein Aufruf je Schritt (Pfade relativ zum Projekt auf P:)") : t("So startet der Worker Blender (Pfade relativ zum Projekt auf P:)")}</strong>
             <Code text={inputs.command} lang="bash" />
           </>
         )}
@@ -525,7 +527,13 @@ export function ReviewDialog({ job, onClose }: { job: GpuJob; onClose: () => voi
         )}
         {job.inputs.length > 0 && <strong className="small">{t("Eingaben (beim Freigeben werden ihre Prüfsummen gespeichert)")}</strong>}
         {!inputs && job.inputs.length > 0 && <p className="muted small">{t("Lade Inhalte …")}</p>}
-        {inputs?.files.map((f) => (
+        {inputs && inputs.files.length > 30 && (
+          <details className="small">
+            <summary>{t("{n} Binärdateien (Bilder, Videos)", { n: inputs.files.filter((f) => !f.lang).length })}</summary>
+            <div className="tiny mono">{inputs.files.filter((f) => !f.lang).map((f) => <div key={f.path}>{f.path}</div>)}</div>
+          </details>
+        )}
+        {inputs?.files.filter((f) => f.lang || inputs.files.length <= 30).map((f) => (
           <div key={f.path} className="stack">
             <span className="small mono">
               {f.path} <span className="muted">({fmtNum(f.size / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB)</span>

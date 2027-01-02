@@ -34,7 +34,7 @@ const MIGRATIONS: string[] = [
   // GPU-Aufträge (Phase 10) und Worker-Token (nur Hash)
   `CREATE TABLE gpu_jobs (
      id               TEXT PRIMARY KEY,
-     kind             TEXT NOT NULL,        -- blender | comfy | ping
+     kind             TEXT NOT NULL,        -- blender | comfy | video | ping
      project          TEXT,                 -- Ordnername im Projektordner
      title            TEXT NOT NULL,
      params           TEXT NOT NULL,        -- JSON

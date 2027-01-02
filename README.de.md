@@ -453,13 +453,14 @@ Der Vault (`/home/deck/vault`; unter Windows z. B. `W:` per Samba) ist ein git-R
 Blender und ComfyUI laufen auf dem Windows-PC mit der Grafikkarte. Dort fragt ein kleiner PowerShell-Worker AgentDeck regelmäßig nach Aufträgen (Pull-Prinzip). Der PC öffnet keinen Port, ComfyUI bleibt auf `127.0.0.1`.
 
 - **Warteschlange** (Panel **GPU-Aufträge**, SQLite in der AgentDeck-Datenbank):
-  - Gemeinsam für Blender und ComfyUI. Es läuft immer nur ein Auftrag.
+  - Gemeinsam für Blender, ComfyUI und Videoschnitt. Es läuft immer nur ein Auftrag.
   - Ablauf: *wartet auf Freigabe* → *freigegeben* → *läuft* → *fertig* / *Fehler* / *abgebrochen*, oder *abgelehnt*.
   - Freigegebene Aufträge laufen in der Reihenfolge der Freigabe und lassen sich mit ↑/↓ umsortieren.
 - **Freigabe:**
   - Jeder neue Auftrag wartet auf Freigabe. „Prüfen“ zeigt die Parameter und die Eingaben farbig: Skripte als Python, Workflows als JSON.
   - Beim Freigeben speichert AgentDeck die SHA-256-Prüfsummen aller Eingaben. Ändert sich danach eine Eingabe, endet der Auftrag mit „Eingabe nach Freigabe geändert“. Geprüft wird beim Abholen auf dem Server und vor dem Start noch einmal im Worker.
   - **Automatische Freigabe** ist pro Projekt und Art einschaltbar, in den Projekt-Einstellungen unter `gpu.autoApprove.blender` bzw. `gpu.autoApprove.comfy`. Standard ist aus. Blender-Skripte laufen dann ungesehen auf dem PC.
+- **Videoschnitt (ab Worker 0.17):** ffmpeg auf dem PC rechnet einen Schnittplan aus dem Projekt (`deck-video cut <plan.json>`): Kamerafahrten über Fotos, Bildfolgen, Einblendungen, Überblendungen, Verkleinern. Nur feste Schritte, keine eigenen Befehle; der Worker prüft jeden Aufruf selbst noch einmal. Keine automatische Freigabe je Projekt. Format: [Handbuch](docs/manual/de/11-gpu-jobs.md#videoschnitt).
 - **Abbrechen:** Ein noch nicht gestarteter Auftrag endet sofort. Bei einem laufenden Auftrag bekommt der Worker das Signal mit dem nächsten Herzschlag.
 - **Eingaben:** nur Dateien innerhalb des Projekts. Geprüft wird per realpath; Symlinks nach außen, `..` und absolute Pfade werden abgelehnt.
 - **Testauftrag:** „Testauftrag“ im Panel meldet Blender-Version, ComfyUI-Status und ob das Projektlaufwerk verbunden ist.
@@ -482,7 +483,7 @@ Es braucht nur PowerShell 5.1, keine Adminrechte und keine Installation von Prog
    powershell -ExecutionPolicy Bypass -File .\AgentDeck-Worker.ps1 -Install
    ```
    Das Skript zeigt zuerst, was es tun wird. `-DryRun` schreibt nichts, `-NoTask` legt keine geplante Aufgabe an.
-3. Es fragt ab: AgentDeck-Adresse, Laufwerk der Projekte (`P:`), Pfad zu `blender.exe` (Vorschlag aus Desktop oder Programme), ComfyUI-Adresse (nur `127.0.0.1`/`localhost`), ComfyUI-Ausgabeordner (aus dem laufenden ComfyUI gelesen oder der Standard von Comfy Desktop), ob ComfyUI bei Bedarf selbst gestartet werden soll (nur wenn eine Comfy-Desktop-Installation gefunden wird) und nach wie vielen Minuten ohne Auftrag es wieder beendet wird, Abfrageintervall und das Token (Eingabe unsichtbar).
+3. Es fragt ab: AgentDeck-Adresse, Laufwerk der Projekte (`P:`), Pfad zu `blender.exe` (Vorschlag aus Desktop oder Programme), Pfad zu `ffmpeg.exe` (Vorschlag aus dem Suchpfad, leer = kein Videoschnitt), ComfyUI-Adresse (nur `127.0.0.1`/`localhost`), ComfyUI-Ausgabeordner (aus dem laufenden ComfyUI gelesen oder der Standard von Comfy Desktop), ob ComfyUI bei Bedarf selbst gestartet werden soll (nur wenn eine Comfy-Desktop-Installation gefunden wird) und nach wie vielen Minuten ohne Auftrag es wieder beendet wird, Abfrageintervall und das Token (Eingabe unsichtbar).
 4. Es legt `%LOCALAPPDATA%\AgentDeck-Worker\` an: eine Kopie von sich selbst, `config.json`, das Token als `token.dat` (DPAPI, nur für diesen Windows-Benutzer lesbar) und später `worker.log`. Dann testet es die Verbindung mit einem Herzschlag.
 5. Zum Schluss legt es die geplante Aufgabe **AgentDeck-Worker** an (bei Anmeldung, nur der eigene Benutzer, ohne erhöhte Rechte; so ist `P:` verbunden und die GPU des Benutzers nutzbar) und eine Startmenü-Verknüpfung „AgentDeck-Worker“.
 
@@ -492,7 +493,7 @@ Entfernen: `powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\AgentDeck-W
 
 **ComfyUI bei Bedarf (ab Worker 0.13):** Kommt ein ComfyUI-Auftrag und ist kein ComfyUI erreichbar, startet der Worker den ComfyUI-Server der Comfy-Desktop-Installation selbst, ohne Oberfläche und nur auf `127.0.0.1` (Python, Modelle, Erweiterungen und Ordner wie in Comfy Desktop; Pfade aus `%APPDATA%\Comfy Desktop\installations.json`). Der erste Auftrag dauert dadurch etwa 20–60 s länger. Nach `comfyIdleMinutes` ohne Auftrag (Standard 10) beendet er ihn wieder, ebenso vor Blender-Aufträgen (Grafikspeicher), beim Start von Comfy Desktop und beim Beenden des Workers. Läuft Comfy Desktop, nutzt er dessen ComfyUI, auch wenn es wegen eines Portkonflikts auf einen anderen Port ausgewichen ist. Log des Servers: `comfy-server.log` / `comfy-server-fehler.log` im Worker-Ordner. Abschalten: `"comfyAutostart": false` in `config.json` (oder bei `-Install` verneinen). Das GPU-Panel zeigt dann „ComfyUI: aus, startet bei Bedarf“.
 
-Der Worker startet nur `blender.exe` und den ComfyUI-Server der Comfy-Desktop-Installation und spricht ComfyUI nur auf `127.0.0.1` an. Er aktualisiert sich nie selbst. Nach einem AgentDeck-Update mit neuer Worker-Version die neue Datei herunterladen und mit `-Install` erneut ausführen; Werte und Token werden als Vorschlag übernommen.
+Der Worker startet nur `blender.exe`, `ffmpeg.exe` und den ComfyUI-Server der Comfy-Desktop-Installation und spricht ComfyUI nur auf `127.0.0.1` an. Er aktualisiert sich nie selbst. Nach einem AgentDeck-Update mit neuer Worker-Version die neue Datei herunterladen und mit `-Install` erneut ausführen; Werte und Token werden als Vorschlag übernommen.
 
 **Grafikkarte für Blender (ab Worker 0.14):** Beim Start (und wenn sich `blender.exe` ändert) fragt der Worker Blender, mit welchen Grafikkarten es rendern kann (OptiX, CUDA, HIP, oneAPI, Metal), und meldet sie. Das GPU-Panel zeigt die Liste. Steht **Einstellungen → GPU-Aufträge → Render-Gerät für Blender (Cycles)** auf „Automatisch“ (Standard), nimmt AgentDeck das schnellste Verfahren: OptiX vor CUDA (NVIDIA; OptiX ab GTX 900, am schnellsten mit RTX), HIP (AMD), oneAPI (Intel Arc). Ohne Karte oder mit einem älteren Worker gilt die Einstellung in Blender. Der Worker spricht Deutsch und Englisch (`-Lang de|en`, sonst die Sprache von Windows).
 

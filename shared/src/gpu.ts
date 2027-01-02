@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { t } from "./i18n.ts";
 
-export const GPU_JOB_KINDS = ["blender", "comfy", "ping"] as const;
+export const GPU_JOB_KINDS = ["blender", "comfy", "video", "ping"] as const;
 export type GpuJobKind = (typeof GPU_JOB_KINDS)[number];
 
 export const GPU_JOB_STATUSES = ["wartet-auf-freigabe", "freigegeben", "laeuft", "fertig", "fehler", "abgebrochen", "abgelehnt"] as const;
@@ -21,7 +21,7 @@ export const GPU_STATUS_LABEL: Record<GpuJobStatus, string> = {
   abgelehnt: "abgelehnt",
 };
 
-export const GPU_KIND_LABEL: Record<GpuJobKind, string> = { blender: "Blender", comfy: "ComfyUI", ping: "Testauftrag" };
+export const GPU_KIND_LABEL: Record<GpuJobKind, string> = { blender: "Blender", comfy: "ComfyUI", video: "Videoschnitt", ping: "Testauftrag" };
 
 // Pfad relativ zum Projektordner: kein absoluter Pfad, kein "..", keine Steuerzeichen
 export const ProjectRelPath = z
@@ -66,6 +66,12 @@ export const ComfyParams = z.strictObject({
 });
 export type ComfyParams = z.infer<typeof ComfyParams>;
 
+// Videoschnitt: nur ein Schnittplan aus dem Projekt (Format in video.ts), keine freien Befehle
+export const VideoParams = z.strictObject({
+  plan: ProjectRelPath.refine((p) => p.toLowerCase().endsWith(".json"), { error: () => t("Der Schnittplan muss eine .json-Datei sein.") }),
+});
+export type VideoParams = z.infer<typeof VideoParams>;
+
 // ---------- Ablaufplan, den der Server für den Worker baut ----------
 // Argument für ein Programm: Text oder Pfad im Projekt (der Worker setzt P:\<projekt>\… ein)
 export type WorkerArg = string | { path: string };
@@ -79,6 +85,12 @@ export interface ComfyPlan {
   images: string[]; // Eingabebilder relativ zum Projekt, Reihenfolge = Platzhalter-Nummer
   outputDir: string; // relativ zum Projekt
   overrides: Record<string, string | number | boolean>;
+}
+
+export interface VideoPlan {
+  // Ein Schritt = ein ffmpeg-Aufruf; Schritte mit gleichem stage laufen nebeneinander, die Ausgabe ist das letzte Argument
+  steps: { stage: number; output: string; args: WorkerArg[] }[];
+  outputDir: string; // Ordner des letzten Ergebnisses, relativ zum Projekt
 }
 
 // Modelle und Knoten, die der Worker von ComfyUI meldet
@@ -101,6 +113,7 @@ export const PingParams = z.strictObject({});
 export const NewGpuJobRequest = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("blender"), project: z.string().min(1).max(255), title: z.string().trim().max(200).optional(), params: BlenderParams }),
   z.strictObject({ kind: z.literal("comfy"), project: z.string().min(1).max(255), title: z.string().trim().max(200).optional(), params: ComfyParams }),
+  z.strictObject({ kind: z.literal("video"), project: z.string().min(1).max(255), title: z.string().trim().max(200).optional(), params: VideoParams }),
   z.strictObject({ kind: z.literal("ping"), project: z.string().max(255).optional(), title: z.string().trim().max(200).optional(), params: PingParams.default({}) }),
 ]);
 export type NewGpuJobRequest = z.infer<typeof NewGpuJobRequest>;
@@ -139,6 +152,7 @@ export interface GpuWorkerState {
   comfyInfo: string | null;
   comfyAutostart: boolean | null; // Worker startet ComfyUI bei Bedarf selbst (ab Worker 0.13)
   comfyByWorker: boolean | null; // das laufende ComfyUI hat der Worker gestartet
+  ffmpegVersion: string | null; // ffmpeg für Videoschnitt (ab Worker 0.17), null = nicht eingerichtet
   currentJob: string | null;
   tokenName: string | null;
 }
@@ -182,7 +196,7 @@ export interface GpuStateResponse {
 
 export interface GpuJobInputsResponse {
   files: { path: string; size: number; lang: string; text: string | null; note: string | null }[];
-  command: string | null; // Blender: Befehlszeile, wie der Worker sie ausführt (Pfade relativ zum Projekt)
+  command: string | null; // Blender/Videoschnitt: Befehlszeilen, wie der Worker sie ausführt (Pfade relativ zum Projekt)
   prompt: string | null; // ComfyUI: Workflow mit eingesetzten Überschreibungen
   warnings: string[]; // z. B. Modell fehlt in der zuletzt gemeldeten Liste
   // SHA-256 der angezeigten Bytes je Eingabe; die Freigabe schickt sie zurück, damit nur genau
@@ -200,6 +214,7 @@ export const WorkerHeartbeat = z.strictObject({
   comfyInfo: z.string().max(500).nullable().optional(),
   comfyAutostart: z.boolean().nullable().optional(),
   comfyByWorker: z.boolean().nullable().optional(),
+  ffmpegVersion: z.string().max(200).nullable().optional(),
   currentJob: z.string().max(40).nullable().optional(),
   mac: z.string().max(40).nullable().optional(), // Netzwerkkarte Richtung AgentDeck, für Wake on LAN (ab Worker 0.16)
   modelsAt: z.number().nullable().optional(), // Zeitpunkt der zuletzt gemeldeten Modellliste
@@ -225,4 +240,5 @@ export interface WorkerJob {
   checksums: Record<string, string>;
   blender?: BlenderPlan;
   comfy?: ComfyPlan;
+  video?: VideoPlan;
 }

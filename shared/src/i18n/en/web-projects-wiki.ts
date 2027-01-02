@@ -766,4 +766,26 @@ export const webProjectsWiki: Record<string, string> = {
   "Arbeitskopien ansehen und übernehmen": "View and merge working copies",
   "1 Arbeitskopie": "1 working copy",
   "{n} Arbeitskopien": "{n} working copies",
+
+  // ---------- Videoschnitt ----------
+  "nicht eingerichtet":
+    "not set up",
+  "Videoschnitt":
+    "Video editing",
+  "Der Worker beendet Blender bzw. ffmpeg oder unterbricht ComfyUI beim nächsten Herzschlag.":
+    "The worker stops Blender or ffmpeg, or interrupts ComfyUI, at the next heartbeat.",
+  "Auftrag für Blender, ComfyUI oder Videoschnitt anlegen":
+    "Create a job for Blender, ComfyUI or video editing",
+  "Keine Aufträge. Anlegen über „Neuer Auftrag“, das Kontextmenü im Explorer (.blend- und Workflow-Dateien) oder in KI-Sitzungen mit {blender}, {comfy} und {video}.":
+    "No jobs. Create one via “New job”, the context menu in the explorer (.blend and workflow files) or in AI sessions with {blender}, {comfy} and {video}.",
+  "So startet der Worker ffmpeg, ein Aufruf je Schritt (Pfade relativ zum Projekt auf P:)":
+    "How the worker starts ffmpeg, one call per step (paths relative to the project on P:)",
+  "{n} Binärdateien (Bilder, Videos)":
+    "{n} binary files (images, videos)",
+  "Schnittplan (.json, relativ zum Projekt)":
+    "Cut plan (.json, relative to the project)",
+  "video/schnittplan.json":
+    "video/cut-plan.json",
+  "Der Plan enthält nur feste Schritte (Foto mit Kamerafahrt, Überblendungen, Verkleinern). Das Format steht im Handbuch unter „GPU-Aufträge“.":
+    "The plan only contains fixed steps (photo with camera move, crossfades, shrinking). The format is described in the manual under “GPU jobs”.",
 };
