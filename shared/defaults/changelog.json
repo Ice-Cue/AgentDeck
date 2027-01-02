@@ -8,7 +8,8 @@
       "Gespräch abzweigen: Das Gabel-Symbol über dem Terminal startet eine zweite Sitzung mit dem ganzen bisherigen Verlauf, um einen anderen Weg auszuprobieren. Die erste läuft unverändert weiter. Geht mit Claude Code und pi auch in einer eigenen Arbeitskopie, mit Codex im selben Ordner.",
       "Codex: Der Wechsel auf ein anderes Profil scheiterte mit neuen Codex-Versionen (ab 0.180), weil sie beim Fortsetzen keine zusätzlichen Ordner mehr annehmen. Das Gespräch läuft jetzt wieder weiter.",
       "Desktop-App: Links in ein neues Fenster öffnen sich wieder im Standardbrowser, z. B. „Installer herunterladen“ im Update-Hinweis. Bisher passierte beim Klick nichts. Das gilt auch für bereits installierte Fassungen der App.",
-      "Videoschnitt auf dem Windows-PC: Der GPU-Worker rechnet jetzt auch Videos mit ffmpeg, z. B. Kamerafahrten über Fotos, Überblendungen und kleinere Fassungen. Ein Schnittplan im Projekt legt die festen Schritte fest, eigene Befehle gehen nicht, und jeder Auftrag wartet auf deine Freigabe. KI-Sitzungen nutzen dafür „deck-video“. Dafür den Worker auf 0.17 bringen: Einrichtungs-Einzeiler im GPU-Panel erneut ausführen."
+      "Videoschnitt auf dem Windows-PC: Der GPU-Worker rechnet jetzt auch Videos mit ffmpeg, z. B. Kamerafahrten über Fotos, Überblendungen und kleinere Fassungen. Ein Schnittplan im Projekt legt die festen Schritte fest, eigene Befehle gehen nicht, und jeder Auftrag wartet auf deine Freigabe. KI-Sitzungen nutzen dafür „deck-video“. Dafür den Worker auf 0.17 bringen: Einrichtungs-Einzeiler im GPU-Panel erneut ausführen.",
+      "Netzlaufwerke: Das Samba-Passwort lässt sich in den Einstellungen anzeigen und kopieren. Bestehende Installationen: unter „Passwort ändern“ einmal neu setzen, es darf auch das bisherige sein."
     ],
     "items_en": [
       "Own working copy for AI sessions: when several sessions work on the same git project, each one can get a separate folder with its own branch and no longer overwrites the others' files. Turn it on in the “New AI session” dialog. Under Projects → right-click → “Working copies” you see what has changed and merge it into the project with one click. In case of conflicts the project folder stays untouched.",
@@ -16,7 +17,8 @@
       "Fork a conversation: the fork icon above the terminal starts a second session with the whole conversation so far, to try a different approach. The first one keeps running unchanged. With Claude Code and pi this also works in a separate working copy, with Codex in the same folder.",
       "Codex: switching to another profile failed with new Codex versions (from 0.180) because they no longer accept additional folders when resuming. The conversation continues again now.",
       "Desktop app: links that open a new window open in the default browser again, e.g. “Download installer” in the update notice. Until now a click did nothing. This also applies to versions of the app that are already installed.",
-      "Video editing on the Windows PC: the GPU worker now also computes videos with ffmpeg, e.g. camera moves over photos, crossfades and smaller versions. A cut plan in the project defines the fixed steps, custom commands are not possible, and every job waits for your approval. AI sessions use “deck-video” for this. Update the worker to 0.17 first: run the setup one-liner in the GPU panel again."
+      "Video editing on the Windows PC: the GPU worker now also computes videos with ffmpeg, e.g. camera moves over photos, crossfades and smaller versions. A cut plan in the project defines the fixed steps, custom commands are not possible, and every job waits for your approval. AI sessions use “deck-video” for this. Update the worker to 0.17 first: run the setup one-liner in the GPU panel again.",
+      "Network drives: the Samba password can be shown and copied in the settings. Existing installations: set it once again under “Change password”, the current one is fine too."
     ]
   },
   {

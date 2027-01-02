@@ -360,4 +360,14 @@ export const webSettings: Record<string, string> = {
   "Basic/Expert umschalten": "Toggle Basic/Expert",
   "Modus Expert: alle Einstellungen und Bereiche sichtbar": "Expert mode: all settings and panels visible",
   "Modus Basic: nur die wichtigsten Einstellungen und Bereiche": "Basic mode: only the most important settings and panels",
+  "Passwort anzeigen":
+    "Show password",
+  "Passwort verbergen":
+    "Hide password",
+  "Passwort kopieren":
+    "Copy password",
+  "Nicht gespeichert. Unten einmal neu setzen (es darf auch das bisherige sein), dann lässt es sich hier anzeigen.":
+    "Not stored. Set it once again below (the current one is fine too), then it can be shown here.",
+  "AgentDeck speichert das Passwort lesbar auf dem Server, damit es sich oben anzeigen lässt. Nimm deshalb keines, das du auch woanders benutzt.":
+    "AgentDeck stores the password in readable form on the server so that it can be shown above. So do not use one that you also use elsewhere.",
 };

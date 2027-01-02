@@ -11,6 +11,7 @@ readonly SMB_GLOBAL=/etc/samba/agentdeck-global.conf
 readonly SMB_SHARES=/etc/samba/agentdeck-shares.conf
 readonly SMB_MARK='# AgentDeck (von install.sh verwaltet)'
 readonly SMB_PASSWORD_NOTE=/root/agentdeck-samba-passwort.txt
+readonly SMB_USER_CRED=$ETC_DIR/samba-user.cred # Passwort für „Anzeigen“ in den Einstellungen
 readonly SMB_NOTIFY_USER=deck-notify
 readonly SMB_NOTIFY_CRED=$ETC_DIR/smbnotify.cred
 
@@ -151,8 +152,9 @@ samba_user() {
     return 0
   fi
   printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s -a "$user" >>"$LOG_FILE" 2>&1 || die "$(L "smbpasswd fehlgeschlagen (Protokoll $LOG_FILE)." "smbpasswd failed (log $LOG_FILE).")"
+  printf 'username = %s\npassword = %s\n' "$user" "$pw" | write_file "$SMB_USER_CRED" 640 "root:$APP_USER"
   if ((generated)); then
-    # Notiz nur für den Menschen (AgentDeck liest sie nicht)
+    # Notiz für den Menschen; anzeigen lässt es sich auch in den Einstellungen → Netzlaufwerke
     (umask 077 && printf "$(L 'Netzlaufwerk-Benutzer: %s\nPasswort: %s\n\nIn Windows einmal mit "Anmeldedaten speichern" eintragen, danach diese Datei löschen.\nÄndern: smbpasswd %s\n' 'Network drive user: %s\nPassword: %s\n\nEnter it once in Windows with "Remember my credentials", then delete this file.\nChange: smbpasswd %s\n')" "$user" "$pw" "$user" >"$SMB_PASSWORD_NOTE")
     ok "$(L "Samba-Konto $user angelegt; Passwort zufällig erzeugt, steht in $SMB_PASSWORD_NOTE (nur root)" "Samba account $user created; password generated randomly, stored in $SMB_PASSWORD_NOTE (root only)")"
     todo "$(L "Samba-Passwort aus $SMB_PASSWORD_NOTE in Windows eintragen und die Datei danach löschen" "Enter the Samba password from $SMB_PASSWORD_NOTE in Windows and delete the file afterwards")"
@@ -243,7 +245,7 @@ remove_samba() {
     install -m 644 -o root -g root "$tmp" "$SMB_CONF"
     rm -f "$tmp"
   fi
-  run rm -f "$SMB_GLOBAL" "$SMB_SHARES"
+  run rm -f "$SMB_GLOBAL" "$SMB_SHARES" "$SMB_USER_CRED"
   if [[ -f /etc/systemd/system/agentdeck-smbnotify.service ]]; then
     run systemctl disable --now agentdeck-smbnotify
     run rm -f /etc/systemd/system/agentdeck-smbnotify.service "$SMB_NOTIFY_CRED"

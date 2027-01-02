@@ -29,6 +29,7 @@ Angemeldet wird mit einem eigenen Samba-Benutzer, standardmäßig `deck-smb`. Da
 Alles, was du für Windows brauchst, zeigt AgentDeck unter **Einstellungen → Dateien, Editor & Vorschau**, ganz unten im Abschnitt **Netzlaufwerke**:
 
 - den **Benutzer** (z. B. `deck-smb`),
+- das **Passwort**, verdeckt: Das Auge zeigt es an, daneben lässt es sich kopieren,
 - je Freigabe den Laufwerksbuchstaben, die Windows-Adresse `\\<VM-IP>\<freigabe>` und den Ordner auf dem Server,
 - unter **Unter Windows verbinden** die fertigen Befehle zum Kopieren,
 - den Bereich **Passwort ändern**.
@@ -90,6 +91,12 @@ Weitere Fehlerbilder findest du unter [Fehlerbehebung](16-troubleshooting.md).
    ```
 
    Oder bearbeite den Eintrag mit der VM-IP unter **Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen**.
+
+### Samba-Passwort anzeigen
+
+Samba selbst kennt nur eine Prüfsumme. AgentDeck legt das Passwort deshalb beim Setzen zusätzlich auf dem Server ab (`/etc/agentdeck/samba-user.cred`, lesbar für root und `deck`, also auch für KI-Sitzungen). Nimm keines, das du auch woanders benutzt.
+
+Steht dort **Nicht gespeichert**, stammt das Passwort aus einer älteren Version oder von `smbpasswd`. Setze es unter **Passwort ändern** einmal neu; es darf auch das bisherige sein, dann ändert sich in Windows nichts. Änderst du es später von Hand mit `smbpasswd`, zeigt AgentDeck weiter das alte.
 
 > **Hinweis:** Steht dort **Der Helfer zum Ändern fehlt noch.**, führe `install.sh` einmal erneut aus. Erst dann lässt sich das Passwort hier ändern.
 

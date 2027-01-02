@@ -365,4 +365,6 @@ export const serverRoutes: Record<string, string> = {
   "Abzweig: {titel}": "Fork: {titel}",
   "Diese Sitzung arbeitet gerade oder wartet auf eine Antwort von dir. Bitte dort erst abschließen.": "This session is currently working or waiting for an answer from you. Please finish there first.",
   "{anbieter} kann ein Gespräch nur im selben Ordner abzweigen.": "{anbieter} can only fork a conversation in the same folder.",
+  "Das Passwort ist nicht gespeichert. Einmal neu setzen, dann lässt es sich anzeigen.":
+    "The password is not stored. Set it once again, then it can be shown.",
 };

@@ -29,6 +29,7 @@ You sign in with a separate Samba user, `deck-smb` by default. `install.sh` asks
 AgentDeck shows everything you need for Windows under **Settings → Files, editor & preview**, at the very bottom in the **Network drives** section:
 
 - the **User** (e.g. `deck-smb`),
+- the **Password**, hidden: the eye shows it, and you can copy it next to that,
 - for each share the drive letter, the Windows address `\\<VM-IP>\<share>` and the folder on the server,
 - under **Connect on Windows** the ready-made commands to copy,
 - the **Change password** area.
@@ -90,6 +91,12 @@ More problems and solutions are in [Troubleshooting](16-troubleshooting.md).
    ```
 
    Or edit the entry with the VM's IP under **Credential Manager → Windows Credentials**.
+
+### Showing the Samba password
+
+Samba itself only knows a checksum. AgentDeck therefore also stores the password on the server when it is set (`/etc/agentdeck/samba-user.cred`, readable for root and `deck`, so also for AI sessions). Do not use one that you also use elsewhere.
+
+If it says **Not stored**, the password comes from an older version or from `smbpasswd`. Set it once again under **Change password**; the current one is fine too, then nothing changes on Windows. If you change it later by hand with `smbpasswd`, AgentDeck keeps showing the old one.
 
 > **Note:** If it says **The helper for changing it is still missing.**, run `install.sh` once more. Only then can you change the password here.
 

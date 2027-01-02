@@ -511,7 +511,7 @@ Mit `install.sh --with-samba` (oder `WITH_SAMBA=yes` in der Antwortdatei) gibt d
 | `\\<VM-IP>\projekte` | Projekte (`/home/deck/projekte`) | **P:** |
 
 - **Zugang:** eigener Samba-Benutzer `deck-smb` (Systemkonto ohne Login). Alle Dateien werden trotzdem als `deck` angelegt, KI-Sitzungen und Windows sehen also dieselben Rechte.
-  - Das Passwort fragt install.sh ab oder erzeugt es zufällig. Ein zufälliges steht in `/root/agentdeck-samba-passwort.txt`; die Datei nach dem Eintragen in Windows löschen.
+  - Das Passwort fragt install.sh ab oder erzeugt es zufällig. Ein zufälliges steht in `/root/agentdeck-samba-passwort.txt`; die Datei nach dem Eintragen in Windows löschen. Anzeigen lässt es sich auch unter Einstellungen → Netzlaufwerke (gespeichert in `/etc/agentdeck/samba-user.cred`, `root:deck` 0640).
   - Ändern: `smbpasswd deck-smb`
 - **Sicherheit:** nur SMB3, kein NetBIOS, keine Gäste, Zugriff nur aus den LAN- und WireGuard-Netzen der Konfiguration. Die Firewall (Proxmox oder `--with-firewall`) muss TCP 445 aus diesen Netzen erlauben.
 - **Ausführungsrechte (getestet 2026-11-21):** Bearbeiten an Ort und Stelle (die meisten Editoren, Obsidian) und Anhängen behalten `+x`. Verloren geht es bei Programmen, die eine neue Datei schreiben und über die alte umbenennen (z. B. „Safe Write“ von JetBrains), und bei neu unter Windows angelegten Dateien (dort gilt `create mask = 0664`). Dann auf der VM `chmod +x <datei>`; in git-Projekten zeigt `git status` die Änderung des Modus an. Zum *Starten* von Windows aus (z. B. eine auf der VM gebaute `.exe`) braucht es `+x` nicht: Die Freigaben setzen `acl allow execute always = yes`.

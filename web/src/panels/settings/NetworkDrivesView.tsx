@@ -1,6 +1,6 @@
 // Einstellungen → Dateien & Explorer → Netzlaufwerke: Samba-Freigaben anzeigen, Befehle für Windows,
 // Passwort ändern (über den Root-Helfer auf dem Server).
-import { Copy } from "lucide-react";
+import { Copy, Eye, EyeOff } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { t } from "../../../../shared/src/i18n.ts";
 import { ApiRequestError } from "../../api.ts";
@@ -14,6 +14,7 @@ interface SambaInfo {
   shares?: { name: string; path: string }[];
   addresses?: string[];
   helper?: boolean;
+  passwordSaved?: boolean;
 }
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
@@ -32,6 +33,7 @@ export function NetworkDrivesView() {
   const [info, setInfo] = useState<SambaInfo | null>(null);
   const [pw, setPw] = useState("");
   const [pw2, setPw2] = useState("");
+  const [shown, setShown] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const driveWiki = useSetting<string>("files.windowsDriveWiki");
   const driveProjects = useSetting<string>("files.windowsDriveProjects");
@@ -63,6 +65,14 @@ export function NetworkDrivesView() {
     ...(info.shares ?? []).map((s) => `net use ${driveFor(s.name) || "*"} \\\\${host}\\${s.name} /persistent:yes`),
   ].join("\n");
 
+  const withPassword = async (fn: (password: string) => unknown) => {
+    try {
+      await fn((await call<{ password: string }>("GET", "/api/samba/password")).password);
+    } catch (err) {
+      toast((err as Error).message, "error");
+    }
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (pw !== pw2) return toast(t("Die Eingaben stimmen nicht überein."), "warn");
@@ -72,6 +82,8 @@ export function NetworkDrivesView() {
       toast(t("{meldung} Jetzt in Windows die gespeicherten Anmeldedaten anpassen.", { meldung: r.message }), "ok");
       setPw("");
       setPw2("");
+      setShown(null);
+      setInfo(await call<SambaInfo>("GET", "/api/samba"));
     } catch (err) {
       toast((err as Error).message, "error");
     } finally {
@@ -88,6 +100,24 @@ export function NetworkDrivesView() {
             <td className="narrow muted">{t("Benutzer")}</td>
             <td>
               <code>{info.user ?? "?"}</code>
+            </td>
+          </tr>
+          <tr>
+            <td className="narrow muted">{t("Passwort")}</td>
+            <td>
+              {info.passwordSaved ? (
+                <div className="row">
+                  <code>{shown ?? "••••••••••••"}</code>
+                  <button className="icon-btn" title={shown === null ? t("Passwort anzeigen") : t("Passwort verbergen")} onClick={() => (shown === null ? void withPassword(setShown) : setShown(null))}>
+                    {shown === null ? <Eye size={15} /> : <EyeOff size={15} />}
+                  </button>
+                  <button className="icon-btn" title={t("Passwort kopieren")} onClick={() => void withPassword((p) => copyText(p, t("Passwort")))}>
+                    <Copy size={15} />
+                  </button>
+                </div>
+              ) : (
+                <span className="muted small">{t("Nicht gespeichert. Unten einmal neu setzen (es darf auch das bisherige sein), dann lässt es sich hier anzeigen.")}</span>
+              )}
             </td>
           </tr>
           {(info.shares ?? []).map((s) => (
@@ -148,6 +178,7 @@ export function NetworkDrivesView() {
               {busy ? t("Ändere …") : t("Passwort ändern")}
             </button>
           </div>
+          <p className="muted small">{t("AgentDeck speichert das Passwort lesbar auf dem Server, damit es sich oben anzeigen lässt. Nimm deshalb keines, das du auch woanders benutzt.")}</p>
           <p className="muted small">
             {rich(t("Danach in Windows das gespeicherte Passwort erneuern: {befehl} noch einmal ausführen (überschreibt den alten Eintrag), oder unter {pfad} den Eintrag {host} bearbeiten."), {
               befehl: <code>{`cmdkey /add:${host} /user:${user} /pass`}</code>,

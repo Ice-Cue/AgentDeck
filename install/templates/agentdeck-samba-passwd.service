@@ -9,7 +9,7 @@ NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
-ReadWritePaths=/var/lib/agentdeck/requests -/var/lib/agentdeck-helper /var/lib/samba /var/cache/samba /run/samba /var/log/samba
+ReadWritePaths=/var/lib/agentdeck/requests -/var/lib/agentdeck-helper /etc/agentdeck /var/lib/samba /var/cache/samba /run/samba /var/log/samba
 TimeoutStartSec=30
 # Auftrag in requests/ (gehört deck) lesen, überschreiben und löschen; Rückmeldung mit Gruppe deck
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_CHOWN CAP_FOWNER
